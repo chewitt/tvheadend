@@ -39,7 +39,7 @@ extern const idclass_t profile_htsp_class;
 profile_builders_queue profile_builders;
 
 struct profile_entry_queue profiles;
-static LIST_HEAD(,profile_chain) profile_chains;
+static LIST_HEAD(, profile_chain) profile_chains;
 
 static profile_t *profile_default;
 
@@ -47,14 +47,12 @@ static profile_t *profile_default;
  *
  */
 
-void
-profile_register(const idclass_t *clazz, profile_builder_t builder)
-{
+void profile_register(const idclass_t *clazz, profile_builder_t builder) {
   profile_build_t *pb = tvh_calloc(1, sizeof(*pb)), *pb2;
   idclass_register(clazz);
   pb->clazz = clazz;
   pb->build = builder;
-  pb2 = LIST_FIRST(&profile_builders);
+  pb2       = LIST_FIRST(&profile_builders);
   if (pb2) {
     /* append tail */
     while (LIST_NEXT(pb2, link))
@@ -65,9 +63,7 @@ profile_register(const idclass_t *clazz, profile_builder_t builder)
   }
 }
 
-static profile_build_t *
-profile_class_find(const char *name)
-{
+static profile_build_t *profile_class_find(const char *name) {
   profile_build_t *pb;
   LIST_FOREACH(pb, &profile_builders, link) {
     if (strcmp(pb->clazz->ic_class, name) == 0)
@@ -76,13 +72,10 @@ profile_class_find(const char *name)
   return NULL;
 }
 
-profile_t *
-profile_create
-  (const char *uuid, htsmsg_t *conf, int save)
-{
-  profile_t *pro = NULL;
-  profile_build_t *pb = NULL;
-  const char *s;
+profile_t *profile_create(const char *uuid, htsmsg_t *conf, int save) {
+  profile_t       *pro = NULL;
+  profile_build_t *pb  = NULL;
+  const char      *s;
 
   lock_assert(&global_lock);
 
@@ -99,7 +92,7 @@ profile_create
   }
   LIST_INIT(&pro->pro_dvr_configs);
   LIST_INIT(&pro->pro_accesses);
-  pro->pro_swservice = 1;
+  pro->pro_swservice  = 1;
   pro->pro_contaccess = 1;
   pro->pro_ca_timeout = 2000;
   if (idnode_insert(&pro->pro_id, uuid, pb->clazz, 0)) {
@@ -123,9 +116,7 @@ profile_create
   return pro;
 }
 
-void
-profile_release_(profile_t *pro)
-{
+void profile_release_(profile_t *pro) {
   if (pro->pro_free)
     pro->pro_free(pro);
   free(pro->pro_name);
@@ -133,9 +124,7 @@ profile_release_(profile_t *pro)
   free(pro);
 }
 
-static void
-profile_delete(profile_t *pro, int delconf)
-{
+static void profile_delete(profile_t *pro, int delconf) {
   char ubuf[UUID_HEX_SIZE];
   idnode_save_check(&pro->pro_id, delconf);
   pro->pro_enabled = 0;
@@ -150,12 +139,10 @@ profile_delete(profile_t *pro, int delconf)
   profile_release(pro);
 }
 
-static htsmsg_t *
-profile_class_save ( idnode_t *in, char *filename, size_t fsize )
-{
+static htsmsg_t *profile_class_save(idnode_t *in, char *filename, size_t fsize) {
   profile_t *pro = (profile_t *)in;
-  htsmsg_t *c = htsmsg_create_map();
-  char ubuf[UUID_HEX_SIZE];
+  htsmsg_t  *c   = htsmsg_create_map();
+  char       ubuf[UUID_HEX_SIZE];
   if (pro == profile_default)
     pro->pro_enabled = 1;
   idnode_save(in, c);
@@ -168,10 +155,7 @@ profile_class_save ( idnode_t *in, char *filename, size_t fsize )
   return c;
 }
 
-static void
-profile_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
-{
+static void profile_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize) {
   profile_t *pro = (profile_t *)in;
   if (pro->pro_name && pro->pro_name[0]) {
     snprintf(dst, dstsize, "%s", pro->pro_name);
@@ -180,55 +164,43 @@ profile_class_get_title
   }
 }
 
-static void
-profile_class_delete(idnode_t *self)
-{
+static void profile_class_delete(idnode_t *self) {
   profile_t *pro = (profile_t *)self;
   if (pro->pro_shield)
     return;
   profile_delete(pro, 1);
 }
 
-static uint32_t
-profile_class_enabled_opts(void *o, uint32_t opts)
-{
+static uint32_t profile_class_enabled_opts(void *o, uint32_t opts) {
   profile_t *pro = o;
-  uint32_t r = 0;
+  uint32_t   r   = 0;
   if (pro && profile_default == pro)
     r |= PO_RDONLY;
   return r;
 }
 
-static const void *
-profile_class_class_get(void *o)
-{
-  profile_t *pro = o;
+static const void *profile_class_class_get(void *o) {
+  profile_t         *pro = o;
   static const char *ret;
   ret = pro->pro_id.in_class->ic_class;
   return &ret;
 }
 
-static int
-profile_class_class_set(void *o, const void *v)
-{
+static int profile_class_class_set(void *o, const void *v) {
   /* just ignore, create fcn does the right job */
   return 0;
 }
 
-static const void *
-profile_class_default_get(void *o)
-{
+static const void *profile_class_default_get(void *o) {
   static int res;
   res = o == profile_default;
   return &res;
 }
 
-static int
-profile_class_default_set(void *o, const void *v)
-{
+static int profile_class_default_set(void *o, const void *v) {
   profile_t *pro = o, *old;
   if (*(int *)v && pro != profile_default) {
-    old = profile_default;
+    old             = profile_default;
     profile_default = pro;
     if (old)
       idnode_changed(&old->pro_id);
@@ -237,247 +209,212 @@ profile_class_default_set(void *o, const void *v)
   return 0;
 }
 
-static uint32_t
-profile_class_name_opts(void *o, uint32_t opts)
-{
+static uint32_t profile_class_name_opts(void *o, uint32_t opts) {
   profile_t *pro = o;
-  uint32_t r = 0;
+  uint32_t   r   = 0;
   if (pro && pro->pro_shield)
     r |= PO_RDONLY;
   return r;
 }
 
-static htsmsg_t *
-profile_class_priority_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_priority_list(void *o, const char *lang) {
   static const struct strtab tab[] = {
-    { N_("Unset (default)"),          PROFILE_SPRIO_NOTSET },
-    { N_("Important"),                PROFILE_SPRIO_IMPORTANT },
-    { N_("High"),                     PROFILE_SPRIO_HIGH, },
-    { N_("Normal"),                   PROFILE_SPRIO_NORMAL },
-    { N_("Low"),                      PROFILE_SPRIO_LOW },
-    { N_("Unimportant"),              PROFILE_SPRIO_UNIMPORTANT },
-    { N_("DVR override: important"),   PROFILE_SPRIO_DVR_IMPORTANT },
-    { N_("DVR override: high"),        PROFILE_SPRIO_DVR_HIGH },
-    { N_("DVR override: normal"),      PROFILE_SPRIO_DVR_NORMAL },
-    { N_("DVR override: low"),         PROFILE_SPRIO_DVR_LOW },
-    { N_("DVR override: unimportant"), PROFILE_SPRIO_DVR_UNIMPORTANT },
+      {N_("Unset (default)"), PROFILE_SPRIO_NOTSET},
+      {N_("Important"), PROFILE_SPRIO_IMPORTANT},
+      {
+          N_("High"),
+          PROFILE_SPRIO_HIGH,
+      },
+      {N_("Normal"), PROFILE_SPRIO_NORMAL},
+      {N_("Low"), PROFILE_SPRIO_LOW},
+      {N_("Unimportant"), PROFILE_SPRIO_UNIMPORTANT},
+      {N_("DVR override: important"), PROFILE_SPRIO_DVR_IMPORTANT},
+      {N_("DVR override: high"), PROFILE_SPRIO_DVR_HIGH},
+      {N_("DVR override: normal"), PROFILE_SPRIO_DVR_NORMAL},
+      {N_("DVR override: low"), PROFILE_SPRIO_DVR_LOW},
+      {N_("DVR override: unimportant"), PROFILE_SPRIO_DVR_UNIMPORTANT},
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
-static htsmsg_t *
-profile_class_svfilter_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_svfilter_list(void *o, const char *lang) {
   static const struct strtab tab[] = {
-    { N_("None"),                       PROFILE_SVF_NONE },
-    { N_("SD: standard definition"),    PROFILE_SVF_SD },
-    { N_("HD: high definition"),        PROFILE_SVF_HD },
-    { N_("FHD: full high definition"), PROFILE_SVF_FHD },
-    { N_("UHD: ultra high definition"), PROFILE_SVF_UHD },
+      {N_("None"), PROFILE_SVF_NONE},
+      {N_("SD: standard definition"), PROFILE_SVF_SD},
+      {N_("HD: high definition"), PROFILE_SVF_HD},
+      {N_("FHD: full high definition"), PROFILE_SVF_FHD},
+      {N_("UHD: ultra high definition"), PROFILE_SVF_UHD},
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 CLASS_DOC(profile)
 
-const idclass_t profile_class =
-{
-  .ic_class      = "profile",
-  .ic_caption    = N_("Stream - Stream Profiles"),
-  .ic_event      = "profile",
-  .ic_doc        = tvh_doc_profile_class,
-  .ic_perm_def   = ACCESS_ADMIN,
-  .ic_save       = profile_class_save,
-  .ic_get_title  = profile_class_get_title,
-  .ic_delete     = profile_class_delete,
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("General Settings"),
-      .number = 1,
-    },
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_STR,
-      .id       = "class",
-      .name     = N_("Class"),
-      .opts     = PO_RDONLY | PO_HIDDEN,
-      .get      = profile_class_class_get,
-      .set      = profile_class_class_set,
-      .group    = 1
-    },
-    {
-      .type     = PT_STR,
-      .id       = "name",
-      .name     = N_("Profile name"),
-      .desc     = N_("The name of the profile."),
-      .off      = offsetof(profile_t, pro_name),
-      .get_opts = profile_class_name_opts,
-      .notify   = idnode_notify_title_changed_lang,
-      .group    = 1
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "enabled",
-      .name     = N_("Enabled"),
-      .desc     = N_("Enable/disable profile."),
-      .off      = offsetof(profile_t, pro_enabled),
-      .get_opts = profile_class_enabled_opts,
-      .group    = 1,
-      .def.i    = 1
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "default",
-      .name     = N_("Default"),
-      .desc     = N_("Set as default profile."),
-      .set      = profile_class_default_set,
-      .get      = profile_class_default_get,
-      .opts     = PO_EXPERT,
-      .group    = 1
-    },
-    {
-      .type     = PT_STR,
-      .id       = "comment",
-      .name     = N_("Comment"),
-      .desc     = N_("Free-form text field. You can enter whatever you "
-                     "like here."),
-      .off      = offsetof(profile_t, pro_comment),
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "timeout",
-      .name     = N_("Data timeout (sec) (0=infinite)"),
-      .desc     = N_("The number of seconds to wait for data. "
-                     "It handles the situations where no data "
-                     "are received at start or the input stream "
-                     "is stalled."),
-      .off      = offsetof(profile_t, pro_timeout),
-      .def.i    = 5,
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "timeout_start",
-      .name     = N_("Data start timeout (sec) (0=default)"),
-      .desc     = N_("The number of seconds to wait for data "
-                     "when stream is starting."),
-      .off      = offsetof(profile_t, pro_timeout_start),
-      .opts     = PO_EXPERT,
-      .def.i    = 0,
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "priority",
-      .name     = N_("Default priority"),
-      .desc     = N_("If no specific priority was requested. This "
-                     "gives certain users a higher priority by "
-                     "assigning a streaming profile with a higher "
-                     "priority."),
-      .list     = profile_class_priority_list,
-      .off      = offsetof(profile_t, pro_prio),
-      .opts     = PO_SORTKEY | PO_ADVANCED | PO_DOC_NLIST,
-      .def.i    = PROFILE_SPRIO_NORMAL,
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "fpriority",
-      .name     = N_("Force priority"),
-      .desc     = N_("Force profile to use this priority."),
-      .off      = offsetof(profile_t, pro_fprio),
-      .opts     = PO_EXPERT,
-      .group    = 1
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "restart",
-      .name     = N_("Restart on error"),
-      .desc     = N_("Restart streaming on error. This is useful for "
-                     "DVR so a recording isn't aborted if an error occurs."),
-      .off      = offsetof(profile_t, pro_restart),
-      .opts     = PO_EXPERT,
-      .def.i    = 0,
-      .group    = 1,
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "contaccess",
-      .name     = N_("Continue if descrambling fails"),
-      .desc     = N_("Don't abort streaming when an encrypted stream "
-                     "can't be decrypted by a CA client that normally "
-                     "should be able to decrypt the stream."),
-      .off      = offsetof(profile_t, pro_contaccess),
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 1,
-    },
-    {
-      .type     = PT_INT,
-      .id       = "catimeout",
-      .name     = N_("Descrambling timeout (ms)"),
-      .desc     = N_("Check the descrambling status after this timeout."),
-      .off      = offsetof(profile_t, pro_ca_timeout),
-      .opts     = PO_EXPERT,
-      .def.i    = 2000,
-      .group    = 1,
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "swservice",
-      .name     = N_("Switch to another service"),
-      .desc     = N_("If something fails, try to switch to a different "
-                     "service on another network. Do not try to iterate "
-                     "through all inputs/tuners which are capable of "
-                     "receiving the service."),
-      .off      = offsetof(profile_t, pro_swservice),
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "svfilter",
-      .name     = N_("Preferred service video type"),
-      .desc     = N_("The selected video type should be preferred when "
-                     "multiple services are available for a channel."),
-      .list     = profile_class_svfilter_list,
-      .off      = offsetof(profile_t, pro_svfilter),
-      .opts     = PO_SORTKEY | PO_ADVANCED | PO_DOC_NLIST,
-      .def.i    = PROFILE_SVF_NONE,
-      .group    = 1
-    },
-    { }
-  }
-};
+const idclass_t profile_class = {.ic_class = "profile",
+    .ic_caption                            = N_("Stream - Stream Profiles"),
+    .ic_event                              = "profile",
+    .ic_doc                                = tvh_doc_profile_class,
+    .ic_perm_def                           = ACCESS_ADMIN,
+    .ic_save                               = profile_class_save,
+    .ic_get_title                          = profile_class_get_title,
+    .ic_delete                             = profile_class_delete,
+    .ic_groups                             = (const property_group_t[]){{
+                                                                            .name   = N_("General Settings"),
+                                                                            .number = 1,
+                                            },
+                                    {}},
+    .ic_properties                         = (const property_t[]){{.type     = PT_STR,
+                                                                      .id    = "class",
+                                                                      .name  = N_("Class"),
+                                                                      .opts  = PO_RDONLY | PO_HIDDEN,
+                                                                      .get   = profile_class_class_get,
+                                                                      .set   = profile_class_class_set,
+                                                                      .group = 1},
+                                {.type        = PT_STR,
+                                    .id       = "name",
+                                    .name     = N_("Profile name"),
+                                    .desc     = N_("The name of the profile."),
+                                    .off      = offsetof(profile_t, pro_name),
+                                    .get_opts = profile_class_name_opts,
+                                    .notify   = idnode_notify_title_changed_lang,
+                                    .group    = 1},
+                                {.type        = PT_BOOL,
+                                    .id       = "enabled",
+                                    .name     = N_("Enabled"),
+                                    .desc     = N_("Enable/disable profile."),
+                                    .off      = offsetof(profile_t, pro_enabled),
+                                    .get_opts = profile_class_enabled_opts,
+                                    .group    = 1,
+                                    .def.i    = 1},
+                                {.type     = PT_BOOL,
+                                    .id    = "default",
+                                    .name  = N_("Default"),
+                                    .desc  = N_("Set as default profile."),
+                                    .set   = profile_class_default_set,
+                                    .get   = profile_class_default_get,
+                                    .opts  = PO_EXPERT,
+                                    .group = 1},
+                                {.type     = PT_STR,
+                                    .id    = "comment",
+                                    .name  = N_("Comment"),
+                                    .desc  = N_("Free-form text field. You can enter whatever you "
+                                                "like here."),
+                                    .off   = offsetof(profile_t, pro_comment),
+                                    .group = 1},
+                                {.type     = PT_INT,
+                                    .id    = "timeout",
+                                    .name  = N_("Data timeout (sec) (0=infinite)"),
+                                    .desc  = N_("The number of seconds to wait for data. "
+                                                "It handles the situations where no data "
+                                                "are received at start or the input stream "
+                                                "is stalled."),
+                                    .off   = offsetof(profile_t, pro_timeout),
+                                    .def.i = 5,
+                                    .group = 1},
+                                {.type     = PT_INT,
+                                    .id    = "timeout_start",
+                                    .name  = N_("Data start timeout (sec) (0=default)"),
+                                    .desc  = N_("The number of seconds to wait for data "
+                                                "when stream is starting."),
+                                    .off   = offsetof(profile_t, pro_timeout_start),
+                                    .opts  = PO_EXPERT,
+                                    .def.i = 0,
+                                    .group = 1},
+                                {.type     = PT_INT,
+                                    .id    = "priority",
+                                    .name  = N_("Default priority"),
+                                    .desc  = N_("If no specific priority was requested. This "
+                                                "gives certain users a higher priority by "
+                                                "assigning a streaming profile with a higher "
+                                                "priority."),
+                                    .list  = profile_class_priority_list,
+                                    .off   = offsetof(profile_t, pro_prio),
+                                    .opts  = PO_SORTKEY | PO_ADVANCED | PO_DOC_NLIST,
+                                    .def.i = PROFILE_SPRIO_NORMAL,
+                                    .group = 1},
+                                {.type     = PT_INT,
+                                    .id    = "fpriority",
+                                    .name  = N_("Force priority"),
+                                    .desc  = N_("Force profile to use this priority."),
+                                    .off   = offsetof(profile_t, pro_fprio),
+                                    .opts  = PO_EXPERT,
+                                    .group = 1},
+                                {
+                                    .type  = PT_BOOL,
+                                    .id    = "restart",
+                                    .name  = N_("Restart on error"),
+                                    .desc  = N_("Restart streaming on error. This is useful for "
+                                                "DVR so a recording isn't aborted if an error occurs."),
+                                    .off   = offsetof(profile_t, pro_restart),
+                                    .opts  = PO_EXPERT,
+                                    .def.i = 0,
+                                    .group = 1,
+        },
+                                {
+                                    .type  = PT_BOOL,
+                                    .id    = "contaccess",
+                                    .name  = N_("Continue if descrambling fails"),
+                                    .desc  = N_("Don't abort streaming when an encrypted stream "
+                                                "can't be decrypted by a CA client that normally "
+                                                "should be able to decrypt the stream."),
+                                    .off   = offsetof(profile_t, pro_contaccess),
+                                    .opts  = PO_EXPERT,
+                                    .def.i = 1,
+                                    .group = 1,
+        },
+                                {
+                                    .type  = PT_INT,
+                                    .id    = "catimeout",
+                                    .name  = N_("Descrambling timeout (ms)"),
+                                    .desc  = N_("Check the descrambling status after this timeout."),
+                                    .off   = offsetof(profile_t, pro_ca_timeout),
+                                    .opts  = PO_EXPERT,
+                                    .def.i = 2000,
+                                    .group = 1,
+        },
+                                {.type     = PT_BOOL,
+                                    .id    = "swservice",
+                                    .name  = N_("Switch to another service"),
+                                    .desc  = N_("If something fails, try to switch to a different "
+                                                "service on another network. Do not try to iterate "
+                                                "through all inputs/tuners which are capable of "
+                                                "receiving the service."),
+                                    .off   = offsetof(profile_t, pro_swservice),
+                                    .opts  = PO_EXPERT,
+                                    .def.i = 1,
+                                    .group = 1},
+                                {.type     = PT_INT,
+                                    .id    = "svfilter",
+                                    .name  = N_("Preferred service video type"),
+                                    .desc  = N_("The selected video type should be preferred when "
+                                                "multiple services are available for a channel."),
+                                    .list  = profile_class_svfilter_list,
+                                    .off   = offsetof(profile_t, pro_svfilter),
+                                    .opts  = PO_SORTKEY | PO_ADVANCED | PO_DOC_NLIST,
+                                    .def.i = PROFILE_SVF_NONE,
+                                    .group = 1},
+                                {}}};
 
 /*
  *
  */
-const char *
-profile_get_name(profile_t *pro)
-{
-  if (pro->pro_name && *pro->pro_name) return pro->pro_name;
+const char *profile_get_name(profile_t *pro) {
+  if (pro->pro_name && *pro->pro_name)
+    return pro->pro_name;
   return "";
 }
 
 /*
  *
  */
-static profile_t *
-profile_find_by_name2(const char *name, const char *alt, int all)
-{
+static profile_t *profile_find_by_name2(const char *name, const char *alt, int all) {
   profile_t *pro;
 
   lock_assert(&global_lock);
 
   if (!name && alt) {
     name = alt;
-    alt = NULL;
+    alt  = NULL;
   }
 
   if (!name)
@@ -501,18 +438,14 @@ profile_find_by_name2(const char *name, const char *alt, int all)
 /*
  *
  */
-profile_t *
-profile_find_by_name(const char *name, const char *alt)
-{
+profile_t *profile_find_by_name(const char *name, const char *alt) {
   return profile_find_by_name2(name, alt, 0);
 }
 
 /*
  *
  */
-int
-profile_verify(profile_t *pro, int sflags)
-{
+int profile_verify(profile_t *pro, int sflags) {
   if (!pro)
     return 0;
   if (!pro->pro_enabled)
@@ -522,21 +455,18 @@ profile_verify(profile_t *pro, int sflags)
   if ((sflags & SUBSCRIPTION_HTSP) == 0 && !pro->pro_open)
     return 0;
   sflags &= pro->pro_sflags;
-  sflags &= SUBSCRIPTION_PACKET|SUBSCRIPTION_MPEGTS;
+  sflags &= SUBSCRIPTION_PACKET | SUBSCRIPTION_MPEGTS;
   return sflags ? 1 : 0;
 }
 
 /*
  *
  */
-profile_t *
-profile_find_by_list
-  (htsmsg_t *uuids, const char *name, const char *alt, int sflags)
-{
-  profile_t *pro, *res = NULL;
+profile_t *profile_find_by_list(htsmsg_t *uuids, const char *name, const char *alt, int sflags) {
+  profile_t      *pro, *res = NULL;
   htsmsg_field_t *f;
-  const char *uuid, *uuid2;
-  char ubuf[UUID_HEX_SIZE];
+  const char     *uuid, *uuid2;
+  char            ubuf[UUID_HEX_SIZE];
 
   pro = profile_find_by_uuid(name);
   if (!pro)
@@ -569,9 +499,7 @@ profile_find_by_list
 /*
  *
  */
-char *
-profile_validate_name(const char *name)
-{
+char *profile_validate_name(const char *name) {
   profile_t *pro;
 
   lock_assert(&global_lock);
@@ -590,15 +518,13 @@ profile_validate_name(const char *name)
 /*
  *
  */
-htsmsg_t *
-profile_class_get_list(void *o, const char *lang)
-{
+htsmsg_t *profile_class_get_list(void *o, const char *lang) {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "profile/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "profile/list");
   htsmsg_add_str(m, "event", "profile");
-  htsmsg_add_u32(p, "all",  1);
+  htsmsg_add_u32(p, "all", 1);
   htsmsg_add_msg(m, "params", p);
   return m;
 }
@@ -606,14 +532,12 @@ profile_class_get_list(void *o, const char *lang)
 /*
  *
  */
-void
-profile_get_htsp_list(htsmsg_t *array, htsmsg_t *filter)
-{
-  profile_t *pro;
-  htsmsg_t *m;
+void profile_get_htsp_list(htsmsg_t *array, htsmsg_t *filter) {
+  profile_t      *pro;
+  htsmsg_t       *m;
   htsmsg_field_t *f;
-  const char *uuid, *s;
-  char ubuf[UUID_HEX_SIZE];
+  const char     *uuid, *s;
+  char            ubuf[UUID_HEX_SIZE];
 
   TAILQ_FOREACH(pro, &profiles, pro_link) {
     if (!pro->pro_work)
@@ -640,18 +564,15 @@ profile_get_htsp_list(htsmsg_t *array, htsmsg_t *filter)
 /*
  *
  */
-static void
-profile_deliver(profile_chain_t *prch, streaming_message_t *sm)
-{
+static void profile_deliver(profile_chain_t *prch, streaming_message_t *sm) {
   if (prch->prch_start_pending) {
-    profile_sharer_t *prsh = prch->prch_sharer;
+    profile_sharer_t    *prsh = prch->prch_sharer;
     streaming_message_t *sm2;
     if (!prsh->prsh_start_msg) {
       streaming_msg_free(sm);
       return;
     }
-    sm2 = streaming_msg_create_data(SMT_START,
-                                   streaming_start_copy(prsh->prsh_start_msg));
+    sm2 = streaming_msg_create_data(SMT_START, streaming_start_copy(prsh->prsh_start_msg));
     streaming_target_deliver(prch->prch_post_share, sm2);
     prch->prch_start_pending = 0;
   }
@@ -662,10 +583,8 @@ profile_deliver(profile_chain_t *prch, streaming_message_t *sm)
 /*
  *
  */
-static void
-profile_input(void *opaque, streaming_message_t *sm)
-{
-  profile_chain_t *prch = opaque, *prch2;
+static void profile_input(void *opaque, streaming_message_t *sm) {
+  profile_chain_t  *prch = opaque, *prch2;
   profile_sharer_t *prsh = prch->prch_sharer;
 
   if (prsh == NULL) {
@@ -699,7 +618,7 @@ profile_input(void *opaque, streaming_message_t *sm)
   if (sm->sm_type == SMT_STOP) {
     prch->prch_stop = 1;
   } else if (sm->sm_type == SMT_START) {
-    prch->prch_stop = 0;
+    prch->prch_stop          = 0;
     prch->prch_start_pending = 1;
     streaming_msg_free(sm);
     sm = NULL;
@@ -712,33 +631,26 @@ direct:
   profile_deliver(prch, sm);
 }
 
-static htsmsg_t *
-profile_input_info(void *opaque, htsmsg_t *list)
-{
-  profile_chain_t *prch = opaque;
-  streaming_target_t *st = prch->prch_share;
+static htsmsg_t *profile_input_info(void *opaque, htsmsg_t *list) {
+  profile_chain_t    *prch = opaque;
+  streaming_target_t *st   = prch->prch_share;
   htsmsg_add_str(list, NULL, "profile input");
   st->st_ops.st_info(st->st_opaque, list);
   st = prch->prch_post_share;
   return st->st_ops.st_info(st->st_opaque, list);
 }
 
-static streaming_ops_t profile_input_ops = {
-  .st_cb   = profile_input,
-  .st_info = profile_input_info
-};
+static streaming_ops_t profile_input_ops = {.st_cb = profile_input, .st_info = profile_input_info};
 
 /*
  *
  */
-static void
-profile_input_queue(void *opaque, streaming_message_t *sm)
-{
-  profile_chain_t *prch = opaque;
-  profile_sharer_t *prsh = prch->prch_sharer;
-  profile_sharer_message_t *psm = tvh_malloc(sizeof(*psm));
-  psm->psm_prch = prch;
-  psm->psm_sm = sm;
+static void profile_input_queue(void *opaque, streaming_message_t *sm) {
+  profile_chain_t          *prch = opaque;
+  profile_sharer_t         *prsh = prch->prch_sharer;
+  profile_sharer_message_t *psm  = tvh_malloc(sizeof(*psm));
+  psm->psm_prch                  = prch;
+  psm->psm_sm                    = sm;
   tvh_mutex_lock(&prsh->prsh_queue_mutex);
   if (prsh->prsh_queue_run) {
     TAILQ_INSERT_TAIL(&prsh->prsh_queue, psm, psm_link);
@@ -750,25 +662,19 @@ profile_input_queue(void *opaque, streaming_message_t *sm)
   tvh_mutex_unlock(&prsh->prsh_queue_mutex);
 }
 
-static htsmsg_t *
-profile_input_queue_info(void *opaque, htsmsg_t *list)
-{
+static htsmsg_t *profile_input_queue_info(void *opaque, htsmsg_t *list) {
   htsmsg_add_str(list, NULL, "profile queue input");
   profile_input_info(opaque, list);
   return list;
 }
 
-static streaming_ops_t profile_input_queue_ops = {
-  .st_cb   = profile_input_queue,
-  .st_info = profile_input_queue_info
-};
+static streaming_ops_t profile_input_queue_ops = {.st_cb = profile_input_queue,
+    .st_info                                             = profile_input_queue_info};
 
 /*
  *
  */
-static void
-profile_sharer_deliver(profile_chain_t *prch, streaming_message_t *sm)
-{
+static void profile_sharer_deliver(profile_chain_t *prch, streaming_message_t *sm) {
   if (sm->sm_type == SMT_PACKET) {
     if (!prch->prch_ts_delta)
       goto deliver;
@@ -778,8 +684,7 @@ profile_sharer_deliver(profile_chain_t *prch, streaming_message_t *sm)
     /*
      * time correction here
      */
-    if (pkt->pkt_pts >= prch->prch_ts_delta &&
-        pkt->pkt_dts >= prch->prch_ts_delta &&
+    if (pkt->pkt_pts >= prch->prch_ts_delta && pkt->pkt_dts >= prch->prch_ts_delta &&
         pkt->pkt_pcr >= prch->prch_ts_delta) {
       th_pkt_t *n = pkt_copy_shallow(pkt);
       pkt_ref_dec(pkt);
@@ -788,7 +693,7 @@ profile_sharer_deliver(profile_chain_t *prch, streaming_message_t *sm)
       n->pkt_pcr -= prch->prch_ts_delta;
       sm->sm_data = n;
     } else {
-      pkt_trace(LS_PROFILE, pkt, "packet drop (delta %"PRId64")", prch->prch_ts_delta);
+      pkt_trace(LS_PROFILE, pkt, "packet drop (delta %" PRId64 ")", prch->prch_ts_delta);
       streaming_msg_free(sm);
       return;
     }
@@ -800,11 +705,9 @@ deliver:
 /*
  *
  */
-static void
-profile_sharer_input(void *opaque, streaming_message_t *sm)
-{
+static void profile_sharer_input(void *opaque, streaming_message_t *sm) {
   profile_sharer_t *prsh = opaque;
-  profile_chain_t *prch, *next, *run = NULL;
+  profile_chain_t  *prch, *next, *run = NULL;
 
   if (sm->sm_type == SMT_STOP) {
     if (prsh->prsh_start_msg)
@@ -842,27 +745,21 @@ profile_sharer_input(void *opaque, streaming_message_t *sm)
     streaming_msg_free(sm);
 }
 
-static htsmsg_t *
-profile_sharer_input_info(void *opaque, htsmsg_t *list)
-{
+static htsmsg_t *profile_sharer_input_info(void *opaque, htsmsg_t *list) {
   htsmsg_add_str(list, NULL, "profile sharer input");
   return list;
 }
 
-static streaming_ops_t profile_sharer_input_ops = {
-  .st_cb   = profile_sharer_input,
-  .st_info = profile_sharer_input_info
-};
+static streaming_ops_t profile_sharer_input_ops = {.st_cb = profile_sharer_input,
+    .st_info                                              = profile_sharer_input_info};
 
 /*
  *
  */
-static profile_sharer_t *
-profile_sharer_find(profile_chain_t *prch)
-{
+static profile_sharer_t *profile_sharer_find(profile_chain_t *prch) {
   profile_sharer_t *prsh = NULL;
-  profile_chain_t *prch2;
-  int do_queue = prch->prch_can_share != NULL;
+  profile_chain_t  *prch2;
+  int               do_queue = prch->prch_can_share != NULL;
 
   LIST_FOREACH(prch2, &profile_chains, prch_link) {
     if (prch2->prch_id != prch->prch_id)
@@ -875,7 +772,7 @@ profile_sharer_find(profile_chain_t *prch)
     }
   }
   if (!prsh) {
-    prsh = tvh_calloc(1, sizeof(*prsh));
+    prsh                = tvh_calloc(1, sizeof(*prsh));
     prsh->prsh_do_queue = do_queue;
     tvh_mutex_init(&prsh->prsh_queue_mutex, NULL);
     tvh_cond_init(&prsh->prsh_queue_cond, 1);
@@ -889,12 +786,10 @@ profile_sharer_find(profile_chain_t *prch)
 /*
  *
  */
-static void *
-profile_sharer_thread(void *aux)
-{
-  profile_sharer_t *prsh = aux;
+static void *profile_sharer_thread(void *aux) {
+  profile_sharer_t         *prsh = aux;
   profile_sharer_message_t *psm;
-  int run = 1;
+  int                       run = 1;
 
   while (run) {
     tvh_mutex_lock(&prsh->prsh_queue_mutex);
@@ -920,9 +815,7 @@ profile_sharer_thread(void *aux)
 /*
  *
  */
-static int
-profile_sharer_postinit(profile_sharer_t *prsh)
-{
+static int profile_sharer_postinit(profile_sharer_t *prsh) {
   int r;
 
   if (!prsh->prsh_do_queue)
@@ -930,8 +823,7 @@ profile_sharer_postinit(profile_sharer_t *prsh)
   if (prsh->prsh_queue_run)
     return 0;
   prsh->prsh_queue_run = 1;
-  r = tvh_thread_create(&prsh->prsh_queue_thread, NULL,
-                        profile_sharer_thread, prsh, "sharer");
+  r = tvh_thread_create(&prsh->prsh_queue_thread, NULL, profile_sharer_thread, prsh, "sharer");
   if (r) {
     prsh->prsh_queue_run = 0;
     tvherror(LS_PROFILE, "unable to create sharer thread");
@@ -943,10 +835,7 @@ profile_sharer_postinit(profile_sharer_t *prsh)
  *
  */
 static int
-profile_sharer_create(profile_sharer_t *prsh,
-                      profile_chain_t *prch,
-                      streaming_target_t *dst)
-{
+profile_sharer_create(profile_sharer_t *prsh, profile_chain_t *prch, streaming_target_t *dst) {
   prch->prch_post_share = dst;
   tvh_mutex_lock(&prsh->prsh_queue_mutex);
   prch->prch_ts_delta = LIST_EMPTY(&prsh->prsh_chains) ? 0 : PTS_UNSET;
@@ -961,10 +850,8 @@ profile_sharer_create(profile_sharer_t *prsh,
 /*
  *
  */
-static void
-profile_sharer_destroy(profile_chain_t *prch)
-{
-  profile_sharer_t *prsh = prch->prch_sharer;
+static void profile_sharer_destroy(profile_chain_t *prch) {
+  profile_sharer_t         *prsh = prch->prch_sharer;
   profile_sharer_message_t *psm, *psm2;
 
   if (prsh == NULL)
@@ -975,7 +862,7 @@ profile_sharer_destroy(profile_chain_t *prch)
       tvh_mutex_lock(&prsh->prsh_queue_mutex);
       prsh->prsh_queue_run = 0;
       tvh_cond_signal(&prsh->prsh_queue_cond, 0);
-	    prch->prch_sharer = NULL;
+      prch->prch_sharer     = NULL;
       prch->prch_post_share = NULL;
       tvh_mutex_unlock(&prsh->prsh_queue_mutex);
       pthread_join(prsh->prsh_queue_thread, NULL);
@@ -999,37 +886,35 @@ profile_sharer_destroy(profile_chain_t *prch)
       tvh_mutex_lock(&prsh->prsh_queue_mutex);
       for (psm = TAILQ_FIRST(&prsh->prsh_queue); psm; psm = psm2) {
         psm2 = TAILQ_NEXT(psm, psm_link);
-        if (psm->psm_prch != prch) continue;
-        if (psm->psm_sm->sm_type == SMT_PACKET ||
-            psm->psm_sm->sm_type == SMT_MPEGTS)
+        if (psm->psm_prch != prch)
+          continue;
+        if (psm->psm_sm->sm_type == SMT_PACKET || psm->psm_sm->sm_type == SMT_MPEGTS)
           streaming_msg_free(psm->psm_sm);
         else
           profile_input(psm->psm_prch, psm->psm_sm);
         TAILQ_REMOVE(&prsh->prsh_queue, psm, psm_link);
         free(psm);
       }
-      prch->prch_sharer = NULL;
+      prch->prch_sharer     = NULL;
       prch->prch_post_share = NULL;
       if (prsh->prsh_master == prch)
         prsh->prsh_master = NULL;
       tvh_mutex_unlock(&prsh->prsh_queue_mutex);
     } else {
       tvh_mutex_lock(&prsh->prsh_queue_mutex);
-      prch->prch_sharer = NULL;
+      prch->prch_sharer     = NULL;
       prch->prch_post_share = NULL;
       if (prsh->prsh_master == prch)
         prsh->prsh_master = NULL;
       tvh_mutex_unlock(&prsh->prsh_queue_mutex);
-	  } 
+    }
   }
 }
 
 /*
  *
  */
-void
-profile_chain_init(profile_chain_t *prch, profile_t *pro, void *id, int queue)
-{
+void profile_chain_init(profile_chain_t *prch, profile_t *pro, void *id, int queue) {
   memset(prch, 0, sizeof(*prch));
   if (pro)
     profile_grab(pro);
@@ -1041,16 +926,15 @@ profile_chain_init(profile_chain_t *prch, profile_t *pro, void *id, int queue)
   }
   LIST_INSERT_HEAD(&profile_chains, prch, prch_link);
   prch->prch_linked = 1;
-  prch->prch_stop = 1;
+  prch->prch_stop   = 1;
 }
 
 /*
  *
  */
-int
-profile_chain_work(profile_chain_t *prch, struct streaming_target *dst,
-                   uint32_t timeshift_period)
-{
+int profile_chain_work(profile_chain_t *prch,
+    struct streaming_target            *dst,
+    uint32_t                            timeshift_period) {
   profile_t *pro = prch->prch_pro;
   if (pro && pro->pro_work)
     return pro->pro_work(prch, dst, timeshift_period);
@@ -1060,11 +944,10 @@ profile_chain_work(profile_chain_t *prch, struct streaming_target *dst,
 /*
  *
  */
-int
-profile_chain_reopen(profile_chain_t *prch,
-                     muxer_config_t *m_cfg,
-                     muxer_hints_t *hints, int flags)
-{
+int profile_chain_reopen(profile_chain_t *prch,
+    muxer_config_t                       *m_cfg,
+    muxer_hints_t                        *hints,
+    int                                   flags) {
   profile_t *pro = prch->prch_pro;
   if (pro && pro->pro_reopen)
     return pro->pro_reopen(prch, m_cfg, hints, flags);
@@ -1074,12 +957,11 @@ profile_chain_reopen(profile_chain_t *prch,
 /*
  *
  */
-int
-profile_chain_open(profile_chain_t *prch,
-                   muxer_config_t *m_cfg,
-                   muxer_hints_t *hints,
-                   int flags, size_t qsize)
-{
+int profile_chain_open(profile_chain_t *prch,
+    muxer_config_t                     *m_cfg,
+    muxer_hints_t                      *hints,
+    int                                 flags,
+    size_t                              qsize) {
   profile_t *pro = prch->prch_pro;
   if (pro && pro->pro_open)
     return pro->pro_open(prch, m_cfg, hints, flags, qsize);
@@ -1089,9 +971,7 @@ profile_chain_open(profile_chain_t *prch,
 /*
  *
  */
-int
-profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer)
-{
+int profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer) {
   muxer_config_t c;
 
   memset(prch, 0, sizeof(*prch));
@@ -1099,10 +979,10 @@ profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer)
   prch->prch_flags = SUBSCRIPTION_MPEGTS;
   streaming_queue_init(&prch->prch_sq, SMT_PACKET, qsize);
   prch->prch_sq_used = 1;
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st      = &prch->prch_sq.sq_st;
   if (muxer) {
     memset(&c, 0, sizeof(c));
-    c.m_type = MC_RAW;
+    c.m_type         = MC_RAW;
     prch->prch_muxer = muxer_create(&c, NULL);
   }
   return 0;
@@ -1112,22 +992,19 @@ profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer)
  *
  */
 
-static const int prio2weight[] = {
-  [PROFILE_SPRIO_DVR_IMPORTANT]   = 525,
-  [PROFILE_SPRIO_DVR_HIGH]        = 425,
-  [PROFILE_SPRIO_DVR_NORMAL]      = 325,
-  [PROFILE_SPRIO_DVR_LOW]         = 225,
-  [PROFILE_SPRIO_DVR_UNIMPORTANT] = 175,
-  [PROFILE_SPRIO_IMPORTANT]       = 150,
-  [PROFILE_SPRIO_HIGH]            = 125,
-  [PROFILE_SPRIO_NORMAL]          = 100,
-  [PROFILE_SPRIO_LOW]             = 75,
-  [PROFILE_SPRIO_UNIMPORTANT]     = 50,
-  [PROFILE_SPRIO_NOTSET]          = 0
-};
+static const int prio2weight[] = {[PROFILE_SPRIO_DVR_IMPORTANT] = 525,
+    [PROFILE_SPRIO_DVR_HIGH]                                    = 425,
+    [PROFILE_SPRIO_DVR_NORMAL]                                  = 325,
+    [PROFILE_SPRIO_DVR_LOW]                                     = 225,
+    [PROFILE_SPRIO_DVR_UNIMPORTANT]                             = 175,
+    [PROFILE_SPRIO_IMPORTANT]                                   = 150,
+    [PROFILE_SPRIO_HIGH]                                        = 125,
+    [PROFILE_SPRIO_NORMAL]                                      = 100,
+    [PROFILE_SPRIO_LOW]                                         = 75,
+    [PROFILE_SPRIO_UNIMPORTANT]                                 = 50,
+    [PROFILE_SPRIO_NOTSET]                                      = 0};
 
-int profile_chain_weight(profile_chain_t *prch, int custom)
-{
+int profile_chain_weight(profile_chain_t *prch, int custom) {
   int w, w2;
 
   w = 100;
@@ -1138,7 +1015,7 @@ int profile_chain_weight(profile_chain_t *prch, int custom)
       w = 150;
     w2 = prch->prch_pro->pro_prio;
     if (w2 > 0 && w2 < ARRAY_SIZE(prio2weight))
-       w = prio2weight[w2];
+      w = prio2weight[w2];
   } else {
     if (custom > 0)
       return custom;
@@ -1149,9 +1026,7 @@ int profile_chain_weight(profile_chain_t *prch, int custom)
 /*
  *
  */
-void
-profile_chain_close(profile_chain_t *prch)
-{
+void profile_chain_close(profile_chain_t *prch) {
   if (prch == NULL)
     return;
 
@@ -1199,22 +1074,14 @@ profile_chain_close(profile_chain_t *prch)
 /*
  *  HTSP Profile Class
  */
-const idclass_t profile_htsp_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-htsp",
-  .ic_caption    = N_("HTSP Stream Profile"),
-  .ic_properties = (const property_t[]){
-    /* Ready for future extensions */
-    { }
-  }
-};
+const idclass_t profile_htsp_class = {.ic_super = &profile_class,
+    .ic_class                                   = "profile-htsp",
+    .ic_caption                                 = N_("HTSP Stream Profile"),
+    .ic_properties = (const property_t[]){/* Ready for future extensions */
+        {}}};
 
 static int
-profile_htsp_work(profile_chain_t *prch,
-                  streaming_target_t *dst,
-                  uint32_t timeshift_period)
-{
+profile_htsp_work(profile_chain_t *prch, streaming_target_t *dst, uint32_t timeshift_period) {
   profile_sharer_t *prsh;
 
   prsh = profile_sharer_find(prch);
@@ -1237,9 +1104,9 @@ profile_htsp_work(profile_chain_t *prch,
 
   prch->prch_flags = SUBSCRIPTION_PACKET;
   streaming_target_init(&prch->prch_input,
-                        prsh->prsh_do_queue ?
-                          &profile_input_queue_ops : &profile_input_ops, prch,
-                        0);
+      prsh->prsh_do_queue ? &profile_input_queue_ops : &profile_input_ops,
+      prch,
+      0);
   prch->prch_st = &prch->prch_input;
   if (profile_sharer_postinit(prsh))
     goto fail;
@@ -1250,10 +1117,8 @@ fail:
   return -1;
 }
 
-static profile_t *
-profile_htsp_builder(void)
-{
-  profile_t *pro = tvh_calloc(1, sizeof(*pro));
+static profile_t *profile_htsp_builder(void) {
+  profile_t *pro  = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_work   = profile_htsp_work;
   return pro;
@@ -1265,18 +1130,16 @@ profile_htsp_builder(void)
 typedef struct profile_mpegts {
   profile_t;
   uint16_t pro_rewrite_sid;
-  int pro_rewrite_pmt;
-  int pro_rewrite_pat;
-  int pro_rewrite_sdt;
-  int pro_rewrite_nit;
-  int pro_rewrite_eit;
+  int      pro_rewrite_pmt;
+  int      pro_rewrite_pat;
+  int      pro_rewrite_sdt;
+  int      pro_rewrite_nit;
+  int      pro_rewrite_eit;
 } profile_mpegts_t;
 
-static int
-profile_pass_rewrite_sid_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_sid_set(void *in, const void *v) {
   profile_mpegts_t *pro = (profile_mpegts_t *)in;
-  const uint16_t *val = v;
+  const uint16_t   *val = v;
   if (*val != pro->pro_rewrite_sid) {
     if (*val > 0) {
       pro->pro_rewrite_pmt = 1;
@@ -1291,12 +1154,11 @@ profile_pass_rewrite_sid_set (void *in, const void *v)
   return 0;
 }
 
-static int
-profile_pass_int_set (void *in, const void *v, int *prop)
-{
+static int profile_pass_int_set(void *in, const void *v, int *prop) {
   profile_mpegts_t *pro = (profile_mpegts_t *)in;
-  int val = *(int *)v;
-  if (pro->pro_rewrite_sid > 0) val = 1;
+  int               val = *(int *)v;
+  if (pro->pro_rewrite_sid > 0)
+    val = 1;
   if (val != *prop) {
     *prop = val;
     return 1;
@@ -1304,151 +1166,122 @@ profile_pass_int_set (void *in, const void *v, int *prop)
   return 0;
 }
 
-static int
-profile_pass_rewrite_pmt_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_pmt_set(void *in, const void *v) {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_pmt);
 }
 
-static int
-profile_pass_rewrite_pat_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_pat_set(void *in, const void *v) {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_pat);
 }
 
-static int
-profile_pass_rewrite_sdt_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_sdt_set(void *in, const void *v) {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_sdt);
 }
 
-static int
-profile_pass_rewrite_nit_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_nit_set(void *in, const void *v) {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_nit);
 }
 
-static int
-profile_pass_rewrite_eit_set (void *in, const void *v)
-{
+static int profile_pass_rewrite_eit_set(void *in, const void *v) {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_eit);
 }
 
-const idclass_t profile_mpegts_pass_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-mpegts",
-  .ic_caption    = N_("MPEG-TS Pass-through/built-in"),
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("General Settings"),
-      .number = 1,
-    },
-    {
-      .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
-      .number = 2,
-    },
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_U16,
-      .id       = "sid",
-      .name     = N_("Rewrite Service ID"),
-      .desc     = N_("Rewrite service identifier (SID) using the specified "
-                     "value (usually 1). Zero means no rewrite."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_sid),
-      .set      = profile_pass_rewrite_sid_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_pmt",
-      .name     = N_("Rewrite PMT"),
-      .desc     = N_("Rewrite PMT (Program Map Table) packets to only "
-                     "include information about the currently-streamed "
-                     "service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_pmt),
-      .set      = profile_pass_rewrite_pmt_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_pat",
-      .name     = N_("Rewrite PAT"),
-      .desc     = N_("Rewrite PAT (Program Association Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_pat),
-      .set      = profile_pass_rewrite_pat_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_sdt",
-      .name     = N_("Rewrite SDT"),
-      .desc     = N_("Rewrite SDT (Service Description Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_sdt),
-      .set      = profile_pass_rewrite_sdt_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_nit",
-      .name     = N_("Rewrite NIT"),
-      .desc     = N_("Rewrite NIT (Network Information Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_nit),
-      .set      = profile_pass_rewrite_nit_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_eit",
-      .name     = N_("Rewrite EIT"),
-      .desc     = N_("Rewrite EIT (Event Information Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_t, pro_rewrite_eit),
-      .set      = profile_pass_rewrite_eit_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 2
-    },
-    { }
-  }
-};
+const idclass_t profile_mpegts_pass_class = {.ic_super = &profile_class,
+    .ic_class                                          = "profile-mpegts",
+    .ic_caption                                        = N_("MPEG-TS Pass-through/built-in"),
+    .ic_groups                                         = (const property_group_t[]){{
+                                                                                        .name   = N_("General Settings"),
+                                                                                        .number = 1,
+                                            },
+                                                {
+                                                    .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
+                                                    .number = 2,
+        },
+                                                {}},
+    .ic_properties =
+        (const property_t[]){{.type     = PT_U16,
+                                 .id    = "sid",
+                                 .name  = N_("Rewrite Service ID"),
+                                 .desc  = N_("Rewrite service identifier (SID) using the specified "
+                                             "value (usually 1). Zero means no rewrite."),
+                                 .off   = offsetof(profile_mpegts_t, pro_rewrite_sid),
+                                 .set   = profile_pass_rewrite_sid_set,
+                                 .opts  = PO_EXPERT,
+                                 .def.i = 1,
+                                 .group = 2},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_pmt",
+                .name  = N_("Rewrite PMT"),
+                .desc  = N_("Rewrite PMT (Program Map Table) packets to only "
+                            "include information about the currently-streamed "
+                            "service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_mpegts_t, pro_rewrite_pmt),
+                .set   = profile_pass_rewrite_pmt_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 2},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_pat",
+                .name  = N_("Rewrite PAT"),
+                .desc  = N_("Rewrite PAT (Program Association Table) packets "
+                            "to only include information about the currently-"
+                            "streamed service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_mpegts_t, pro_rewrite_pat),
+                .set   = profile_pass_rewrite_pat_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 2},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_sdt",
+                .name  = N_("Rewrite SDT"),
+                .desc  = N_("Rewrite SDT (Service Description Table) packets "
+                            "to only include information about the currently-"
+                            "streamed service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_mpegts_t, pro_rewrite_sdt),
+                .set   = profile_pass_rewrite_sdt_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 2},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_nit",
+                .name  = N_("Rewrite NIT"),
+                .desc  = N_("Rewrite NIT (Network Information Table) packets "
+                            "to only include information about the currently-"
+                            "streamed service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_mpegts_t, pro_rewrite_nit),
+                .set   = profile_pass_rewrite_nit_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 2},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_eit",
+                .name  = N_("Rewrite EIT"),
+                .desc  = N_("Rewrite EIT (Event Information Table) packets "
+                            "to only include information about the currently-"
+                            "streamed service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_mpegts_t, pro_rewrite_eit),
+                .set   = profile_pass_rewrite_eit_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 2},
+            {}}};
 
-static int
-profile_mpegts_pass_reopen(profile_chain_t *prch,
-                           muxer_config_t *m_cfg,
-                           muxer_hints_t *hints, int flags)
-{
+static int profile_mpegts_pass_reopen(profile_chain_t *prch,
+    muxer_config_t                                    *m_cfg,
+    muxer_hints_t                                     *hints,
+    int                                                flags) {
   profile_mpegts_t *pro = (profile_mpegts_t *)prch->prch_pro;
-  muxer_config_t c;
+  muxer_config_t    c;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
@@ -1468,35 +1301,32 @@ profile_mpegts_pass_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_mpegts_pass_open(profile_chain_t *prch,
-                         muxer_config_t *m_cfg,
-                         muxer_hints_t *hints,
-                         int flags, size_t qsize)
-{
+static int profile_mpegts_pass_open(profile_chain_t *prch,
+    muxer_config_t                                  *m_cfg,
+    muxer_hints_t                                   *hints,
+    int                                              flags,
+    size_t                                           qsize) {
   prch->prch_flags = SUBSCRIPTION_MPEGTS;
 
   prch->prch_sq.sq_st.st_reject_filter = SMT_PACKET;
-  prch->prch_sq.sq_maxsize = qsize;
+  prch->prch_sq.sq_maxsize             = qsize;
 
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st = &prch->prch_sq.sq_st;
 
   return profile_mpegts_pass_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_mpegts_pass_builder(void)
-{
+static profile_t *profile_mpegts_pass_builder(void) {
   profile_mpegts_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_MPEGTS;
-  pro->pro_reopen = profile_mpegts_pass_reopen;
-  pro->pro_open   = profile_mpegts_pass_open;
-  pro->pro_rewrite_sid = 1;
-  pro->pro_rewrite_pat = 1;
-  pro->pro_rewrite_pmt = 1;
-  pro->pro_rewrite_sdt = 1;
-  pro->pro_rewrite_nit = 1;
-  pro->pro_rewrite_eit = 1;
+  pro->pro_sflags       = SUBSCRIPTION_MPEGTS;
+  pro->pro_reopen       = profile_mpegts_pass_reopen;
+  pro->pro_open         = profile_mpegts_pass_open;
+  pro->pro_rewrite_sid  = 1;
+  pro->pro_rewrite_pat  = 1;
+  pro->pro_rewrite_pmt  = 1;
+  pro->pro_rewrite_sdt  = 1;
+  pro->pro_rewrite_nit  = 1;
+  pro->pro_rewrite_eit  = 1;
   return (profile_t *)pro;
 }
 
@@ -1505,23 +1335,21 @@ profile_mpegts_pass_builder(void)
  */
 typedef struct profile_mpegts_spawn {
   profile_t;
-  char *pro_cmdline;
-  char *pro_mime;
-  int   pro_killsig;
-  int   pro_killtimeout;
+  char    *pro_cmdline;
+  char    *pro_mime;
+  int      pro_killsig;
+  int      pro_killtimeout;
   uint16_t pro_rewrite_sid;
-  int pro_rewrite_pmt;
-  int pro_rewrite_pat;
-  int pro_rewrite_sdt;
-  int pro_rewrite_nit;
-  int pro_rewrite_eit;
+  int      pro_rewrite_pmt;
+  int      pro_rewrite_pat;
+  int      pro_rewrite_sdt;
+  int      pro_rewrite_nit;
+  int      pro_rewrite_eit;
 } profile_mpegts_spawn_t;
 
-static int
-profile_spawn_rewrite_sid_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_sid_set(void *in, const void *v) {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)in;
-  const uint16_t *val = v;
+  const uint16_t         *val = v;
   if (*val != pro->pro_rewrite_sid) {
     if (*val > 0) {
       pro->pro_rewrite_pmt = 1;
@@ -1536,12 +1364,11 @@ profile_spawn_rewrite_sid_set (void *in, const void *v)
   return 0;
 }
 
-static int
-profile_spawn_int_set (void *in, const void *v, int *prop)
-{
+static int profile_spawn_int_set(void *in, const void *v, int *prop) {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)in;
-  int val = *(int *)v;
-  if (pro->pro_rewrite_sid > 0) val = 1;
+  int                     val = *(int *)v;
+  if (pro->pro_rewrite_sid > 0)
+    val = 1;
   if (val != *prop) {
     *prop = val;
     return 1;
@@ -1549,196 +1376,158 @@ profile_spawn_int_set (void *in, const void *v, int *prop)
   return 0;
 }
 
-static int
-profile_spawn_rewrite_pmt_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_pmt_set(void *in, const void *v) {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_pmt);
 }
 
-static int
-profile_spawn_rewrite_pat_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_pat_set(void *in, const void *v) {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_pat);
 }
 
-static int
-profile_spawn_rewrite_sdt_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_sdt_set(void *in, const void *v) {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_sdt);
 }
 
-static int
-profile_spawn_rewrite_nit_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_nit_set(void *in, const void *v) {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_nit);
 }
 
-static int
-profile_spawn_rewrite_eit_set (void *in, const void *v)
-{
+static int profile_spawn_rewrite_eit_set(void *in, const void *v) {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_eit);
 }
 
+const idclass_t profile_mpegts_spawn_class = {.ic_super = &profile_class,
+    .ic_class                                           = "profile-mpegts-spawn",
+    .ic_caption                                         = N_("MPEG-TS Spawn/built-in"),
+    .ic_groups                                          = (const property_group_t[]){{
+                                                                                         .name   = N_("General Settings"),
+                                                                                         .number = 1,
+                                            },
+                                                 {
+                                                     .name   = N_("Spawn Settings"),
+                                                     .number = 2,
+        },
+                                                 {
+                                                     .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
+                                                     .number = 3,
+        },
+                                                 {}},
+    .ic_properties                                      = (const property_t[]){
+        {.type     = PT_STR,
+                                                 .id    = "cmdline",
+                                                 .name  = N_("Command line"),
+                                                 .desc  = N_("Command line to run a task which accepts MPEG-TS stream"
+                                                             " on stdin and writes output to stdout in format specified"
+                                                             " by the selected mime type."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_cmdline),
+                                                 .opts  = PO_MULTILINE,
+                                                 .group = 2},
+        {.type     = PT_STR,
+                                                 .id    = "mime",
+                                                 .name  = N_("Mime type"),
+                                                 .desc  = N_("Mime type string (for example 'video/mp2t')."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_mime),
+                                                 .group = 2},
+        {.type     = PT_INT,
+                                                 .id    = "killsig",
+                                                 .name  = N_("Kill signal (pipe)"),
+                                                 .desc  = N_("Kill signal to send to the spawn."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_killsig),
+                                                 .list  = proplib_kill_list,
+                                                 .opts  = PO_EXPERT | PO_DOC_NLIST,
+                                                 .def.i = TVH_KILL_TERM,
+                                                 .group = 2},
+        {.type     = PT_INT,
+                                                 .id    = "kill_timeout",
+                                                 .name  = N_("Kill timeout (pipe/secs)"),
+                                                 .desc  = N_("Number of seconds to wait for spawn to die."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_killtimeout),
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 15,
+                                                 .group = 2},
+        {.type     = PT_U16,
+                                                 .id    = "sid",
+                                                 .name  = N_("Rewrite Service ID"),
+                                                 .desc  = N_("Rewrite service identifier (SID) using the specified "
+                                                             "value (usually 1). Zero means no rewrite."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_sid),
+                                                 .set   = profile_spawn_rewrite_sid_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {.type     = PT_BOOL,
+                                                 .id    = "rewrite_pmt",
+                                                 .name  = N_("Rewrite PMT"),
+                                                 .desc  = N_("Rewrite PMT (Program Map Table) packets to only "
+                                                             "include information about the currently-streamed "
+                                                             "service. "
+                                                             "Rewrite can be unset only if 'Rewrite Service ID' "
+                                                             "is set to zero."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_pmt),
+                                                 .set   = profile_spawn_rewrite_pmt_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {.type     = PT_BOOL,
+                                                 .id    = "rewrite_pat",
+                                                 .name  = N_("Rewrite PAT"),
+                                                 .desc  = N_("Rewrite PAT (Program Association Table) packets "
+                                                             "to only include information about the currently-"
+                                                             "streamed service. "
+                                                             "Rewrite can be unset only if 'Rewrite Service ID' "
+                                                             "is set to zero."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_pat),
+                                                 .set   = profile_spawn_rewrite_pat_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {.type     = PT_BOOL,
+                                                 .id    = "rewrite_sdt",
+                                                 .name  = N_("Rewrite SDT"),
+                                                 .desc  = N_("Rewrite SDT (Service Description Table) packets "
+                                                             "to only include information about the currently-"
+                                                             "streamed service. "
+                                                             "Rewrite can be unset only if 'Rewrite Service ID' "
+                                                             "is set to zero."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_sdt),
+                                                 .set   = profile_spawn_rewrite_sdt_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {.type     = PT_BOOL,
+                                                 .id    = "rewrite_nit",
+                                                 .name  = N_("Rewrite NIT"),
+                                                 .desc  = N_("Rewrite NIT (Network Information Table) packets "
+                                                             "to only include information about the currently-"
+                                                             "streamed service. "
+                                                             "Rewrite can be unset only if 'Rewrite Service ID' "
+                                                             "is set to zero."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_nit),
+                                                 .set   = profile_spawn_rewrite_nit_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {.type     = PT_BOOL,
+                                                 .id    = "rewrite_eit",
+                                                 .name  = N_("Rewrite EIT"),
+                                                 .desc  = N_("Rewrite EIT (Event Information Table) packets "
+                                                             "to only include information about the currently-"
+                                                             "streamed service. "
+                                                             "Rewrite can be unset only if 'Rewrite Service ID' "
+                                                             "is set to zero."),
+                                                 .off   = offsetof(profile_mpegts_spawn_t, pro_rewrite_eit),
+                                                 .set   = profile_spawn_rewrite_eit_set,
+                                                 .opts  = PO_EXPERT,
+                                                 .def.i = 1,
+                                                 .group = 3},
+        {}}};
 
-const idclass_t profile_mpegts_spawn_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-mpegts-spawn",
-  .ic_caption    = N_("MPEG-TS Spawn/built-in"),
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("General Settings"),
-      .number = 1,
-    },
-    {
-      .name   = N_("Spawn Settings"),
-      .number = 2,
-    },
-    {
-      .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
-      .number = 3,
-    },
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_STR,
-      .id       = "cmdline",
-      .name     = N_("Command line"),
-      .desc     = N_("Command line to run a task which accepts MPEG-TS stream"
-                     " on stdin and writes output to stdout in format specified"
-                     " by the selected mime type."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_cmdline),
-      .opts     = PO_MULTILINE,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "mime",
-      .name     = N_("Mime type"),
-      .desc     = N_("Mime type string (for example 'video/mp2t')."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_mime),
-      .group    = 2
-    },
-    {
-      .type     = PT_INT,
-      .id       = "killsig",
-      .name     = N_("Kill signal (pipe)"),
-      .desc     = N_("Kill signal to send to the spawn."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_killsig),
-      .list     = proplib_kill_list,
-      .opts     = PO_EXPERT | PO_DOC_NLIST,
-      .def.i    = TVH_KILL_TERM,
-      .group    = 2
-    },
-    {
-      .type     = PT_INT,
-      .id       = "kill_timeout",
-      .name     = N_("Kill timeout (pipe/secs)"),
-      .desc     = N_("Number of seconds to wait for spawn to die."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_killtimeout),
-      .opts     = PO_EXPERT,
-      .def.i    = 15,
-      .group    = 2
-    },
-    {
-      .type     = PT_U16,
-      .id       = "sid",
-      .name     = N_("Rewrite Service ID"),
-      .desc     = N_("Rewrite service identifier (SID) using the specified "
-                     "value (usually 1). Zero means no rewrite."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_sid),
-      .set      = profile_spawn_rewrite_sid_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_pmt",
-      .name     = N_("Rewrite PMT"),
-      .desc     = N_("Rewrite PMT (Program Map Table) packets to only "
-                     "include information about the currently-streamed "
-                     "service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_pmt),
-      .set      = profile_spawn_rewrite_pmt_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_pat",
-      .name     = N_("Rewrite PAT"),
-      .desc     = N_("Rewrite PAT (Program Association Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_pat),
-      .set      = profile_spawn_rewrite_pat_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_sdt",
-      .name     = N_("Rewrite SDT"),
-      .desc     = N_("Rewrite SDT (Service Description Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_sdt),
-      .set      = profile_spawn_rewrite_sdt_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_nit",
-      .name     = N_("Rewrite NIT"),
-      .desc     = N_("Rewrite NIT (Network Information Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_nit),
-      .set      = profile_spawn_rewrite_nit_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_eit",
-      .name     = N_("Rewrite EIT"),
-      .desc     = N_("Rewrite EIT (Event Information Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_mpegts_spawn_t, pro_rewrite_eit),
-      .set      = profile_spawn_rewrite_eit_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    { }
-  }
-};
-
-static int
-profile_mpegts_spawn_reopen(profile_chain_t *prch,
-                            muxer_config_t *m_cfg,
-                            muxer_hints_t *hints, int flags)
-{
+static int profile_mpegts_spawn_reopen(profile_chain_t *prch,
+    muxer_config_t                                     *m_cfg,
+    muxer_hints_t                                      *hints,
+    int                                                 flags) {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)prch->prch_pro;
-  muxer_config_t c;
+  muxer_config_t          c;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
@@ -1755,7 +1544,7 @@ profile_mpegts_spawn_reopen(profile_chain_t *prch,
 
   mystrset(&c.u.pass.m_cmdline, pro->pro_cmdline);
   mystrset(&c.u.pass.m_mime, pro->pro_mime);
-  c.u.pass.m_killsig = pro->pro_killsig;
+  c.u.pass.m_killsig     = pro->pro_killsig;
   c.u.pass.m_killtimeout = pro->pro_killtimeout;
 
   assert(!prch->prch_muxer);
@@ -1763,46 +1552,41 @@ profile_mpegts_spawn_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_mpegts_spawn_open(profile_chain_t *prch,
-                          muxer_config_t *m_cfg,
-                          muxer_hints_t *hints,
-                          int flags, size_t qsize)
-{
+static int profile_mpegts_spawn_open(profile_chain_t *prch,
+    muxer_config_t                                   *m_cfg,
+    muxer_hints_t                                    *hints,
+    int                                               flags,
+    size_t                                            qsize) {
   prch->prch_flags = SUBSCRIPTION_MPEGTS;
 
   prch->prch_sq.sq_st.st_reject_filter = SMT_PACKET;
-  prch->prch_sq.sq_maxsize = qsize;
+  prch->prch_sq.sq_maxsize             = qsize;
 
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st = &prch->prch_sq.sq_st;
 
   return profile_mpegts_spawn_reopen(prch, m_cfg, hints, flags);
 }
 
-static void
-profile_mpegts_spawn_free(profile_t *_pro)
-{
+static void profile_mpegts_spawn_free(profile_t *_pro) {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)_pro;
   free(pro->pro_cmdline);
   free(pro->pro_mime);
 }
 
-static profile_t *
-profile_mpegts_spawn_builder(void)
-{
+static profile_t *profile_mpegts_spawn_builder(void) {
   profile_mpegts_spawn_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_MPEGTS;
-  pro->pro_free   = profile_mpegts_spawn_free;
-  pro->pro_reopen = profile_mpegts_spawn_reopen;
-  pro->pro_open   = profile_mpegts_spawn_open;
-  pro->pro_rewrite_sid = 1;
-  pro->pro_rewrite_pat = 1;
-  pro->pro_rewrite_pmt = 1;
-  pro->pro_rewrite_sdt = 1;
-  pro->pro_rewrite_nit = 1;
-  pro->pro_rewrite_eit = 1;
-  pro->pro_killsig = TVH_KILL_TERM;
-  pro->pro_killtimeout = 15;
+  pro->pro_sflags             = SUBSCRIPTION_MPEGTS;
+  pro->pro_free               = profile_mpegts_spawn_free;
+  pro->pro_reopen             = profile_mpegts_spawn_reopen;
+  pro->pro_open               = profile_mpegts_spawn_open;
+  pro->pro_rewrite_sid        = 1;
+  pro->pro_rewrite_pat        = 1;
+  pro->pro_rewrite_pmt        = 1;
+  pro->pro_rewrite_sdt        = 1;
+  pro->pro_rewrite_nit        = 1;
+  pro->pro_rewrite_eit        = 1;
+  pro->pro_killsig            = TVH_KILL_TERM;
+  pro->pro_killtimeout        = 15;
   return (profile_t *)pro;
 }
 
@@ -1815,54 +1599,42 @@ typedef struct profile_matroska {
   int pro_dvbsub_reorder;
 } profile_matroska_t;
 
-const idclass_t profile_matroska_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-matroska",
-  .ic_caption    = N_("Matroska (mkv)/built-in"),
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("General Settings"),
-      .number = 1,
-    },
-    {
-      .name   = N_("Matroska Specific Settings"),
-      .number = 2,
-    },
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_BOOL,
-      .id       = "webm",
-      .name     = N_("WEBM"),
-      .desc     = N_("Use WEBM format."),
-      .off      = offsetof(profile_matroska_t, pro_webm),
-      .opts     = PO_ADVANCED,
-      .def.i    = 0,
-      .group    = 2
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "dvbsub_reorder",
-      .name     = N_("Reorder DVBSUB"),
-      .desc     = N_("Reorder DVB subtitle packets."),
-      .off      = offsetof(profile_matroska_t, pro_dvbsub_reorder),
-      .opts     = PO_ADVANCED,
-      .def.i    = 1,
-      .group    = 2
-    },
-    { }
-  }
-};
+const idclass_t profile_matroska_class = {.ic_super = &profile_class,
+    .ic_class                                       = "profile-matroska",
+    .ic_caption                                     = N_("Matroska (mkv)/built-in"),
+    .ic_groups                                      = (const property_group_t[]){{
+                                                                                     .name   = N_("General Settings"),
+                                                                                     .number = 1,
+                                            },
+                                             {
+                                                 .name   = N_("Matroska Specific Settings"),
+                                                 .number = 2,
+        },
+                                             {}},
+    .ic_properties                                  = (const property_t[]){{.type     = PT_BOOL,
+                                                                               .id    = "webm",
+                                                                               .name  = N_("WEBM"),
+                                                                               .desc  = N_("Use WEBM format."),
+                                                                               .off   = offsetof(profile_matroska_t, pro_webm),
+                                                                               .opts  = PO_ADVANCED,
+                                                                               .def.i = 0,
+                                                                               .group = 2},
+                                         {.type     = PT_BOOL,
+                                             .id    = "dvbsub_reorder",
+                                             .name  = N_("Reorder DVBSUB"),
+                                             .desc  = N_("Reorder DVB subtitle packets."),
+                                             .off   = offsetof(profile_matroska_t, pro_dvbsub_reorder),
+                                             .opts  = PO_ADVANCED,
+                                             .def.i = 1,
+                                             .group = 2},
+                                         {}}};
 
-static int
-profile_matroska_reopen(profile_chain_t *prch,
-                        muxer_config_t *m_cfg,
-                        muxer_hints_t *hints, int flags)
-{
+static int profile_matroska_reopen(profile_chain_t *prch,
+    muxer_config_t                                 *m_cfg,
+    muxer_hints_t                                  *hints,
+    int                                             flags) {
   profile_matroska_t *pro = (profile_matroska_t *)prch->prch_pro;
-  muxer_config_t c;
+  muxer_config_t      c;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
@@ -1880,35 +1652,31 @@ profile_matroska_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_matroska_open(profile_chain_t *prch,
-                      muxer_config_t *m_cfg,
-                      muxer_hints_t *hints,
-                      int flags, size_t qsize)
-{
+static int profile_matroska_open(profile_chain_t *prch,
+    muxer_config_t                               *m_cfg,
+    muxer_hints_t                                *hints,
+    int                                           flags,
+    size_t                                        qsize) {
   streaming_target_t *dst;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
-  dst = prch->prch_gh    = globalheaders_create(&prch->prch_sq.sq_st);
+  dst = prch->prch_gh = globalheaders_create(&prch->prch_sq.sq_st);
   dst = prch->prch_tsfix = tsfix_create(dst);
-  prch->prch_st    = dst;
+  prch->prch_st          = dst;
 
   return profile_matroska_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_matroska_builder(void)
-{
+static profile_t *profile_matroska_builder(void) {
   profile_matroska_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_reopen = profile_matroska_reopen;
-  pro->pro_open   = profile_matroska_open;
+  pro->pro_sflags         = SUBSCRIPTION_PACKET;
+  pro->pro_reopen         = profile_matroska_reopen;
+  pro->pro_open           = profile_matroska_open;
   pro->pro_dvbsub_reorder = 1;
   return (profile_t *)pro;
 }
-
 
 /*
  *  Audioes Muxer
@@ -1919,80 +1687,76 @@ typedef struct profile_audio {
   int pro_index;
 } profile_audio_t;
 
-static htsmsg_t *
-profile_class_mc_audio_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_mc_audio_list(void *o, const char *lang) {
   static const struct strtab tab[] = {
-    { N_("Any"),                          MC_UNKNOWN },
-    { N_("MPEG-2 audio"),                 MC_MPEG2AUDIO, },
-    { N_("AC3 audio"),                    MC_AC3, },
-    { N_("AAC audio"),                    MC_AAC },
-    { N_("MP4 audio"),                    MC_MP4A },
-    { N_("Vorbis audio"),                 MC_VORBIS },
-    { N_("AC-4 audio"),                   MC_AC4, },
+      {N_("Any"), MC_UNKNOWN},
+      {
+          N_("MPEG-2 audio"),
+          MC_MPEG2AUDIO,
+      },
+      {
+          N_("AC3 audio"),
+          MC_AC3,
+      },
+      {N_("AAC audio"), MC_AAC},
+      {N_("MP4 audio"), MC_MP4A},
+      {N_("Vorbis audio"), MC_VORBIS},
+      {
+          N_("AC-4 audio"),
+          MC_AC4,
+      },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
-const idclass_t profile_audio_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-audio",
-  .ic_caption    = N_("Audio stream"),
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_INT,
-      .id       = "type",
-      .name     = N_("Audio type"),
-      .desc     = N_("Pick the stream with given audio type only."),
-      .opts     = PO_DOC_NLIST,
-      .off      = offsetof(profile_audio_t, pro_mc),
-      .list     = profile_class_mc_audio_list,
-      .group    = 1
-    },
-    {
-      .type     = PT_INT,
-      .id       = "index",
-      .name     = N_("Stream index"),
-      .desc     = N_("Stream index (starts with zero)."),
-      .off      = offsetof(profile_audio_t, pro_index),
-      .group    = 1
-    },
-    { }
-  }
-};
+const idclass_t profile_audio_class = {.ic_super = &profile_class,
+    .ic_class                                    = "profile-audio",
+    .ic_caption                                  = N_("Audio stream"),
+    .ic_properties =
+        (const property_t[]){{.type     = PT_INT,
+                                 .id    = "type",
+                                 .name  = N_("Audio type"),
+                                 .desc  = N_("Pick the stream with given audio type only."),
+                                 .opts  = PO_DOC_NLIST,
+                                 .off   = offsetof(profile_audio_t, pro_mc),
+                                 .list  = profile_class_mc_audio_list,
+                                 .group = 1},
+            {.type     = PT_INT,
+                .id    = "index",
+                .name  = N_("Stream index"),
+                .desc  = N_("Stream index (starts with zero)."),
+                .off   = offsetof(profile_audio_t, pro_index),
+                .group = 1},
+            {}}};
 
-
-static int
-profile_audio_reopen(profile_chain_t *prch,
-                     muxer_config_t *m_cfg,
-                     muxer_hints_t *hints, int flags)
-{
-  muxer_config_t c;
+static int profile_audio_reopen(profile_chain_t *prch,
+    muxer_config_t                              *m_cfg,
+    muxer_hints_t                               *hints,
+    int                                          flags) {
+  muxer_config_t   c;
   profile_audio_t *pro = (profile_audio_t *)prch->prch_pro;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
   else
     memset(&c, 0, sizeof(c));
-  c.m_type = pro->pro_mc != MC_UNKNOWN ? pro->pro_mc : MC_MPEG2AUDIO;
+  c.m_type                 = pro->pro_mc != MC_UNKNOWN ? pro->pro_mc : MC_MPEG2AUDIO;
   c.u.audioes.m_force_type = pro->pro_mc;
-  c.u.audioes.m_index = pro->pro_index;
+  c.u.audioes.m_index      = pro->pro_index;
 
   assert(!prch->prch_muxer);
   prch->prch_muxer = muxer_create(&c, hints);
   return 0;
 }
 
-static int
-profile_audio_open(profile_chain_t *prch,
-                   muxer_config_t *m_cfg,
-                   muxer_hints_t *hints,
-                   int flags, size_t qsize)
-{
+static int profile_audio_open(profile_chain_t *prch,
+    muxer_config_t                            *m_cfg,
+    muxer_hints_t                             *hints,
+    int                                        flags,
+    size_t                                     qsize) {
   int r;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
   r = profile_htsp_work(prch, &prch->prch_sq.sq_st, 0);
@@ -2004,16 +1768,13 @@ profile_audio_open(profile_chain_t *prch,
   return profile_audio_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_audio_builder(void)
-{
+static profile_t *profile_audio_builder(void) {
   profile_audio_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_reopen = profile_audio_reopen;
-  pro->pro_open   = profile_audio_open;
+  pro->pro_sflags      = SUBSCRIPTION_PACKET;
+  pro->pro_reopen      = profile_audio_reopen;
+  pro->pro_open        = profile_audio_open;
   return (profile_t *)pro;
 }
-
 
 #if ENABLE_LIBAV
 
@@ -2024,21 +1785,15 @@ typedef struct profile_libav_mpegts {
   profile_t;
 } profile_libav_mpegts_t;
 
-const idclass_t profile_libav_mpegts_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-libav-mpegts",
-  .ic_caption    = N_("MPEG-TS/av-lib"),
-  .ic_properties = (const property_t[]){
-    { }
-  }
-};
+const idclass_t profile_libav_mpegts_class = {.ic_super = &profile_class,
+    .ic_class                                           = "profile-libav-mpegts",
+    .ic_caption                                         = N_("MPEG-TS/av-lib"),
+    .ic_properties                                      = (const property_t[]){{}}};
 
-static int
-profile_libav_mpegts_reopen(profile_chain_t *prch,
-                            muxer_config_t *m_cfg,
-                            muxer_hints_t *hints, int flags)
-{
+static int profile_libav_mpegts_reopen(profile_chain_t *prch,
+    muxer_config_t                                     *m_cfg,
+    muxer_hints_t                                      *hints,
+    int                                                 flags) {
   muxer_config_t c;
 
   if (m_cfg)
@@ -2052,15 +1807,14 @@ profile_libav_mpegts_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_libav_mpegts_open(profile_chain_t *prch,
-                          muxer_config_t *m_cfg,
-                          muxer_hints_t *hints,
-                          int flags, size_t qsize)
-{
+static int profile_libav_mpegts_open(profile_chain_t *prch,
+    muxer_config_t                                   *m_cfg,
+    muxer_hints_t                                    *hints,
+    int                                               flags,
+    size_t                                            qsize) {
   int r;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
   r = profile_htsp_work(prch, &prch->prch_sq.sq_st, 0);
@@ -2072,13 +1826,11 @@ profile_libav_mpegts_open(profile_chain_t *prch,
   return profile_libav_mpegts_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_libav_mpegts_builder(void)
-{
+static profile_t *profile_libav_mpegts_builder(void) {
   profile_libav_mpegts_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_reopen = profile_libav_mpegts_reopen;
-  pro->pro_open   = profile_libav_mpegts_open;
+  pro->pro_sflags             = SUBSCRIPTION_PACKET;
+  pro->pro_reopen             = profile_libav_mpegts_reopen;
+  pro->pro_open               = profile_libav_mpegts_open;
   return (profile_t *)pro;
 }
 
@@ -2090,44 +1842,34 @@ typedef struct profile_libav_matroska {
   int pro_webm;
 } profile_libav_matroska_t;
 
-const idclass_t profile_libav_matroska_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-libav-matroska",
-  .ic_caption    = N_("Matroska/av-lib"),
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("Configuration"),
-      .number = 1,
-    },
-    {
-      .name   = N_("Matroska specific"),
-      .number = 2,
-    },
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_BOOL,
-      .id       = "webm",
-      .name     = N_("WEBM"),
-      .desc     = N_("Use WEBM format."),
-      .off      = offsetof(profile_libav_matroska_t, pro_webm),
-      .opts     = PO_ADVANCED,
-      .def.i    = 0,
-      .group    = 2
-    },
-    { }
-  }
-};
+const idclass_t profile_libav_matroska_class = {.ic_super = &profile_class,
+    .ic_class                                             = "profile-libav-matroska",
+    .ic_caption                                           = N_("Matroska/av-lib"),
+    .ic_groups                                            = (const property_group_t[]){{
+                                                                                           .name   = N_("Configuration"),
+                                                                                           .number = 1,
+                                            },
+                                                   {
+                                                       .name   = N_("Matroska specific"),
+                                                       .number = 2,
+        },
+                                                   {}},
+    .ic_properties                                        = (const property_t[]){{.type     = PT_BOOL,
+                                                                                     .id    = "webm",
+                                                                                     .name  = N_("WEBM"),
+                                                                                     .desc  = N_("Use WEBM format."),
+                                                                                     .off   = offsetof(profile_libav_matroska_t, pro_webm),
+                                                                                     .opts  = PO_ADVANCED,
+                                                                                     .def.i = 0,
+                                                                                     .group = 2},
+                                               {}}};
 
-static int
-profile_libav_matroska_reopen(profile_chain_t *prch,
-                              muxer_config_t *m_cfg,
-                              muxer_hints_t *hints, int flags)
-{
+static int profile_libav_matroska_reopen(profile_chain_t *prch,
+    muxer_config_t                                       *m_cfg,
+    muxer_hints_t                                        *hints,
+    int                                                   flags) {
   profile_libav_matroska_t *pro = (profile_libav_matroska_t *)prch->prch_pro;
-  muxer_config_t c;
+  muxer_config_t            c;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
@@ -2143,15 +1885,14 @@ profile_libav_matroska_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_libav_matroska_open(profile_chain_t *prch,
-                            muxer_config_t *m_cfg,
-                            muxer_hints_t *hints,
-                            int flags, size_t qsize)
-{
+static int profile_libav_matroska_open(profile_chain_t *prch,
+    muxer_config_t                                     *m_cfg,
+    muxer_hints_t                                      *hints,
+    int                                                 flags,
+    size_t                                              qsize) {
   int r;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
   r = profile_htsp_work(prch, &prch->prch_sq.sq_st, 0);
@@ -2163,13 +1904,11 @@ profile_libav_matroska_open(profile_chain_t *prch,
   return profile_libav_matroska_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_libav_matroska_builder(void)
-{
+static profile_t *profile_libav_matroska_builder(void) {
   profile_libav_matroska_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_reopen = profile_libav_matroska_reopen;
-  pro->pro_open   = profile_libav_matroska_open;
+  pro->pro_sflags               = SUBSCRIPTION_PACKET;
+  pro->pro_reopen               = profile_libav_matroska_reopen;
+  pro->pro_open                 = profile_libav_matroska_open;
   return (profile_t *)pro;
 }
 
@@ -2180,18 +1919,16 @@ typedef struct profile_libav_mp4 {
   profile_t;
 } profile_libav_mp4_t;
 
-const idclass_t profile_libav_mp4_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-libav-mp4",
-  .ic_caption    = N_("MP4/av-lib"),
+const idclass_t profile_libav_mp4_class = {
+    .ic_super   = &profile_class,
+    .ic_class   = "profile-libav-mp4",
+    .ic_caption = N_("MP4/av-lib"),
 };
 
-static int
-profile_libav_mp4_reopen(profile_chain_t *prch,
-                         muxer_config_t *m_cfg,
-                         muxer_hints_t *hints, int flags)
-{
+static int profile_libav_mp4_reopen(profile_chain_t *prch,
+    muxer_config_t                                  *m_cfg,
+    muxer_hints_t                                   *hints,
+    int                                              flags) {
   muxer_config_t c;
 
   if (m_cfg)
@@ -2206,15 +1943,14 @@ profile_libav_mp4_reopen(profile_chain_t *prch,
   return 0;
 }
 
-static int
-profile_libav_mp4_open(profile_chain_t *prch,
-                       muxer_config_t *m_cfg,
-                       muxer_hints_t *hints,
-                       int flags, size_t qsize)
-{
+static int profile_libav_mp4_open(profile_chain_t *prch,
+    muxer_config_t                                *m_cfg,
+    muxer_hints_t                                 *hints,
+    int                                            flags,
+    size_t                                         qsize) {
   int r;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
   r = profile_htsp_work(prch, &prch->prch_sq.sq_st, 0);
@@ -2226,13 +1962,11 @@ profile_libav_mp4_open(profile_chain_t *prch,
   return profile_libav_mp4_reopen(prch, m_cfg, hints, flags);
 }
 
-static profile_t *
-profile_libav_mp4_builder(void)
-{
+static profile_t *profile_libav_mp4_builder(void) {
   profile_libav_mp4_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_reopen = profile_libav_mp4_reopen;
-  pro->pro_open   = profile_libav_mp4_open;
+  pro->pro_sflags          = SUBSCRIPTION_PACKET;
+  pro->pro_reopen          = profile_libav_mp4_reopen;
+  pro->pro_open            = profile_libav_mp4_open;
   return (profile_t *)pro;
 }
 
@@ -2242,11 +1976,11 @@ profile_libav_mp4_builder(void)
 
 typedef struct profile_transcode {
   profile_t;
-  int   pro_mc;
+  int pro_mc;
 #if ENABLE_LIBAV
   uint16_t pro_rewrite_sid;
-  int   pro_rewrite_pmt;
-  int   pro_rewrite_nit;
+  int      pro_rewrite_pmt;
+  int      pro_rewrite_nit;
 #endif
   char *pro_vcodec;
   char *pro_src_vcodec;
@@ -2257,11 +1991,9 @@ typedef struct profile_transcode {
 } profile_transcode_t;
 
 #if ENABLE_LIBAV
-static int
-profile_transcode_rewrite_sid_set (void *in, const void *v)
-{
+static int profile_transcode_rewrite_sid_set(void *in, const void *v) {
   profile_transcode_t *pro = (profile_transcode_t *)in;
-  const uint16_t *val = v;
+  const uint16_t      *val = v;
   if (*val != pro->pro_rewrite_sid) {
     if (*val > 0) {
       pro->pro_rewrite_pmt = 1;
@@ -2273,12 +2005,11 @@ profile_transcode_rewrite_sid_set (void *in, const void *v)
   return 0;
 }
 
-static int
-profile_transcode_int_set (void *in, const void *v, int *prop)
-{
+static int profile_transcode_int_set(void *in, const void *v, int *prop) {
   profile_transcode_t *pro = (profile_transcode_t *)in;
-  int val = *(int *)v;
-  if (pro->pro_rewrite_sid > 0) val = 1;
+  int                  val = *(int *)v;
+  if (pro->pro_rewrite_sid > 0)
+    val = 1;
   if (val != *prop) {
     *prop = val;
     return 1;
@@ -2286,39 +2017,37 @@ profile_transcode_int_set (void *in, const void *v, int *prop)
   return 0;
 }
 
-static int
-profile_transcode_rewrite_pmt_set (void *in, const void *v)
-{
+static int profile_transcode_rewrite_pmt_set(void *in, const void *v) {
   return profile_transcode_int_set(in, v, &((profile_transcode_t *)in)->pro_rewrite_pmt);
 }
 
-static int
-profile_transcode_rewrite_nit_set (void *in, const void *v)
-{
+static int profile_transcode_rewrite_nit_set(void *in, const void *v) {
   return profile_transcode_int_set(in, v, &((profile_transcode_t *)in)->pro_rewrite_nit);
 }
 #endif
 
-static htsmsg_t *
-profile_class_mc_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_mc_list(void *o, const char *lang) {
   static const struct strtab tab[] = {
-    { N_("Not set"),                      MC_UNKNOWN },
-    { N_("Matroska (mkv)/built-in"),      MC_MATROSKA, },
-    { N_("WEBM/built-in"),                MC_WEBM, },
-    { N_("MPEG-TS/av-lib"),               MC_MPEGTS },
-    { N_("MPEG-PS (DVD)/av-lib"),         MC_MPEGPS },
-    { N_("Raw Audio Stream"),             MC_MPEG2AUDIO },
-    { N_("Matroska (mkv)/av-lib"),        MC_AVMATROSKA },
-    { N_("WEBM/av-lib"),                  MC_AVWEBM },
-    { N_("MP4/av-lib"),                   MC_AVMP4 },
+      {N_("Not set"), MC_UNKNOWN},
+      {
+          N_("Matroska (mkv)/built-in"),
+          MC_MATROSKA,
+      },
+      {
+          N_("WEBM/built-in"),
+          MC_WEBM,
+      },
+      {N_("MPEG-TS/av-lib"), MC_MPEGTS},
+      {N_("MPEG-PS (DVD)/av-lib"), MC_MPEGPS},
+      {N_("Raw Audio Stream"), MC_MPEG2AUDIO},
+      {N_("Matroska (mkv)/av-lib"), MC_AVMATROSKA},
+      {N_("WEBM/av-lib"), MC_AVWEBM},
+      {N_("MP4/av-lib"), MC_AVMP4},
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
-static int
-htsmsg_add_entry(htsmsg_t *list, const char *key, const char *val)
-{
+static int htsmsg_add_entry(htsmsg_t *list, const char *key, const char *val) {
   htsmsg_t *map = NULL;
 
   if ((map = htsmsg_create_map())) {
@@ -2330,14 +2059,12 @@ htsmsg_add_entry(htsmsg_t *list, const char *key, const char *val)
   return -1;
 }
 
-static htsmsg_t *
-profile_class_codec_profile_make_list(const char *lang)
-{
+static htsmsg_t *profile_class_codec_profile_make_list(const char *lang) {
   htsmsg_t *list = NULL;
 
   if ((list = htsmsg_create_list())) {
     if (htsmsg_add_entry(list, "", tvh_gettext_lang(lang, N_("Disabled"))) ||
-      htsmsg_add_entry(list, "copy", tvh_gettext_lang(lang, N_("Copy")))) {
+        htsmsg_add_entry(list, "copy", tvh_gettext_lang(lang, N_("Copy")))) {
       htsmsg_destroy(list);
       list = NULL;
     }
@@ -2345,10 +2072,8 @@ profile_class_codec_profile_make_list(const char *lang)
   return list;
 }
 
-static htsmsg_t *
-profile_class_codec_profiles_list(enum AVMediaType media_type, const char *lang)
-{
-  htsmsg_t *list = NULL, *profiles = NULL, *map = NULL;
+static htsmsg_t *profile_class_codec_profiles_list(enum AVMediaType media_type, const char *lang) {
+  htsmsg_t       *list = NULL, *profiles = NULL, *map = NULL;
   htsmsg_field_t *field;
 
   if ((list = profile_class_codec_profile_make_list(lang)) &&
@@ -2367,19 +2092,13 @@ profile_class_codec_profiles_list(enum AVMediaType media_type, const char *lang)
   return list;
 }
 
-static htsmsg_t *
-profile_class_pro_vcodec_list(void *o, const char *lang)
-{
+static htsmsg_t *profile_class_pro_vcodec_list(void *o, const char *lang) {
   return profile_class_codec_profiles_list(AVMEDIA_TYPE_VIDEO, lang);
 }
 
-static int
-profile_class_src_codec_set(profile_transcode_t *pro,
-                            char **str,
-                            const void *p)
-{
-  char *s = htsmsg_list_2_csv((htsmsg_t *)p, ',', 0);
-  int change = 0;
+static int profile_class_src_codec_set(profile_transcode_t *pro, char **str, const void *p) {
+  char *s      = htsmsg_list_2_csv((htsmsg_t *)p, ',', 0);
+  int   change = 0;
   if (s) {
     change = strcmp(*str ?: "", s) != 0;
     free(*str);
@@ -2388,263 +2107,209 @@ profile_class_src_codec_set(profile_transcode_t *pro,
   return change;
 }
 
-static const void *
-profile_class_src_codec_get(profile_transcode_t *pro,
-                            char *str)
-{
+static const void *profile_class_src_codec_get(profile_transcode_t *pro, char *str) {
   return htsmsg_csv_2_list(str, ',');
 }
 
 static const struct strtab_str profile_class_src_vcodec_tab[] = {
-  { "MPEG2VIDEO",            "MPEG2VIDEO" },
-  { "H264",                  "H264" },
-  { "VP8",                   "VP8" },
-  { "HEVC",                  "HEVC" },
-  { "VP9",                   "VP9" },
-  { "THEORA",                "THEORA" },
+    {"MPEG2VIDEO", "MPEG2VIDEO"},
+    {"H264", "H264"},
+    {"VP8", "VP8"},
+    {"HEVC", "HEVC"},
+    {"VP9", "VP9"},
+    {"THEORA", "THEORA"},
 };
 
-static int
-profile_class_src_vcodec_set ( void *obj, const void *p )
-{
+static int profile_class_src_vcodec_set(void *obj, const void *p) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_vcodec, p);
 }
 
-static const void *
-profile_class_src_vcodec_get ( void *obj )
-{
+static const void *profile_class_src_vcodec_get(void *obj) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_vcodec);
 }
 
-static htsmsg_t *
-profile_class_src_vcodec_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_src_vcodec_list(void *o, const char *lang) {
   return strtab2htsmsg_str(profile_class_src_vcodec_tab, 1, lang);
 }
 
-static htsmsg_t *
-profile_class_pro_acodec_list(void *o, const char *lang)
-{
+static htsmsg_t *profile_class_pro_acodec_list(void *o, const char *lang) {
   return profile_class_codec_profiles_list(AVMEDIA_TYPE_AUDIO, lang);
 }
 
 static const struct strtab_str profile_class_src_acodec_tab[] = {
-  { "MPEG2AUDIO",            "MPEG2AUDIO" },
-  { "AC3",                   "AC3" },
-  { "AAC",                   "AAC" },
-  { "MP4A",                  "MP4A" },
-  { "EAC3",                  "EAC3" },
-  { "VORBIS",                "VORBIS" },
-  { "OPUS",                  "OPUS" },
-  { "AC-4",                  "AC-4" },
+    {"MPEG2AUDIO", "MPEG2AUDIO"},
+    {"AC3", "AC3"},
+    {"AAC", "AAC"},
+    {"MP4A", "MP4A"},
+    {"EAC3", "EAC3"},
+    {"VORBIS", "VORBIS"},
+    {"OPUS", "OPUS"},
+    {"AC-4", "AC-4"},
 };
 
-static int
-profile_class_src_acodec_set ( void *obj, const void *p )
-{
+static int profile_class_src_acodec_set(void *obj, const void *p) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_acodec, p);
 }
 
-static const void *
-profile_class_src_acodec_get ( void *obj )
-{
+static const void *profile_class_src_acodec_get(void *obj) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_acodec);
 }
 
-static htsmsg_t *
-profile_class_src_acodec_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_src_acodec_list(void *o, const char *lang) {
   return strtab2htsmsg_str(profile_class_src_acodec_tab, 1, lang);
 }
 
-static htsmsg_t *
-profile_class_pro_scodec_list(void *o, const char *lang)
-{
+static htsmsg_t *profile_class_pro_scodec_list(void *o, const char *lang) {
   return profile_class_codec_profiles_list(AVMEDIA_TYPE_SUBTITLE, lang);
 }
 
 static const struct strtab_str profile_class_src_scodec_tab[] = {
-  { "DVBSUB",                "DVBSUB" },
-  { "TEXTSUB",               "TEXTSUB" },
+    {"DVBSUB", "DVBSUB"},
+    {"TEXTSUB", "TEXTSUB"},
 };
 
-static int
-profile_class_src_scodec_set ( void *obj, const void *p )
-{
+static int profile_class_src_scodec_set(void *obj, const void *p) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_scodec, p);
 }
 
-static const void *
-profile_class_src_scodec_get ( void *obj )
-{
+static const void *profile_class_src_scodec_get(void *obj) {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_scodec);
 }
 
-static htsmsg_t *
-profile_class_src_scodec_list ( void *o, const char *lang )
-{
+static htsmsg_t *profile_class_src_scodec_list(void *o, const char *lang) {
   return strtab2htsmsg_str(profile_class_src_scodec_tab, 1, lang);
 }
 
-const idclass_t profile_transcode_class =
-{
-  .ic_super      = &profile_class,
-  .ic_class      = "profile-transcode",
-  .ic_caption    = N_("Transcode/av-lib"),
-  .ic_groups     = (const property_group_t[]) {
-    {
-      .name   = N_("General Settings"),
-      .number = 1,
-    },
-    {
-      .name   = N_("Transcoding Settings"),
-      .number = 2,
-    },
+const idclass_t profile_transcode_class = {.ic_super = &profile_class,
+    .ic_class                                        = "profile-transcode",
+    .ic_caption                                      = N_("Transcode/av-lib"),
+    .ic_groups                                       = (const property_group_t[]){{
+                                                                                      .name   = N_("General Settings"),
+                                                                                      .number = 1,
+                                            },
+                                              {
+                                                  .name   = N_("Transcoding Settings"),
+                                                  .number = 2,
+        },
 #if ENABLE_LIBAV
-    {
-      .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
-      .number = 3,
-    },
+        {
+            .name   = N_("Rewrite MPEG-TS SI Table(s) Settings"),
+            .number = 3,
+        },
 #endif
-    {}
-  },
-  .ic_properties = (const property_t[]){
-    {
-      .type     = PT_INT,
-      .id       = "container",
-      .name     = N_("Container"),
-      .desc     = N_("Container to use for the transcoded stream."),
-      .off      = offsetof(profile_transcode_t, pro_mc),
-      .def.i    = MC_MATROSKA,
-      .list     = profile_class_mc_list,
-      .opts     = PO_DOC_NLIST,
-      .group    = 1
-    },
+        {}},
+    .ic_properties =
+        (const property_t[]){{.type     = PT_INT,
+                                 .id    = "container",
+                                 .name  = N_("Container"),
+                                 .desc  = N_("Container to use for the transcoded stream."),
+                                 .off   = offsetof(profile_transcode_t, pro_mc),
+                                 .def.i = MC_MATROSKA,
+                                 .list  = profile_class_mc_list,
+                                 .opts  = PO_DOC_NLIST,
+                                 .group = 1},
 #if ENABLE_LIBAV
-    {
-      .type     = PT_U16,
-      .id       = "sid",
-      .name     = N_("Rewrite Service ID"),
-      .desc     = N_("Rewrite service identifier (SID) using the specified "
-                     "value (usually 1). Zero means no rewrite; preserving "
-                     "MPEG-TS original network and transport stream IDs"),
-      .off      = offsetof(profile_transcode_t, pro_rewrite_sid),
-      .set      = profile_transcode_rewrite_sid_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_pmt",
-      .name     = N_("Rewrite PMT"),
-      .desc     = N_("Rewrite PMT (Program Map Table) packets to only "
-                     "include information about the currently-streamed "
-                     "service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_transcode_t, pro_rewrite_pmt),
-      .set      = profile_transcode_rewrite_pmt_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
-    {
-      .type     = PT_BOOL,
-      .id       = "rewrite_nit",
-      .name     = N_("Rewrite NIT"),
-      .desc     = N_("Rewrite NIT (Network Information Table) packets "
-                     "to only include information about the currently-"
-                     "streamed service. "
-                     "Rewrite can be unset only if 'Rewrite Service ID' "
-                     "is set to zero."),
-      .off      = offsetof(profile_transcode_t, pro_rewrite_nit),
-      .set      = profile_transcode_rewrite_nit_set,
-      .opts     = PO_EXPERT,
-      .def.i    = 1,
-      .group    = 3
-    },
+            {.type     = PT_U16,
+                .id    = "sid",
+                .name  = N_("Rewrite Service ID"),
+                .desc  = N_("Rewrite service identifier (SID) using the specified "
+                            "value (usually 1). Zero means no rewrite; preserving "
+                            "MPEG-TS original network and transport stream IDs"),
+                .off   = offsetof(profile_transcode_t, pro_rewrite_sid),
+                .set   = profile_transcode_rewrite_sid_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 3},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_pmt",
+                .name  = N_("Rewrite PMT"),
+                .desc  = N_("Rewrite PMT (Program Map Table) packets to only "
+                            "include information about the currently-streamed "
+                            "service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_transcode_t, pro_rewrite_pmt),
+                .set   = profile_transcode_rewrite_pmt_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 3},
+            {.type     = PT_BOOL,
+                .id    = "rewrite_nit",
+                .name  = N_("Rewrite NIT"),
+                .desc  = N_("Rewrite NIT (Network Information Table) packets "
+                            "to only include information about the currently-"
+                            "streamed service. "
+                            "Rewrite can be unset only if 'Rewrite Service ID' "
+                            "is set to zero."),
+                .off   = offsetof(profile_transcode_t, pro_rewrite_nit),
+                .set   = profile_transcode_rewrite_nit_set,
+                .opts  = PO_EXPERT,
+                .def.i = 1,
+                .group = 3},
 #endif
-    {
-      .type     = PT_STR,
-      .id       = "pro_vcodec",
-      .name     = N_("Video codec profile"),
-      .desc     = N_("Select video codec profile to use for transcoding."),
-      .off      = offsetof(profile_transcode_t, pro_vcodec),
-      .list     = profile_class_pro_vcodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .islist   = 1,
-      .id       = "src_vcodec",
-      .name     = N_("Source video codec"),
-      .desc     = N_("Transcode video only for selected codecs."),
-      .get      = profile_class_src_vcodec_get,
-      .set      = profile_class_src_vcodec_set,
-      .list     = profile_class_src_vcodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "pro_acodec",
-      .name     = N_("Audio codec profile"),
-      .desc     = N_("Select audio codec profile to use for transcoding."),
-      .off      = offsetof(profile_transcode_t, pro_acodec),
-      .list     = profile_class_pro_acodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .islist   = 1,
-      .id       = "src_acodec",
-      .name     = N_("Source audio codec"),
-      .desc     = N_("Transcode audio only for selected codecs."),
-      .get      = profile_class_src_acodec_get,
-      .set      = profile_class_src_acodec_set,
-      .list     = profile_class_src_acodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "pro_scodec",
-      .name     = N_("Subtitle codec profile"),
-      .desc     = N_("Select subtitle codec profile to use for transcoding."),
-      .off      = offsetof(profile_transcode_t, pro_scodec),
-      .list     = profile_class_pro_scodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .islist   = 1,
-      .id       = "src_scodec",
-      .name     = N_("Source subtitle codec"),
-      .desc     = N_("Transcode subtitle only for selected codecs."),
-      .get      = profile_class_src_scodec_get,
-      .set      = profile_class_src_scodec_set,
-      .list     = profile_class_src_scodec_list,
-      .opts     = PO_ADVANCED | PO_DOC_NLIST,
-      .group    = 2
-    },
-    { }
-  }
-};
+            {.type     = PT_STR,
+                .id    = "pro_vcodec",
+                .name  = N_("Video codec profile"),
+                .desc  = N_("Select video codec profile to use for transcoding."),
+                .off   = offsetof(profile_transcode_t, pro_vcodec),
+                .list  = profile_class_pro_vcodec_list,
+                .opts  = PO_ADVANCED | PO_DOC_NLIST,
+                .group = 2},
+            {.type      = PT_STR,
+                .islist = 1,
+                .id     = "src_vcodec",
+                .name   = N_("Source video codec"),
+                .desc   = N_("Transcode video only for selected codecs."),
+                .get    = profile_class_src_vcodec_get,
+                .set    = profile_class_src_vcodec_set,
+                .list   = profile_class_src_vcodec_list,
+                .opts   = PO_ADVANCED | PO_DOC_NLIST,
+                .group  = 2},
+            {.type     = PT_STR,
+                .id    = "pro_acodec",
+                .name  = N_("Audio codec profile"),
+                .desc  = N_("Select audio codec profile to use for transcoding."),
+                .off   = offsetof(profile_transcode_t, pro_acodec),
+                .list  = profile_class_pro_acodec_list,
+                .opts  = PO_ADVANCED | PO_DOC_NLIST,
+                .group = 2},
+            {.type      = PT_STR,
+                .islist = 1,
+                .id     = "src_acodec",
+                .name   = N_("Source audio codec"),
+                .desc   = N_("Transcode audio only for selected codecs."),
+                .get    = profile_class_src_acodec_get,
+                .set    = profile_class_src_acodec_set,
+                .list   = profile_class_src_acodec_list,
+                .opts   = PO_ADVANCED | PO_DOC_NLIST,
+                .group  = 2},
+            {.type     = PT_STR,
+                .id    = "pro_scodec",
+                .name  = N_("Subtitle codec profile"),
+                .desc  = N_("Select subtitle codec profile to use for transcoding."),
+                .off   = offsetof(profile_transcode_t, pro_scodec),
+                .list  = profile_class_pro_scodec_list,
+                .opts  = PO_ADVANCED | PO_DOC_NLIST,
+                .group = 2},
+            {.type      = PT_STR,
+                .islist = 1,
+                .id     = "src_scodec",
+                .name   = N_("Source subtitle codec"),
+                .desc   = N_("Transcode subtitle only for selected codecs."),
+                .get    = profile_class_src_scodec_get,
+                .set    = profile_class_src_scodec_set,
+                .list   = profile_class_src_scodec_list,
+                .opts   = PO_ADVANCED | PO_DOC_NLIST,
+                .group  = 2},
+            {}}};
 
-static int
-profile_transcode_can_share(profile_chain_t *prch,
-                            profile_chain_t *joiner)
-{
+static int profile_transcode_can_share(profile_chain_t *prch, profile_chain_t *joiner) {
   profile_transcode_t *pro1 = (profile_transcode_t *)prch->prch_pro;
   profile_transcode_t *pro2 = (profile_transcode_t *)joiner->prch_pro;
   if (pro1 == pro2)
@@ -2671,14 +2336,11 @@ profile_transcode_can_share(profile_chain_t *prch,
 }
 
 static int
-profile_transcode_work(profile_chain_t *prch,
-                       streaming_target_t *dst,
-                       uint32_t timeshift_period)
-{
-  profile_sharer_t *prsh;
-  profile_transcode_t *pro = (profile_transcode_t *)prch->prch_pro;
-  const char *profiles[AVMEDIA_TYPE_NB] = { NULL };
-  const char *src_codecs[AVMEDIA_TYPE_NB] = { NULL };
+profile_transcode_work(profile_chain_t *prch, streaming_target_t *dst, uint32_t timeshift_period) {
+  profile_sharer_t    *prsh;
+  profile_transcode_t *pro                         = (profile_transcode_t *)prch->prch_pro;
+  const char          *profiles[AVMEDIA_TYPE_NB]   = {NULL};
+  const char          *src_codecs[AVMEDIA_TYPE_NB] = {NULL};
 
   prsh = profile_sharer_find(prch);
   if (!prsh)
@@ -2686,12 +2348,12 @@ profile_transcode_work(profile_chain_t *prch,
 
   prch->prch_can_share = profile_transcode_can_share;
 
-  profiles[AVMEDIA_TYPE_VIDEO] = pro->pro_vcodec ?: "";
-  profiles[AVMEDIA_TYPE_AUDIO] = pro->pro_acodec ?: "";
+  profiles[AVMEDIA_TYPE_VIDEO]    = pro->pro_vcodec ?: "";
+  profiles[AVMEDIA_TYPE_AUDIO]    = pro->pro_acodec ?: "";
   profiles[AVMEDIA_TYPE_SUBTITLE] = pro->pro_scodec ?: "";
 
-  src_codecs[AVMEDIA_TYPE_VIDEO] = pro->pro_src_vcodec ?: "";
-  src_codecs[AVMEDIA_TYPE_AUDIO] = pro->pro_src_acodec ?: "";
+  src_codecs[AVMEDIA_TYPE_VIDEO]    = pro->pro_src_vcodec ?: "";
+  src_codecs[AVMEDIA_TYPE_AUDIO]    = pro->pro_src_acodec ?: "";
   src_codecs[AVMEDIA_TYPE_SUBTITLE] = pro->pro_src_scodec ?: "";
 
   dst = prch->prch_gh = globalheaders_create(dst);
@@ -2704,17 +2366,16 @@ profile_transcode_work(profile_chain_t *prch,
     goto fail;
   if (!prsh->prsh_transcoder) {
     assert(!prsh->prsh_tsfix);
-    dst = prsh->prsh_transcoder = transcoder_create(&prsh->prsh_input,
-                                                    profiles, src_codecs);
+    dst = prsh->prsh_transcoder = transcoder_create(&prsh->prsh_input, profiles, src_codecs);
     if (!dst)
       goto fail;
     prsh->prsh_tsfix = tsfix_create(dst);
   }
   prch->prch_share = prsh->prsh_tsfix;
   streaming_target_init(&prch->prch_input,
-                        prsh->prsh_do_queue ?
-                          &profile_input_queue_ops : &profile_input_ops, prch,
-                        0);
+      prsh->prsh_do_queue ? &profile_input_queue_ops : &profile_input_ops,
+      prch,
+      0);
   prch->prch_st = &prch->prch_input;
   if (profile_sharer_postinit(prsh))
     goto fail;
@@ -2724,34 +2385,31 @@ fail:
   return -1;
 }
 
-static int
-profile_transcode_mc_valid(int mc)
-{
+static int profile_transcode_mc_valid(int mc) {
   switch (mc) {
-  case MC_MATROSKA:
-  case MC_WEBM:
-  case MC_MPEGTS:
-  case MC_MPEGPS:
-  case MC_MPEG2AUDIO:
-  case MC_AC3:
-  case MC_AC4:
-  case MC_AAC:
-  case MC_VORBIS:
-  case MC_AVMATROSKA:
-  case MC_AVMP4:
-    return 1;
-  default:
-    return 0;
+    case MC_MATROSKA:
+    case MC_WEBM:
+    case MC_MPEGTS:
+    case MC_MPEGPS:
+    case MC_MPEG2AUDIO:
+    case MC_AC3:
+    case MC_AC4:
+    case MC_AAC:
+    case MC_VORBIS:
+    case MC_AVMATROSKA:
+    case MC_AVMP4:
+      return 1;
+    default:
+      return 0;
   }
 }
 
-static int
-profile_transcode_reopen(profile_chain_t *prch,
-                         muxer_config_t *m_cfg,
-                         muxer_hints_t *hints, int flags)
-{
+static int profile_transcode_reopen(profile_chain_t *prch,
+    muxer_config_t                                  *m_cfg,
+    muxer_hints_t                                   *hints,
+    int                                              flags) {
   profile_transcode_t *pro = (profile_transcode_t *)prch->prch_pro;
-  muxer_config_t c;
+  muxer_config_t       c;
 
   if (m_cfg)
     muxer_config_copy(&c, m_cfg); /* do not alter the original parameter */
@@ -2762,28 +2420,27 @@ profile_transcode_reopen(profile_chain_t *prch,
     if (!profile_transcode_mc_valid(c.m_type))
       c.m_type = MC_MATROSKA;
   }
-  #if ENABLE_LIBAV
+#if ENABLE_LIBAV
   c.u.transcode.m_rewrite_sid = pro->pro_rewrite_sid;
   c.u.transcode.m_rewrite_pmt = pro->pro_rewrite_pmt;
   c.u.transcode.m_rewrite_nit = pro->pro_rewrite_nit;
-  #endif
+#endif
 
   assert(!prch->prch_muxer);
   prch->prch_muxer = muxer_create(&c, hints);
   return 0;
 }
 
-static int
-profile_transcode_open(profile_chain_t *prch,
-                       muxer_config_t *m_cfg,
-                       muxer_hints_t *hints,
-                       int flags, size_t qsize)
-{
+static int profile_transcode_open(profile_chain_t *prch,
+    muxer_config_t                                *m_cfg,
+    muxer_hints_t                                 *hints,
+    int                                            flags,
+    size_t                                         qsize) {
   int r;
 
   prch->prch_can_share = profile_transcode_can_share;
 
-  prch->prch_flags = SUBSCRIPTION_PACKET;
+  prch->prch_flags         = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
   r = profile_transcode_work(prch, &prch->prch_sq.sq_st, 0);
@@ -2795,9 +2452,7 @@ profile_transcode_open(profile_chain_t *prch,
   return profile_transcode_reopen(prch, m_cfg, hints, flags);
 }
 
-static void
-profile_transcode_free(profile_t *_pro)
-{
+static void profile_transcode_free(profile_t *_pro) {
   profile_transcode_t *pro = (profile_transcode_t *)_pro;
   free(pro->pro_vcodec);
   free(pro->pro_src_vcodec);
@@ -2807,15 +2462,13 @@ profile_transcode_free(profile_t *_pro)
   free(pro->pro_src_scodec);
 }
 
-static profile_t *
-profile_transcode_builder(void)
-{
+static profile_t *profile_transcode_builder(void) {
   profile_transcode_t *pro = tvh_calloc(1, sizeof(*pro));
-  pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_free   = profile_transcode_free;
-  pro->pro_work   = profile_transcode_work;
-  pro->pro_reopen = profile_transcode_reopen;
-  pro->pro_open   = profile_transcode_open;
+  pro->pro_sflags          = SUBSCRIPTION_PACKET;
+  pro->pro_free            = profile_transcode_free;
+  pro->pro_work            = profile_transcode_work;
+  pro->pro_reopen          = profile_transcode_reopen;
+  pro->pro_open            = profile_transcode_open;
   return (profile_t *)pro;
 }
 
@@ -2824,13 +2477,11 @@ profile_transcode_builder(void)
 /*
  *  Initialize
  */
-void
-profile_init(void)
-{
-  htsmsg_t *c, *e;
+void profile_init(void) {
+  htsmsg_t       *c, *e;
   htsmsg_field_t *f;
-  profile_t *pro;
-  const char *name;
+  profile_t      *pro;
+  const char     *name;
 
   LIST_INIT(&profile_builders);
   TAILQ_INIT(&profiles);
@@ -2886,7 +2537,7 @@ profile_init(void)
         continue;
       pro = profile_find_by_name2(name, NULL, 1);
       if (pro == NULL || strcmp(profile_get_name(pro), name)) {
-transcoder_create:
+      transcoder_create:
         htsmsg_add_str(e, "class", "profile-transcode");
         if (!htsmsg_field_find(e, "enabled"))
           htsmsg_add_bool(e, "enabled", 1);
@@ -2916,10 +2567,8 @@ transcoder_create:
   }
 }
 
-void
-profile_done(void)
-{
-  profile_t *pro;
+void profile_done(void) {
+  profile_t       *pro;
   profile_build_t *pb;
 
   tvh_mutex_lock(&global_lock);

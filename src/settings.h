@@ -23,8 +23,8 @@
 
 #include "htsmsg.h"
 
-#define HTS_SETTINGS_OPEN_WRITE		(1<<0)
-#define HTS_SETTINGS_OPEN_DIRECT	(1<<1)
+#define HTS_SETTINGS_OPEN_WRITE  (1 << 0)
+#define HTS_SETTINGS_OPEN_DIRECT (1 << 1)
 
 void hts_settings_init(const char *confpath);
 
@@ -44,11 +44,11 @@ int hts_settings_open_file(int flags, const char *pathfmt, ...);
 
 int hts_settings_buildpath(char *dst, size_t dstsize, const char *pathfmt, ...);
 
-int hts_settings_makedirs ( const char *path );
+int hts_settings_makedirs(const char *path);
 
-int hts_settings_exists ( const char *pathfmt, ... );
+int hts_settings_exists(const char *pathfmt, ...);
 
-char *hts_settings_get_xdg_dir_lookup (const char *name);
-char *hts_settings_get_xdg_dir_with_fallback (const char *name, const char *fallback);
+char *hts_settings_get_xdg_dir_lookup(const char *name);
+char *hts_settings_get_xdg_dir_with_fallback(const char *name, const char *fallback);
 
 #endif /* HTSSETTINGS_H__ */

@@ -24,12 +24,11 @@
 
 #include "queue.h"
 
-
 TAILQ_HEAD(htsbuf_data_queue, htsbuf_data);
 
 typedef struct htsbuf_data {
   TAILQ_ENTRY(htsbuf_data) hd_link;
-  uint8_t *hd_data;
+  uint8_t     *hd_data;
   unsigned int hd_data_size; /* Size of allocation hb_data */
   unsigned int hd_data_len;  /* Number of valid bytes from hd_data */
   unsigned int hd_data_off;  /* Offset in data, used for partial writes */
@@ -37,9 +36,9 @@ typedef struct htsbuf_data {
 
 typedef struct htsbuf_queue {
   struct htsbuf_data_queue hq_q;
-  unsigned int hq_size;
-  unsigned int hq_maxsize;
-} htsbuf_queue_t;  
+  unsigned int             hq_size;
+  unsigned int             hq_maxsize;
+} htsbuf_queue_t;
 
 void htsbuf_queue_init(htsbuf_queue_t *hq, unsigned int maxsize);
 
@@ -51,19 +50,21 @@ void htsbuf_queue_flush(htsbuf_queue_t *hq);
 
 void htsbuf_vqprintf(htsbuf_queue_t *hq, const char *fmt, va_list ap);
 
-void htsbuf_qprintf(htsbuf_queue_t *hq, const char *fmt, ...)
-  __attribute__((format(printf,2,3)));
+void htsbuf_qprintf(htsbuf_queue_t *hq, const char *fmt, ...) __attribute__((format(printf, 2, 3)));
 
 void htsbuf_append(htsbuf_queue_t *hq, const void *buf, size_t len);
 
 void htsbuf_append_prealloc(htsbuf_queue_t *hq, const void *buf, size_t len);
 
-static inline void htsbuf_append_str(htsbuf_queue_t *hq, const char *str)
-  { htsbuf_append(hq, str, strlen(str)); }
+static inline void htsbuf_append_str(htsbuf_queue_t *hq, const char *str) {
+  htsbuf_append(hq, str, strlen(str));
+}
 
 void htsbuf_data_free(htsbuf_queue_t *hq, htsbuf_data_t *hd);
 
-static inline int htsbuf_empty(htsbuf_queue_t *hq) { return hq->hq_size == 0; }
+static inline int htsbuf_empty(htsbuf_queue_t *hq) {
+  return hq->hq_size == 0;
+}
 
 size_t htsbuf_read(htsbuf_queue_t *hq, void *buf, size_t len);
 

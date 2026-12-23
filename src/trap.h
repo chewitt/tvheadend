@@ -22,4 +22,3 @@
 void trap_init(const char *swname);
 
 #endif /* TRAP_H__ */
-

@@ -25,17 +25,17 @@
 #include "packet.h"
 #include "bitstream.h"
 
-#define HEVC_NAL_TRAIL_N    0
-#define HEVC_NAL_TRAIL_R    1
+#define HEVC_NAL_TRAIL_N 0
+#define HEVC_NAL_TRAIL_R 1
 
-#define HEVC_NAL_TSA_N      2
-#define HEVC_NAL_TSA_R      3
-#define HEVC_NAL_STSA_N     4
-#define HEVC_NAL_STSA_R     5
-#define HEVC_NAL_RADL_N     6
-#define HEVC_NAL_RADL_R     7
-#define HEVC_NAL_RASL_N     8
-#define HEVC_NAL_RASL_R     9
+#define HEVC_NAL_TSA_N  2
+#define HEVC_NAL_TSA_R  3
+#define HEVC_NAL_STSA_N 4
+#define HEVC_NAL_STSA_R 5
+#define HEVC_NAL_RADL_N 6
+#define HEVC_NAL_RADL_R 7
+#define HEVC_NAL_RASL_N 8
+#define HEVC_NAL_RASL_R 9
 
 #define HEVC_NAL_BLA_W_LP   16
 #define HEVC_NAL_BLA_W_RADL 17
@@ -56,7 +56,7 @@
 
 int isom_write_hvcc(sbuf_t *pb, const uint8_t *src, int size);
 
-th_pkt_t * hevc_convert_pkt(th_pkt_t *src);
+th_pkt_t *hevc_convert_pkt(th_pkt_t *src);
 
 int hevc_decode_vps(parser_es_t *st, bitstream_t *bs);
 int hevc_decode_sps(parser_es_t *st, bitstream_t *bs);

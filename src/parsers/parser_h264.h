@@ -42,7 +42,6 @@ int h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs);
 
 int h264_decode_pic_parameter_set(parser_es_t *st, bitstream_t *bs);
 
-int h264_decode_slice_header(parser_es_t *st, bitstream_t *bs,
-			     int *pkttype, int *isfield);
+int h264_decode_slice_header(parser_es_t *st, bitstream_t *bs, int *pkttype, int *isfield);
 
 #endif /* PARSER_H264_H_ */

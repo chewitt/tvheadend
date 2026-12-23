@@ -25,14 +25,12 @@
 #include "imagecache.h"
 #include "epggrab.h"
 
-#define XMLTV_FLAG_LCN		(1<<0)
+#define XMLTV_FLAG_LCN (1 << 0)
 
 /*
  *
  */
-static void
-http_xmltv_time(char *dst, time_t t)
-{
+static void http_xmltv_time(char *dst, time_t t) {
   struct tm tm;
   /* 20140817060000 +0200 */
   strftime(dst, 32, "%Y%m%d%H%M%S %z", localtime_r(&t, &tm));
@@ -41,9 +39,7 @@ http_xmltv_time(char *dst, time_t t)
 /*
  *
  */
-static void
-http_xmltv_begin(htsbuf_queue_t *hq)
-{
+static void http_xmltv_begin(htsbuf_queue_t *hq) {
   htsbuf_append_str(hq, "\
 <?xml version=\"1.0\" encoding=\"utf-8\" ?>\n\
 <!DOCTYPE tv SYSTEM \"xmltv.dtd\">\n\
@@ -57,12 +53,9 @@ http_xmltv_begin(htsbuf_queue_t *hq)
 /*
  *
  */
-static void
-http_xmltv_end(htsbuf_queue_t *hq)
-{
+static void http_xmltv_end(htsbuf_queue_t *hq) {
   htsbuf_append_str(hq, "</tv>\n");
 }
-
 
 /** Determine name to use for the channel based on the
  * user's settings. This is done because some TVs have
@@ -75,12 +68,10 @@ http_xmltv_end(htsbuf_queue_t *hq)
  * be the same as the passed in temporary buffer.
  *
  */
-static const char *
-http_xmltv_channel_get_name(const http_connection_t *hc,
-                            const channel_t *ch,
-                            char *buf,
-                            size_t buf_len)
-{
+static const char *http_xmltv_channel_get_name(const http_connection_t *hc,
+    const channel_t                                                    *ch,
+    char                                                               *buf,
+    size_t                                                              buf_len) {
   const int of = hc->hc_access->aa_xmltv_output_format;
 
   if (of == ACCESS_XMLTV_OUTPUT_FORMAT_BASIC_NO_HASH)
@@ -89,17 +80,18 @@ http_xmltv_channel_get_name(const http_connection_t *hc,
     return idnode_uuid_as_str(&ch->ch_id, buf);
 }
 
-
 /*
  *
  */
-static void
-http_xmltv_channel_add(http_connection_t *hc, htsbuf_queue_t *hq, int flags, const char *hostpath, channel_t *ch)
-{
+static void http_xmltv_channel_add(http_connection_t *hc,
+    htsbuf_queue_t                                   *hq,
+    int                                               flags,
+    const char                                       *hostpath,
+    channel_t                                        *ch) {
   const char *icon = channel_get_icon(ch);
-  char ubuf[UUID_HEX_SIZE];
+  char        ubuf[UUID_HEX_SIZE];
   const char *tag;
-  int64_t lcn;
+  int64_t     lcn;
   htsbuf_qprintf(hq, "<channel id=\"");
   htsbuf_append_and_escape_xml(hq, http_xmltv_channel_get_name(hc, ch, ubuf, sizeof ubuf));
   htsbuf_qprintf(hq, "\">\n  <display-name>");
@@ -109,12 +101,14 @@ http_xmltv_channel_add(http_connection_t *hc, htsbuf_queue_t *hq, int flags, con
   if (lcn > 0) {
     tag = (flags & XMLTV_FLAG_LCN) ? "lcn" : "display-name";
     if (channel_get_minor(lcn)) {
-      htsbuf_qprintf(hq, "  <%s>%u.%u</%s>\n",
-                     tag, channel_get_major(lcn),
-                     channel_get_minor(lcn), tag);
+      htsbuf_qprintf(hq,
+          "  <%s>%u.%u</%s>\n",
+          tag,
+          channel_get_major(lcn),
+          channel_get_minor(lcn),
+          tag);
     } else {
-      htsbuf_qprintf(hq, "  <%s>%u</%s>\n",
-                     tag, channel_get_major(lcn), tag);
+      htsbuf_qprintf(hq, "  <%s>%u</%s>\n", tag, channel_get_major(lcn), tag);
     }
   }
   if (icon) {
@@ -130,11 +124,10 @@ http_xmltv_channel_add(http_connection_t *hc, htsbuf_queue_t *hq, int flags, con
   htsbuf_append_str(hq, "</channel>\n");
 }
 
-
 /// Write each entry in the string list to the xml queue using the given tag_name.
-static void
-_http_xmltv_programme_write_string_list(htsbuf_queue_t *hq, const string_list_t* sl, const char* tag_name)
-{
+static void _http_xmltv_programme_write_string_list(htsbuf_queue_t *hq,
+    const string_list_t                                            *sl,
+    const char                                                     *tag_name) {
   if (!hq || !sl)
     return;
 
@@ -146,13 +139,12 @@ _http_xmltv_programme_write_string_list(htsbuf_queue_t *hq, const string_list_t*
   }
 }
 
-static void
-_http_xmltv_add_episode_num(htsbuf_queue_t *hq, uint16_t num, uint16_t cnt)
-{
+static void _http_xmltv_add_episode_num(htsbuf_queue_t *hq, uint16_t num, uint16_t cnt) {
   /* xmltv numbers are zero-based not one-based, however the xmltv
    * counts are one-based.
    */
-  if (num) htsbuf_qprintf(hq, "%d", num - 1);
+  if (num)
+    htsbuf_qprintf(hq, "%d", num - 1);
   /* Some clients can not handle "X", only "X/Y" or "/Y",
    * so only output "/" if needed.
    */
@@ -166,36 +158,36 @@ _http_xmltv_add_episode_num(htsbuf_queue_t *hq, uint16_t num, uint16_t cnt)
 /// have more than one language. This avoids outputting lots of tags for
 /// the common case of only having one language, so is useful for very low
 /// memory devices.
-#define HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq,rb_tree,lang_str,tag)  \
-  do {                                                                  \
-    htsbuf_qprintf(hq, "  <%s", tag);                                   \
-    if (rb_tree->entries != 1)                                          \
-      htsbuf_qprintf(hq, " lang=\"%s\"", lang_str->lang);               \
-    htsbuf_append_str(hq,">");                                          \
-  } while(0)
+#define HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, rb_tree, lang_str, tag) \
+  do {                                                                    \
+    htsbuf_qprintf(hq, "  <%s", tag);                                     \
+    if (rb_tree->entries != 1)                                            \
+      htsbuf_qprintf(hq, " lang=\"%s\"", lang_str->lang);                 \
+    htsbuf_append_str(hq, ">");                                           \
+  } while (0)
 
 /** Output long description fields of the programme which are
  * not output for basic/limited devices.
  */
-static void
-http_xmltv_programme_one_long(const http_connection_t *hc,
-                              htsbuf_queue_t *hq, const char *hostpath,
-                              const channel_t *ch, const epg_broadcast_t *ebc)
-{
+static void http_xmltv_programme_one_long(const http_connection_t *hc,
+    htsbuf_queue_t                                                *hq,
+    const char                                                    *hostpath,
+    const channel_t                                               *ch,
+    const epg_broadcast_t                                         *ebc) {
   lang_str_ele_t *lse;
-  epg_genre_t *genre;
-  char buf[64];
-  char prop_buf[512];
-  const char *str;
+  epg_genre_t    *genre;
+  char            buf[64];
+  char            prop_buf[512];
+  const char     *str;
 
   if (ebc->subtitle)
     RB_FOREACH(lse, ebc->subtitle, link) {
       /* Ignore empty sub-titles */
       if (!strempty(lse->str)) {
-          HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, ebc->subtitle, lse, "sub-title");
-          htsbuf_append_and_escape_xml(hq, lse->str);
-          htsbuf_append_str(hq, "</sub-title>\n");
-        }
+        HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, ebc->subtitle, lse, "sub-title");
+        htsbuf_append_and_escape_xml(hq, lse->str);
+        htsbuf_append_str(hq, "</sub-title>\n");
+      }
     }
 
   if (ebc->description)
@@ -211,9 +203,9 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
       htsbuf_append_str(hq, "</desc>\n");
     }
   if (ebc->image) {
-      htsbuf_append_str(hq, "  <icon src=\"");
-      htsbuf_append_and_escape_xml(hq, ebc->image);
-      htsbuf_append_str(hq, "\"/>\n");
+    htsbuf_append_str(hq, "  <icon src=\"");
+    htsbuf_append_and_escape_xml(hq, ebc->image);
+    htsbuf_append_str(hq, "\"/>\n");
   }
   if (ebc->copyright_year > 0)
     htsbuf_qprintf(hq, "  <date>%04d</date>\n", (int)ebc->copyright_year);
@@ -229,50 +221,53 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
   }
 
   if (epggrab_conf.epgdb_processparentallabels && ebc->rating_label) {
-      const char *system = ebc->rating_label->rl_authority;
-      if (!system) system = ebc->rating_label->rl_country;
-      if (system && (ebc->rating_label->rl_display_label || ebc->rating_label->rl_display_age || ebc->rating_label->rl_age)) {
-          htsbuf_append_str(hq, "  <rating system=\"");
-          htsbuf_append_and_escape_xml(hq, system);
-          htsbuf_append_str(hq, "\">\n");
-          if (ebc->rating_label->rl_display_label) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_append_and_escape_xml(hq, ebc->rating_label->rl_display_label);
-              htsbuf_append_str(hq, "</value>\n");
-          } else if (ebc->rating_label->rl_display_age) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_display_age);
-              htsbuf_append_str(hq, "</value>\n");
-          } else if (ebc->rating_label->rl_age) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_age);
-              htsbuf_append_str(hq, "</value>\n");
-          }
-          if (ebc->rating_label->rl_icon) {
-              str = ebc->rating_label->rl_icon;
-              if (!strempty(str)) {
-                  str = imagecache_get_propstr(str, prop_buf, sizeof(prop_buf));
-                  if (str) {
-                      htsbuf_append_str(hq, "    <icon src=\"");
-                      htsbuf_append_and_escape_xml(hq, str);
-                      htsbuf_append_str(hq, "\"/>\n");
-                  }
-              }
-          }
-          htsbuf_append_str(hq, "  </rating>\n");
-      } else if (ebc->age_rating) {
-        htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
+    const char *system = ebc->rating_label->rl_authority;
+    if (!system)
+      system = ebc->rating_label->rl_country;
+    if (system &&
+        (ebc->rating_label->rl_display_label || ebc->rating_label->rl_display_age ||
+            ebc->rating_label->rl_age)) {
+      htsbuf_append_str(hq, "  <rating system=\"");
+      htsbuf_append_and_escape_xml(hq, system);
+      htsbuf_append_str(hq, "\">\n");
+      if (ebc->rating_label->rl_display_label) {
         htsbuf_append_str(hq, "    <value>");
-        htsbuf_qprintf(hq, "%d", ebc->age_rating);
+        htsbuf_append_and_escape_xml(hq, ebc->rating_label->rl_display_label);
         htsbuf_append_str(hq, "</value>\n");
-        htsbuf_append_str(hq, "  </rating>\n");
+      } else if (ebc->rating_label->rl_display_age) {
+        htsbuf_append_str(hq, "    <value>");
+        htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_display_age);
+        htsbuf_append_str(hq, "</value>\n");
+      } else if (ebc->rating_label->rl_age) {
+        htsbuf_append_str(hq, "    <value>");
+        htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_age);
+        htsbuf_append_str(hq, "</value>\n");
       }
-  } else if (ebc->age_rating) {
+      if (ebc->rating_label->rl_icon) {
+        str = ebc->rating_label->rl_icon;
+        if (!strempty(str)) {
+          str = imagecache_get_propstr(str, prop_buf, sizeof(prop_buf));
+          if (str) {
+            htsbuf_append_str(hq, "    <icon src=\"");
+            htsbuf_append_and_escape_xml(hq, str);
+            htsbuf_append_str(hq, "\"/>\n");
+          }
+        }
+      }
+      htsbuf_append_str(hq, "  </rating>\n");
+    } else if (ebc->age_rating) {
       htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
       htsbuf_append_str(hq, "    <value>");
       htsbuf_qprintf(hq, "%d", ebc->age_rating);
       htsbuf_append_str(hq, "</value>\n");
       htsbuf_append_str(hq, "  </rating>\n");
+    }
+  } else if (ebc->age_rating) {
+    htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
+    htsbuf_append_str(hq, "    <value>");
+    htsbuf_qprintf(hq, "%d", ebc->age_rating);
+    htsbuf_append_str(hq, "</value>\n");
+    htsbuf_append_str(hq, "  </rating>\n");
   }
 
   _http_xmltv_programme_write_string_list(hq, ebc->category, "category");
@@ -291,21 +286,21 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
 /*
  *
  */
-static void
-http_xmltv_programme_one(const http_connection_t *hc,
-                         htsbuf_queue_t *hq, const char *hostpath,
-                         const channel_t *ch, const epg_broadcast_t *ebc)
-{
+static void http_xmltv_programme_one(const http_connection_t *hc,
+    htsbuf_queue_t                                           *hq,
+    const char                                               *hostpath,
+    const channel_t                                          *ch,
+    const epg_broadcast_t                                    *ebc) {
   epg_episode_num_t epnum;
-  char start[32], stop[32], ubuf[UUID_HEX_SIZE];
-  lang_str_ele_t *lse;
-  const int of = hc->hc_access->aa_xmltv_output_format;
+  char              start[32], stop[32], ubuf[UUID_HEX_SIZE];
+  lang_str_ele_t   *lse;
+  const int         of = hc->hc_access->aa_xmltv_output_format;
 
-  if (ebc->title == NULL) return;
+  if (ebc->title == NULL)
+    return;
   http_xmltv_time(start, ebc->start);
   http_xmltv_time(stop, ebc->stop);
-  htsbuf_qprintf(hq, "<programme start=\"%s\" stop=\"%s\" channel=\"",
-                 start, stop);
+  htsbuf_qprintf(hq, "<programme start=\"%s\" stop=\"%s\" channel=\"", start, stop);
   htsbuf_append_and_escape_xml(hq, http_xmltv_channel_get_name(hc, ch, ubuf, sizeof ubuf));
   htsbuf_qprintf(hq, "\">\n");
   RB_FOREACH(lse, ebc->title, link) {
@@ -317,8 +312,7 @@ http_xmltv_programme_one(const http_connection_t *hc,
   /* Basic formats are for low-memory devices that
    * only want very basic information.
    */
-  if (of != ACCESS_XMLTV_OUTPUT_FORMAT_BASIC &&
-      of != ACCESS_XMLTV_OUTPUT_FORMAT_BASIC_NO_HASH) {
+  if (of != ACCESS_XMLTV_OUTPUT_FORMAT_BASIC && of != ACCESS_XMLTV_OUTPUT_FORMAT_BASIC_NO_HASH) {
     http_xmltv_programme_one_long(hc, hq, hostpath, ch, ebc);
   }
 
@@ -329,9 +323,9 @@ http_xmltv_programme_one(const http_connection_t *hc,
   if (epnum.s_num || epnum.e_num || epnum.p_num) {
     htsbuf_append_str(hq, "  <episode-num system=\"xmltv_ns\">");
     _http_xmltv_add_episode_num(hq, epnum.s_num, epnum.s_cnt);
-    htsbuf_append_str(hq," . ");
+    htsbuf_append_str(hq, " . ");
     _http_xmltv_add_episode_num(hq, epnum.e_num, epnum.e_cnt);
-    htsbuf_append_str(hq," . ");
+    htsbuf_append_str(hq, " . ");
     _http_xmltv_add_episode_num(hq, epnum.p_num, epnum.p_cnt);
     htsbuf_append_str(hq, "  </episode-num>");
   }
@@ -341,9 +335,10 @@ http_xmltv_programme_one(const http_connection_t *hc,
 /*
  *
  */
-static void
-http_xmltv_programme_add(const http_connection_t *hc, htsbuf_queue_t *hq, const char *hostpath, channel_t *ch)
-{
+static void http_xmltv_programme_add(const http_connection_t *hc,
+    htsbuf_queue_t                                           *hq,
+    const char                                               *hostpath,
+    channel_t                                                *ch) {
   epg_broadcast_t *ebc;
 
   RB_FOREACH(ebc, &ch->ch_epg_schedule, sched_link)
@@ -353,9 +348,7 @@ http_xmltv_programme_add(const http_connection_t *hc, htsbuf_queue_t *hq, const 
 /**
  * Output a XMLTV containing a single channel
  */
-static int
-http_xmltv_channel(http_connection_t *hc, int flags, channel_t *channel)
-{
+static int http_xmltv_channel(http_connection_t *hc, int flags, channel_t *channel) {
   char hostpath[512];
 
   if (http_access_verify_channel(hc, ACCESS_STREAMING, channel))
@@ -369,16 +362,13 @@ http_xmltv_channel(http_connection_t *hc, int flags, channel_t *channel)
   return 0;
 }
 
-
 /**
  * Output a playlist containing all channels with a specific tag
  */
-static int
-http_xmltv_tag(http_connection_t *hc, int flags, channel_tag_t *tag)
-{
+static int http_xmltv_tag(http_connection_t *hc, int flags, channel_tag_t *tag) {
   idnode_list_mapping_t *ilm;
-  char hostpath[512];
-  channel_t *ch;
+  char                   hostpath[512];
+  channel_t             *ch;
 
   if (access_verify2(hc->hc_access, ACCESS_STREAMING))
     return http_noaccess_code(hc);
@@ -406,11 +396,9 @@ http_xmltv_tag(http_connection_t *hc, int flags, channel_tag_t *tag)
 /**
  * Output a flat playlist with all channels
  */
-static int
-http_xmltv_channel_list(http_connection_t *hc, int flags)
-{
+static int http_xmltv_channel_list(http_connection_t *hc, int flags) {
   channel_t *ch;
-  char hostpath[512];
+  char       hostpath[512];
 
   if (access_verify2(hc->hc_access, ACCESS_STREAMING))
     return http_noaccess_code(hc);
@@ -436,12 +424,10 @@ http_xmltv_channel_list(http_connection_t *hc, int flags)
 /**
  * Handle requests for XMLTV export.
  */
-int
-page_xmltv(http_connection_t *hc, const char *remain, void *opaque)
-{
-  char *components[2], *cmd, *str;
-  int nc, r, flags = 0;
-  channel_t *ch = NULL;
+int page_xmltv(http_connection_t *hc, const char *remain, void *opaque) {
+  char          *components[2], *cmd, *str;
+  int            nc, r, flags = 0;
+  channel_t     *ch  = NULL;
   channel_tag_t *tag = NULL;
 
   if (!remain || *remain == '\0') {
@@ -459,7 +445,8 @@ page_xmltv(http_connection_t *hc, const char *remain, void *opaque)
     http_deescape(components[1]);
 
   if ((str = http_arg_get(&hc->hc_req_args, "lcn")))
-    if (atoll(str) > 0) flags |= XMLTV_FLAG_LCN;
+    if (atoll(str) > 0)
+      flags |= XMLTV_FLAG_LCN;
 
   tvh_mutex_lock(&global_lock);
 
@@ -497,4 +484,3 @@ page_xmltv(http_connection_t *hc, const char *remain, void *opaque)
 
   return r;
 }
-

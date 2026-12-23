@@ -25,5 +25,4 @@ streaming_target_t *globalheaders_create(streaming_target_t *output);
 
 void globalheaders_destroy(streaming_target_t *gh);
 
-
 #endif // GLOBALHEADERS_H__

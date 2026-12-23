@@ -23,12 +23,12 @@
 #include "idnode.h"
 
 typedef struct wizard_page {
-  idnode_t idnode;
+  idnode_t    idnode;
   const char *name;
-  char *desc;
+  char       *desc;
   void (*free)(struct wizard_page *);
   void *aux;
-  int refused;  /* set by ic_changed when it kept the old settings */
+  int   refused; /* set by ic_changed when it kept the old settings */
 } wizard_page_t;
 
 typedef wizard_page_t *(*wizard_build_fcn_t)(const char *lang);

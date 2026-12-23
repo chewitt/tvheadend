@@ -26,33 +26,26 @@
 #include "notify.h"
 #include "webui/webui.h"
 
-static tvh_cond_t             notify_cond;
-static tvh_mutex_t        notify_mutex;
-static htsmsg_t              *notify_queue;
-static pthread_t              notify_tid;
-static void*                  notify_thread(void* p);
+static tvh_cond_t  notify_cond;
+static tvh_mutex_t notify_mutex;
+static htsmsg_t   *notify_queue;
+static pthread_t   notify_tid;
+static void       *notify_thread(void *p);
 
-void
-notify_by_msg(const char *class, htsmsg_t *m, int isrestricted, int rewrite)
-{
+void notify_by_msg(const char *class, htsmsg_t *m, int isrestricted, int rewrite) {
   htsmsg_add_str(m, "notificationClass", class);
   comet_mailbox_add_message(m, 0, isrestricted, rewrite);
   htsmsg_destroy(m);
 }
 
-
-void
-notify_reload(const char *class)
-{
+void notify_reload(const char *class) {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_add_u32(m, "reload", 1);
   notify_by_msg(class, m, 0, 0);
 }
 
-void
-notify_delayed(const char *id, const char *event, const char *action)
-{
-  htsmsg_t *m = NULL, *e = NULL;
+void notify_delayed(const char *id, const char *event, const char *action) {
+  htsmsg_t       *m = NULL, *e = NULL;
   htsmsg_field_t *f;
 
   if (!tvheadend_is_running())
@@ -80,10 +73,8 @@ skip:
   tvh_mutex_unlock(&notify_mutex);
 }
 
-void *
-notify_thread ( void *p )
-{
-  htsmsg_t *q = NULL;
+void *notify_thread(void *p) {
+  htsmsg_t       *q = NULL;
   htsmsg_field_t *f;
 
   tvh_mutex_lock(&notify_mutex);
@@ -122,16 +113,14 @@ notify_thread ( void *p )
  *
  */
 
-void notify_init( void )
-{
+void notify_init(void) {
   notify_queue = NULL;
   tvh_mutex_init(&notify_mutex, NULL);
   tvh_cond_init(&notify_cond, 1);
   tvh_thread_create(&notify_tid, NULL, notify_thread, NULL, "notify");
 }
 
-void notify_done( void )
-{
+void notify_done(void) {
   tvh_mutex_lock(&notify_mutex);
   tvh_cond_signal(&notify_cond, 0);
   tvh_mutex_unlock(&notify_mutex);

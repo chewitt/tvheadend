@@ -26,19 +26,17 @@
 #include "api.h"
 #include "tcp.h"
 #include "input.h"
-#include "epggrab.h"  //Needed to get the next EPG grab times
-#include "dvr/dvr.h"  //Needed to get the next schedule dvr time
+#include "epggrab.h" //Needed to get the next EPG grab times
+#include "dvr/dvr.h" //Needed to get the next schedule dvr time
 
 static int
-api_status_inputs
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
-  int c = 0;
-  htsmsg_t *l, *e;
-  tvh_input_t *ti;
-  tvh_input_stream_t *st;
-  tvh_input_stream_list_t stl = { 0 };
-  
+api_status_inputs(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp) {
+  int                     c = 0;
+  htsmsg_t               *l, *e;
+  tvh_input_t            *ti;
+  tvh_input_stream_t     *st;
+  tvh_input_stream_list_t stl = {0};
+
   tvh_mutex_lock(&global_lock);
   TVH_INPUT_FOREACH(ti)
     ti->ti_get_streams(ti, &stl);
@@ -53,7 +51,7 @@ api_status_inputs
     free(st);
     c++;
   }
-    
+
   *resp = htsmsg_create_map();
   htsmsg_add_msg(*resp, "entries", l);
   htsmsg_add_u32(*resp, "totalCount", c);
@@ -61,12 +59,13 @@ api_status_inputs
   return 0;
 }
 
-static int
-api_status_subscriptions
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
-  int c;
-  htsmsg_t *l, *e;
+static int api_status_subscriptions(access_t *perm,
+    void                                     *opaque,
+    const char                               *op,
+    htsmsg_t                                 *args,
+    htsmsg_t                                **resp) {
+  int                c;
+  htsmsg_t          *l, *e;
   th_subscription_t *ths;
 
   l = htsmsg_create_list();
@@ -86,24 +85,26 @@ api_status_subscriptions
   return 0;
 }
 
-static int
-api_status_connections
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
+static int api_status_connections(access_t *perm,
+    void                                   *opaque,
+    const char                             *op,
+    htsmsg_t                               *args,
+    htsmsg_t                              **resp) {
   tvh_mutex_lock(&global_lock);
   *resp = tcp_server_connections();
   tvh_mutex_unlock(&global_lock);
   return 0;
 }
 
-static int
-api_connections_cancel
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
+static int api_connections_cancel(access_t *perm,
+    void                                   *opaque,
+    const char                             *op,
+    htsmsg_t                               *args,
+    htsmsg_t                              **resp) {
   htsmsg_field_t *f;
-  htsmsg_t *ids;
-  uint32_t id;
-  const char *s;
+  htsmsg_t       *ids;
+  uint32_t        id;
+  const char     *s;
 
   if (!(f = htsmsg_field_find(args, "id")))
     return EINVAL;
@@ -120,8 +121,10 @@ api_connections_cancel
 
   if (ids) {
     HTSMSG_FOREACH(f, ids) {
-      if (htsmsg_field_get_u32(f, &id)) continue;
-      if (!id) continue;
+      if (htsmsg_field_get_u32(f, &id))
+        continue;
+      if (!id)
+        continue;
       tvh_mutex_lock(&global_lock);
       tcp_connection_cancel(id);
       tvh_mutex_unlock(&global_lock);
@@ -134,11 +137,9 @@ api_connections_cancel
   return 0;
 }
 
-static void
-input_clear_stats(const char *uuid)
-{
+static void input_clear_stats(const char *uuid) {
   tvh_input_instance_t *tii;
-  tvh_input_t *ti;
+  tvh_input_t          *ti;
 
   tvh_mutex_lock(&global_lock);
   if ((tii = tvh_input_instance_find_by_uuid(uuid)) != NULL)
@@ -150,13 +151,14 @@ input_clear_stats(const char *uuid)
   tvh_mutex_unlock(&global_lock);
 }
 
-static int
-api_status_input_clear_stats
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
+static int api_status_input_clear_stats(access_t *perm,
+    void                                         *opaque,
+    const char                                   *op,
+    htsmsg_t                                     *args,
+    htsmsg_t                                    **resp) {
   htsmsg_field_t *f;
-  htsmsg_t *ids;
-  const char *uuid;
+  htsmsg_t       *ids;
+  const char     *uuid;
 
   if (!(f = htsmsg_field_find(args, "uuid")))
     return EINVAL;
@@ -166,7 +168,8 @@ api_status_input_clear_stats
     input_clear_stats(uuid);
   } else {
     HTSMSG_FOREACH(f, ids) {
-      if ((uuid = htsmsg_field_get_str(f)) == NULL) continue;
+      if ((uuid = htsmsg_field_get_str(f)) == NULL)
+        continue;
       input_clear_stats(uuid);
     }
   }
@@ -174,48 +177,41 @@ api_status_input_clear_stats
 }
 
 static int
-api_status_activity
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
-{
-  htsmsg_t *cats;
-  time_t temp_earliest = 0;
-  time_t temp_dvr = 0;
-  time_t temp_ota = 0;
-  time_t temp_int = 0;
-  time_t temp_mux = 0;
+api_status_activity(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp) {
+  htsmsg_t          *cats;
+  time_t             temp_earliest = 0;
+  time_t             temp_dvr      = 0;
+  time_t             temp_ota      = 0;
+  time_t             temp_int      = 0;
+  time_t             temp_mux      = 0;
   th_subscription_t *ths;
-  uint32_t subscriptionCount = 0;
+  uint32_t           subscriptionCount = 0;
 
   temp_dvr = dvr_entry_find_earliest();
 
-  //Only evaluate the OTA grabber cron if there are active OTA modules.
-  if(epggrab_count_type(EPGGRAB_OTA))
-  {
+  // Only evaluate the OTA grabber cron if there are active OTA modules.
+  if (epggrab_count_type(EPGGRAB_OTA)) {
     temp_ota = epggrab_get_next_ota();
   }
-  
-  //Only evaluate the internal grabber cron if there are active internal modules.
-  if(epggrab_count_type(EPGGRAB_INT))
-  {
+
+  // Only evaluate the internal grabber cron if there are active internal modules.
+  if (epggrab_count_type(EPGGRAB_INT)) {
     temp_int = epggrab_get_next_int();
   }
-  
+
   temp_mux = mpegts_mux_sched_next();
 
   temp_earliest = temp_dvr;
 
-  if(temp_ota && ((temp_ota < temp_earliest) || (temp_earliest == 0)))
-  {
+  if (temp_ota && ((temp_ota < temp_earliest) || (temp_earliest == 0))) {
     temp_earliest = temp_ota;
   }
 
-  if(temp_int && ((temp_int < temp_earliest) || (temp_earliest == 0)))
-  {
+  if (temp_int && ((temp_int < temp_earliest) || (temp_earliest == 0))) {
     temp_earliest = temp_int;
   }
 
-  if(temp_mux && ((temp_mux < temp_earliest) || (temp_earliest == 0)))
-  {
+  if (temp_mux && ((temp_mux < temp_earliest) || (temp_earliest == 0))) {
     temp_earliest = temp_mux;
   }
 
@@ -239,23 +235,20 @@ api_status_activity
   htsmsg_add_u32(*resp, "connection_count", tcp_server_connections_count());
 
   return 0;
-
 }
 
-void api_status_init ( void )
-{
+void api_status_init(void) {
   static api_hook_t ah[] = {
-    { "status/connections",   ACCESS_ADMIN, api_status_connections, NULL },
-    { "status/subscriptions", ACCESS_ADMIN, api_status_subscriptions, NULL },
-    { "status/inputs",        ACCESS_ADMIN, api_status_inputs, NULL },
-    { "status/inputclrstats", ACCESS_ADMIN, api_status_input_clear_stats, NULL },
-    { "status/activity",      ACCESS_ADMIN, api_status_activity, NULL },
-    { "connections/cancel",   ACCESS_ADMIN, api_connections_cancel, NULL },
-    { NULL },
+      {"status/connections", ACCESS_ADMIN, api_status_connections, NULL},
+      {"status/subscriptions", ACCESS_ADMIN, api_status_subscriptions, NULL},
+      {"status/inputs", ACCESS_ADMIN, api_status_inputs, NULL},
+      {"status/inputclrstats", ACCESS_ADMIN, api_status_input_clear_stats, NULL},
+      {"status/activity", ACCESS_ADMIN, api_status_activity, NULL},
+      {"connections/cancel", ACCESS_ADMIN, api_connections_cancel, NULL},
+      {NULL},
   };
 
   api_register_all(ah);
 }
-
 
 #endif /* __TVH_API_IDNODE_H__ */

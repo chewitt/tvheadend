@@ -28,24 +28,22 @@
 
 /* The <base href> token in dist/index.html; the webroot is injected
  * right after `href="` so the SPA discovers its mount point. */
-#define VUE_BASE_TOKEN  "href=\"/gui/static/\""
-#define VUE_BASE_SKIP   6 /* strlen("href=\"") */
+#define VUE_BASE_TOKEN "href=\"/gui/static/\""
+#define VUE_BASE_SKIP  6 /* strlen("href=\"") */
 
 /* Serve index.html with tvheadend_webroot injected into its
  * <base href> so the app derives all URLs from the real mount. */
-static int
-page_vue_index_webroot(http_connection_t *hc)
-{
+static int page_vue_index_webroot(http_connection_t *hc) {
   htsbuf_queue_t *hq = &hc->hc_reply;
-  fb_file *fp;
-  char *buf, *pos;
-  size_t size, off = 0;
+  fb_file        *fp;
+  char           *buf, *pos;
+  size_t          size, off = 0;
 
   fp = fb_open(VUE_DIST "/index.html", 1, 0);
   if (!fp)
     return HTTP_STATUS_INTERNAL;
   size = fb_size(fp);
-  buf = malloc(size + 1);
+  buf  = malloc(size + 1);
   if (!buf) {
     fb_close(fp);
     return HTTP_STATUS_INTERNAL;
@@ -76,9 +74,7 @@ page_vue_index_webroot(http_connection_t *hc)
   return 0;
 }
 
-static int
-page_vue_index(http_connection_t *hc, const char *remain, void *opaque)
-{
+static int page_vue_index(http_connection_t *hc, const char *remain, void *opaque) {
   /* Serves index.html for /gui, /gui/, and any unknown subpath, so Vue
    * Router history mode survives hard reloads on deep links. Real
    * assets are intercepted first by the more-specific /gui/static route
@@ -100,34 +96,30 @@ page_vue_index(http_connection_t *hc, const char *remain, void *opaque)
  * length check and merely falls back to the short cache (harmless),
  * whereas a laxer first-dash match could hand a year-long lifetime to
  * an unhashed file that happens to contain a dash (not harmless). */
-static int
-vue_asset_is_hashed(const char *remain)
-{
+static int vue_asset_is_hashed(const char *remain) {
   const char *base, *dot, *dash, *p;
 
-  if(remain == NULL)
+  if (remain == NULL)
     return 0;
   base = strrchr(remain, '/');
   base = base ? base + 1 : remain;
-  dot = strrchr(base, '.');
-  if(dot == NULL)
+  dot  = strrchr(base, '.');
+  if (dot == NULL)
     return 0;
   dash = NULL;
   for (p = base; p < dot; p++)
-    if(*p == '-')
+    if (*p == '-')
       dash = p;
-  if(dash == NULL || dot - (dash + 1) < 8)
+  if (dash == NULL || dot - (dash + 1) < 8)
     return 0;
   for (p = dash + 1; p < dot; p++)
-    if(!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') ||
-         (*p >= '0' && *p <= '9') || *p == '_'))
+    if (!((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9') ||
+            *p == '_'))
       return 0;
   return 1;
 }
 
-static int
-page_vue_asset(http_connection_t *hc, const char *remain, void *opaque)
-{
+static int page_vue_asset(http_connection_t *hc, const char *remain, void *opaque) {
   /* Content-hashed assets are immutable — their URL changes whenever
    * their content does — so let clients cache them for a year.
    * Anything unhashed reachable through this route (dist/index.html,
@@ -141,9 +133,7 @@ page_vue_asset(http_connection_t *hc, const char *remain, void *opaque)
 
 #else /* !ENABLE_VUE_UI */
 
-static int
-page_vue_index(http_connection_t *hc, const char *remain, void *opaque)
-{
+static int page_vue_index(http_connection_t *hc, const char *remain, void *opaque) {
   /* No Vue UI bundled — neither vue_build (local npm) nor vue_cache
    * (pre-built dist) was enabled at configure time. Serve a minimal
    * stub pointing users to the existing ExtJS UI rather than 500ing on
@@ -152,25 +142,24 @@ page_vue_index(http_connection_t *hc, const char *remain, void *opaque)
   (void)opaque;
   htsbuf_queue_t *hq = &hc->hc_reply;
   htsbuf_append_str(hq,
-    "<!DOCTYPE html><html lang=\"en\"><head>"
-    "<meta charset=\"utf-8\"><title>Tvheadend Vue UI</title>"
-    "</head><body>"
-    "<h1>Vue UI not available in this build</h1>"
-    "<p>This binary was built without the Vue UI "
-    "(neither <code>vue_build</code> nor <code>vue_cache</code> enabled). ");
+      "<!DOCTYPE html><html lang=\"en\"><head>"
+      "<meta charset=\"utf-8\"><title>Tvheadend Vue UI</title>"
+      "</head><body>"
+      "<h1>Vue UI not available in this build</h1>"
+      "<p>This binary was built without the Vue UI "
+      "(neither <code>vue_build</code> nor <code>vue_cache</code> enabled). ");
   /* Honour the webroot in the escape link. */
   htsbuf_qprintf(hq,
-    "<a href=\"%s/extjs.html\">Use the ExtJS UI instead.</a></p>"
-    "</body></html>\n", tvheadend_webroot ?: "");
+      "<a href=\"%s/extjs.html\">Use the ExtJS UI instead.</a></p>"
+      "</body></html>\n",
+      tvheadend_webroot ?: "");
   http_output_html(hc);
   return 0;
 }
 
 #endif /* ENABLE_VUE_UI */
 
-void
-vue_init(void)
-{
+void vue_init(void) {
   /* Registration order is significant: http_path_add inserts at the
    * head of the path list (src/http.c LIST_INSERT_HEAD), so later
    * registrations are matched first (LIFO). /gui/static must register
@@ -181,10 +170,8 @@ vue_init(void)
    * When ENABLE_VUE_UI is off, /gui/static is not registered at all
    * — there is no dist/ to serve from. Requests under /gui/static/...
    * fall through to the bare /gui handler and get the fallback stub. */
-  http_path_add("/gui",        NULL,
-                page_vue_index, ACCESS_WEB_INTERFACE);
+  http_path_add("/gui", NULL, page_vue_index, ACCESS_WEB_INTERFACE);
 #if ENABLE_VUE_UI
-  http_path_add("/gui/static", (void *)VUE_DIST,
-                page_vue_asset, ACCESS_WEB_INTERFACE);
+  http_path_add("/gui/static", (void *)VUE_DIST, page_vue_asset, ACCESS_WEB_INTERFACE);
 #endif
 }

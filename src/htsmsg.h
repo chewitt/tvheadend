@@ -30,7 +30,7 @@ TAILQ_HEAD(htsmsg_field_queue, htsmsg_field);
 
 typedef struct htsmsg {
   /**
-   * fields 
+   * fields
    */
   struct htsmsg_field_queue hm_fields;
 
@@ -43,9 +43,8 @@ typedef struct htsmsg {
    * Data to be free'd when the message is destroyed
    */
   const void *hm_data;
-  size_t hm_data_size;
+  size_t      hm_data_size;
 } htsmsg_t;
-
 
 #define HMF_MAP  1
 #define HMF_S64  2
@@ -61,21 +60,21 @@ typedef struct htsmsg_field {
   uint8_t hmf_type;
   uint8_t hmf_flags;
 
-#define HMF_ALLOCED        0x1
-#define HMF_INALLOCED      0x2
-#define HMF_NONAME         0x4
+#define HMF_ALLOCED   0x1
+#define HMF_INALLOCED 0x2
+#define HMF_NONAME    0x4
 
   union {
-    int64_t  s64;
-    const char *str;
+    int64_t        s64;
+    const char    *str;
     const uint8_t *uuid;
     struct {
       const char *data;
-      size_t len;
+      size_t      len;
     } bin;
     htsmsg_t *msg;
-    double dbl;
-    int boolean;
+    double    dbl;
+    int       boolean;
   } u;
 
 #if ENABLE_SLOW_MEMORYINFO
@@ -94,7 +93,7 @@ typedef struct htsmsg_field {
 #define hmf_bool    u.boolean
 
 // backwards compat
-#define htsmsg_get_map_by_field(f) htsmsg_field_get_map(f)
+#define htsmsg_get_map_by_field(f)  htsmsg_field_get_map(f)
 #define htsmsg_get_list_by_field(f) htsmsg_field_get_list(f)
 
 #define HTSMSG_FOREACH(f, msg) TAILQ_FOREACH(f, &(msg)->hm_fields, hmf_link)
@@ -104,8 +103,7 @@ typedef struct htsmsg_field {
 /**
  * Aligned memory allocation
  */
-static inline size_t htsmsg_malloc_align(int type, size_t len)
-{
+static inline size_t htsmsg_malloc_align(int type, size_t len) {
   if (type == HMF_LIST || type == HMF_MAP)
     return (len + (size_t)7) & ~(size_t)7;
   return len;
@@ -114,9 +112,9 @@ static inline size_t htsmsg_malloc_align(int type, size_t len)
 /**
  * Get a field name
  */
-static inline const char *htsmsg_field_name(htsmsg_field_t *f)
-{
-  if (f->hmf_flags & HMF_NONAME) return "";
+static inline const char *htsmsg_field_name(htsmsg_field_t *f) {
+  if (f->hmf_flags & HMF_NONAME)
+    return "";
   return f->_hmf_name;
 }
 
@@ -163,35 +161,35 @@ void htsmsg_add_s64(htsmsg_t *msg, const char *name, int64_t s64);
 /**
  * Add/update an integer field where source is signed 64 bit.
  */
-int  htsmsg_set_s64(htsmsg_t *msg, const char *name, int64_t s64);
+int htsmsg_set_s64(htsmsg_t *msg, const char *name, int64_t s64);
 
 /**
  * Add an integer field where source is unsigned 32 bit.
  */
-static inline void
-htsmsg_add_u32(htsmsg_t *msg, const char *name, uint32_t u32)
-  { htsmsg_add_s64(msg, name, u32); }
+static inline void htsmsg_add_u32(htsmsg_t *msg, const char *name, uint32_t u32) {
+  htsmsg_add_s64(msg, name, u32);
+}
 
 /**
  * Add/update an integer field
  */
-static inline int
-htsmsg_set_u32(htsmsg_t *msg, const char *name, uint32_t u32)
-  { return htsmsg_set_s64(msg, name, u32); }
+static inline int htsmsg_set_u32(htsmsg_t *msg, const char *name, uint32_t u32) {
+  return htsmsg_set_s64(msg, name, u32);
+}
 
 /**
  * Add an integer field where source is signed 32 bit.
  */
-static inline void
-htsmsg_add_s32(htsmsg_t *msg, const char *name,  int32_t s32)
-  { htsmsg_add_s64(msg, name, s32); }
+static inline void htsmsg_add_s32(htsmsg_t *msg, const char *name, int32_t s32) {
+  htsmsg_add_s64(msg, name, s32);
+}
 
 /**
  * Add/update an integer field
  */
-static inline int
-htsmsg_set_s32(htsmsg_t *msg, const char *name,  int32_t s32)
-  { return htsmsg_set_s64(msg, name, s32); }
+static inline int htsmsg_set_s32(htsmsg_t *msg, const char *name, int32_t s32) {
+  return htsmsg_set_s64(msg, name, s32);
+}
 
 /**
  * Add a string field.
@@ -216,21 +214,21 @@ void htsmsg_add_str_exclusive(htsmsg_t *msg, const char *str);
 /**
  * Add a string using printf-style for the value.
  */
-void
-htsmsg_add_str_printf(htsmsg_t *msg, const char *name, const char *fmt, ...)
-  __attribute__((format(printf,3,4)));;
+void htsmsg_add_str_printf(htsmsg_t *msg, const char *name, const char *fmt, ...)
+    __attribute__((format(printf, 3, 4)));
+;
 
 /**
  * Add/update a string field
  */
-int  htsmsg_set_str(htsmsg_t *msg, const char *name, const char *str);
-int  htsmsg_set_str2(htsmsg_t *msg, const char *name, const char *str);
+int htsmsg_set_str(htsmsg_t *msg, const char *name, const char *str);
+int htsmsg_set_str2(htsmsg_t *msg, const char *name, const char *str);
 
 /**
  * Update a string field
  */
-int  htsmsg_field_set_str(htsmsg_field_t *f, const char *str);
-int  htsmsg_field_set_str_force(htsmsg_field_t *f, const char *str);
+int htsmsg_field_set_str(htsmsg_field_t *f, const char *str);
+int htsmsg_field_set_str_force(htsmsg_field_t *f, const char *str);
 
 /**
  * Add an field where source is a list or map message.
@@ -258,8 +256,8 @@ void htsmsg_add_msg_extname(htsmsg_t *msg, const char *name, htsmsg_t *sub);
 /**
  * Update an binary field
  */
-int  htsmsg_field_set_bin(htsmsg_field_t *f, const void *bin, size_t len);
-int  htsmsg_field_set_bin_force(htsmsg_field_t *f, const void *bin, size_t len);
+int htsmsg_field_set_bin(htsmsg_field_t *f, const void *bin, size_t len);
+int htsmsg_field_set_bin_force(htsmsg_field_t *f, const void *bin, size_t len);
 
 /**
  * Add an binary field. The data is copied to a inallocated storage.
@@ -306,7 +304,7 @@ int htsmsg_field_get_u32(htsmsg_field_t *f, uint32_t *u32p);
  *         HTSMSG_ERR_CONVERSION_IMPOSSIBLE - Field is not an integer or
  *              out of range for the requested storage.
  */
-int htsmsg_get_s32(htsmsg_t *msg, const char *name,  int32_t *s32p);
+int htsmsg_get_s32(htsmsg_t *msg, const char *name, int32_t *s32p);
 
 int htsmsg_field_get_s32(htsmsg_field_t *f, int32_t *s32p);
 
@@ -317,7 +315,7 @@ int htsmsg_field_get_s32(htsmsg_field_t *f, int32_t *s32p);
  *         HTSMSG_ERR_CONVERSION_IMPOSSIBLE - Field is not an integer or
  *              out of range for the requested storage.
  */
-int htsmsg_get_s64(htsmsg_t *msg, const char *name,  int64_t *s64p);
+int htsmsg_get_s64(htsmsg_t *msg, const char *name, int64_t *s64p);
 
 int htsmsg_field_get_s64(htsmsg_field_t *f, int64_t *s64p);
 
@@ -334,7 +332,6 @@ int htsmsg_get_bool(htsmsg_t *msg, const char *name, int *boolp);
 
 int htsmsg_get_bool_or_default(htsmsg_t *msg, const char *name, int def);
 
-
 /**
  * Get pointer to a binary field. No copying of data is performed.
  *
@@ -346,8 +343,7 @@ int htsmsg_get_bool_or_default(htsmsg_t *msg, const char *name, int def);
  * @return HTSMSG_ERR_FIELD_NOT_FOUND - Field does not exist
  *         HTSMSG_ERR_CONVERSION_IMPOSSIBLE - Field is not a binary blob.
  */
-int htsmsg_get_bin(htsmsg_t *msg, const char *name, const void **binp,
-		   size_t *lenp);
+int htsmsg_get_bin(htsmsg_t *msg, const char *name, const void **binp, size_t *lenp);
 
 /**
  * Get uuid struct from a uuid field.
@@ -390,14 +386,12 @@ htsmsg_t *htsmsg_field_get_map(htsmsg_field_t *f);
 /**
  * Traverse a hierarchy of htsmsg's to find a specific child.
  */
-htsmsg_t *htsmsg_get_map_multi(htsmsg_t *msg, ...)
-  __attribute__((__sentinel__(0)));
+htsmsg_t *htsmsg_get_map_multi(htsmsg_t *msg, ...) __attribute__((__sentinel__(0)));
 
 /**
  * Traverse a hierarchy of htsmsg's to find a specific child.
  */
-const char *htsmsg_get_str_multi(htsmsg_t *msg, ...)
-  __attribute__((__sentinel__(0)));
+const char *htsmsg_get_str_multi(htsmsg_t *msg, ...) __attribute__((__sentinel__(0)));
 
 /**
  * Get a field of type 'double'.
@@ -446,8 +440,7 @@ int htsmsg_get_u32_or_default(htsmsg_t *msg, const char *name, uint32_t def);
  * @return A signed 32 bit integer or NULL if the field can not be found
  *         or if conversion is not possible.
  */
-int32_t htsmsg_get_s32_or_default(htsmsg_t *msg, const char *name, 
-				  int32_t def);
+int32_t htsmsg_get_s32_or_default(htsmsg_t *msg, const char *name, int32_t def);
 
 /**
  * Remove the given field called \p name from the message \p msg.
@@ -468,15 +461,15 @@ int htsmsg_is_empty(htsmsg_t *msg);
 htsmsg_t *htsmsg_detach_submsg(htsmsg_field_t *f);
 
 /**
- * Print a message to stdout. 
+ * Print a message to stdout.
  */
 void htsmsg_print(htsmsg_t *msg);
 
 /**
  * Create a new field. Primarily intended for htsmsg internal functions.
  */
-htsmsg_field_t *htsmsg_field_add(htsmsg_t *msg, const char *name,
-				 int type, int flags, size_t esize);
+htsmsg_field_t *
+htsmsg_field_add(htsmsg_t *msg, const char *name, int type, int flags, size_t esize);
 
 /**
  * Get a field, return NULL if it does not exist
@@ -496,8 +489,10 @@ htsmsg_t *htsmsg_copy(const htsmsg_t *src);
 /**
  * Copy only one field from one htsmsg to another (with renaming).
  */
-void htsmsg_copy_field(htsmsg_t *dst, const char *dstname,
-                       const htsmsg_t *src, const char *srcname);
+void htsmsg_copy_field(htsmsg_t *dst,
+    const char                  *dstname,
+    const htsmsg_t              *src,
+    const char                  *srcname);
 
 /**
  * Compare a message.
@@ -505,7 +500,6 @@ void htsmsg_copy_field(htsmsg_t *dst, const char *dstname,
 int htsmsg_cmp(const htsmsg_t *m1, const htsmsg_t *m2);
 
 #define HTSMSG_FOREACH(f, msg) TAILQ_FOREACH(f, &(msg)->hm_fields, hmf_link)
-
 
 /**
  * Misc

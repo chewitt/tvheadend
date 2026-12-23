@@ -26,518 +26,512 @@
  * Code list
  * *************************************************************************/
 
-const lang_code_t lang_codes[] = {
-  { "und", NULL, NULL , "Undetermined" },
-  { "aar", "aa", NULL , "Afar" },
-  { "abk", "ab", NULL , "Abkhazian" },
-  { "ace", NULL, NULL , "Achinese" },
-  { "ach", NULL, NULL , "Acoli" },
-  { "ada", NULL, NULL , "Adangme" },
-  { "ady", NULL, NULL , "Adyghe" },
-  { "afa", NULL, NULL , "Afro-Asiatic languages" },
-  { "afh", NULL, NULL , "Afrihili" },
-  { "afr", "af", NULL , "Afrikaans" },
-  { "ain", NULL, NULL , "Ainu" },
-  { "aka", "ak", NULL , "Akan" },
-  { "akk", NULL, NULL , "Akkadian" },
-  { "alb", "sq", "sqi", "Albanian" },
-  { "ale", NULL, NULL , "Aleut" },
-  { "alg", NULL, NULL , "Algonquian languages" },
-  { "alt", NULL, NULL , "Altai (Southern)" },
-  { "amh", "am", NULL , "Amharic" },
-  { "anp", NULL, NULL , "Angika" },
-  { "apa", NULL, NULL , "Apache languages" },
-  { "ara", "ar", NULL , "Arabic" },
-  { "arc", NULL, NULL , "Aramaic (Ancient)" },
-  { "arg", "an", NULL , "Aragonese" },
-  { "arm", "hy", "hye", "Armenian" },
-  { "arn", NULL, NULL , "Mapudungun" },
-  { "arp", NULL, NULL , "Arapaho" },
-  { "art", NULL, NULL , "Artificial languages" },
-  { "arw", NULL, NULL , "Arawak" },
-  { "asm", "as", NULL , "Assamese" },
-  { "ast", NULL, NULL , "Asturian" },
-  { "ath", NULL, NULL , "Athapascan languages" },
-  { "aus", NULL, NULL , "Australian languages" },
-  { "ava", "av", NULL , "Avaric" },
-  { "ave", "ae", NULL , "Avestan" },
-  { "awa", NULL, NULL , "Awadhi" },
-  { "aym", "ay", NULL , "Aymara" },
-  { "aze", "az", NULL , "Azerbaijani" },
-  { "bad", NULL, NULL , "Banda languages" },
-  { "bai", NULL, NULL , "Bamileke languages" },
-  { "bak", "ba", NULL , "Bashkir" },
-  { "bal", NULL, NULL , "Baluchi" },
-  { "bam", "bm", NULL , "Bambara" },
-  { "ban", NULL, NULL , "Balinese" },
-  { "baq", "eu", "eus", "Basque" },
-  { "bas", NULL, NULL , "Basa" },
-  { "bat", NULL, NULL , "Baltic languages" },
-  { "bej", NULL, NULL , "Beja" },
-  { "bel", "be", NULL , "Belarusian" },
-  { "bem", NULL, NULL , "Bemba" },
-  { "ben", "bn", NULL , "Bengali" },
-  { "ber", NULL, NULL , "Berber languages" },
-  { "bho", NULL, NULL , "Bhojpuri" },
-  { "bih", "bh", NULL , "Bihari languages" },
-  { "bik", NULL, NULL , "Bikol" },
-  { "bin", NULL, NULL , "Bini" },
-  { "bis", "bi", NULL , "Bislama" },
-  { "bla", NULL, NULL , "Siksika" },
-  { "bnt", NULL, NULL , "Bantu languages" },
-  { "bos", "bs", NULL , "Bosnian" },
-  { "bra", NULL, NULL , "Braj" },
-  { "bre", "br", NULL , "Breton" },
-  { "btk", NULL, NULL , "Batak languages" },
-  { "bua", NULL, NULL , "Buriat" },
-  { "bug", NULL, NULL , "Buginese" },
-  { "bul", "bg", NULL , "Bulgarian" },
-  { "bur", "my", "mya", "Burmese" },
-  { "byn", NULL, NULL , "Blin" },
-  { "cad", NULL, NULL , "Caddo" },
-  { "cai", NULL, NULL , "Central American Indian languages" },
-  { "car", NULL, NULL , "Galibi Carib" },
-  { "cat", "ca", NULL , "Catalan" },
-  { "cau", NULL, NULL , "Caucasian languages" },
-  { "ceb", NULL, NULL , "Cebuano" },
-  { "cel", NULL, NULL , "Celtic languages" },
-  { "cha", "ch", NULL , "Chamorro" },
-  { "chb", NULL, NULL , "Chibcha" },
-  { "che", "ce", NULL , "Chechen" },
-  { "chg", NULL, NULL , "Chagatai" },
-  { "chi", "zh", "zho", "Chinese", "CN" },
-  { "chk", NULL, NULL , "Chuukese" },
-  { "chm", NULL, NULL , "Mari" },
-  { "chn", NULL, NULL , "Chinook jargon" },
-  { "cho", NULL, NULL , "Choctaw" },
-  { "chp", NULL, NULL , "Chipewyan" },
-  { "chr", NULL, NULL , "Cherokee" },
-  { "chu", "cu", NULL , "Slavic (Old Church)" },
-  { "chv", "cv", NULL , "Chuvash" },
-  { "chy", NULL, NULL , "Cheyenne" },
-  { "cmc", NULL, NULL , "Chamic languages" },
-  { "cop", NULL, NULL , "Coptic" },
-  { "cor", "kw", NULL , "Cornish" },
-  { "cos", "co", NULL , "Corsican" },
-  { "cre", "cr", NULL , "Cree" },
-  { "crh", NULL, NULL , "Tatar (Crimean)" },
-  { "crp", NULL, NULL , "Creoles and pidgins" },
-  { "csb", NULL, NULL , "Kashubian" },
-  { "cus", NULL, NULL , "Cushitic languages" },
-  { "cze", "cs", "ces", "Czech" },
-  { "dak", NULL, NULL , "Dakota" },
-  { "dan", "da", NULL , "Danish" },
-  { "dar", NULL, NULL , "Dargwa" },
-  { "day", NULL, NULL , "Land Dayak languages" },
-  { "del", NULL, NULL , "Delaware" },
-  { "den", NULL, NULL , "Slave" },
-  { "dgr", NULL, NULL , "Dogrib" },
-  { "din", NULL, NULL , "Dinka" },
-  { "div", "dv", NULL , "Dhivehi" },
-  { "doi", NULL, NULL , "Dogri" },
-  { "dra", NULL, NULL , "Dravidian languages" },
-  { "dsb", NULL, NULL , "Lower Sorbian" },
-  { "dua", NULL, NULL , "Duala" },
-  { "dut", "nl", "nld", "Dutch" },
-  { "dyu", NULL, NULL , "Dyula" },
-  { "dzo", "dz", NULL , "Dzongkha" },
-  { "efi", NULL, NULL , "Efik" },
-  { "egy", NULL, NULL , "Egyptian (Ancient)" },
-  { "eka", NULL, NULL , "Ekajuk" },
-  { "elx", NULL, NULL , "Elamite" },
-  { "eng", "en", NULL , "English", "US|GB" },
-  { "epo", "eo", NULL , "Esperanto" },
-  { "est", "et", NULL , "Estonian" },
-  { "ewe", "ee", NULL , "Ewe" },
-  { "ewo", NULL, NULL , "Ewondo" },
-  { "fan", NULL, NULL , "Fang" },
-  { "fao", "fo", NULL , "Faroese" },
-  { "fat", NULL, NULL , "Fanti" },
-  { "fij", "fj", NULL , "Fijian" },
-  { "fil", NULL, NULL , "Filipino" },
-  { "fin", "fi", NULL , "Finnish" },
-  { "fiu", NULL, NULL , "Finno-Ugrian languages" },
-  { "fon", NULL, NULL , "Fon" },
-  { "fre", "fr", "fra", "French" },
-  { "frr", NULL, NULL , "Northern Frisian" },
-  { "frs", NULL, NULL , "Eastern Frisian" },
-  { "fry", "fy", NULL , "Western Frisian" },
-  { "ful", "ff", NULL , "Fulah" },
-  { "fur", NULL, NULL , "Friulian" },
-  { "gaa", NULL, NULL , "Ga" },
-  { "gay", NULL, NULL , "Gayo" },
-  { "gba", NULL, NULL , "Gbaya" },
-  { "gem", NULL, NULL , "Germanic languages" },
-  { "geo", "ka", "kat", "Georgian" },
-  { "ger", "de", "deu", "German" },
-  { "gez", NULL, NULL , "Geez" },
-  { "gil", NULL, NULL , "Gilbertese" },
-  { "gla", "gd", NULL , "Gaelic: Scottish" },
-  { "gle", "ga", NULL , "Gaelic: Irish" },
-  { "glg", "gl", NULL , "Galician" },
-  { "glv", "gv", NULL , "Manx" },
-  { "gon", NULL, NULL , "Gondi" },
-  { "gor", NULL, NULL , "Gorontalo" },
-  { "got", NULL, NULL , "Gothic" },
-  { "grb", NULL, NULL , "Grebo" },
-  { "gre", "el", NULL , "Greek" },
-  { "grn", "gn", NULL , "Guarani" },
-  { "gsw", NULL, NULL , "German (Swiss)" },
-  { "guj", "gu", NULL , "Gujarati" },
-  { "gwi", NULL, NULL , "Gwich'in" },
-  { "hai", NULL, NULL , "Haida" },
-  { "hat", "ht", NULL , "Haitian Creole" },
-  { "hau", "ha", NULL , "Hausa" },
-  { "haw", NULL, NULL , "Hawaiian" },
-  { "heb", "he", NULL , "Hebrew" },
-  { "her", "hz", NULL , "Herero" },
-  { "hil", NULL, NULL , "Hiligaynon" },
-  { "him", NULL, NULL , "Pahari languages" },
-  { "hin", "hi", NULL , "Hindi" },
-  { "hit", NULL, NULL , "Hittite" },
-  { "hmn", NULL, NULL , "Hmong" },
-  { "hmo", "ho", NULL , "Hiri Motu" },
-  { "hrv", "hr", NULL , "Croatian" },
-  { "hsb", NULL, NULL , "Upper Sorbian" },
-  { "hun", "hu", NULL , "Hungarian" },
-  { "hup", NULL, NULL , "Hupa" },
-  { "iba", NULL, NULL , "Iban" },
-  { "ibo", "ig", NULL , "Igbo" },
-  { "ice", "is", "isl", "Icelandic" },
-  { "ido", "io", NULL , "Ido" },
-  { "iii", "ii", NULL , "Yi (Sichuan)" },
-  { "ijo", NULL, NULL , "Ijo languages" },
-  { "iku", "iu", NULL , "Inuktitut" },
-  { "ile", "ie", NULL , "Interlingue" },
-  { "ilo", NULL, NULL , "Iloko" },
-  { "ina", "ia", NULL , "Interlingua" },
-  { "inc", NULL, NULL , "Indic languages" },
-  { "ind", "id", NULL , "Indonesian" },
-  { "ine", NULL, NULL , "Indo-European languages" },
-  { "inh", NULL, NULL , "Ingush" },
-  { "ipk", "ik", NULL , "Inupiaq" },
-  { "ira", NULL, NULL , "Iranian languages" },
-  { "iro", NULL, NULL , "Iroquoian languages" },
-  { "iri", NULL, NULL , "Gaelic: Irish" },
-  { "ita", "it", NULL , "Italian" },
-  { "jav", "jv", NULL , "Javanese" },
-  { "jbo", NULL, NULL , "Lojban" },
-  { "jpn", "ja", NULL , "Japanese" },
-  { "jpr", NULL, NULL , "Judeo-Persian" },
-  { "jrb", NULL, NULL , "Judeo-Arabic" },
-  { "kaa", NULL, NULL , "Kara-Kalpak" },
-  { "kab", NULL, NULL , "Kabyle" },
-  { "kac", NULL, NULL , "Kachin" },
-  { "kal", "kl", NULL , "Greenlandic" },
-  { "kam", NULL, NULL , "Kamba" },
-  { "kan", "kn", NULL , "Kannada" },
-  { "kar", NULL, NULL , "Karen languages" },
-  { "kas", "ks", NULL , "Kashmiri" },
-  { "kau", "kr", NULL , "Kanuri" },
-  { "kaw", NULL, NULL , "Kawi" },
-  { "kaz", "kk", NULL , "Kazakh" },
-  { "kbd", NULL, NULL , "Kabardian" },
-  { "kha", NULL, NULL , "Khasi" },
-  { "khi", NULL, NULL , "Khoisan languages" },
-  { "khm", "km", NULL , "Central Khmer" },
-  { "kho", NULL, NULL , "Khotanese" },
-  { "kik", "ki", NULL , "Kikuyu" },
-  { "kin", "rw", NULL , "Kinyarwanda" },
-  { "kir", "ky", NULL , "Kyrgyz" },
-  { "kmb", NULL, NULL , "Kimbundu" },
-  { "kok", NULL, NULL , "Konkani" },
-  { "kom", "kv", NULL , "Komi" },
-  { "kon", "kg", NULL , "Kongo" },
-  { "kor", "ko", NULL , "Korean" },
-  { "kos", NULL, NULL , "Kosraean" },
-  { "kpe", NULL, NULL , "Kpelle" },
-  { "krc", NULL, NULL , "Karachay-Balkar" },
-  { "krl", NULL, NULL , "Karelian" },
-  { "kro", NULL, NULL , "Kru languages" },
-  { "kru", NULL, NULL , "Kurukh" },
-  { "kua", "kj", NULL , "Kuanyama" },
-  { "kum", NULL, NULL , "Kumyk" },
-  { "kur", "ku", NULL , "Kurdish" },
-  { "kut", NULL, NULL , "Kutenai" },
-  { "lad", NULL, NULL , "Ladino" },
-  { "lah", NULL, NULL , "Lahnda" },
-  { "lam", NULL, NULL , "Lamba" },
-  { "lao", "lo", NULL , "Lao" },
-  { "lat", "la", NULL , "Latin" },
-  { "lav", "lv", NULL , "Latvian" },
-  { "lez", NULL, NULL , "Lezghian" },
-  { "lim", "li", NULL , "Limburgish" },
-  { "lin", "ln", NULL , "Lingala" },
-  { "lit", "lt", NULL , "Lithuanian" },
-  { "lol", NULL, NULL , "Mongo" },
-  { "loz", NULL, NULL , "Lozi" },
-  { "ltz", "lb", NULL , "Luxembourgish" },
-  { "lua", NULL, NULL , "Luba-Lulua" },
-  { "lub", "lu", NULL , "Luba-Katanga" },
-  { "lug", "lg", NULL , "Ganda" },
-  { "lui", NULL, NULL , "Luiseno" },
-  { "lun", NULL, NULL , "Lunda" },
-  { "luo", NULL, NULL , "Luo (East African)" },
-  { "lus", NULL, NULL , "Lushai" },
-  { "mac", "mk", "mkd", "Macedonian" },
-  { "mad", NULL, NULL , "Madurese" },
-  { "mag", NULL, NULL , "Magahi" },
-  { "mah", "mh", NULL , "Marshallese" },
-  { "mai", NULL, NULL , "Maithili" },
-  { "mak", NULL, NULL , "Makasar" },
-  { "mal", "ml", NULL , "Malayalam" },
-  { "man", NULL, NULL , "Mandingo" },
-  { "mao", "mi", "mri", "Maori" },
-  { "map", NULL, NULL , "Austronesian languages" },
-  { "mar", "mr", NULL , "Marathi" },
-  { "mas", NULL, NULL , "Masai" },
-  { "may", "ms", "msa", "Malay" },
-  { "mdf", NULL, NULL , "Moksha" },
-  { "mdr", NULL, NULL , "Mandar" },
-  { "men", NULL, NULL , "Mende" },
-  { "mic", NULL, NULL , "Micmac" },
-  { "min", NULL, NULL , "Minangkabau" },
-  { "mis", NULL, NULL , "Uncoded languages" },
-  { "mkh", NULL, NULL , "Mon-Khmer languages" },
-  { "mlg", "mg", NULL , "Malagasy" },
-  { "mlt", "mt", NULL , "Maltese" },
-  { "mnc", NULL, NULL , "Manchu" },
-  { "mni", NULL, NULL , "Manipuri" },
-  { "mno", NULL, NULL , "Manobo languages" },
-  { "moh", NULL, NULL , "Mohawk" },
-  { "mon", "mn", NULL , "Mongolian" },
-  { "mos", NULL, NULL , "Mossi" },
-  { "mul", NULL, NULL , "Multiple languages" },
-  { "mun", NULL, NULL , "Munda languages" },
-  { "mus", NULL, NULL , "Creek" },
-  { "mwl", NULL, NULL , "Mirandese" },
-  { "mwr", NULL, NULL , "Marwari" },
-  { "myn", NULL, NULL , "Mayan languages" },
-  { "myv", NULL, NULL , "Erzya" },
-  { "nah", NULL, NULL , "Nahuatl languages" },
-  { "nai", NULL, NULL , "North American Indian languages" },
-  { "nap", NULL, NULL , "Neapolitan" },
-  { "nar", NULL, NULL , "Audio Description" },
-  // Note: above is not part of the ISO spec, but is used in DVB
-  { "nau", "na", NULL , "Nauru" },
-  { "nav", "nv", NULL , "Navajo" },
-  { "ndo", "ng", NULL , "Ndonga" },
-  { "nep", "ne", NULL , "Nepali" },
-  { "new", NULL, NULL , "Nepal Bhasa" },
-  { "nia", NULL, NULL , "Nias" },
-  { "nic", NULL, NULL , "Niger-Kordofan" },
-  { "niu", NULL, NULL , "Niuean" },
-  { "nog", NULL, NULL , "Nogai" },
-  { "nor", "no", NULL , "Norwegian" },
-  { "nqo", NULL, NULL , "N'Ko" },
-  { "nso", NULL, NULL , "Sotho (Northern)" },
-  { "nub", NULL, NULL , "Nubian languages" },
-  { "nwc", NULL, NULL , "Newari (Classical)" },
-  { "nya", "ny", NULL , "Chichewa" },
-  { "nym", NULL, NULL , "Nyamwezi" },
-  { "nyn", NULL, NULL , "Nyankole" },
-  { "nyo", NULL, NULL , "Nyoro" },
-  { "nzi", NULL, NULL , "Nzima" },
-  { "oci", "oc", NULL , "Occitan" },
-  { "oji", "oj", NULL , "Ojibwa" },
-  { "ori", "or", NULL , "Oriya" },
-  { "orm", "om", NULL , "Oromo" },
-  { "osa", NULL, NULL , "Osage" },
-  { "oss", "os", NULL , "Ossetian" },
-  { "oto", NULL, NULL , "Otomian languages" },
-  { "paa", NULL, NULL , "Papuan languages" },
-  { "pag", NULL, NULL , "Pangasinan" },
-  { "pal", NULL, NULL , "Pahlavi" },
-  { "pam", NULL, NULL , "Kapampangan" },
-  { "pan", "pa", NULL , "Punjabi" },
-  { "pap", NULL, NULL , "Papiamento" },
-  { "pau", NULL, NULL , "Palauan" },
-  { "per", "fa", "fas", "Persian" },
-  { "phi", NULL, NULL , "Philippine languages" },
-  { "phn", NULL, NULL , "Phoenician" },
-  { "pli", "pi", NULL , "Pali" },
-  { "pol", "pl", NULL , "Polish" },
-  { "pon", NULL, NULL , "Pohnpeian" },
-  { "por", "pt", NULL , "Portuguese" },
-  { "pra", NULL, NULL , "Prakrit languages" },
-  { "pus", "ps", NULL , "Pashto" },
-  { "qaa", NULL, NULL , "Reserved" },
-  // Note: qab..qtz (reserved for local use as well) are added at runtime
-  { "que", "qu", NULL , "Quechua" },
-  { "raj", NULL, NULL , "Rajasthani" },
-  { "rap", NULL, NULL , "Rapanui" },
-  { "rar", NULL, NULL , "Cook Islands Maori" },
-  { "roa", NULL, NULL , "Romance languages" },
-  { "roh", "rm", NULL , "Romansh" },
-  { "rom", NULL, NULL , "Romany" },
-  { "rum", "ro", "ron", "Romanian" },
-  { "run", "rn", NULL , "Rundi" },
-  { "rup", NULL, NULL , "Aromanian" },
-  { "rus", "ru", NULL , "Russian" },
-  { "sad", NULL, NULL , "Sandawe" },
-  { "sag", "sg", NULL , "Sango" },
-  { "sah", NULL, NULL , "Yakut" },
-  { "sai", NULL, NULL , "South American Indian languages" },
-  { "sal", NULL, NULL , "Salishan languages" },
-  { "sam", NULL, NULL , "Samaritan Aramaic" },
-  { "san", "sa", NULL , "Sanskrit" },
-  { "sas", NULL, NULL , "Sasak" },
-  { "sat", NULL, NULL , "Santali" },
-  { "scn", NULL, NULL , "Sicilian" },
-  { "sco", NULL, NULL , "Scots" },
-  { "sel", NULL, NULL , "Selkup" },
-  { "sem", NULL, NULL , "Semitic languages" },
-  { "sgn", NULL, NULL , "Sign Languages" },
-  { "shn", NULL, NULL , "Shan" },
-  { "sid", NULL, NULL , "Sidamo" },
-  { "sin", "si", NULL , "Sinhala" },
-  { "sio", NULL, NULL , "Siouan languages" },
-  { "sit", NULL, NULL , "Sino-Tibetan languages" },
-  { "sla", NULL, NULL , "Slavic languages" },
-  { "slo", "sk", "slk", "Slovak" },
-  { "slv", "sl", NULL , "Slovenian" },
-  { "sma", NULL, NULL , "Southern Sami" },
-  { "sme", "se", NULL , "Northern Sami" },
-  { "smi", NULL, NULL , "Sami languages" },
-  { "smj", NULL, NULL , "Lule Sami" },
-  { "smn", NULL, NULL , "Inari Sami" },
-  { "smo", "sm", NULL , "Samoan" },
-  { "sms", NULL, NULL , "Skolt Sami" },
-  { "sna", "sn", NULL , "Shona" },
-  { "snd", "sd", NULL , "Sindhi" },
-  { "snk", NULL, NULL , "Soninke" },
-  { "sog", NULL, NULL , "Sogdian" },
-  { "som", "so", NULL , "Somali" },
-  { "son", NULL, NULL , "Songhai languages" },
-  { "spa", "es", NULL , "Spanish" },
-  { "srd", "sc", NULL , "Sardinian" },
-  { "srn", NULL, NULL , "Sranan Tongo" },
-  { "srp", "sr", NULL , "Serbian" },
-  { "srr", NULL, NULL , "Serer" },
-  { "ssa", NULL, NULL , "Nilo-Saharan languages" },
-  { "ssw", "ss", NULL , "Swati" },
-  { "suk", NULL, NULL , "Sukuma" },
-  { "sun", "su", NULL , "Sundanese" },
-  { "sus", NULL, NULL , "Susu" },
-  { "sux", NULL, NULL , "Sumerian" },
-  { "swa", "sw", NULL , "Swahili" },
-  { "swe", "sv", NULL , "Swedish" },
-  { "syc", NULL, NULL , "Classical Syriac" },
-  { "syn", NULL, NULL , "Sync Audio Desc" },
-  { "syr", NULL, NULL , "Syriac" },
-  { "tah", "ty", NULL , "Tahitian" },
-  { "tai", NULL, NULL , "Tai languages" },
-  { "tam", "ta", NULL , "Tamil" },
-  { "tat", "tt", NULL , "Tatar" },
-  { "tel", "te", NULL , "Telugu" },
-  { "tem", NULL, NULL , "Timne" },
-  { "ter", NULL, NULL , "Tereno" },
-  { "tet", NULL, NULL , "Tetum" },
-  { "tgk", "tg", NULL , "Tajik" },
-  { "tgl", "tl", NULL , "Tagalog" },
-  { "tha", "th", NULL , "Thai" },
-  { "tib", "bo", "bod", "Tibetan" },
-  { "tig", NULL, NULL , "Tigre" },
-  { "tir", "ti", NULL , "Tigrinya" },
-  { "tiv", NULL, NULL , "Tiv" },
-  { "tkl", NULL, NULL , "Tokelau" },
-  { "tlh", NULL, NULL , "Klingon" },
-  { "tli", NULL, NULL , "Tlingit" },
-  { "tmh", NULL, NULL , "Tamashek" },
-  { "tog", NULL, NULL , "Tonga (Nyasa)" },
-  { "ton", "to", NULL , "Tongan" },
-  { "tpi", NULL, NULL , "Tok Pisin" },
-  { "tsi", NULL, NULL , "Tsimshian" },
-  { "tsn", "tn", NULL , "Tswana" },
-  { "tso", "ts", NULL , "Tsonga" },
-  { "tuk", "tk", NULL , "Turkmen" },
-  { "tum", NULL, NULL , "Tumbuka" },
-  { "tup", NULL, NULL , "Tupi languages" },
-  { "tur", "tr", NULL , "Turkish" },
-  { "tut", NULL, NULL , "Altaic languages" },
-  { "tvl", NULL, NULL , "Tuvalu" },
-  { "twi", "tw", NULL , "Twi" },
-  { "tyv", NULL, NULL , "Tuvinian" },
-  { "udm", NULL, NULL , "Udmurt" },
-  { "uga", NULL, NULL , "Ugaritic" },
-  { "uig", "ug", NULL , "Uyghur" },
-  { "ukr", "uk", NULL , "Ukrainian" },
-  { "umb", NULL, NULL , "Umbundu" },
-  { "urd", "ur", NULL , "Urdu" },
-  { "uzb", "uz", NULL , "Uzbek" },
-  { "v.o", NULL, NULL , "Voice Original" },
-  { "vai", NULL, NULL , "Vai" },
-  { "ven", "ve", NULL , "Venda" },
-  { "vie", "vi", NULL , "Vietnamese" },
-  { "vol", "vo", NULL , "Volapük" },
-  { "vot", NULL, NULL , "Votic" },
-  { "wak", NULL, NULL , "Wakashan languages" },
-  { "wal", NULL, NULL , "Wolaitta" },
-  { "war", NULL, NULL , "Waray" },
-  { "was", NULL, NULL , "Washo" },
-  { "wel", "cy", "cym", "Welsh" },
-  { "wen", NULL, NULL , "Sorbian languages" },
-  { "wln", "wa", NULL , "Walloon" },
-  { "wol", "wo", NULL , "Wolof" },
-  { "xal", NULL, NULL , "Kalmyk" },
-  { "xho", "xh", NULL , "Xhosa" },
-  { "yao", NULL, NULL , "Yao" },
-  { "yap", NULL, NULL , "Yapese" },
-  { "yid", "yi", NULL , "Yiddish" },
-  { "yor", "yo", NULL , "Yoruba" },
-  { "ypk", NULL, NULL , "Yupik languages" },
-  { "zap", NULL, NULL , "Zapotec" },
-  { "zbl", NULL, NULL , "Blissymbols" },
-  { "zen", NULL, NULL , "Zenaga" },
-  { "zha", "za", NULL , "Zhuang" },
-  { "znd", NULL, NULL , "Zande languages" },
-  { "zul", "zu", NULL , "Zulu" },
-  { "zun", NULL, NULL , "Zuni" },
-  { "zza", NULL, NULL , "Zazaki" },
-  { NULL, NULL, NULL, NULL }
-};
+const lang_code_t lang_codes[] = {{"und", NULL, NULL, "Undetermined"},
+    {"aar", "aa", NULL, "Afar"},
+    {"abk", "ab", NULL, "Abkhazian"},
+    {"ace", NULL, NULL, "Achinese"},
+    {"ach", NULL, NULL, "Acoli"},
+    {"ada", NULL, NULL, "Adangme"},
+    {"ady", NULL, NULL, "Adyghe"},
+    {"afa", NULL, NULL, "Afro-Asiatic languages"},
+    {"afh", NULL, NULL, "Afrihili"},
+    {"afr", "af", NULL, "Afrikaans"},
+    {"ain", NULL, NULL, "Ainu"},
+    {"aka", "ak", NULL, "Akan"},
+    {"akk", NULL, NULL, "Akkadian"},
+    {"alb", "sq", "sqi", "Albanian"},
+    {"ale", NULL, NULL, "Aleut"},
+    {"alg", NULL, NULL, "Algonquian languages"},
+    {"alt", NULL, NULL, "Altai (Southern)"},
+    {"amh", "am", NULL, "Amharic"},
+    {"anp", NULL, NULL, "Angika"},
+    {"apa", NULL, NULL, "Apache languages"},
+    {"ara", "ar", NULL, "Arabic"},
+    {"arc", NULL, NULL, "Aramaic (Ancient)"},
+    {"arg", "an", NULL, "Aragonese"},
+    {"arm", "hy", "hye", "Armenian"},
+    {"arn", NULL, NULL, "Mapudungun"},
+    {"arp", NULL, NULL, "Arapaho"},
+    {"art", NULL, NULL, "Artificial languages"},
+    {"arw", NULL, NULL, "Arawak"},
+    {"asm", "as", NULL, "Assamese"},
+    {"ast", NULL, NULL, "Asturian"},
+    {"ath", NULL, NULL, "Athapascan languages"},
+    {"aus", NULL, NULL, "Australian languages"},
+    {"ava", "av", NULL, "Avaric"},
+    {"ave", "ae", NULL, "Avestan"},
+    {"awa", NULL, NULL, "Awadhi"},
+    {"aym", "ay", NULL, "Aymara"},
+    {"aze", "az", NULL, "Azerbaijani"},
+    {"bad", NULL, NULL, "Banda languages"},
+    {"bai", NULL, NULL, "Bamileke languages"},
+    {"bak", "ba", NULL, "Bashkir"},
+    {"bal", NULL, NULL, "Baluchi"},
+    {"bam", "bm", NULL, "Bambara"},
+    {"ban", NULL, NULL, "Balinese"},
+    {"baq", "eu", "eus", "Basque"},
+    {"bas", NULL, NULL, "Basa"},
+    {"bat", NULL, NULL, "Baltic languages"},
+    {"bej", NULL, NULL, "Beja"},
+    {"bel", "be", NULL, "Belarusian"},
+    {"bem", NULL, NULL, "Bemba"},
+    {"ben", "bn", NULL, "Bengali"},
+    {"ber", NULL, NULL, "Berber languages"},
+    {"bho", NULL, NULL, "Bhojpuri"},
+    {"bih", "bh", NULL, "Bihari languages"},
+    {"bik", NULL, NULL, "Bikol"},
+    {"bin", NULL, NULL, "Bini"},
+    {"bis", "bi", NULL, "Bislama"},
+    {"bla", NULL, NULL, "Siksika"},
+    {"bnt", NULL, NULL, "Bantu languages"},
+    {"bos", "bs", NULL, "Bosnian"},
+    {"bra", NULL, NULL, "Braj"},
+    {"bre", "br", NULL, "Breton"},
+    {"btk", NULL, NULL, "Batak languages"},
+    {"bua", NULL, NULL, "Buriat"},
+    {"bug", NULL, NULL, "Buginese"},
+    {"bul", "bg", NULL, "Bulgarian"},
+    {"bur", "my", "mya", "Burmese"},
+    {"byn", NULL, NULL, "Blin"},
+    {"cad", NULL, NULL, "Caddo"},
+    {"cai", NULL, NULL, "Central American Indian languages"},
+    {"car", NULL, NULL, "Galibi Carib"},
+    {"cat", "ca", NULL, "Catalan"},
+    {"cau", NULL, NULL, "Caucasian languages"},
+    {"ceb", NULL, NULL, "Cebuano"},
+    {"cel", NULL, NULL, "Celtic languages"},
+    {"cha", "ch", NULL, "Chamorro"},
+    {"chb", NULL, NULL, "Chibcha"},
+    {"che", "ce", NULL, "Chechen"},
+    {"chg", NULL, NULL, "Chagatai"},
+    {"chi", "zh", "zho", "Chinese", "CN"},
+    {"chk", NULL, NULL, "Chuukese"},
+    {"chm", NULL, NULL, "Mari"},
+    {"chn", NULL, NULL, "Chinook jargon"},
+    {"cho", NULL, NULL, "Choctaw"},
+    {"chp", NULL, NULL, "Chipewyan"},
+    {"chr", NULL, NULL, "Cherokee"},
+    {"chu", "cu", NULL, "Slavic (Old Church)"},
+    {"chv", "cv", NULL, "Chuvash"},
+    {"chy", NULL, NULL, "Cheyenne"},
+    {"cmc", NULL, NULL, "Chamic languages"},
+    {"cop", NULL, NULL, "Coptic"},
+    {"cor", "kw", NULL, "Cornish"},
+    {"cos", "co", NULL, "Corsican"},
+    {"cre", "cr", NULL, "Cree"},
+    {"crh", NULL, NULL, "Tatar (Crimean)"},
+    {"crp", NULL, NULL, "Creoles and pidgins"},
+    {"csb", NULL, NULL, "Kashubian"},
+    {"cus", NULL, NULL, "Cushitic languages"},
+    {"cze", "cs", "ces", "Czech"},
+    {"dak", NULL, NULL, "Dakota"},
+    {"dan", "da", NULL, "Danish"},
+    {"dar", NULL, NULL, "Dargwa"},
+    {"day", NULL, NULL, "Land Dayak languages"},
+    {"del", NULL, NULL, "Delaware"},
+    {"den", NULL, NULL, "Slave"},
+    {"dgr", NULL, NULL, "Dogrib"},
+    {"din", NULL, NULL, "Dinka"},
+    {"div", "dv", NULL, "Dhivehi"},
+    {"doi", NULL, NULL, "Dogri"},
+    {"dra", NULL, NULL, "Dravidian languages"},
+    {"dsb", NULL, NULL, "Lower Sorbian"},
+    {"dua", NULL, NULL, "Duala"},
+    {"dut", "nl", "nld", "Dutch"},
+    {"dyu", NULL, NULL, "Dyula"},
+    {"dzo", "dz", NULL, "Dzongkha"},
+    {"efi", NULL, NULL, "Efik"},
+    {"egy", NULL, NULL, "Egyptian (Ancient)"},
+    {"eka", NULL, NULL, "Ekajuk"},
+    {"elx", NULL, NULL, "Elamite"},
+    {"eng", "en", NULL, "English", "US|GB"},
+    {"epo", "eo", NULL, "Esperanto"},
+    {"est", "et", NULL, "Estonian"},
+    {"ewe", "ee", NULL, "Ewe"},
+    {"ewo", NULL, NULL, "Ewondo"},
+    {"fan", NULL, NULL, "Fang"},
+    {"fao", "fo", NULL, "Faroese"},
+    {"fat", NULL, NULL, "Fanti"},
+    {"fij", "fj", NULL, "Fijian"},
+    {"fil", NULL, NULL, "Filipino"},
+    {"fin", "fi", NULL, "Finnish"},
+    {"fiu", NULL, NULL, "Finno-Ugrian languages"},
+    {"fon", NULL, NULL, "Fon"},
+    {"fre", "fr", "fra", "French"},
+    {"frr", NULL, NULL, "Northern Frisian"},
+    {"frs", NULL, NULL, "Eastern Frisian"},
+    {"fry", "fy", NULL, "Western Frisian"},
+    {"ful", "ff", NULL, "Fulah"},
+    {"fur", NULL, NULL, "Friulian"},
+    {"gaa", NULL, NULL, "Ga"},
+    {"gay", NULL, NULL, "Gayo"},
+    {"gba", NULL, NULL, "Gbaya"},
+    {"gem", NULL, NULL, "Germanic languages"},
+    {"geo", "ka", "kat", "Georgian"},
+    {"ger", "de", "deu", "German"},
+    {"gez", NULL, NULL, "Geez"},
+    {"gil", NULL, NULL, "Gilbertese"},
+    {"gla", "gd", NULL, "Gaelic: Scottish"},
+    {"gle", "ga", NULL, "Gaelic: Irish"},
+    {"glg", "gl", NULL, "Galician"},
+    {"glv", "gv", NULL, "Manx"},
+    {"gon", NULL, NULL, "Gondi"},
+    {"gor", NULL, NULL, "Gorontalo"},
+    {"got", NULL, NULL, "Gothic"},
+    {"grb", NULL, NULL, "Grebo"},
+    {"gre", "el", NULL, "Greek"},
+    {"grn", "gn", NULL, "Guarani"},
+    {"gsw", NULL, NULL, "German (Swiss)"},
+    {"guj", "gu", NULL, "Gujarati"},
+    {"gwi", NULL, NULL, "Gwich'in"},
+    {"hai", NULL, NULL, "Haida"},
+    {"hat", "ht", NULL, "Haitian Creole"},
+    {"hau", "ha", NULL, "Hausa"},
+    {"haw", NULL, NULL, "Hawaiian"},
+    {"heb", "he", NULL, "Hebrew"},
+    {"her", "hz", NULL, "Herero"},
+    {"hil", NULL, NULL, "Hiligaynon"},
+    {"him", NULL, NULL, "Pahari languages"},
+    {"hin", "hi", NULL, "Hindi"},
+    {"hit", NULL, NULL, "Hittite"},
+    {"hmn", NULL, NULL, "Hmong"},
+    {"hmo", "ho", NULL, "Hiri Motu"},
+    {"hrv", "hr", NULL, "Croatian"},
+    {"hsb", NULL, NULL, "Upper Sorbian"},
+    {"hun", "hu", NULL, "Hungarian"},
+    {"hup", NULL, NULL, "Hupa"},
+    {"iba", NULL, NULL, "Iban"},
+    {"ibo", "ig", NULL, "Igbo"},
+    {"ice", "is", "isl", "Icelandic"},
+    {"ido", "io", NULL, "Ido"},
+    {"iii", "ii", NULL, "Yi (Sichuan)"},
+    {"ijo", NULL, NULL, "Ijo languages"},
+    {"iku", "iu", NULL, "Inuktitut"},
+    {"ile", "ie", NULL, "Interlingue"},
+    {"ilo", NULL, NULL, "Iloko"},
+    {"ina", "ia", NULL, "Interlingua"},
+    {"inc", NULL, NULL, "Indic languages"},
+    {"ind", "id", NULL, "Indonesian"},
+    {"ine", NULL, NULL, "Indo-European languages"},
+    {"inh", NULL, NULL, "Ingush"},
+    {"ipk", "ik", NULL, "Inupiaq"},
+    {"ira", NULL, NULL, "Iranian languages"},
+    {"iro", NULL, NULL, "Iroquoian languages"},
+    {"iri", NULL, NULL, "Gaelic: Irish"},
+    {"ita", "it", NULL, "Italian"},
+    {"jav", "jv", NULL, "Javanese"},
+    {"jbo", NULL, NULL, "Lojban"},
+    {"jpn", "ja", NULL, "Japanese"},
+    {"jpr", NULL, NULL, "Judeo-Persian"},
+    {"jrb", NULL, NULL, "Judeo-Arabic"},
+    {"kaa", NULL, NULL, "Kara-Kalpak"},
+    {"kab", NULL, NULL, "Kabyle"},
+    {"kac", NULL, NULL, "Kachin"},
+    {"kal", "kl", NULL, "Greenlandic"},
+    {"kam", NULL, NULL, "Kamba"},
+    {"kan", "kn", NULL, "Kannada"},
+    {"kar", NULL, NULL, "Karen languages"},
+    {"kas", "ks", NULL, "Kashmiri"},
+    {"kau", "kr", NULL, "Kanuri"},
+    {"kaw", NULL, NULL, "Kawi"},
+    {"kaz", "kk", NULL, "Kazakh"},
+    {"kbd", NULL, NULL, "Kabardian"},
+    {"kha", NULL, NULL, "Khasi"},
+    {"khi", NULL, NULL, "Khoisan languages"},
+    {"khm", "km", NULL, "Central Khmer"},
+    {"kho", NULL, NULL, "Khotanese"},
+    {"kik", "ki", NULL, "Kikuyu"},
+    {"kin", "rw", NULL, "Kinyarwanda"},
+    {"kir", "ky", NULL, "Kyrgyz"},
+    {"kmb", NULL, NULL, "Kimbundu"},
+    {"kok", NULL, NULL, "Konkani"},
+    {"kom", "kv", NULL, "Komi"},
+    {"kon", "kg", NULL, "Kongo"},
+    {"kor", "ko", NULL, "Korean"},
+    {"kos", NULL, NULL, "Kosraean"},
+    {"kpe", NULL, NULL, "Kpelle"},
+    {"krc", NULL, NULL, "Karachay-Balkar"},
+    {"krl", NULL, NULL, "Karelian"},
+    {"kro", NULL, NULL, "Kru languages"},
+    {"kru", NULL, NULL, "Kurukh"},
+    {"kua", "kj", NULL, "Kuanyama"},
+    {"kum", NULL, NULL, "Kumyk"},
+    {"kur", "ku", NULL, "Kurdish"},
+    {"kut", NULL, NULL, "Kutenai"},
+    {"lad", NULL, NULL, "Ladino"},
+    {"lah", NULL, NULL, "Lahnda"},
+    {"lam", NULL, NULL, "Lamba"},
+    {"lao", "lo", NULL, "Lao"},
+    {"lat", "la", NULL, "Latin"},
+    {"lav", "lv", NULL, "Latvian"},
+    {"lez", NULL, NULL, "Lezghian"},
+    {"lim", "li", NULL, "Limburgish"},
+    {"lin", "ln", NULL, "Lingala"},
+    {"lit", "lt", NULL, "Lithuanian"},
+    {"lol", NULL, NULL, "Mongo"},
+    {"loz", NULL, NULL, "Lozi"},
+    {"ltz", "lb", NULL, "Luxembourgish"},
+    {"lua", NULL, NULL, "Luba-Lulua"},
+    {"lub", "lu", NULL, "Luba-Katanga"},
+    {"lug", "lg", NULL, "Ganda"},
+    {"lui", NULL, NULL, "Luiseno"},
+    {"lun", NULL, NULL, "Lunda"},
+    {"luo", NULL, NULL, "Luo (East African)"},
+    {"lus", NULL, NULL, "Lushai"},
+    {"mac", "mk", "mkd", "Macedonian"},
+    {"mad", NULL, NULL, "Madurese"},
+    {"mag", NULL, NULL, "Magahi"},
+    {"mah", "mh", NULL, "Marshallese"},
+    {"mai", NULL, NULL, "Maithili"},
+    {"mak", NULL, NULL, "Makasar"},
+    {"mal", "ml", NULL, "Malayalam"},
+    {"man", NULL, NULL, "Mandingo"},
+    {"mao", "mi", "mri", "Maori"},
+    {"map", NULL, NULL, "Austronesian languages"},
+    {"mar", "mr", NULL, "Marathi"},
+    {"mas", NULL, NULL, "Masai"},
+    {"may", "ms", "msa", "Malay"},
+    {"mdf", NULL, NULL, "Moksha"},
+    {"mdr", NULL, NULL, "Mandar"},
+    {"men", NULL, NULL, "Mende"},
+    {"mic", NULL, NULL, "Micmac"},
+    {"min", NULL, NULL, "Minangkabau"},
+    {"mis", NULL, NULL, "Uncoded languages"},
+    {"mkh", NULL, NULL, "Mon-Khmer languages"},
+    {"mlg", "mg", NULL, "Malagasy"},
+    {"mlt", "mt", NULL, "Maltese"},
+    {"mnc", NULL, NULL, "Manchu"},
+    {"mni", NULL, NULL, "Manipuri"},
+    {"mno", NULL, NULL, "Manobo languages"},
+    {"moh", NULL, NULL, "Mohawk"},
+    {"mon", "mn", NULL, "Mongolian"},
+    {"mos", NULL, NULL, "Mossi"},
+    {"mul", NULL, NULL, "Multiple languages"},
+    {"mun", NULL, NULL, "Munda languages"},
+    {"mus", NULL, NULL, "Creek"},
+    {"mwl", NULL, NULL, "Mirandese"},
+    {"mwr", NULL, NULL, "Marwari"},
+    {"myn", NULL, NULL, "Mayan languages"},
+    {"myv", NULL, NULL, "Erzya"},
+    {"nah", NULL, NULL, "Nahuatl languages"},
+    {"nai", NULL, NULL, "North American Indian languages"},
+    {"nap", NULL, NULL, "Neapolitan"},
+    {"nar", NULL, NULL, "Audio Description"},
+    // Note: above is not part of the ISO spec, but is used in DVB
+    {"nau", "na", NULL, "Nauru"},
+    {"nav", "nv", NULL, "Navajo"},
+    {"ndo", "ng", NULL, "Ndonga"},
+    {"nep", "ne", NULL, "Nepali"},
+    {"new", NULL, NULL, "Nepal Bhasa"},
+    {"nia", NULL, NULL, "Nias"},
+    {"nic", NULL, NULL, "Niger-Kordofan"},
+    {"niu", NULL, NULL, "Niuean"},
+    {"nog", NULL, NULL, "Nogai"},
+    {"nor", "no", NULL, "Norwegian"},
+    {"nqo", NULL, NULL, "N'Ko"},
+    {"nso", NULL, NULL, "Sotho (Northern)"},
+    {"nub", NULL, NULL, "Nubian languages"},
+    {"nwc", NULL, NULL, "Newari (Classical)"},
+    {"nya", "ny", NULL, "Chichewa"},
+    {"nym", NULL, NULL, "Nyamwezi"},
+    {"nyn", NULL, NULL, "Nyankole"},
+    {"nyo", NULL, NULL, "Nyoro"},
+    {"nzi", NULL, NULL, "Nzima"},
+    {"oci", "oc", NULL, "Occitan"},
+    {"oji", "oj", NULL, "Ojibwa"},
+    {"ori", "or", NULL, "Oriya"},
+    {"orm", "om", NULL, "Oromo"},
+    {"osa", NULL, NULL, "Osage"},
+    {"oss", "os", NULL, "Ossetian"},
+    {"oto", NULL, NULL, "Otomian languages"},
+    {"paa", NULL, NULL, "Papuan languages"},
+    {"pag", NULL, NULL, "Pangasinan"},
+    {"pal", NULL, NULL, "Pahlavi"},
+    {"pam", NULL, NULL, "Kapampangan"},
+    {"pan", "pa", NULL, "Punjabi"},
+    {"pap", NULL, NULL, "Papiamento"},
+    {"pau", NULL, NULL, "Palauan"},
+    {"per", "fa", "fas", "Persian"},
+    {"phi", NULL, NULL, "Philippine languages"},
+    {"phn", NULL, NULL, "Phoenician"},
+    {"pli", "pi", NULL, "Pali"},
+    {"pol", "pl", NULL, "Polish"},
+    {"pon", NULL, NULL, "Pohnpeian"},
+    {"por", "pt", NULL, "Portuguese"},
+    {"pra", NULL, NULL, "Prakrit languages"},
+    {"pus", "ps", NULL, "Pashto"},
+    {"qaa", NULL, NULL, "Reserved"},
+    // Note: qab..qtz (reserved for local use as well) are added at runtime
+    {"que", "qu", NULL, "Quechua"},
+    {"raj", NULL, NULL, "Rajasthani"},
+    {"rap", NULL, NULL, "Rapanui"},
+    {"rar", NULL, NULL, "Cook Islands Maori"},
+    {"roa", NULL, NULL, "Romance languages"},
+    {"roh", "rm", NULL, "Romansh"},
+    {"rom", NULL, NULL, "Romany"},
+    {"rum", "ro", "ron", "Romanian"},
+    {"run", "rn", NULL, "Rundi"},
+    {"rup", NULL, NULL, "Aromanian"},
+    {"rus", "ru", NULL, "Russian"},
+    {"sad", NULL, NULL, "Sandawe"},
+    {"sag", "sg", NULL, "Sango"},
+    {"sah", NULL, NULL, "Yakut"},
+    {"sai", NULL, NULL, "South American Indian languages"},
+    {"sal", NULL, NULL, "Salishan languages"},
+    {"sam", NULL, NULL, "Samaritan Aramaic"},
+    {"san", "sa", NULL, "Sanskrit"},
+    {"sas", NULL, NULL, "Sasak"},
+    {"sat", NULL, NULL, "Santali"},
+    {"scn", NULL, NULL, "Sicilian"},
+    {"sco", NULL, NULL, "Scots"},
+    {"sel", NULL, NULL, "Selkup"},
+    {"sem", NULL, NULL, "Semitic languages"},
+    {"sgn", NULL, NULL, "Sign Languages"},
+    {"shn", NULL, NULL, "Shan"},
+    {"sid", NULL, NULL, "Sidamo"},
+    {"sin", "si", NULL, "Sinhala"},
+    {"sio", NULL, NULL, "Siouan languages"},
+    {"sit", NULL, NULL, "Sino-Tibetan languages"},
+    {"sla", NULL, NULL, "Slavic languages"},
+    {"slo", "sk", "slk", "Slovak"},
+    {"slv", "sl", NULL, "Slovenian"},
+    {"sma", NULL, NULL, "Southern Sami"},
+    {"sme", "se", NULL, "Northern Sami"},
+    {"smi", NULL, NULL, "Sami languages"},
+    {"smj", NULL, NULL, "Lule Sami"},
+    {"smn", NULL, NULL, "Inari Sami"},
+    {"smo", "sm", NULL, "Samoan"},
+    {"sms", NULL, NULL, "Skolt Sami"},
+    {"sna", "sn", NULL, "Shona"},
+    {"snd", "sd", NULL, "Sindhi"},
+    {"snk", NULL, NULL, "Soninke"},
+    {"sog", NULL, NULL, "Sogdian"},
+    {"som", "so", NULL, "Somali"},
+    {"son", NULL, NULL, "Songhai languages"},
+    {"spa", "es", NULL, "Spanish"},
+    {"srd", "sc", NULL, "Sardinian"},
+    {"srn", NULL, NULL, "Sranan Tongo"},
+    {"srp", "sr", NULL, "Serbian"},
+    {"srr", NULL, NULL, "Serer"},
+    {"ssa", NULL, NULL, "Nilo-Saharan languages"},
+    {"ssw", "ss", NULL, "Swati"},
+    {"suk", NULL, NULL, "Sukuma"},
+    {"sun", "su", NULL, "Sundanese"},
+    {"sus", NULL, NULL, "Susu"},
+    {"sux", NULL, NULL, "Sumerian"},
+    {"swa", "sw", NULL, "Swahili"},
+    {"swe", "sv", NULL, "Swedish"},
+    {"syc", NULL, NULL, "Classical Syriac"},
+    {"syn", NULL, NULL, "Sync Audio Desc"},
+    {"syr", NULL, NULL, "Syriac"},
+    {"tah", "ty", NULL, "Tahitian"},
+    {"tai", NULL, NULL, "Tai languages"},
+    {"tam", "ta", NULL, "Tamil"},
+    {"tat", "tt", NULL, "Tatar"},
+    {"tel", "te", NULL, "Telugu"},
+    {"tem", NULL, NULL, "Timne"},
+    {"ter", NULL, NULL, "Tereno"},
+    {"tet", NULL, NULL, "Tetum"},
+    {"tgk", "tg", NULL, "Tajik"},
+    {"tgl", "tl", NULL, "Tagalog"},
+    {"tha", "th", NULL, "Thai"},
+    {"tib", "bo", "bod", "Tibetan"},
+    {"tig", NULL, NULL, "Tigre"},
+    {"tir", "ti", NULL, "Tigrinya"},
+    {"tiv", NULL, NULL, "Tiv"},
+    {"tkl", NULL, NULL, "Tokelau"},
+    {"tlh", NULL, NULL, "Klingon"},
+    {"tli", NULL, NULL, "Tlingit"},
+    {"tmh", NULL, NULL, "Tamashek"},
+    {"tog", NULL, NULL, "Tonga (Nyasa)"},
+    {"ton", "to", NULL, "Tongan"},
+    {"tpi", NULL, NULL, "Tok Pisin"},
+    {"tsi", NULL, NULL, "Tsimshian"},
+    {"tsn", "tn", NULL, "Tswana"},
+    {"tso", "ts", NULL, "Tsonga"},
+    {"tuk", "tk", NULL, "Turkmen"},
+    {"tum", NULL, NULL, "Tumbuka"},
+    {"tup", NULL, NULL, "Tupi languages"},
+    {"tur", "tr", NULL, "Turkish"},
+    {"tut", NULL, NULL, "Altaic languages"},
+    {"tvl", NULL, NULL, "Tuvalu"},
+    {"twi", "tw", NULL, "Twi"},
+    {"tyv", NULL, NULL, "Tuvinian"},
+    {"udm", NULL, NULL, "Udmurt"},
+    {"uga", NULL, NULL, "Ugaritic"},
+    {"uig", "ug", NULL, "Uyghur"},
+    {"ukr", "uk", NULL, "Ukrainian"},
+    {"umb", NULL, NULL, "Umbundu"},
+    {"urd", "ur", NULL, "Urdu"},
+    {"uzb", "uz", NULL, "Uzbek"},
+    {"v.o", NULL, NULL, "Voice Original"},
+    {"vai", NULL, NULL, "Vai"},
+    {"ven", "ve", NULL, "Venda"},
+    {"vie", "vi", NULL, "Vietnamese"},
+    {"vol", "vo", NULL, "Volapük"},
+    {"vot", NULL, NULL, "Votic"},
+    {"wak", NULL, NULL, "Wakashan languages"},
+    {"wal", NULL, NULL, "Wolaitta"},
+    {"war", NULL, NULL, "Waray"},
+    {"was", NULL, NULL, "Washo"},
+    {"wel", "cy", "cym", "Welsh"},
+    {"wen", NULL, NULL, "Sorbian languages"},
+    {"wln", "wa", NULL, "Walloon"},
+    {"wol", "wo", NULL, "Wolof"},
+    {"xal", NULL, NULL, "Kalmyk"},
+    {"xho", "xh", NULL, "Xhosa"},
+    {"yao", NULL, NULL, "Yao"},
+    {"yap", NULL, NULL, "Yapese"},
+    {"yid", "yi", NULL, "Yiddish"},
+    {"yor", "yo", NULL, "Yoruba"},
+    {"ypk", NULL, NULL, "Yupik languages"},
+    {"zap", NULL, NULL, "Zapotec"},
+    {"zbl", NULL, NULL, "Blissymbols"},
+    {"zen", NULL, NULL, "Zenaga"},
+    {"zha", "za", NULL, "Zhuang"},
+    {"znd", NULL, NULL, "Zande languages"},
+    {"zul", "zu", NULL, "Zulu"},
+    {"zun", NULL, NULL, "Zuni"},
+    {"zza", NULL, NULL, "Zazaki"},
+    {NULL, NULL, NULL, NULL}};
 
-lang_code_lookup_t* lang_codes_code2b = NULL;
-lang_code_lookup_t* lang_codes_code1 = NULL;
-lang_code_lookup_t* lang_codes_code2t = NULL;
+lang_code_lookup_t *lang_codes_code2b = NULL;
+lang_code_lookup_t *lang_codes_code1  = NULL;
+lang_code_lookup_t *lang_codes_code2t = NULL;
 
 /* ISO 639-2 reserves qaa..qtz for local use. Broadcasters give them a
  * meaning of their own, so each one is a code of its own - folding them
  * into "qaa" made all of them look like the same thing */
 #define LANG_CODES_LOCAL (('t' - 'a' + 1) * 26)
 static lang_code_t lang_codes_local[LANG_CODES_LOCAL];
-static char lang_codes_local_code[LANG_CODES_LOCAL][4];
+static char        lang_codes_local_code[LANG_CODES_LOCAL][4];
 
 tvh_mutex_t lang_code_split_mutex = TVH_THREAD_MUTEX_INITIALIZER;
-RB_HEAD(,lang_code_list) lang_code_split_tree = { NULL, NULL, NULL, 0 };
+RB_HEAD(, lang_code_list) lang_code_split_tree = {NULL, NULL, NULL, 0};
 
 /* **************************************************************************
  * Functions
  * *************************************************************************/
 
 /* Compare language codes */
-static int _lang_code2b_cmp ( void *a, void *b )
-{
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code2b,
-                ((lang_code_lookup_element_t*)b)->lang_code->code2b);
+static int _lang_code2b_cmp(void *a, void *b) {
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code2b,
+      ((lang_code_lookup_element_t *)b)->lang_code->code2b);
 }
 
-static int _lang_code1_cmp ( void *a, void *b )
-{
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code1,
-                ((lang_code_lookup_element_t*)b)->lang_code->code1);
+static int _lang_code1_cmp(void *a, void *b) {
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code1,
+      ((lang_code_lookup_element_t *)b)->lang_code->code1);
 }
 
-static int _lang_code2t_cmp ( void *a, void *b )
-{
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code2t,
-                ((lang_code_lookup_element_t*)b)->lang_code->code2t);
+static int _lang_code2t_cmp(void *a, void *b) {
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code2t,
+      ((lang_code_lookup_element_t *)b)->lang_code->code2t);
 }
 
-static int _lang_code_lookup_add
-  ( lang_code_lookup_t* lookup_table, const lang_code_t *code,
-    int (*func)(void*, void*) )
-{
+static int _lang_code_lookup_add(lang_code_lookup_t *lookup_table,
+    const lang_code_t                               *code,
+    int (*func)(void *, void *)) {
   lang_code_lookup_element_t *element;
   element = (lang_code_lookup_element_t *)tvh_calloc(1, sizeof(lang_code_lookup_element_t));
   element->lang_code = code;
@@ -545,34 +539,35 @@ static int _lang_code_lookup_add
   return 0;
 }
 
-static const lang_code_t *_lang_code_get ( const char *code, size_t len )
-{
-  int i;
+static const lang_code_t *_lang_code_get(const char *code, size_t len) {
+  int  i;
   char tmp[4];
-  
+
   if (lang_codes_code2b == NULL) {
     const lang_code_t *c = lang_codes;
 
     lang_codes_code2b = (lang_code_lookup_t *)tvh_calloc(1, sizeof(lang_code_lookup_t));
-    lang_codes_code1 = (lang_code_lookup_t *)tvh_calloc(1, sizeof(lang_code_lookup_t));
+    lang_codes_code1  = (lang_code_lookup_t *)tvh_calloc(1, sizeof(lang_code_lookup_t));
     lang_codes_code2t = (lang_code_lookup_t *)tvh_calloc(1, sizeof(lang_code_lookup_t));
 
     while (c->code2b) {
       _lang_code_lookup_add(lang_codes_code2b, c, _lang_code2b_cmp);
-      if (c->code1) _lang_code_lookup_add(lang_codes_code1, c, _lang_code1_cmp);
-      if (c->code2t) _lang_code_lookup_add(lang_codes_code2t, c, _lang_code2t_cmp);
+      if (c->code1)
+        _lang_code_lookup_add(lang_codes_code1, c, _lang_code1_cmp);
+      if (c->code2t)
+        _lang_code_lookup_add(lang_codes_code2t, c, _lang_code2t_cmp);
       c++;
     }
 
     /* qab..qtz ("qaa" is in the table) */
     for (i = 1; i < LANG_CODES_LOCAL; i++) {
-      char *s = lang_codes_local_code[i];
-      s[0] = 'q';
-      s[1] = 'a' + i / 26;
-      s[2] = 'a' + i % 26;
-      s[3] = '\0';
+      char *s                    = lang_codes_local_code[i];
+      s[0]                       = 'q';
+      s[1]                       = 'a' + i / 26;
+      s[2]                       = 'a' + i % 26;
+      s[3]                       = '\0';
       lang_codes_local[i].code2b = s;
-      lang_codes_local[i].desc = "Reserved for local use";
+      lang_codes_local[i].desc   = "Reserved for local use";
       _lang_code_lookup_add(lang_codes_code2b, &lang_codes_local[i], _lang_code2b_cmp);
     }
   }
@@ -582,7 +577,8 @@ static const lang_code_t *_lang_code_get ( const char *code, size_t len )
     /* Extract the code (lowercase) */
     i = 0;
     while (i < 3 && *code && len) {
-      if (*code == ';' || *code == ',' || *code == '-') break;
+      if (*code == ';' || *code == ',' || *code == '-')
+        break;
       if (*code != ' ')
         tmp[i++] = *code | 0x20; // |0x20 = lower case
       code++;
@@ -593,66 +589,67 @@ static const lang_code_t *_lang_code_get ( const char *code, size_t len )
     /* Search */
     if (i) {
       lang_code_lookup_element_t sample, *element;
-      lang_code_t lang_code;
-      lang_code.code1 = tmp;
+      lang_code_t                lang_code;
+      lang_code.code1  = tmp;
       lang_code.code2b = tmp;
       lang_code.code2t = tmp;
       sample.lang_code = &lang_code;
-      element = RB_FIND(lang_codes_code2b, &sample, link, _lang_code2b_cmp);
-      if (element != NULL) return element->lang_code;
+      element          = RB_FIND(lang_codes_code2b, &sample, link, _lang_code2b_cmp);
+      if (element != NULL)
+        return element->lang_code;
       element = RB_FIND(lang_codes_code1, &sample, link, _lang_code1_cmp);
-      if (element != NULL) return element->lang_code;
+      if (element != NULL)
+        return element->lang_code;
       element = RB_FIND(lang_codes_code2t, &sample, link, _lang_code2t_cmp);
-      if (element != NULL) return element->lang_code;
+      if (element != NULL)
+        return element->lang_code;
     }
   }
   return &lang_codes[0];
 }
 
-const char *lang_code_get ( const char *code )
-{
+const char *lang_code_get(const char *code) {
   return lang_code_get3(code)->code2b;
 }
 
-const char *lang_code_get2 ( const char *code, size_t len )
-{
+const char *lang_code_get2(const char *code, size_t len) {
   return _lang_code_get(code, len)->code2b;
 }
 
-const lang_code_t *lang_code_get3 ( const char *code )
-{
+const lang_code_t *lang_code_get3(const char *code) {
   return _lang_code_get(code, strlen(code ?: ""));
 }
 
-static int _split_cmp(const void *_a, const void *_b)
-{
+static int _split_cmp(const void *_a, const void *_b) {
   const lang_code_list_t *a = _a;
   const lang_code_list_t *b = _b;
   return strcmp(a->langs, b->langs);
 }
 
-const lang_code_list_t *lang_code_split ( const char *codes )
-{
-  int n;
-  const char *c, *p;
-  lang_code_list_t *ret, skel;
+const lang_code_list_t *lang_code_split(const char *codes) {
+  int                n;
+  const char        *c, *p;
+  lang_code_list_t  *ret, skel;
   const lang_code_t *co;
 
   /* Defaults */
-  if (!codes) codes = config_get_language();
+  if (!codes)
+    codes = config_get_language();
 
   /* No config */
-  if (!codes) return NULL;
+  if (!codes)
+    return NULL;
 
   tvh_mutex_lock(&lang_code_split_mutex);
 
   skel.langs = (char *)codes;
-  ret = RB_FIND(&lang_code_split_tree, &skel, link, _split_cmp);
+  ret        = RB_FIND(&lang_code_split_tree, &skel, link, _split_cmp);
   if (ret)
     goto unlock;
 
   for (n = 1, p = codes; *p; p++)
-    if (*p == ',') n++;
+    if (*p == ',')
+      n++;
 
   ret = calloc(1, sizeof(lang_code_list_t) + n * sizeof(lang_code_t *));
   if (ret) {
@@ -660,7 +657,7 @@ const lang_code_list_t *lang_code_split ( const char *codes )
     for (n = 0, p = c = codes; *c; c++)
       if (*c == ',') {
         co = lang_code_get3(p);
-        if(co)
+        if (co)
           ret->codes[n++] = co;
         p = c + 1;
       }
@@ -670,7 +667,7 @@ const lang_code_list_t *lang_code_split ( const char *codes )
         ret->codes[n++] = co;
     }
     ret->codeslen = n;
-    ret->langs = tvh_strdup(codes);
+    ret->langs    = tvh_strdup(codes);
     RB_INSERT_SORTED(&lang_code_split_tree, ret, link, _split_cmp);
   }
 
@@ -679,8 +676,7 @@ unlock:
   return ret;
 }
 
-static void lang_code_free( lang_code_lookup_t *l )
-{
+static void lang_code_free(lang_code_lookup_t *l) {
   lang_code_lookup_element_t *element;
   if (l == NULL)
     return;
@@ -691,9 +687,8 @@ static void lang_code_free( lang_code_lookup_t *l )
   free(l);
 }
 
-const char *lang_code_preferred( void )
-{
-  const char *codes = config_get_language(), *ret = "und";
+const char *lang_code_preferred(void) {
+  const char        *codes = config_get_language(), *ret = "und";
   const lang_code_t *co;
 
   if (codes) {
@@ -705,10 +700,9 @@ const char *lang_code_preferred( void )
   return ret;
 }
 
-char *lang_code_user( const char *ucode )
-{
+char *lang_code_user(const char *ucode) {
   const char *codes = config_get_language(), *s;
-  char *ret;
+  char       *ret;
 
   if (!codes)
     return ucode ? tvh_strdup(ucode) : NULL;
@@ -731,8 +725,7 @@ char *lang_code_user( const char *ucode )
   return ret;
 }
 
-void lang_code_done( void )
-{
+void lang_code_done(void) {
   lang_code_list_t *lcs;
   tvh_mutex_lock(&lang_code_split_mutex);
   while ((lcs = RB_FIRST(&lang_code_split_tree)) != NULL) {

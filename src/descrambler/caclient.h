@@ -53,36 +53,37 @@ typedef struct caclient {
   idnode_t cac_id;
   TAILQ_ENTRY(caclient) cac_link;
 
-  int cac_save;
-  int cac_index;
-  int cac_enabled;
+  int   cac_save;
+  int   cac_index;
+  int   cac_enabled;
   char *cac_name;
   char *cac_comment;
-  int cac_status;
+  int   cac_status;
 
   void (*cac_free)(struct caclient *cac);
   void (*cac_start)(struct caclient *cac, struct service *t);
   void (*cac_conf_changed)(struct caclient *cac);
-  void (*cac_cat_update)(struct caclient *cac,
-                         struct mpegts_mux *mux,
-                         const uint8_t *data, int len);
+  void (
+      *cac_cat_update)(struct caclient *cac, struct mpegts_mux *mux, const uint8_t *data, int len);
   void (*cac_caid_update)(struct caclient *cac,
-                          struct mpegts_mux *mux,
-                          uint16_t caid, uint32_t prov,
-                          uint16_t pid, int valid);
+      struct mpegts_mux                   *mux,
+      uint16_t                             caid,
+      uint32_t                             prov,
+      uint16_t                             pid,
+      int                                  valid);
 } caclient_t;
 
-caclient_t *caclient_create
-  (const char *uuid, htsmsg_t *conf, int save);
+caclient_t *caclient_create(const char *uuid, htsmsg_t *conf, int save);
 
-void caclient_start( struct service *t );
+void caclient_start(struct service *t);
 void caclient_caid_update(struct mpegts_mux *mux,
-                          uint16_t caid, uint32_t prov,
-                          uint16_t pid, int valid);
-void caclient_cat_update(struct mpegts_mux *mux,
-                         const uint8_t *data, int len);
+    uint16_t                                 caid,
+    uint32_t                                 prov,
+    uint16_t                                 pid,
+    int                                      valid);
+void caclient_cat_update(struct mpegts_mux *mux, const uint8_t *data, int len);
 
-void caclient_set_status(caclient_t *cac, caclient_status_t status);
+void        caclient_set_status(caclient_t *cac, caclient_status_t status);
 const char *caclient_get_status(caclient_t *cac);
 
 void caclient_foreach(void (*cb)(caclient_t *));

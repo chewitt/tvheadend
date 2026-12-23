@@ -27,30 +27,30 @@ typedef struct ratinglabel {
   idnode_t rl_id;
   RB_ENTRY(ratinglabel) rl_link;
 
-  int           rl_saveflag;        //} These were kept because
-  int           rl_in_load;         //} they were in the module that I copied
-  int           rl_shield;          //} and I was not sure if I could delete them
+  int rl_saveflag; //} These were kept because
+  int rl_in_load;  //} they were in the module that I copied
+  int rl_shield;   //} and I was not sure if I could delete them
 
-  int           rl_enabled;         //Can this label be matched to?
-  char         *rl_country;         //The 3 byte country code from the EIT
-  int           rl_age;             //The age value from the EIT
-  int           rl_display_age;     //The age value to actually use
-  char         *rl_display_label;   //The label to actually use
-  char         *rl_label;           //The rating label from XMLTV
-  char         *rl_authority;       //The 'system' from XMLTV
-  char         *rl_icon;            //The pretty picture
+  int   rl_enabled;       // Can this label be matched to?
+  char *rl_country;       // The 3 byte country code from the EIT
+  int   rl_age;           // The age value from the EIT
+  int   rl_display_age;   // The age value to actually use
+  char *rl_display_label; // The label to actually use
+  char *rl_label;         // The rating label from XMLTV
+  char *rl_authority;     // The 'system' from XMLTV
+  char *rl_icon;          // The pretty picture
 
 } ratinglabel_t;
 /*
 *** EIT Documentation
 
 parental_rating_descriptor(){
-	descriptor_tag 				8 uimsbf
-	descriptor_length 			8 uimsbf
-		for (i=0;i<N;i++){
-		country_code 			24 bslbf
-		rating 					8 uimsbf
-		}
+        descriptor_tag 				8 uimsbf
+        descriptor_length 			8 uimsbf
+                for (i=0;i<N;i++){
+                country_code 			24 bslbf
+                rating 					8 uimsbf
+                }
 }
 
 country_code: This 24-bit field identifies a country using the 3
@@ -75,17 +75,17 @@ giving the recommended minimum age in years of the end user.
 </rating>
 */
 
-typedef RB_HEAD(,ratinglabel) ratinglabel_tree_t;
+typedef RB_HEAD(, ratinglabel) ratinglabel_tree_t;
 
 extern ratinglabel_tree_t ratinglabels;
 
 extern const idclass_t ratinglabel_class;
 
-htsmsg_t * ratinglabel_class_get_list(void *o, const char *lang);
-const void *ratinglabel_class_get_icon (void *obj);
+htsmsg_t   *ratinglabel_class_get_list(void *o, const char *lang);
+const void *ratinglabel_class_get_icon(void *obj);
 
-ratinglabel_t * ratinglabel_create(const char *uuid, htsmsg_t *conf,
-                           const char *name, const char *src);
+ratinglabel_t *
+ratinglabel_create(const char *uuid, htsmsg_t *conf, const char *name, const char *src);
 
 void ratinglabel_delete(ratinglabel_t *rl);
 

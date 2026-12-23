@@ -17,78 +17,58 @@
  *  along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "transcoding/codec/internals.h"
 
 #include <vpx/vp8cx.h>
 
-
 /* libvpx =================================================================== */
 
 typedef struct {
-    TVHVideoCodecProfile;
-    int deadline;
-    int cpu_used;
-    int tune;
+  TVHVideoCodecProfile;
+  int deadline;
+  int cpu_used;
+  int tune;
 } tvh_codec_profile_libvpx_t;
 
-
-static int
-tvh_codec_profile_libvpx_open(tvh_codec_profile_libvpx_t *self,
-                              AVDictionary **opts)
-{
-    AV_DICT_SET_TVH_REQUIRE_META(LST_LIBVPX, opts, 0);
-    AV_DICT_SET_BIT_RATE(LST_LIBVPX, opts, self->bit_rate ? self->bit_rate : 2560);
-    if (self->crf) {
-        AV_DICT_SET_CRF(LST_LIBVPX, opts, self->crf, 10);
-    }
-    AV_DICT_SET_INT(LST_LIBVPX, opts, "deadline", self->deadline, 0);
-    AV_DICT_SET_INT(LST_LIBVPX, opts, "cpu-used", self->cpu_used, 0);
-    AV_DICT_SET_INT(LST_LIBVPX, opts, "tune", self->tune, 0);
-    AV_DICT_SET_INT(LST_LIBVPX, opts, "threads", 0, 0);
-    return 0;
+static int tvh_codec_profile_libvpx_open(tvh_codec_profile_libvpx_t *self, AVDictionary **opts) {
+  AV_DICT_SET_TVH_REQUIRE_META(LST_LIBVPX, opts, 0);
+  AV_DICT_SET_BIT_RATE(LST_LIBVPX, opts, self->bit_rate ? self->bit_rate : 2560);
+  if (self->crf) {
+    AV_DICT_SET_CRF(LST_LIBVPX, opts, self->crf, 10);
+  }
+  AV_DICT_SET_INT(LST_LIBVPX, opts, "deadline", self->deadline, 0);
+  AV_DICT_SET_INT(LST_LIBVPX, opts, "cpu-used", self->cpu_used, 0);
+  AV_DICT_SET_INT(LST_LIBVPX, opts, "tune", self->tune, 0);
+  AV_DICT_SET_INT(LST_LIBVPX, opts, "threads", 0, 0);
+  return 0;
 }
 
-
-static htsmsg_t *
-codec_profile_libvpx_class_deadline_list(void *obj, const char *lang)
-{
-    static const struct strtab tab[] = {
-        {N_("best"),     VPX_DL_BEST_QUALITY},
-        {N_("good"),     VPX_DL_GOOD_QUALITY},
-        {N_("realtime"), VPX_DL_REALTIME}
-    };
-    return strtab2htsmsg(tab, 1, lang);
+static htsmsg_t *codec_profile_libvpx_class_deadline_list(void *obj, const char *lang) {
+  static const struct strtab tab[] = {{N_("best"), VPX_DL_BEST_QUALITY},
+      {N_("good"), VPX_DL_GOOD_QUALITY},
+      {N_("realtime"), VPX_DL_REALTIME}};
+  return strtab2htsmsg(tab, 1, lang);
 }
 
-
-static htsmsg_t *
-codec_profile_libvpx_class_tune_list(void *obj, const char *lang)
-{
-    static const struct strtab tab[] = {
-        {N_("psnr"), VP8_TUNE_PSNR},
-        {N_("ssim"), VP8_TUNE_SSIM}
-    };
-    return strtab2htsmsg(tab, 1, lang);
+static htsmsg_t *codec_profile_libvpx_class_tune_list(void *obj, const char *lang) {
+  static const struct strtab tab[] = {{N_("psnr"), VP8_TUNE_PSNR}, {N_("ssim"), VP8_TUNE_SSIM}};
+  return strtab2htsmsg(tab, 1, lang);
 }
-
 
 static const codec_profile_class_t codec_profile_libvpx_class = {
-    {
-        .ic_super      = (idclass_t *)&codec_profile_video_class,
+    {.ic_super         = (idclass_t *)&codec_profile_video_class,
         .ic_class      = "codec_profile_libvpx",
         .ic_caption    = N_("libvpx"),
-        .ic_properties = (const property_t[]){
-            {
-                .type     = PT_DBL,
-                .id       = "bit_rate",
-                .name     = N_("Bitrate (kb/s) (0=auto)"),
-                .desc     = N_("Constant bitrate (CBR) mode."),
-                .group    = 3,
-                .get_opts = codec_profile_class_get_opts,
-                .off      = offsetof(TVHCodecProfile, bit_rate),
-                .def.d    = 0,
-            },
+        .ic_properties = (const property_t[]){{
+                                                  .type     = PT_DBL,
+                                                  .id       = "bit_rate",
+                                                  .name     = N_("Bitrate (kb/s) (0=auto)"),
+                                                  .desc     = N_("Constant bitrate (CBR) mode."),
+                                                  .group    = 3,
+                                                  .get_opts = codec_profile_class_get_opts,
+                                                  .off      = offsetof(TVHCodecProfile, bit_rate),
+                                                  .def.d    = 0,
+                                              },
             {
                 .type     = PT_INT,
                 .id       = "crf",
@@ -137,40 +117,36 @@ static const codec_profile_class_t codec_profile_libvpx_class = {
                 .def.i    = VP8_TUNE_PSNR,
             },
             {
-                .type     = PT_INT,
-                .id       = "gop_size",     // Don't change
-                .name     = N_("GOP size"),
-                .desc     = N_("Sets the Group of Pictures (GOP) size in frames (default 0 is 3 sec.)"),
+                .type = PT_INT,
+                .id   = "gop_size", // Don't change
+                .name = N_("GOP size"),
+                .desc = N_("Sets the Group of Pictures (GOP) size in frames (default 0 is 3 sec.)"),
                 .group    = 3,
                 .get_opts = codec_profile_class_get_opts,
                 .off      = offsetof(TVHVideoCodecProfile, gop_size),
                 .intextra = INTEXTRA_RANGE(0, 1000, 1),
                 .def.i    = 0,
             },
-            {}
-        }
-    },
+            {}}},
     .open = (codec_profile_open_meth)tvh_codec_profile_libvpx_open,
 };
-
 
 /* libvpx_vp8 =============================================================== */
 
 TVHVideoCodec tvh_codec_libvpx_vp8 = {
-    .name     = "libvpx",
-    .size     = sizeof(tvh_codec_profile_libvpx_t),
-    .idclass  = &codec_profile_libvpx_class,
-    .profile_init = tvh_codec_profile_video_init,
+    .name            = "libvpx",
+    .size            = sizeof(tvh_codec_profile_libvpx_t),
+    .idclass         = &codec_profile_libvpx_class,
+    .profile_init    = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
-
 
 /* libvpx_vp9 =============================================================== */
 
 TVHVideoCodec tvh_codec_libvpx_vp9 = {
-    .name    = "libvpx-vp9",
-    .size    = sizeof(tvh_codec_profile_libvpx_t),
-    .idclass = &codec_profile_libvpx_class,
-    .profile_init = tvh_codec_profile_video_init,
+    .name            = "libvpx-vp9",
+    .size            = sizeof(tvh_codec_profile_libvpx_t),
+    .idclass         = &codec_profile_libvpx_class,
+    .profile_init    = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };

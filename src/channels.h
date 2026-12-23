@@ -38,9 +38,8 @@ extern int                      channels_count;
 
 /*
  * Channel definition
- */ 
-typedef struct channel
-{
+ */
+typedef struct channel {
   idnode_t ch_id;
 
   RB_ENTRY(channel) ch_link;
@@ -51,43 +50,42 @@ typedef struct channel
   int ch_changed_ref;
 
   /* Channel info */
-  int     ch_enabled;
-  int     ch_autoname;
-  char   *ch_name;                                 /* Note: do not access directly! */
-  int64_t ch_number;
-  char   *ch_icon;
+  int                ch_enabled;
+  int                ch_autoname;
+  char              *ch_name; /* Note: do not access directly! */
+  int64_t            ch_number;
+  char              *ch_icon;
   idnode_list_head_t ch_ctms;
-  struct bouquet *ch_bouquet;
+  struct bouquet    *ch_bouquet;
 
   /* Service/subscriptions */
-  idnode_list_head_t           ch_services;
+  idnode_list_head_t ch_services;
   LIST_HEAD(, th_subscription) ch_subscriptions;
 
   /* EPG fields */
-  char                 *ch_epg_parent;
-  LIST_HEAD(, channel)  ch_epg_slaves;
-  LIST_ENTRY(channel)   ch_epg_slave_link;
-  epg_broadcast_tree_t  ch_epg_schedule;
-  epg_broadcast_t      *ch_epg_now;
-  epg_broadcast_t      *ch_epg_next;
-  gtimer_t              ch_epg_timer;
-  gtimer_t              ch_epg_timer_head;
-  gtimer_t              ch_epg_timer_current;
-  uint32_t              ch_epg_limit;
+  char *ch_epg_parent;
+  LIST_HEAD(, channel) ch_epg_slaves;
+  LIST_ENTRY(channel) ch_epg_slave_link;
+  epg_broadcast_tree_t ch_epg_schedule;
+  epg_broadcast_t     *ch_epg_now;
+  epg_broadcast_t     *ch_epg_next;
+  gtimer_t             ch_epg_timer;
+  gtimer_t             ch_epg_timer_head;
+  gtimer_t             ch_epg_timer_current;
+  uint32_t             ch_epg_limit;
 
-  int                   ch_epgauto;
-  idnode_list_head_t    ch_epggrab;                /* 1 = epggrab channel, 2 = channel */
+  int                ch_epgauto;
+  idnode_list_head_t ch_epggrab; /* 1 = epggrab channel, 2 = channel */
 
   /* DVR */
-  int                   ch_dvr_extra_time_pre;
-  int                   ch_dvr_extra_time_post;
-  int                   ch_epg_running;
-  LIST_HEAD(, dvr_entry)         ch_dvrs;
+  int ch_dvr_extra_time_pre;
+  int ch_dvr_extra_time_post;
+  int ch_epg_running;
+  LIST_HEAD(, dvr_entry) ch_dvrs;
   LIST_HEAD(, dvr_autorec_entry) ch_autorecs;
   LIST_HEAD(, dvr_timerec_entry) ch_timerecs;
 
 } channel_t;
-
 
 /**
  * Channel tag
@@ -98,14 +96,14 @@ typedef struct channel_tag {
 
   TAILQ_ENTRY(channel_tag) ct_link;
 
-  int ct_enabled;
+  int      ct_enabled;
   uint32_t ct_index;
-  int ct_internal;
-  int ct_private;
-  int ct_titled_icon;
-  char *ct_name;
-  char *ct_comment;
-  char *ct_icon;
+  int      ct_internal;
+  int      ct_private;
+  int      ct_titled_icon;
+  char    *ct_name;
+  char    *ct_comment;
+  char    *ct_icon;
 
   idnode_list_head_t ct_ctms;
 
@@ -119,15 +117,17 @@ typedef struct channel_tag {
 
 extern const idclass_t channel_class;
 extern const idclass_t channel_tag_class;
-extern const char *channel_blank_name;
+extern const char     *channel_blank_name;
 
 void channel_init(void);
 void channel_done(void);
 
-channel_t *channel_create0
-  (channel_t *ch, const idclass_t *idc, const char *uuid, htsmsg_t *conf,
-   const char *name);
-#define channel_create(u, c, n)\
+channel_t *channel_create0(channel_t *ch,
+    const idclass_t                  *idc,
+    const char                       *uuid,
+    htsmsg_t                         *conf,
+    const char                       *name);
+#define channel_create(u, c, n) \
   channel_create0(tvh_calloc(1, sizeof(channel_t)), &channel_class, u, c, n)
 
 void channel_delete(channel_t *ch, int delconf);
@@ -144,8 +144,7 @@ channel_t *channel_find_by_name(const char *name);
 /// first match (similar to channel_find_by_name).
 /// @param bouquet - Bouquet to use: can be NULL
 channel_t *channel_find_by_name_bouquet_fuzzy(const char *name, const struct bouquet *bq);
-#define channel_find_by_uuid(u)\
-  (channel_t*)idnode_find(u, &channel_class, NULL)
+#define channel_find_by_uuid(u) (channel_t *)idnode_find(u, &channel_class, NULL)
 
 channel_t *channel_find_by_id(uint32_t id);
 
@@ -153,11 +152,11 @@ channel_t *channel_find_by_number(const char *no);
 
 #define channel_find channel_find_by_uuid
 
-htsmsg_t * channel_class_get_list(void *o, const char *lang);
+htsmsg_t *channel_class_get_list(void *o, const char *lang);
 
-const void * channel_class_get_icon ( void *obj );
+const void *channel_class_get_icon(void *obj);
 
-int channel_set_tags_by_list ( channel_t *ch, htsmsg_t *tags );
+int channel_set_tags_by_list(channel_t *ch, htsmsg_t *tags);
 
 channel_tag_t *channel_tag_create(const char *uuid, htsmsg_t *conf);
 
@@ -165,63 +164,64 @@ channel_tag_t *channel_tag_find_by_name(const char *name, int create);
 
 channel_tag_t *channel_tag_find_by_id(uint32_t id);
 
-static inline channel_tag_t *channel_tag_find_by_uuid(const char *uuid)
-  {  return (channel_tag_t*)idnode_find(uuid, &channel_tag_class, NULL); }
+static inline channel_tag_t *channel_tag_find_by_uuid(const char *uuid) {
+  return (channel_tag_t *)idnode_find(uuid, &channel_tag_class, NULL);
+}
 
-htsmsg_t * channel_tag_class_get_list(void *o, const char *lang);
+htsmsg_t *channel_tag_class_get_list(void *o, const char *lang);
 
-const char * channel_tag_get_icon(channel_tag_t *ct);
+const char *channel_tag_get_icon(channel_tag_t *ct);
 
 int channel_access(channel_t *ch, struct access *a, int disabled);
 
 void channel_event_updated(epg_broadcast_t *e);
 
-int channel_tag_map(channel_tag_t *ct, channel_t *ch, void *origin);
+int  channel_tag_map(channel_tag_t *ct, channel_t *ch, void *origin);
 void channel_tag_unmap(channel_t *ch, void *origin);
 
 int channel_tag_access(channel_tag_t *ct, struct access *a, int disabled);
 
-const char *channel_get_name ( const channel_t *ch, const char *blank );
-int channel_set_name ( channel_t *ch, const char *name );
+const char *channel_get_name(const channel_t *ch, const char *blank);
+int         channel_set_name(channel_t *ch, const char *name);
 /// User API convenience function to rename all channels that
 /// match "from". Lock must be held prior to call.
 /// @return number channels that matched "from".
-int channel_rename_and_save ( const char *from, const char *to );
+int channel_rename_and_save(const char *from, const char *to);
 
-#define CHANNEL_ENAME_NUMBERS (1<<0)
-#define CHANNEL_ENAME_SOURCES (1<<1)
+#define CHANNEL_ENAME_NUMBERS (1 << 0)
+#define CHANNEL_ENAME_SOURCES (1 << 1)
 
-char *channel_get_ename ( channel_t *ch, char *dst, size_t dstlen,
-                          const char *blank, uint32_t flags );
+char *channel_get_ename(channel_t *ch, char *dst, size_t dstlen, const char *blank, uint32_t flags);
 
 #define CHANNEL_SPLIT ((int64_t)1000000)
 
-static inline uint32_t channel_get_major ( int64_t chnum ) { return chnum / CHANNEL_SPLIT; }
-static inline uint32_t channel_get_minor ( int64_t chnum ) { return chnum % CHANNEL_SPLIT; }
+static inline uint32_t channel_get_major(int64_t chnum) {
+  return chnum / CHANNEL_SPLIT;
+}
+static inline uint32_t channel_get_minor(int64_t chnum) {
+  return chnum % CHANNEL_SPLIT;
+}
 
-int64_t channel_get_number ( const channel_t *ch );
-int channel_set_number ( channel_t *ch, uint32_t major, uint32_t minor );
+int64_t channel_get_number(const channel_t *ch);
+int     channel_set_number(channel_t *ch, uint32_t major, uint32_t minor);
 
-char *channel_get_number_as_str ( channel_t *ch, char *dst, size_t dstlen );
-int64_t channel_get_number_from_str ( const char *str );
+char   *channel_get_number_as_str(channel_t *ch, char *dst, size_t dstlen);
+int64_t channel_get_number_from_str(const char *str);
 
-char *channel_get_source ( channel_t *ch, char *dst, size_t dstlen );
+char *channel_get_source(channel_t *ch, char *dst, size_t dstlen);
 
-const char *channel_get_icon ( channel_t *ch );
-int channel_set_icon ( channel_t *ch, const char *icon );
+const char *channel_get_icon(channel_t *ch);
+int         channel_set_icon(channel_t *ch, const char *icon);
 
-const char *channel_get_epgid ( channel_t *ch );
+const char *channel_get_epgid(channel_t *ch);
 
-#define channel_get_uuid(ch,ub) idnode_uuid_as_str(&(ch)->ch_id, ub)
+#define channel_get_uuid(ch, ub) idnode_uuid_as_str(&(ch)->ch_id, ub)
 
-#define channel_get_id(ch)    idnode_get_short_uuid((&(ch)->ch_id))
+#define channel_get_id(ch) idnode_get_short_uuid((&(ch)->ch_id))
 
-channel_t **channel_get_sorted_list
-  ( const char *sort_type, int all, int *_count ) ;
-channel_t **channel_get_sorted_list_for_tag
-  ( const char *sort_type, channel_tag_t *tag, int *_count );
-channel_tag_t **channel_tag_get_sorted_list
-  ( const char *sort_type, int *_count );
-int channel_has_correct_service_filter(const channel_t *ch, int svf);
+channel_t **channel_get_sorted_list(const char *sort_type, int all, int *_count);
+channel_t **channel_get_sorted_list_for_tag(const char *sort_type, channel_tag_t *tag, int *_count);
+channel_tag_t **channel_tag_get_sorted_list(const char *sort_type, int *_count);
+int             channel_has_correct_service_filter(const channel_t *ch, int svf);
 
 #endif /* CHANNELS_H */

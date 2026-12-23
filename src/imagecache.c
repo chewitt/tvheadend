@@ -33,8 +33,7 @@
 /*
  * Image metadata
  */
-typedef struct imagecache_image
-{
+typedef struct imagecache_image {
   int         id;       ///< Internal ID
   int         ref;      ///< Number of references
   const char *url;      ///< Upstream URL
@@ -46,110 +45,106 @@ typedef struct imagecache_image
   time_t      updated;  ///< Last time the file was checked
   int64_t     airtime;  ///< Earliest known airing (epoch; 0 = fetch asap,
                         ///< IMAGECACHE_AIRTIME_UNSET = not known yet)
-  int64_t     retry_at; ///< Monotonic clock for the next transient retry
-  uint8_t     sha1[20]; ///< Contents hash
+  int64_t retry_at;     ///< Monotonic clock for the next transient retry
+  uint8_t sha1[20];     ///< Contents hash
   enum {
     IDLE,
     SAVE,
     QUEUED,
     FETCHING,
-    RETRY     ///< waiting (in imagecache_retry_queue) for a short retry
-  }           state;    ///< save/fetch status
+    RETRY  ///< waiting (in imagecache_retry_queue) for a short retry
+  } state; ///< save/fetch status
 
-  TAILQ_ENTRY(imagecache_image) q_link;   ///< Fetch Q link
-  RB_ENTRY(imagecache_image)    id_link;  ///< Index by ID
-  RB_ENTRY(imagecache_image)    url_link; ///< Index by URL
+  TAILQ_ENTRY(imagecache_image) q_link; ///< Fetch Q link
+  RB_ENTRY(imagecache_image) id_link;   ///< Index by ID
+  RB_ENTRY(imagecache_image) url_link;  ///< Index by URL
 } imagecache_image_t;
 
 tvh_mutex_t imagecache_lock = TVH_THREAD_MUTEX_INITIALIZER;
-static int imagecache_id;
-static RB_HEAD(,imagecache_image) imagecache_by_id;
-static RB_HEAD(,imagecache_image) imagecache_by_url;
+static int  imagecache_id;
+static RB_HEAD(, imagecache_image) imagecache_by_id;
+static RB_HEAD(, imagecache_image) imagecache_by_url;
 SKEL_DECLARE(imagecache_skel, imagecache_image_t);
 
 struct imagecache_config imagecache_conf = {
-  .idnode.in_class = &imagecache_class,
+    .idnode.in_class = &imagecache_class,
 };
 
 static htsmsg_t *imagecache_class_save(idnode_t *self, char *filename, size_t fsize);
-static void imagecache_destroy(imagecache_image_t *img, int delconf);
+static void      imagecache_destroy(imagecache_image_t *img, int delconf);
 
-static inline time_t clkwrap(time_t clk)
-{
+static inline time_t clkwrap(time_t clk) {
   return clk / 8192; /* more than two hours */
 }
 
 CLASS_DOC(imagecache)
 
-const idclass_t imagecache_class = {
-  .ic_snode      = (idnode_t *)&imagecache_conf,
-  .ic_class      = "imagecache",
-  .ic_caption    = N_("Configuration - Image Cache"),
-  .ic_event      = "imagecache",
-  .ic_perm_def   = ACCESS_ADMIN,
-  .ic_doc        = tvh_doc_imagecache_class,
-  .ic_save       = imagecache_class_save,
-  .ic_properties = (const property_t[]){
-    {
-      .type   = PT_BOOL,
-      .id     = "enabled",
-      .name   = N_("Enabled"),
-      .desc   = N_("Select whether or not to enable caching. Note, "
-                   "even with this disabled you can still specify "
-                   "local (file://) icons and these will be served by "
-                   "the built-in webserver."),
-      .off    = offsetof(struct imagecache_config, enabled),
-    },
-    {
-      .type   = PT_BOOL,
-      .id     = "ignore_sslcert",
-      .name   = N_("Ignore invalid SSL certificate"),
-      .desc   = N_("Ignore invalid/unverifiable (expired, "
-                   "self-certified, etc.) certificates"),
-      .off    = offsetof(struct imagecache_config, ignore_sslcert),
-    },
-    {
-      .type   = PT_BOOL,
-      .id     = "reuse_conn",
-      .name   = N_("Reuse HTTP connection"),
-      .desc   = N_("Keep the HTTP connection to the image server open "
-                   "between downloads (one TCP/TLS handshake for many "
-                   "images) instead of opening a new connection per "
-                   "image. Disable only if a server misbehaves with "
-                   "persistent connections."),
-      .off    = offsetof(struct imagecache_config, reuse_conn),
-    },
-    {
-      .type   = PT_U32,
-      .id     = "expire",
-      .name   = N_("Expire time"),
-      .desc   = N_("The time in days after the cached URL will "
-                   "be removed. The time starts when the URL was "
-                   "last requested. Zero means unlimited cache "
-                   "(not recommended)."),
-      .off    = offsetof(struct imagecache_config, expire),
-    },
-    {
-      .type   = PT_U32,
-      .id     = "ok_period",
-      .name   = N_("Re-fetch period (hours)"),
-      .desc   = N_("How frequently the upstream provider is checked "
-                   "for changes."),
-      .off    = offsetof(struct imagecache_config, ok_period),
-    },
-    {
-      .type   = PT_U32,
-      .id     = "fail_period",
-      .name   = N_("Re-try period (hours)"),
-      .desc   = N_("How frequently it will re-try fetching an image "
-                   "that has failed to be fetched."),
-      .off    = offsetof(struct imagecache_config, fail_period),
-    },
-    {}
-  }
-};
+const idclass_t imagecache_class = {.ic_snode = (idnode_t *)&imagecache_conf,
+    .ic_class                                 = "imagecache",
+    .ic_caption                               = N_("Configuration - Image Cache"),
+    .ic_event                                 = "imagecache",
+    .ic_perm_def                              = ACCESS_ADMIN,
+    .ic_doc                                   = tvh_doc_imagecache_class,
+    .ic_save                                  = imagecache_class_save,
+    .ic_properties =
+        (const property_t[]){{
+                                 .type = PT_BOOL,
+                                 .id   = "enabled",
+                                 .name = N_("Enabled"),
+                                 .desc = N_("Select whether or not to enable caching. Note, "
+                                            "even with this disabled you can still specify "
+                                            "local (file://) icons and these will be served by "
+                                            "the built-in webserver."),
+                                 .off  = offsetof(struct imagecache_config, enabled),
+                             },
+            {
+                .type = PT_BOOL,
+                .id   = "ignore_sslcert",
+                .name = N_("Ignore invalid SSL certificate"),
+                .desc = N_("Ignore invalid/unverifiable (expired, "
+                           "self-certified, etc.) certificates"),
+                .off  = offsetof(struct imagecache_config, ignore_sslcert),
+            },
+            {
+                .type = PT_BOOL,
+                .id   = "reuse_conn",
+                .name = N_("Reuse HTTP connection"),
+                .desc = N_("Keep the HTTP connection to the image server open "
+                           "between downloads (one TCP/TLS handshake for many "
+                           "images) instead of opening a new connection per "
+                           "image. Disable only if a server misbehaves with "
+                           "persistent connections."),
+                .off  = offsetof(struct imagecache_config, reuse_conn),
+            },
+            {
+                .type = PT_U32,
+                .id   = "expire",
+                .name = N_("Expire time"),
+                .desc = N_("The time in days after the cached URL will "
+                           "be removed. The time starts when the URL was "
+                           "last requested. Zero means unlimited cache "
+                           "(not recommended)."),
+                .off  = offsetof(struct imagecache_config, expire),
+            },
+            {
+                .type = PT_U32,
+                .id   = "ok_period",
+                .name = N_("Re-fetch period (hours)"),
+                .desc = N_("How frequently the upstream provider is checked "
+                           "for changes."),
+                .off  = offsetof(struct imagecache_config, ok_period),
+            },
+            {
+                .type = PT_U32,
+                .id   = "fail_period",
+                .name = N_("Re-try period (hours)"),
+                .desc = N_("How frequently it will re-try fetching an image "
+                           "that has failed to be fetched."),
+                .off  = offsetof(struct imagecache_config, fail_period),
+            },
+            {}}};
 
-static tvh_cond_t                     imagecache_cond;
+static tvh_cond_t imagecache_cond;
 static TAILQ_HEAD(, imagecache_image) imagecache_queue;
 
 /* Images whose last fetch failed transiently (network error, HTTP 5xx/429),
@@ -163,20 +158,16 @@ static TAILQ_HEAD(, imagecache_image) imagecache_retry_queue;
  * every real airtime, so such entries neither jump ahead of guide artwork nor
  * block it, and the first real reference replaces it.  Kept distinct from 0,
  * which means "fetch asap" (channel icons and other non-EPG images). */
-#define IMAGECACHE_AIRTIME_UNSET INT64_MAX
+#define IMAGECACHE_AIRTIME_UNSET         INT64_MAX
 #define IMAGECACHE_RETRY_DELAY(attempts) sec2mono(60 << ((attempts) - 1))
 
-static void
-imagecache_incref(imagecache_image_t *img)
-{
+static void imagecache_incref(imagecache_image_t *img) {
   lock_assert(&imagecache_lock);
   assert(img->ref > 0);
   img->ref++;
 }
 
-static void
-imagecache_decref(imagecache_image_t *img)
-{
+static void imagecache_decref(imagecache_image_t *img) {
   lock_assert(&imagecache_lock);
   if (--img->ref == 0) {
     free((void *)img->url);
@@ -184,9 +175,7 @@ imagecache_decref(imagecache_image_t *img)
   }
 }
 
-static inline int
-sha1_empty( const uint8_t *sha1 )
-{
+static inline int sha1_empty(const uint8_t *sha1) {
   int i;
   for (i = 0; i < 20; i++)
     if (sha1[i])
@@ -194,22 +183,16 @@ sha1_empty( const uint8_t *sha1 )
   return 1;
 }
 
-static int
-url_cmp ( imagecache_image_t *a, imagecache_image_t *b )
-{
+static int url_cmp(imagecache_image_t *a, imagecache_image_t *b) {
   return strcmp(a->url, b->url);
 }
 
-static int
-id_cmp ( imagecache_image_t *a, imagecache_image_t *b )
-{
+static int id_cmp(imagecache_image_t *a, imagecache_image_t *b) {
   return (a->id - b->id);
 }
 
-static htsmsg_t *
-imagecache_image_htsmsg ( imagecache_image_t *img )
-{
-  char hex[41];
+static htsmsg_t *imagecache_image_htsmsg(imagecache_image_t *img) {
+  char      hex[41];
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_add_str(m, "url", img->url);
   if (img->accessed)
@@ -223,26 +206,22 @@ imagecache_image_htsmsg ( imagecache_image_t *img )
   return m;
 }
 
-static void
-imagecache_image_save ( imagecache_image_t *img )
-{
+static void imagecache_image_save(imagecache_image_t *img) {
   img->savepend = 1;
-  if (img->state != SAVE && img->state != QUEUED &&
-      img->state != FETCHING && img->state != RETRY) {
+  if (img->state != SAVE && img->state != QUEUED && img->state != FETCHING && img->state != RETRY) {
     img->state = SAVE;
     TAILQ_INSERT_TAIL(&imagecache_queue, img, q_link);
     tvh_cond_signal(&imagecache_cond, 1);
   }
 }
 
-static void
-imagecache_new_id ( imagecache_image_t *i )
-{
+static void imagecache_new_id(imagecache_image_t *i) {
   imagecache_image_t *j;
 
   do {
     i->id = ++imagecache_id % INT_MAX;
-    if (!i->id) i->id = ++imagecache_id % INT_MAX;
+    if (!i->id)
+      i->id = ++imagecache_id % INT_MAX;
     j = RB_INSERT_SORTED(&imagecache_by_id, i, id_link, id_cmp);
   } while (j);
 }
@@ -251,9 +230,7 @@ imagecache_new_id ( imagecache_image_t *i )
  * asap: channel icons and other non-EPG images jump the queue; entries with no
  * known priority yet sort last).  The EPG enqueues images roughly
  * chronologically, so the forward scan is cheap. */
-static void
-imagecache_image_enqueue ( imagecache_image_t *img )
-{
+static void imagecache_image_enqueue(imagecache_image_t *img) {
   imagecache_image_t *i;
 
   TAILQ_FOREACH(i, &imagecache_queue, q_link)
@@ -266,12 +243,10 @@ imagecache_image_enqueue ( imagecache_image_t *img )
 }
 
 /* Schedule a short retry after a transient fetch failure (lock held). */
-static void
-imagecache_image_retry_later ( imagecache_image_t *img )
-{
+static void imagecache_image_retry_later(imagecache_image_t *img) {
   imagecache_image_t *i;
 
-  img->state = RETRY;
+  img->state    = RETRY;
   img->retry_at = mclk() + IMAGECACHE_RETRY_DELAY(img->attempts);
   TAILQ_FOREACH(i, &imagecache_retry_queue, q_link)
     if (i->retry_at > img->retry_at)
@@ -283,11 +258,10 @@ imagecache_image_retry_later ( imagecache_image_t *img )
   tvh_cond_signal(&imagecache_cond, 1);
 }
 
-static void
-imagecache_image_add ( imagecache_image_t *img )
-{
+static void imagecache_image_add(imagecache_image_t *img) {
   int oldstate = img->state;
-  if (!imagecache_conf.enabled) return;
+  if (!imagecache_conf.enabled)
+    return;
   if (strncasecmp("file://", img->url, 7)) {
     if (oldstate == RETRY)
       TAILQ_REMOVE(&imagecache_retry_queue, img, q_link);
@@ -300,18 +274,16 @@ imagecache_image_add ( imagecache_image_t *img )
   }
 }
 
-static int
-imagecache_update_sha1 ( imagecache_image_t *img,
-                         const char *path )
-{
-  int fd;
+static int imagecache_update_sha1(imagecache_image_t *img, const char *path) {
+  int     fd;
   uint8_t sha1[20];
-  sbuf_t sb;
+  sbuf_t  sb;
 
   sbuf_init(&sb);
   if ((fd = tvh_open(path, O_RDONLY, 0)) < 0)
     return 0;
-  while (sbuf_read(&sb, fd) < 0 && ERRNO_AGAIN(errno));
+  while (sbuf_read(&sb, fd) < 0 && ERRNO_AGAIN(errno))
+    ;
   close(fd);
   sha1_calc(sha1, sb.sb_data, sb.sb_ptr, NULL, 0);
   memcpy(img->sha1, sha1, 20);
@@ -319,14 +291,14 @@ imagecache_update_sha1 ( imagecache_image_t *img,
   return 1;
 }
 
-static int
-imagecache_new_contents ( imagecache_image_t *img,
-                          const char *tpath, char *path,
-                          const uint8_t *data, size_t dsize )
-{
-  int empty, r = 0;
+static int imagecache_new_contents(imagecache_image_t *img,
+    const char                                        *tpath,
+    char                                              *path,
+    const uint8_t                                     *data,
+    size_t                                             dsize) {
+  int     empty, r = 0;
   uint8_t sha1[20];
-  FILE *fp;
+  FILE   *fp;
 
   sha1_calc(sha1, data, dsize, NULL, 0);
   empty = sha1_empty(img->sha1);
@@ -385,19 +357,19 @@ static int            imagecache_fetch_busy = 0;
 /* Close the cached fetch connection (imagecache_lock held).  Returns 1 when
  * the lock had to be released to do it, so the caller knows its view of the
  * queues may be stale. */
-static int
-imagecache_fetch_conn_close ( void )
-{
-  http_client_t *hc = imagecache_fetch_hc;
-  tvhpoll_t *efd = imagecache_fetch_efd;
+static int imagecache_fetch_conn_close(void) {
+  http_client_t *hc  = imagecache_fetch_hc;
+  tvhpoll_t     *efd = imagecache_fetch_efd;
 
   imagecache_fetch_hc  = NULL;
   imagecache_fetch_efd = NULL;
   if (hc == NULL && efd == NULL)
     return 0;
   tvh_mutex_unlock(&imagecache_lock);
-  if (hc)  http_client_close(hc);
-  if (efd) tvhpoll_destroy(efd);
+  if (hc)
+    http_client_close(hc);
+  if (efd)
+    tvhpoll_destroy(efd);
   tvh_mutex_lock(&imagecache_lock);
   return 1;
 }
@@ -407,28 +379,26 @@ imagecache_fetch_conn_close ( void )
  * which adds "Connection: close" -- and http_client_send() clears hc_keepalive
  * when it sees that header.  Left alone, no connection could ever be kept, so
  * ask for keep-alive explicitly when reuse is enabled. */
-static void
-imagecache_fetch_hdr_create ( http_client_t *hc, http_arg_list_t *h,
-                              const url_t *url, int keepalive )
-{
+static void imagecache_fetch_hdr_create(http_client_t *hc,
+    http_arg_list_t                                   *h,
+    const url_t                                       *url,
+    int                                                keepalive) {
   http_client_basic_args(hc, h, url, 1);
 }
 
-static int
-imagecache_image_fetch ( imagecache_image_t *img )
-{
-  int res = 1;
-  int r;
-  int reuse = 0;
-  int conn_ok = 0;
-  int keep;
-  int attempted = 0;
-  int http_code = 0;
-  url_t url;
-  char tpath[PATH_MAX + 4] = "", path[PATH_MAX];
+static int imagecache_image_fetch(imagecache_image_t *img) {
+  int             res = 1;
+  int             r;
+  int             reuse   = 0;
+  int             conn_ok = 0;
+  int             keep;
+  int             attempted = 0;
+  int             http_code = 0;
+  url_t           url;
+  char            tpath[PATH_MAX + 4] = "", path[PATH_MAX];
   tvhpoll_event_t ev;
-  tvhpoll_t *efd = NULL;
-  http_client_t *hc = NULL;
+  tvhpoll_t      *efd = NULL;
+  http_client_t  *hc  = NULL;
 
   urlinit(&url);
 
@@ -438,8 +408,7 @@ imagecache_image_fetch ( imagecache_image_t *img )
     return res;
 
   /* Open file  */
-  if (hts_settings_buildpath(path, sizeof(path), "imagecache/data/%d",
-                             img->id))
+  if (hts_settings_buildpath(path, sizeof(path), "imagecache/data/%d", img->id))
     goto error;
   if (hts_settings_makedirs(path))
     goto error;
@@ -448,10 +417,12 @@ imagecache_image_fetch ( imagecache_image_t *img )
   /* Take ownership of the cached kept-alive connection (when enabled and
    * not in use by a concurrent fetch) */
   if (imagecache_conf.reuse_conn && !imagecache_fetch_busy) {
-    reuse = 1;
+    reuse                 = 1;
     imagecache_fetch_busy = 1;
-    hc  = imagecache_fetch_hc;  imagecache_fetch_hc  = NULL;
-    efd = imagecache_fetch_efd; imagecache_fetch_efd = NULL;
+    hc                    = imagecache_fetch_hc;
+    imagecache_fetch_hc   = NULL;
+    efd                   = imagecache_fetch_efd;
+    imagecache_fetch_efd  = NULL;
   }
 
   /* Fetch (release lock, incase of delays) */
@@ -469,8 +440,7 @@ imagecache_image_fetch ( imagecache_image_t *img )
    * to another origin re-applies that stored value.  If "ignore invalid SSL
    * certificate" changed since, drop the cached client rather than carry the
    * old policy forward. */
-  if (hc != NULL &&
-      hc->hc_verify_peer != (imagecache_conf.ignore_sslcert ? 0 : 1)) {
+  if (hc != NULL && hc->hc_verify_peer != (imagecache_conf.ignore_sslcert ? 0 : 1)) {
     http_client_close(hc);
     hc = NULL;
     if (efd != NULL) {
@@ -484,7 +454,7 @@ imagecache_image_fetch ( imagecache_image_t *img )
     /* Re-issue on the kept-alive client: same origin reuses the open
      * connection, a different origin transparently reconnects. */
     hc->hc_handle_location = 1;
-    hc->hc_data_limit  = 256*1024;
+    hc->hc_data_limit      = 256 * 1024;
     /* unlike http_client_simple(), the reconnect entry point expects the
      * client lock to be held by the caller */
     tvh_mutex_lock(&hc->hc_mutex);
@@ -502,8 +472,7 @@ imagecache_image_fetch ( imagecache_image_t *img )
     }
   }
   if (hc == NULL) {
-    hc = http_client_connect(NULL, HTTP_VERSION_1_1, url.scheme,
-                             url.host, url.port, NULL);
+    hc = http_client_connect(NULL, HTTP_VERSION_1_1, url.scheme, url.host, url.port, NULL);
     if (hc == NULL)
       goto error_lock;
 
@@ -511,7 +480,7 @@ imagecache_image_fetch ( imagecache_image_t *img )
     if (reuse)
       hc->hc_hdr_create = imagecache_fetch_hdr_create;
     hc->hc_handle_location = 1;
-    hc->hc_data_limit  = 256*1024;
+    hc->hc_data_limit      = 256 * 1024;
     if (efd == NULL)
       efd = tvhpoll_create(1);
     hc->hc_efd = efd;
@@ -531,11 +500,10 @@ imagecache_image_fetch ( imagecache_image_t *img )
     if (r < 0)
       break;
     if (r == HTTP_CON_DONE) {
-      conn_ok = 1;
+      conn_ok   = 1;
       http_code = hc->hc_code;
       if (hc->hc_code == HTTP_STATUS_OK && hc->hc_data_size > 0)
-        res = imagecache_new_contents(img, tpath, path,
-                                      (uint8_t *)hc->hc_data, hc->hc_data_size);
+        res = imagecache_new_contents(img, tpath, path, (uint8_t *)hc->hc_data, hc->hc_data_size);
       break;
     }
   }
@@ -546,9 +514,11 @@ error_lock:
    * dispose of anything else */
   keep = (hc != NULL && reuse && conn_ok && hc->hc_keepalive);
   if (!keep) {
-    if (hc != NULL) http_client_close(hc);
-    if (efd != NULL) tvhpoll_destroy(efd);
-    hc = NULL;
+    if (hc != NULL)
+      http_client_close(hc);
+    if (efd != NULL)
+      tvhpoll_destroy(efd);
+    hc  = NULL;
     efd = NULL;
   }
   tvh_mutex_lock(&imagecache_lock);
@@ -573,9 +543,12 @@ error:
     if (((attempted && http_code == 0) || http_code == 429 || http_code >= 500) &&
         img->attempts < IMAGECACHE_TRANSIENT_RETRIES) {
       img->attempts++;
-      tvhdebug(LS_IMAGECACHE, "transient failure (%d) for %s, retry %d/%d",
-               http_code, img->url, img->attempts,
-               IMAGECACHE_TRANSIENT_RETRIES);
+      tvhdebug(LS_IMAGECACHE,
+          "transient failure (%d) for %s, retry %d/%d",
+          http_code,
+          img->url,
+          img->attempts,
+          IMAGECACHE_TRANSIENT_RETRIES);
       imagecache_image_retry_later(img);
       return res;
     }
@@ -600,13 +573,10 @@ error:
 
 /* Move due transient retries into the fetch queue and return the earlier of
  * `deadline` and the next pending retry (thread wake-up time). Lock held. */
-static int64_t
-imagecache_retry_promote ( int64_t deadline )
-{
+static int64_t imagecache_retry_promote(int64_t deadline) {
   imagecache_image_t *img;
 
-  while ((img = TAILQ_FIRST(&imagecache_retry_queue)) != NULL &&
-         img->retry_at <= mclk()) {
+  while ((img = TAILQ_FIRST(&imagecache_retry_queue)) != NULL && img->retry_at <= mclk()) {
     TAILQ_REMOVE(&imagecache_retry_queue, img, q_link);
     img->state = IDLE;
     imagecache_image_add(img);
@@ -617,10 +587,8 @@ imagecache_retry_promote ( int64_t deadline )
   return deadline;
 }
 
-static void
-imagecache_timer ( void )
-{
-  time_t now, when;
+static void imagecache_timer(void) {
+  time_t              now, when;
   imagecache_image_t *img, *img_next;
 
   now = gclk();
@@ -634,21 +602,19 @@ imagecache_timer ( void )
         continue;
       }
     }
-    if (img->state != IDLE) continue; /* RETRY has its own schedule */
-    when = img->failed ? imagecache_conf.fail_period
-                       : imagecache_conf.ok_period;
+    if (img->state != IDLE)
+      continue; /* RETRY has its own schedule */
+    when = img->failed ? imagecache_conf.fail_period : imagecache_conf.ok_period;
     when = img->updated + (when * 3600);
     if (when < now)
       imagecache_image_add(img);
   }
 }
 
-static void *
-imagecache_thread ( void *p )
-{
+static void *imagecache_thread(void *p) {
   imagecache_image_t *img;
-  int64_t timer_expire = mclk() + sec2mono(600);
-  int64_t wake;
+  int64_t             timer_expire = mclk() + sec2mono(600);
+  int64_t             wake;
 
   tvh_mutex_lock(&imagecache_lock);
   while (tvheadend_is_running()) {
@@ -677,11 +643,11 @@ imagecache_thread ( void *p )
 
     TAILQ_REMOVE(&imagecache_queue, img, q_link);
 
-retry:
+  retry:
     if (img->state == SAVE) {
       /* Do save outside global mutex */
-      htsmsg_t *m = imagecache_image_htsmsg(img);
-      img->state = IDLE;
+      htsmsg_t *m   = imagecache_image_htsmsg(img);
+      img->state    = IDLE;
       img->savepend = 0;
       imagecache_incref(img);
       tvh_mutex_unlock(&imagecache_lock);
@@ -730,14 +696,12 @@ retry:
  */
 pthread_t imagecache_tid;
 
-void
-imagecache_init ( void )
-{
-  htsmsg_t *m, *e;
-  htsmsg_field_t *f;
+void imagecache_init(void) {
+  htsmsg_t           *m, *e;
+  htsmsg_field_t     *f;
   imagecache_image_t *img, *i;
-  const char *url, *sha1;
-  int id;
+  const char         *url, *sha1;
+  int                 id;
 
   /* Init vars */
   imagecache_id                  = 0;
@@ -762,9 +726,12 @@ imagecache_init ( void )
   }
   if ((m = hts_settings_load("imagecache/meta"))) {
     HTSMSG_FOREACH(f, m) {
-      if (!(e   = htsmsg_get_map_by_field(f))) continue;
-      if (!(id  = atoi(htsmsg_field_name(f)))) continue;
-      if (!(url = htsmsg_get_str(e, "url"))) continue;
+      if (!(e = htsmsg_get_map_by_field(f)))
+        continue;
+      if (!(id = atoi(htsmsg_field_name(f))))
+        continue;
+      if (!(url = htsmsg_get_str(e, "url")))
+        continue;
       img           = tvh_calloc(1, sizeof(imagecache_image_t));
       img->id       = id;
       img->ref      = 1;
@@ -774,15 +741,15 @@ imagecache_init ( void )
       /* the worker starts before the EPG is loaded: until something
        * re-references this image its priority is unknown, so keep it behind
        * the guide artwork rather than let it default to "asap" */
-      img->airtime  = IMAGECACHE_AIRTIME_UNSET;
-      sha1 = htsmsg_get_str(e, "sha1");
+      img->airtime = IMAGECACHE_AIRTIME_UNSET;
+      sha1         = htsmsg_get_str(e, "sha1");
       if (sha1 && strlen(sha1) == 40)
         hex2bin(img->sha1, 20, sha1);
       i = RB_INSERT_SORTED(&imagecache_by_url, img, url_link, url_cmp);
       if (i) {
         hts_settings_remove("imagecache/meta/%d", id);
         hts_settings_remove("imagecache/data/%d", id);
-        free((void*)img->url);
+        free((void *)img->url);
         free(img);
         continue;
       }
@@ -804,13 +771,10 @@ imagecache_init ( void )
   tvh_thread_create(&imagecache_tid, NULL, imagecache_thread, NULL, "imagecache");
 }
 
-
 /*
  * Destroy
  */
-static void
-imagecache_destroy ( imagecache_image_t *img, int delconf )
-{
+static void imagecache_destroy(imagecache_image_t *img, int delconf) {
   /* unlink from whichever queue holds it: destroying a QUEUED/SAVE image
    * (e.g. "Clean image cache" while the fetch queue is filling) left a
    * dangling entry in the fetch queue behind */
@@ -831,9 +795,7 @@ imagecache_destroy ( imagecache_image_t *img, int delconf )
 /*
  * Shutdown
  */
-void
-imagecache_done ( void )
-{
+void imagecache_done(void) {
   imagecache_image_t *img;
 
   tvh_mutex_lock(&imagecache_lock);
@@ -854,13 +816,10 @@ imagecache_done ( void )
   tvh_mutex_unlock(&imagecache_lock);
 }
 
-
 /*
  * Class save
  */
-static htsmsg_t *
-imagecache_class_save ( idnode_t *self, char *filename, size_t fsize )
-{
+static htsmsg_t *imagecache_class_save(idnode_t *self, char *filename, size_t fsize) {
   htsmsg_t *c = htsmsg_create_map();
   idnode_save(&imagecache_conf.idnode, c);
   if (filename)
@@ -872,13 +831,11 @@ imagecache_class_save ( idnode_t *self, char *filename, size_t fsize )
 /*
  * Clean
  */
-void
-imagecache_clean( void )
-{
+void imagecache_clean(void) {
   imagecache_image_t *img, *next, skel;
-  fb_dirent **namelist;
-  char path[PATH_MAX], *name;
-  int i, n;
+  fb_dirent         **namelist;
+  char                path[PATH_MAX], *name;
+  int                 i, n;
 
   tvh_mutex_lock(&imagecache_lock);
 
@@ -896,14 +853,14 @@ imagecache_clean( void )
     tvherror(LS_IMAGECACHE, "clean - buildpath");
     goto done;
   }
-  if((n = fb_scandir(path, &namelist)) < 0)
+  if ((n = fb_scandir(path, &namelist)) < 0)
     goto done;
   for (i = 0; i < n; i++) {
     name = namelist[i]->name;
     if (name[0] == '.')
       continue;
     skel.id = atoi(name);
-    img = RB_FIND(&imagecache_by_id, &skel, id_link, id_cmp);
+    img     = RB_FIND(&imagecache_by_id, &skel, id_link, id_cmp);
     if (img)
       continue;
     tvhinfo(LS_IMAGECACHE, "clean: removing unassociated file '%s/%s'", path, name);
@@ -921,15 +878,14 @@ done:
 /*
  * Trigger
  */
-void
-imagecache_trigger( void )
-{
+void imagecache_trigger(void) {
   imagecache_image_t *img;
 
   tvh_mutex_lock(&imagecache_lock);
   tvhinfo(LS_IMAGECACHE, "load triggered");
   RB_FOREACH(img, &imagecache_by_url, url_link) {
-    if (img->state != IDLE) continue;
+    if (img->state != IDLE)
+      continue;
     imagecache_image_add(img);
   }
   tvh_mutex_unlock(&imagecache_lock);
@@ -941,9 +897,7 @@ imagecache_trigger( void )
  * If imagecache is not enabled, just manage the id<->local filename
  * mapping database.
  */
-int
-imagecache_get_id ( const char *url )
-{
+int imagecache_get_id(const char *url) {
   return imagecache_get_id_prio(url, 0);
 }
 
@@ -952,13 +906,11 @@ imagecache_get_id ( const char *url )
  * image illustrates: the fetch queue is drained in ascending airtime order
  * so artwork for soon-airing events is downloaded first.
  */
-int
-imagecache_get_id_prio ( const char *url, int64_t airtime )
-{
-  int id = 0;
+int imagecache_get_id_prio(const char *url, int64_t airtime) {
+  int                 id = 0;
   imagecache_image_t *i;
-  int save = 0;
-  time_t clk;
+  int                 save = 0;
+  time_t              clk;
 
   /* Invalid */
   if (!url || url[0] == '\0' || !strstr(url, "://"))
@@ -977,9 +929,9 @@ imagecache_get_id_prio ( const char *url, int64_t airtime )
   /* Create/Find */
   i = RB_INSERT_SORTED(&imagecache_by_url, imagecache_skel, url_link, url_cmp);
   if (!i) {
-    i = imagecache_skel;
-    i->ref = 1;
-    i->url = tvh_strdup(url);
+    i          = imagecache_skel;
+    i->ref     = 1;
+    i->url     = tvh_strdup(url);
     i->airtime = airtime;
     SKEL_USED(imagecache_skel);
     save = 1;
@@ -1005,7 +957,7 @@ imagecache_get_id_prio ( const char *url, int64_t airtime )
   clk = gclk();
   if (clkwrap(clk) != clkwrap(i->accessed)) {
     i->accessed = clk;
-    save = 1;
+    save        = 1;
   }
   if (save)
     imagecache_image_save(i);
@@ -1018,9 +970,7 @@ imagecache_get_id_prio ( const char *url, int64_t airtime )
 /*
  *
  */
-const char *
-imagecache_get_propstr ( const char *image, char *buf, size_t buflen )
-{
+const char *imagecache_get_propstr(const char *image, char *buf, size_t buflen) {
   return imagecache_get_propstr_prio(image, buf, buflen, 0);
 }
 
@@ -1030,11 +980,10 @@ imagecache_get_propstr ( const char *image, char *buf, size_t buflen )
  * which clients walk the guide cannot reorder the fetch queue.
  */
 const char *
-imagecache_get_propstr_prio ( const char *image, char *buf, size_t buflen,
-                              int64_t airtime )
-{
+imagecache_get_propstr_prio(const char *image, char *buf, size_t buflen, int64_t airtime) {
   int id = imagecache_get_id_prio(image, airtime);
-  if (id == 0) return image;
+  if (id == 0)
+    return image;
   snprintf(buf, buflen, "imagecache/%d", id);
   return buf;
 }
@@ -1045,10 +994,8 @@ imagecache_get_propstr_prio ( const char *image, char *buf, size_t buflen,
 /* Make a remote image available on disk for imagecache_filename(): wait for
  * an in-flight fetch, or fetch it directly when only queued. Lock held.
  * Returns 0 when the data file can be served. */
-static int
-imagecache_image_ready ( imagecache_image_t *i )
-{
-  int e;
+static int imagecache_image_ready(imagecache_image_t *i) {
+  int     e;
   int64_t mono;
 
   /* Use existing */
@@ -1095,11 +1042,9 @@ imagecache_image_ready ( imagecache_image_t *i )
   return 0;
 }
 
-int
-imagecache_filename ( int id, char *name, size_t len )
-{
+int imagecache_filename(int id, char *name, size_t len) {
   imagecache_image_t skel, *i = NULL;
-  char *fn;
+  char              *fn;
 
   tvh_mutex_lock(&imagecache_lock);
 
@@ -1130,7 +1075,8 @@ imagecache_filename ( int id, char *name, size_t len )
   return 0;
 
 out_error:
-  if (i) imagecache_decref(i);
+  if (i)
+    imagecache_decref(i);
   tvh_mutex_unlock(&imagecache_lock);
   return -1;
 }
