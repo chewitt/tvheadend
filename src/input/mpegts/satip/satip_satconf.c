@@ -27,7 +27,7 @@
  * *************************************************************************/
 
 static const void *
-satip_satconf_class_active_get ( void *obj )
+satip_satconf_class_active_get(void *obj)
 {
   static int active;
   satip_satconf_t *sfc = obj;
@@ -38,7 +38,7 @@ satip_satconf_class_active_get ( void *obj )
 }
 
 static satip_satconf_t *
-satip_satconf_find_ele( satip_frontend_t *lfe, mpegts_mux_t *mux )
+satip_satconf_find_ele(satip_frontend_t *lfe, mpegts_mux_t *mux)
 {
   satip_satconf_t *sfc;
   satip_frontend_t *lfe2;
@@ -62,32 +62,28 @@ found:
 }
 
 int
-satip_satconf_get_priority
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm )
+satip_satconf_get_priority(satip_frontend_t *lfe, mpegts_mux_t *mm)
 {
   satip_satconf_t *sfc = satip_satconf_find_ele(lfe, mm);
   return sfc ? sfc->sfc_priority : 0;
 }
 
 int
-satip_satconf_get_grace
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm )
+satip_satconf_get_grace(satip_frontend_t *lfe, mpegts_mux_t *mm)
 {
   satip_satconf_t *sfc = satip_satconf_find_ele(lfe, mm);
   return sfc ? sfc->sfc_grace : 0;
 }
 
 static int
-satip_satconf_master_or_slave
-  ( satip_frontend_t *lfe1, satip_frontend_t *lfe2 )
+satip_satconf_master_or_slave(satip_frontend_t *lfe1, satip_frontend_t *lfe2)
 {
   return lfe1->sf_number == lfe2->sf_master ||
          lfe2->sf_number == lfe1->sf_master;
 }
 
 static int
-satip_satconf_in_network_group
-  ( satip_frontend_t *lfe, int network_group, idnode_t *mn )
+satip_satconf_in_network_group(satip_frontend_t *lfe, int network_group, idnode_t *mn)
 {
   satip_satconf_t *sfc;
 
@@ -105,7 +101,7 @@ satip_satconf_in_network_group
 }
 
 static int
-satip_satconf_hash ( mpegts_mux_t *mm, int position )
+satip_satconf_hash(mpegts_mux_t *mm, int position)
 {
   dvb_mux_conf_t *mc = &((dvb_mux_t *)mm)->lm_tuning;
   assert(position <= 0x7fff);
@@ -115,9 +111,8 @@ satip_satconf_hash ( mpegts_mux_t *mm, int position )
 }
 
 static int
-satip_satconf_check_limits
-  ( satip_frontend_t *lfe, satip_satconf_t *sfc, mpegts_mux_t *mm,
-    int flags, int weight, int manage )
+satip_satconf_check_limits(satip_frontend_t *lfe, satip_satconf_t *sfc, mpegts_mux_t *mm,
+                           int flags, int weight, int manage)
 {
   satip_frontend_t *lfe2, *lowest_lfe;
   mpegts_mux_t *mm2;
@@ -155,7 +150,7 @@ retry:
       continue;
     mi2 = (mpegts_input_t *)lfe2;
     mm2 = lfe2->sf_req->sf_mmi->mmi_mux;
-    w2  = -1;
+    w2 = -1;
     if (weight > 0 || manage)
       w2 = lfe2->mi_get_weight(mi2, mm2, flags, 0);
     if (!manage && w2 < weight)
@@ -187,9 +182,8 @@ retry:
 }
 
 satip_satconf_t *
-satip_satconf_get_position
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm, int *hash,
-    int check, int flags, int weight )
+satip_satconf_get_position(satip_frontend_t *lfe, mpegts_mux_t *mm, int *hash,
+                           int check, int flags, int weight)
 {
   satip_satconf_t *sfc;
   sfc = satip_satconf_find_ele(lfe, mm);
@@ -219,7 +213,7 @@ satip_satconf_get_position
  * *************************************************************************/
 
 static void
-satip_satconf_sanity_check( satip_frontend_t *lfe )
+satip_satconf_sanity_check(satip_frontend_t *lfe)
 {
   satip_satconf_t *sfc;
 
@@ -227,7 +221,8 @@ satip_satconf_sanity_check( satip_frontend_t *lfe )
     if (sfc->sfc_network_limit) {
       if (lfe->sf_master) {
         tvherror(LS_SATIP, "%s: unable to combine master/slave with network limiter, "
-                           "disabling master", lfe->mi_name);
+                           "disabling master",
+                 lfe->mi_name);
         lfe->sf_master = 0;
       }
     }
@@ -235,16 +230,16 @@ satip_satconf_sanity_check( satip_frontend_t *lfe )
 }
 
 static const void *
-satip_satconf_class_network_get( void *o )
+satip_satconf_class_network_get(void *o)
 {
-  satip_satconf_t *sfc  = o;
+  satip_satconf_t *sfc = o;
   return idnode_set_as_htsmsg(sfc->sfc_networks);
 }
 
 static int
-satip_satconf_class_network_set( void *o, const void *p )
+satip_satconf_class_network_set(void *o, const void *p)
 {
-  satip_satconf_t *sfc  = o;
+  satip_satconf_t *sfc = o;
   const htsmsg_t *msg = p;
   mpegts_network_t *mn;
   idnode_set_t *n = idnode_set_create(0);
@@ -292,14 +287,14 @@ satip_satconf_class_network_set( void *o, const void *p )
 }
 
 static htsmsg_t *
-satip_satconf_class_network_enum( void *o, const char *lang )
+satip_satconf_class_network_enum(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "idnode/load");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "idnode/load");
   htsmsg_add_str(m, "event", "mpegts_network");
-  htsmsg_add_u32(p, "enum",  1);
+  htsmsg_add_u32(p, "enum", 1);
   htsmsg_add_str(p, "class", dvb_network_dvbs_class.ic_class);
   htsmsg_add_msg(m, "params", p);
 
@@ -307,26 +302,25 @@ satip_satconf_class_network_enum( void *o, const char *lang )
 }
 
 static char *
-satip_satconf_class_network_rend( void *o, const char *lang )
+satip_satconf_class_network_rend(void *o, const char *lang)
 {
-  satip_satconf_t *sfc  = o;
-  htsmsg_t               *l   = idnode_set_as_htsmsg(sfc->sfc_networks);
-  char                   *str = htsmsg_list_2_csv(l, ',', 1);
+  satip_satconf_t *sfc = o;
+  htsmsg_t *l = idnode_set_as_htsmsg(sfc->sfc_networks);
+  char *str = htsmsg_list_2_csv(l, ',', 1);
   htsmsg_destroy(l);
   return str;
 }
 
 static void
-satip_satconf_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t size )
+satip_satconf_class_get_title(idnode_t *o, const char *lang, char *dst, size_t size)
 {
   snprintf(dst, size, "%s", ((satip_satconf_t *)o)->sfc_name);
 }
 
 static void
-satip_satconf_class_changed ( idnode_t *in )
+satip_satconf_class_changed(idnode_t *in)
 {
-  satip_satconf_t *sfc = (satip_satconf_t*)in;
+  satip_satconf_t *sfc = (satip_satconf_t *)in;
   satip_satconf_sanity_check(sfc->sfc_lfe);
   satip_device_changed(sfc->sfc_lfe->sf_device);
 }
@@ -433,10 +427,9 @@ const idclass_t satip_satconf_class =
  * *************************************************************************/
 
 static satip_satconf_t *
-satip_satconf_create0
-  ( satip_frontend_t *lfe, htsmsg_t *conf, int position )
+satip_satconf_create0(satip_frontend_t *lfe, htsmsg_t *conf, int position)
 {
-  static const char *tbl[] = {" (AA)", " (AB)", " (BA)", " (BB)"};
+  static const char *tbl[] = { " (AA)", " (AB)", " (BA)", " (BB)" };
   const char *uuid = NULL;
   satip_satconf_t *sfc = tvh_calloc(1, sizeof(*sfc));
   char buf[32];
@@ -452,9 +445,9 @@ satip_satconf_create0
     return NULL;
   }
   sfc->sfc_networks = idnode_set_create(0);
-  sfc->sfc_lfe      = lfe;
+  sfc->sfc_lfe = lfe;
   sfc->sfc_position = position + 1;
-  sfc->sfc_grace    = 10;
+  sfc->sfc_grace = 10;
   TAILQ_INSERT_TAIL(&lfe->sf_satconf, sfc, sfc_link);
   if (conf)
     idnode_load(&sfc->sfc_id, conf);
@@ -469,8 +462,7 @@ satip_satconf_create0
 }
 
 void
-satip_satconf_create
-  ( satip_frontend_t *lfe, htsmsg_t *conf, int def_positions )
+satip_satconf_create(satip_frontend_t *lfe, htsmsg_t *conf, int def_positions)
 {
   htsmsg_t *l, *e;
   htsmsg_field_t *f;
@@ -486,14 +478,13 @@ satip_satconf_create
   }
 
   if (lfe->sf_positions == 0)
-    for ( ; lfe->sf_positions < def_positions; lfe->sf_positions++)
+    for (; lfe->sf_positions < def_positions; lfe->sf_positions++)
       satip_satconf_create0(lfe, NULL, lfe->sf_positions);
   satip_satconf_sanity_check(lfe);
 }
 
 static void
-satip_satconf_destroy0
-  ( satip_satconf_t *sfc )
+satip_satconf_destroy0(satip_satconf_t *sfc)
 {
   satip_frontend_t *lfe = sfc->sfc_lfe;
   TAILQ_REMOVE(&lfe->sf_satconf, sfc, sfc_link);
@@ -505,8 +496,7 @@ satip_satconf_destroy0
 }
 
 void
-satip_satconf_updated_positions
-  ( satip_frontend_t *lfe )
+satip_satconf_updated_positions(satip_frontend_t *lfe)
 {
   satip_satconf_t *sfc, *sfc_old;
   int i;
@@ -517,7 +507,7 @@ satip_satconf_updated_positions
       satip_satconf_create0(lfe, NULL, i);
     sfc = sfc ? TAILQ_NEXT(sfc, sfc_link) : NULL;
   }
-  while (sfc) {   
+  while (sfc) {
     sfc_old = sfc;
     sfc = TAILQ_NEXT(sfc, sfc_link);
     satip_satconf_destroy0(sfc_old);
@@ -526,7 +516,7 @@ satip_satconf_updated_positions
 }
 
 void
-satip_satconf_destroy ( satip_frontend_t *lfe )
+satip_satconf_destroy(satip_frontend_t *lfe)
 {
   satip_satconf_t *sfc;
 
@@ -536,13 +526,13 @@ satip_satconf_destroy ( satip_frontend_t *lfe )
 }
 
 void
-satip_satconf_save ( satip_frontend_t *lfe, htsmsg_t *m )
+satip_satconf_save(satip_frontend_t *lfe, htsmsg_t *m)
 {
   satip_satconf_t *sfc;
   htsmsg_t *l, *e;
 
   l = htsmsg_create_list();
-  TAILQ_FOREACH(sfc, &lfe->sf_satconf, sfc_link) { 
+  TAILQ_FOREACH(sfc, &lfe->sf_satconf, sfc_link) {
     e = htsmsg_create_map();
     idnode_save(&sfc->sfc_id, e);
     htsmsg_add_msg(l, NULL, e);

@@ -72,10 +72,9 @@ typedef struct caclient {
                           uint16_t pid, int valid);
 } caclient_t;
 
-caclient_t *caclient_create
-  (const char *uuid, htsmsg_t *conf, int save);
+caclient_t *caclient_create(const char *uuid, htsmsg_t *conf, int save);
 
-void caclient_start( struct service *t );
+void caclient_start(struct service *t);
 void caclient_caid_update(struct mpegts_mux *mux,
                           uint16_t caid, uint32_t prov,
                           uint16_t pid, int valid);

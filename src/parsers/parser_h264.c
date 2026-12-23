@@ -34,8 +34,8 @@
 #include "bitstream.h"
 #include "service.h"
 
-#define MAX_SPS_COUNT          32
-#define MAX_PPS_COUNT         256
+#define MAX_SPS_COUNT 32
+#define MAX_PPS_COUNT 256
 
 /**
  * H.264 parser, nal escaper
@@ -67,7 +67,6 @@ h264_nal_deescape(bitstream_t *bs, const uint8_t *data, int size)
         data += 2;
       }
     }
-
   }
 
   while (data < end2)
@@ -104,10 +103,10 @@ static const int h264_lev2cpbsize[][2] = {
 /* clang-format on */
 
 typedef struct h264_sps {
-  uint8_t  valid: 1;
-  uint8_t  mbs_only_flag;
-  uint8_t  aff;
-  uint8_t  fixed_rate;
+  uint8_t valid:1;
+  uint8_t mbs_only_flag;
+  uint8_t aff;
+  uint8_t fixed_rate;
   uint32_t cbpsize;
   uint16_t width;
   uint16_t height;
@@ -119,7 +118,7 @@ typedef struct h264_sps {
 } h264_sps_t;
 
 typedef struct h264_pps {
-  uint8_t valid: 1;
+  uint8_t valid:1;
   uint8_t sps_id;
 } h264_pps_t;
 
@@ -157,7 +156,7 @@ static const uint16_t h264_aspect[17][2] = {
 /* clang-format on */
 
 
-static int 
+static int
 decode_vui(h264_sps_t *sps, bitstream_t *bs)
 {
   sps->aspect_num = 1;
@@ -165,10 +164,10 @@ decode_vui(h264_sps_t *sps, bitstream_t *bs)
 
   if (read_bits1(bs)) {
     uint32_t aspect = read_bits(bs, 8);
-    if(aspect == 255) {
+    if (aspect == 255) {
       sps->aspect_num = read_bits(bs, 16);
       sps->aspect_den = read_bits(bs, 16);
-    } else if(aspect < ARRAY_SIZE(h264_aspect)) {
+    } else if (aspect < ARRAY_SIZE(h264_aspect)) {
       sps->aspect_num = h264_aspect[aspect][0];
       sps->aspect_den = h264_aspect[aspect][1];
     }
@@ -180,7 +179,7 @@ decode_vui(h264_sps_t *sps, bitstream_t *bs)
   if (read_bits1(bs)) { /* video_signal_type_present_flag */
     skip_bits(bs, 3);   /* video_format */
     skip_bits1(bs);     /* video_full_range_flag */
-    if(read_bits1(bs)){ /* colour_description_present_flag */
+    if (read_bits1(bs)) { /* colour_description_present_flag */
       skip_bits(bs, 8); /* colour_primaries */
       skip_bits(bs, 8); /* transfer_characteristics */
       skip_bits(bs, 8); /* matrix_coefficients */
@@ -199,21 +198,21 @@ decode_vui(h264_sps_t *sps, bitstream_t *bs)
     return 0;
 
   sps->units_in_tick = read_bits(bs, 32);
-  sps->time_scale    = read_bits(bs, 32);
-  sps->fixed_rate    = read_bits1(bs);
+  sps->time_scale = read_bits(bs, 32);
+  sps->fixed_rate = read_bits1(bs);
   return 0;
 }
 
 
 
-static void 
+static void
 decode_scaling_list(bitstream_t *bs, int size)
 {
   int i, last = 8, next = 8;
-  if(!read_bits1(bs))
+  if (!read_bits1(bs))
     return; /* matrix not written */
 
-  for (i=0;i<size;i++){
+  for (i = 0; i < size; i++) {
     if (next)
       next = (last + read_golomb_se(bs)) & 0xff;
     if (!i && !next)
@@ -248,7 +247,7 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
   level_idc = read_bits(bs, 8);
 
   sps_id = read_golomb_ue(bs);
-  if(sps_id >= MAX_SPS_COUNT)
+  if (sps_id >= MAX_SPS_COUNT)
     return -1;
   sps = &p->sps[sps_id];
 
@@ -264,7 +263,7 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
   if (cbpsize == -1)
     return -1;
 
-  if (profile_idc >= 100){ //high profile
+  if (profile_idc >= 100) { //high profile
     tmp = read_golomb_ue(bs);
     if (tmp == 3)          //chroma_format_idc
       read_bits1(bs);      //residual_color_transform_flag
@@ -272,7 +271,7 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
     read_golomb_ue(bs);    //bit_depth_chroma_minus8
     read_bits1(bs);        //transform_bypass
 
-    if(read_bits1(bs)) {
+    if (read_bits1(bs)) {
       /* Scaling matrices */
       decode_scaling_list(bs, 16);
       decode_scaling_list(bs, 16);
@@ -283,24 +282,23 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
 
       decode_scaling_list(bs, 64);
       decode_scaling_list(bs, 64);
-
     }
   }
 
   max_frame_num_bits = read_golomb_ue(bs) + 4;
   poc_type = read_golomb_ue(bs); // pic_order_cnt_type
 
-  if(poc_type == 0){
+  if (poc_type == 0) {
     read_golomb_ue(bs);
-  } else if(poc_type == 1){
+  } else if (poc_type == 1) {
     skip_bits1(bs);
     read_golomb_se(bs);
     read_golomb_se(bs);
     tmp = read_golomb_ue(bs); /* poc_cycle_length */
-    for(i = 0; i < tmp; i++)
+    for (i = 0; i < tmp; i++)
       read_golomb_se(bs);
 
-  }else if(poc_type != 2){
+  } else if (poc_type != 2) {
     /* Illegal poc */
     return -1;
   }
@@ -309,22 +307,22 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
 
   read_bits1(bs);
 
-  width  = read_golomb_ue(bs) + 1; /* mb width */
+  width = read_golomb_ue(bs) + 1; /* mb width */
   height = read_golomb_ue(bs) + 1; /* mb height */
 
   mbs_only_flag = read_bits1(bs);
   aff = 0;
-  if(!mbs_only_flag)
+  if (!mbs_only_flag)
     aff = read_bits1(bs);
 
   read_bits1(bs);
 
   /* CROP */
   crop_left = crop_right = crop_top = crop_bottom = 0;
-  if (read_bits1(bs)){
-    crop_left   = read_golomb_ue(bs) * 2;
-    crop_right  = read_golomb_ue(bs) * 2;
-    crop_top    = read_golomb_ue(bs) * 2;
+  if (read_bits1(bs)) {
+    crop_left = read_golomb_ue(bs) * 2;
+    crop_right = read_golomb_ue(bs) * 2;
+    crop_top = read_golomb_ue(bs) * 2;
     crop_bottom = read_golomb_ue(bs) * 2;
   }
 
@@ -336,9 +334,9 @@ h264_decode_seq_parameter_set(parser_es_t *st, bitstream_t *bs)
   sps->mbs_only_flag = mbs_only_flag;
   sps->aff = aff;
   sps->cbpsize = cbpsize * 125; /* Convert from kbit to bytes */
-  sps->width   = width  * 16 - crop_left - crop_right;
-  sps->height  = height * 16 - crop_top  - crop_bottom;
-  sps->valid   = 1;
+  sps->width = width * 16 - crop_left - crop_right;
+  sps->height = height * 16 - crop_top - crop_bottom;
+  sps->valid = 1;
 
   return 0;
 }
@@ -350,17 +348,17 @@ h264_decode_pic_parameter_set(parser_es_t *st, bitstream_t *bs)
   h264_private_t *p;
   uint32_t pps_id, sps_id;
 
-  if((p = st->es_priv) == NULL) {
+  if ((p = st->es_priv) == NULL) {
     p = st->es_priv = tvh_calloc(1, sizeof(h264_private_t));
     p->start = mclk();
   }
-  
+
   pps_id = read_golomb_ue(bs);
-  if(pps_id >= MAX_PPS_COUNT)
+  if (pps_id >= MAX_PPS_COUNT)
     return 0;
 
   sps_id = read_golomb_ue(bs);
-  if(sps_id >= MAX_SPS_COUNT)
+  if (sps_id >= MAX_SPS_COUNT)
     return -1;
   if (!p->sps[sps_id].valid)
     return -1;
@@ -373,7 +371,7 @@ h264_decode_pic_parameter_set(parser_es_t *st, bitstream_t *bs)
 
 int
 h264_decode_slice_header(parser_es_t *st, bitstream_t *bs, int *pkttype,
-			 int *isfield)
+                         int *isfield)
 {
   h264_private_t *p;
   h264_pps_t *pps;
@@ -406,7 +404,7 @@ h264_decode_slice_header(parser_es_t *st, bitstream_t *bs, int *pkttype,
   if (!sps->max_frame_num_bits)
     return -1;
 
-  switch(slice_type) {
+  switch (slice_type) {
   case 0:
     *pkttype = PKT_P_FRAME;
     break;
@@ -441,14 +439,14 @@ h264_decode_slice_header(parser_es_t *st, bitstream_t *bs, int *pkttype,
     st->es_vbv_size = sps->cbpsize;
 #endif
 
-  width  = sps->width;
+  width = sps->width;
   height = sps->height * (2 - sps->mbs_only_flag);
 
   if (width && height && d)
     parser_set_stream_vparam(st, width, height, d);
 
   if (sps->aspect_num && sps->aspect_den) {
-    width  *= sps->aspect_num;
+    width *= sps->aspect_num;
     height *= sps->aspect_den;
     if (width && height) {
       v = gcdU32(width, height);

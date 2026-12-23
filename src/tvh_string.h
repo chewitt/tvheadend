@@ -25,8 +25,11 @@
 #include "build.h"
 #include "tvh_alloc.h"
 
-static inline int strempty(const char *c)
-  { return c == NULL || *c == '\0'; }
+static inline int
+strempty(const char *c)
+{
+  return c == NULL || *c == '\0';
+}
 
 char *hts_strndup(const char *str, size_t len);
 
@@ -53,12 +56,14 @@ htsstr_substitute(const char *src, char *dst, size_t dstlen,
                   int first, htsstr_substitute_t *sub, const void *aux,
                   char *tmp, size_t tmplen);
 
-static inline size_t tvh_strlen(const char *s)
+static inline size_t
+tvh_strlen(const char *s)
 {
   return (s) ? strlen(s) : 0;
 }
 
-static inline const char *tvh_str_default(const char *s, const char *dflt)
+static inline const char *
+tvh_str_default(const char *s, const char *dflt)
 {
   return s && s[0] ? s : dflt;
 }
@@ -71,16 +76,18 @@ int tvh_str_update(char **strp, const char *src);
      char *tvh_b = alloca(tvh_l + 1); \
      memcpy(tvh_b, n, tvh_l + 1); })
 
-static inline const char *tvh_strbegins(const char *s1, const char *s2)
+static inline const char *
+tvh_strbegins(const char *s1, const char *s2)
 {
-  while(*s2)
-    if(*s1++ != *s2++)
+  while (*s2)
+    if (*s1++ != *s2++)
       return NULL;
   return s1;
 }
 
 #ifndef ENABLE_STRLCPY
-static inline size_t strlcpy(char *dst, const char *src, size_t size)
+static inline size_t
+strlcpy(char *dst, const char *src, size_t size)
 {
   size_t ret = strlen(src);
   if (size) {
@@ -93,7 +100,8 @@ static inline size_t strlcpy(char *dst, const char *src, size_t size)
 #endif
 
 #ifndef ENABLE_STRLCAT
-static inline size_t strlcat(char *dst, const char *src, size_t count)
+static inline size_t
+strlcat(char *dst, const char *src, size_t count)
 {
   size_t dlen = strlen(dst);
   size_t len = strlen(src);
@@ -109,20 +117,24 @@ static inline size_t strlcat(char *dst, const char *src, size_t count)
 }
 #endif
 
-#define tvh_strlcatf(buf, size, ptr, fmt...) \
-  do { int __r = snprintf((buf) + ptr, (size) - ptr, fmt); \
-       ptr = __r >= (size) - ptr ? (size) - 1 : ptr + __r; } while (0)
+#define tvh_strlcatf(buf, size, ptr, fmt...)            \
+  do {                                                  \
+    int __r = snprintf((buf) + ptr, (size) - ptr, fmt); \
+    ptr = __r >= (size) - ptr ? (size) - 1 : ptr + __r; \
+  } while (0)
 
-static inline void mystrset(char **p, const char *s)
+static inline void
+mystrset(char **p, const char *s)
 {
   free(*p);
   *p = s ? tvh_strdup(s) : NULL;
 }
 
-static inline unsigned int tvh_strhash(const char *s, unsigned int mod)
+static inline unsigned int
+tvh_strhash(const char *s, unsigned int mod)
 {
   unsigned int v = 5381;
-  while(*s)
+  while (*s)
     v += (v << 5) + v + *s++;
   return v % mod;
 }

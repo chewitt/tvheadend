@@ -70,7 +70,7 @@ lock_assert0(tvh_mutex_t *l, const char *file, int line)
 #if 0 && ENABLE_LOCKOWNER
   assert(l->mutex.__data.__owner == syscall(SYS_gettid));
 #else
-  if(pthread_mutex_trylock(&l->mutex) == EBUSY)
+  if (pthread_mutex_trylock(&l->mutex) == EBUSY)
     return;
   tvh_mutex_not_held(file, line);
 #endif
@@ -79,15 +79,17 @@ lock_assert0(tvh_mutex_t *l, const char *file, int line)
 #define lock_assert(l) lock_assert0(l, __FILE__, __LINE__)
 
 #if ENABLE_TRACE
-#define TVH_THREAD_MUTEX_INITIALIZER { \
-  .magic1 = TVH_THREAD_MUTEX_MAGIC1, \
-  .magic2 = TVH_THREAD_MUTEX_MAGIC2, \
-  .mutex = PTHREAD_MUTEX_INITIALIZER, \
-}
+#define TVH_THREAD_MUTEX_INITIALIZER    \
+  {                                     \
+    .magic1 = TVH_THREAD_MUTEX_MAGIC1,  \
+    .magic2 = TVH_THREAD_MUTEX_MAGIC2,  \
+    .mutex = PTHREAD_MUTEX_INITIALIZER, \
+  }
 #else
-#define TVH_THREAD_MUTEX_INITIALIZER { \
-  .mutex = PTHREAD_MUTEX_INITIALIZER, \
-}
+#define TVH_THREAD_MUTEX_INITIALIZER    \
+  {                                     \
+    .mutex = PTHREAD_MUTEX_INITIALIZER, \
+  }
 #endif
 
 /*
@@ -101,10 +103,9 @@ extern int tvh_thread_debug;
 void tvh_thread_init(int debug_level);
 void tvh_thread_done(void);
 
-int tvh_thread_create
-  (pthread_t *thread, const pthread_attr_t *attr,
-   void *(*start_routine) (void *), void *arg,
-   const char *name);
+int tvh_thread_create(pthread_t *thread, const pthread_attr_t *attr,
+                      void *(*start_routine)(void *), void *arg,
+                      const char *name);
 
 int tvh_thread_kill(pthread_t thread, int sig);
 int tvh_thread_renice(int value);
@@ -113,36 +114,36 @@ int tvh_mutex_init(tvh_mutex_t *mutex, const pthread_mutexattr_t *attr);
 int tvh_mutex_destroy(tvh_mutex_t *mutex);
 #if ENABLE_TRACE
 int tvh__mutex_lock(tvh_mutex_t *mutex, const char *filename, int lineno);
-#define tvh_mutex_lock(_mutex)					\
- ({								\
-    tvh_thread_debug == 0 ?					\
-      pthread_mutex_lock(&(_mutex)->mutex) :			\
-      tvh__mutex_lock((_mutex), __FILE__, __LINE__);		\
- })
+#define tvh_mutex_lock(_mutex)                                                                                    \
+  ({                                                                                                              \
+    tvh_thread_debug == 0 ? pthread_mutex_lock(&(_mutex)->mutex) : tvh__mutex_lock((_mutex), __FILE__, __LINE__); \
+  })
 int tvh__mutex_trylock(tvh_mutex_t *mutex, const char *filename, int lineno);
-#define tvh_mutex_trylock(_mutex)				\
- ({								\
-    tvh_thread_debug == 0 ?					\
-      pthread_mutex_trylock(&(_mutex)->mutex) :			\
-      tvh__mutex_trylock((_mutex), __FILE__, __LINE__);		\
- })
+#define tvh_mutex_trylock(_mutex)                                                                                       \
+  ({                                                                                                                    \
+    tvh_thread_debug == 0 ? pthread_mutex_trylock(&(_mutex)->mutex) : tvh__mutex_trylock((_mutex), __FILE__, __LINE__); \
+  })
 int tvh__mutex_unlock(tvh_mutex_t *mutex);
-static inline int tvh_mutex_unlock(tvh_mutex_t *mutex)
+static inline int
+tvh_mutex_unlock(tvh_mutex_t *mutex)
 {
   if (tvh_thread_debug == 0)
     return pthread_mutex_unlock(&mutex->mutex);
   return tvh__mutex_unlock(mutex);
 }
 #else
-static inline int tvh_mutex_lock(tvh_mutex_t *mutex)
+static inline int
+tvh_mutex_lock(tvh_mutex_t *mutex)
 {
   return pthread_mutex_lock(&mutex->mutex);
 }
-static inline int tvh_mutex_trylock(tvh_mutex_t *mutex)
+static inline int
+tvh_mutex_trylock(tvh_mutex_t *mutex)
 {
   return pthread_mutex_trylock(&mutex->mutex);
 }
-static inline int tvh_mutex_unlock(tvh_mutex_t *mutex)
+static inline int
+tvh_mutex_unlock(tvh_mutex_t *mutex)
 {
   return pthread_mutex_unlock(&mutex->mutex);
 }
@@ -156,7 +157,7 @@ int tvh_cond_wait(tvh_cond_t *cond, tvh_mutex_t *mutex);
 int tvh_cond_timedwait(tvh_cond_t *cond, tvh_mutex_t *mutex, int64_t clock);
 int tvh_cond_timedwait_ts(tvh_cond_t *cond, tvh_mutex_t *mutex, struct timespec *ts);
 
-int tvh_signal(int signal, void (*handler) (int));
+int tvh_signal(int signal, void (*handler)(int));
 
 #ifndef TVH_THREAD_C
 #define pthread_cond    __do_not_use_pthread_cond

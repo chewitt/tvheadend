@@ -32,9 +32,9 @@
 /* Newer platforms such as FreeBSD 11.1 support fdatasync so only alias on older systems */
 #ifndef CONFIG_FDATASYNC
 #if defined(PLATFORM_DARWIN)
-#define fdatasync(fd)       fcntl(fd, F_FULLFSYNC)
+#define fdatasync(fd) fcntl(fd, F_FULLFSYNC)
 #elif defined(PLATFORM_FREEBSD)
-#define fdatasync(fd)       fsync(fd)
+#define fdatasync(fd) fsync(fd)
 #endif
 #endif
 
@@ -154,17 +154,17 @@ static struct strtab container_video_file_suffix[] = {
 /**
  * Get the mime type for a container
  */
-const char*
+const char *
 muxer_container_type2mime(muxer_container_type_t mc, int video)
 {
   const char *str;
 
-  if(video)
+  if (video)
     str = val2str(mc, container_video_mime);
   else
     str = val2str(mc, container_audio_mime);
 
-  if(!str)
+  if (!str)
     str = val2str(MC_UNKNOWN, container_video_mime);
 
   return str;
@@ -174,19 +174,19 @@ muxer_container_type2mime(muxer_container_type_t mc, int video)
 /**
  * Get the mime type for a filename
  */
-const char*
+const char *
 muxer_container_filename2mime(const char *filename, int video)
 {
   int mc = MC_UNKNOWN;
   const char *suffix;
-  
-  if(filename) {
+
+  if (filename) {
     suffix = strrchr(filename, '.');
     if (suffix == NULL)
       suffix = filename;
     else
       suffix++;
-    if(video)
+    if (video)
       mc = str2val(suffix, container_video_file_suffix);
     else
       mc = str2val(suffix, container_audio_file_suffix);
@@ -199,16 +199,16 @@ muxer_container_filename2mime(const char *filename, int video)
 /**
  * Get the suffix used in file names
  */
-const char*
+const char *
 muxer_container_suffix(muxer_container_type_t mc, int video)
 {
   const char *str;
-  if(video)
+  if (video)
     str = val2str(mc, container_video_file_suffix);
   else
     str = val2str(mc, container_audio_file_suffix);
 
-  if(!str)
+  if (!str)
     str = val2str(MC_UNKNOWN, container_video_file_suffix);
 
   return str;
@@ -218,15 +218,15 @@ muxer_container_suffix(muxer_container_type_t mc, int video)
 /**
  * Convert a container type to a string
  */
-const char*
+const char *
 muxer_container_type2txt(muxer_container_type_t mc)
 {
   const char *str;
 
   str = val2str(mc, container_name);
-  if(!str)
+  if (!str)
     return "unknown";
- 
+
   return str;
 }
 
@@ -238,12 +238,12 @@ muxer_container_type_t
 muxer_container_txt2type(const char *str)
 {
   muxer_container_type_t mc;
-  
-  if(!str)
+
+  if (!str)
     return MC_UNKNOWN;
 
   mc = str2val(str, container_name);
-  if(mc == -1)
+  if (mc == -1)
     return MC_UNKNOWN;
 
   return mc;
@@ -258,14 +258,14 @@ muxer_container_mime2type(const char *str)
 {
   muxer_container_type_t mc;
 
-  if(!str)
+  if (!str)
     return MC_UNKNOWN;
 
   mc = str2val(str, container_video_mime);
-  if(mc == -1)
+  if (mc == -1)
     mc = str2val(str, container_audio_mime);
 
-  if(mc == -1)
+  if (mc == -1)
     return MC_UNKNOWN;
 
   return mc;
@@ -327,7 +327,7 @@ muxer_hints_free(muxer_hints_t *hints)
 /**
  * Create a new muxer
  */
-muxer_t* 
+muxer_t *
 muxer_create(muxer_config_t *m_cfg, muxer_hints_t *hints)
 {
   muxer_t *m;
@@ -336,24 +336,24 @@ muxer_create(muxer_config_t *m_cfg, muxer_hints_t *hints)
 
   m = pass_muxer_create(m_cfg, hints);
 
-  if(!m)
+  if (!m)
     m = mkv_muxer_create(m_cfg, hints);
 
-  if(!m)
+  if (!m)
     m = audioes_muxer_create(m_cfg, hints);
 
 #if CONFIG_LIBAV
-  if(!m)
+  if (!m)
     m = lav_muxer_create(m_cfg, hints);
 #endif
 
-  if(!m) {
+  if (!m) {
     tvherror(LS_MUXER, "Can't find a muxer that supports '%s' container",
-	    muxer_container_type2txt(m_cfg->m_type));
+             muxer_container_type2txt(m_cfg->m_type));
     muxer_hints_free(hints);
     return NULL;
   }
-  
+
   memcpy(&m->m_config, m_cfg, sizeof(muxer_config_t));
   memset(m_cfg, 0, sizeof(*m_cfg));
   m->m_hints = hints;
@@ -364,17 +364,17 @@ muxer_create(muxer_config_t *m_cfg, muxer_hints_t *hints)
 /**
  * Figure out the file suffix by looking at the mime type
  */
-const char*
-muxer_suffix(muxer_t *m,  const struct streaming_start *ss)
+const char *
+muxer_suffix(muxer_t *m, const struct streaming_start *ss)
 {
   const char *mime;
   muxer_container_type_t mc;
   int video;
 
-  if(!m || !ss)
+  if (!m || !ss)
     return NULL;
 
-  mime  = m->m_mime(m, ss);
+  mime = m->m_mime(m, ss);
   video = memcmp("audio", mime, 5);
   mc = muxer_container_mime2type(mime);
 
@@ -394,7 +394,7 @@ static struct strtab cache_types[] = {
 };
 /* clang-format on */
 
-const char*
+const char *
 muxer_cache_type2txt(muxer_cache_type_t c)
 {
   return val2str(c, cache_types);
@@ -450,7 +450,7 @@ muxer_cache_list(htsmsg_t *array)
   for (c = 0; c <= MC_CACHE_LAST; c++) {
     mc = htsmsg_create_map();
     s = muxer_cache_type2txt(c);
-    htsmsg_add_u32(mc, "index",       c);
+    htsmsg_add_u32(mc, "index", c);
     htsmsg_add_str(mc, "description", s);
     htsmsg_add_msg(array, NULL, mc);
   }

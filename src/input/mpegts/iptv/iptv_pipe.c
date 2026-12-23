@@ -32,8 +32,7 @@
  * Spawn task and create pipes
  */
 static int
-iptv_pipe_start
-  ( iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url )
+iptv_pipe_start(iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url)
 {
   char **argv = NULL, **envp = NULL;
   const char *replace[] = { "${service_name}", im->mm_iptv_svcname ?: "", NULL };
@@ -80,8 +79,7 @@ err:
 }
 
 static void
-iptv_pipe_stop
-  ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_pipe_stop(iptv_input_t *mi, iptv_mux_t *im)
 {
   pid_t pid = (intptr_t)im->im_data;
   spawn_kill(pid, tvh_kill_to_sig(im->mm_iptv_kill), im->mm_iptv_kill_timeout);
@@ -89,11 +87,11 @@ iptv_pipe_stop
 }
 
 static ssize_t
-iptv_pipe_read ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_pipe_read(iptv_input_t *mi, iptv_mux_t *im)
 {
   int r, rd = im->mm_iptv_fd;
   ssize_t res = 0;
-  char buf[64*1024];
+  char buf[64 * 1024];
   pid_t pid;
 
   while (rd > 0 && res < sizeof(buf)) {
@@ -143,17 +141,15 @@ iptv_pipe_read ( iptv_input_t *mi, iptv_mux_t *im )
  */
 
 void
-iptv_pipe_init ( void )
+iptv_pipe_init(void)
 {
   static iptv_handler_t ih[] = {
-    {
-      .scheme = "pipe",
+    { .scheme = "pipe",
       .buffer_limit = 5000,
-      .start  = iptv_pipe_start,
-      .stop   = iptv_pipe_stop,
-      .read   = iptv_pipe_read,
-      .pause  = iptv_input_pause_handler
-    },
+      .start = iptv_pipe_start,
+      .stop = iptv_pipe_stop,
+      .read = iptv_pipe_read,
+      .pause = iptv_input_pause_handler },
   };
   iptv_handler_register(ih, ARRAY_SIZE(ih));
 }

@@ -40,16 +40,15 @@ _audio_context_sample_fmt(TVHContext *self, AVDictionary **opts)
                 }
             }
             altfmt = (ofmt != AV_SAMPLE_FMT_NONE) ? ofmt : sample_fmts[0];
-        }
-        else {
+        } else {
             altfmt = ifmt;
         }
     }
     if (tvhtrace_enabled())
-      tvh_context_log(self, LOG_TRACE, "audio format selection: old %s, alt %s, in %s",
-                      av_get_sample_fmt_name(ofmt),
-                      av_get_sample_fmt_name(altfmt),
-                      av_get_sample_fmt_name(ifmt));
+        tvh_context_log(self, LOG_TRACE, "audio format selection: old %s, alt %s, in %s",
+                        av_get_sample_fmt_name(ofmt),
+                        av_get_sample_fmt_name(altfmt),
+                        av_get_sample_fmt_name(ifmt));
     return ofmt == AV_SAMPLE_FMT_NONE ? altfmt : ofmt;
 }
 
@@ -73,8 +72,8 @@ _audio_context_sample_rate(TVHContext *self, AVDictionary **opts)
         }
     }
     if (tvhtrace_enabled())
-      tvh_context_log(self, LOG_TRACE, "audio rate selection: old %i, alt %i, in %i",
-                      orate, altrate, irate);
+        tvh_context_log(self, LOG_TRACE, "audio rate selection: old %i, alt %i, in %i",
+                        orate, altrate, irate);
     return orate ? orate : (altrate ? altrate : 48000);
 }
 
@@ -84,7 +83,7 @@ static void
 _audio_context_channel_layout(TVHContext *self, AVDictionary **opts, AVChannelLayout *dst)
 {
     const AVChannelLayout *channel_layouts = tvh_codec_profile_audio_get_channel_layouts(self->profile);
-    AVChannelLayout ilayout = {0};
+    AVChannelLayout ilayout = { 0 };
     AVChannelLayout olayout;
     av_channel_layout_default(&olayout, 0);
     AVChannelLayout altlayout;
@@ -92,7 +91,7 @@ _audio_context_channel_layout(TVHContext *self, AVDictionary **opts, AVChannelLa
     int ch_layout_u_mask = 0, i = 0;
     char obuf[64], abuf[64], ibuf[64];
     // setup ilayout
-    if (av_channel_layout_copy(&ilayout, &self->iavctx->ch_layout)){
+    if (av_channel_layout_copy(&ilayout, &self->iavctx->ch_layout)) {
         tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from input stream");
         goto _audio_context_channel_layout_exit;
     }
@@ -100,14 +99,14 @@ _audio_context_channel_layout(TVHContext *self, AVDictionary **opts, AVChannelLa
     if (!tvh_context_get_int_opt(opts, "ch_layout_u_mask", &ch_layout_u_mask) &&
         // only if value selected is not auto
         ch_layout_u_mask &&
-        av_channel_layout_from_mask(&olayout, ch_layout_u_mask)){
+        av_channel_layout_from_mask(&olayout, ch_layout_u_mask)) {
         tvh_context_log(self, LOG_ERR, "unable to initialize output layout from bitmask");
         goto _audio_context_channel_layout_exit;
     }
 
     if (!channel_layouts) {
         tvh_context_log(self, LOG_ERR, "channel_layouts is not available");
-        if (av_channel_layout_copy(&olayout, &ilayout)){
+        if (av_channel_layout_copy(&olayout, &ilayout)) {
             tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from input layout to output layout");
             goto _audio_context_channel_layout_exit;
         }
@@ -115,19 +114,19 @@ _audio_context_channel_layout(TVHContext *self, AVDictionary **opts, AVChannelLa
     // match input with output based on number of channels
     if (olayout.nb_channels >= ilayout.nb_channels) {
         // input layout will fit in output layout
-        if (av_channel_layout_copy(&olayout, &ilayout)){
+        if (av_channel_layout_copy(&olayout, &ilayout)) {
             tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from input layout to output layout");
             goto _audio_context_channel_layout_exit;
         }
     }
-    // order of selection: 
+    // order of selection:
     // 1. try olayout
-    if (olayout.order == AV_CHANNEL_ORDER_UNSPEC){
+    if (olayout.order == AV_CHANNEL_ORDER_UNSPEC) {
         // prepare the alternative layout
         while (channel_layouts && channel_layouts[i].nb_channels != 0) {
             if (channel_layouts[i].nb_channels <= ilayout.nb_channels) {
                 //altlayout = channel_layouts[i];
-                if (av_channel_layout_copy(&altlayout, &channel_layouts[i])){
+                if (av_channel_layout_copy(&altlayout, &channel_layouts[i])) {
                     tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from channel_layouts to alternative layout");
                     goto _audio_context_channel_layout_exit;
                 }
@@ -135,15 +134,14 @@ _audio_context_channel_layout(TVHContext *self, AVDictionary **opts, AVChannelLa
             i++;
         }
         // 2. try altlayout
-        if (altlayout.order == AV_CHANNEL_ORDER_UNSPEC){
+        if (altlayout.order == AV_CHANNEL_ORDER_UNSPEC) {
             // 3. default to stereo
-            if (av_channel_layout_copy(&olayout, &(AVChannelLayout)AV_CHANNEL_LAYOUT_STEREO)){
+            if (av_channel_layout_copy(&olayout, &(AVChannelLayout)AV_CHANNEL_LAYOUT_STEREO)) {
                 tvh_context_log(self, LOG_ERR, "unable to setup ch_layout stereo layout");
             }
-        }
-        else
+        } else
             // use altlayout
-            if (av_channel_layout_copy(&olayout, &altlayout)){
+            if (av_channel_layout_copy(&olayout, &altlayout)) {
                 tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from alternative layout to output layout");
             }
     }
@@ -158,9 +156,9 @@ _audio_context_channel_layout_exit:
         strcpy(ibuf, "none");
         av_channel_layout_describe(&ilayout, ibuf, sizeof(ibuf));
         tvh_context_log(self, LOG_TRACE, "audio layout selection: in %s, alt %s, out %s",
-                                                                     ibuf,   abuf,   obuf);
+                        ibuf, abuf, obuf);
     }
-    if (av_channel_layout_copy(dst, &olayout)){
+    if (av_channel_layout_copy(dst, &olayout)) {
         tvh_context_log(self, LOG_ERR, "unable to copy ch_layout from output layout to destination layout");
     }
     // clean
@@ -267,12 +265,12 @@ tvh_audio_context_open_filters(TVHContext *self, AVDictionary **opts)
     av_get_channel_layout_string(layout, sizeof(layout), self->iavctx->channels, self->iavctx->channel_layout);
 #endif
     if (str_snprintf(source_args, sizeof(source_args),
-            "time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
-            self->iavctx->time_base.num,
-            self->iavctx->time_base.den,
-            self->iavctx->sample_rate,
-            av_get_sample_fmt_name(self->iavctx->sample_fmt),
-            layout)) {
+                     "time_base=%d/%d:sample_rate=%d:sample_fmt=%s:channel_layout=%s",
+                     self->iavctx->time_base.num,
+                     self->iavctx->time_base.den,
+                     self->iavctx->sample_rate,
+                     av_get_sample_fmt_name(self->iavctx->sample_fmt),
+                     layout)) {
         return -1;
     }
 
@@ -290,33 +288,33 @@ tvh_audio_context_open_filters(TVHContext *self, AVDictionary **opts)
 #if LIBAVCODEC_VERSION_MAJOR > 59
     char ch_layout[64];
     av_channel_layout_describe(&self->oavctx->ch_layout, ch_layout, sizeof(ch_layout));
-    
+
     int ret = tvh_context_open_filters(self,
-        "abuffer", source_args,                           // source
-        filters,                                          // filters
-        "abuffersink",                                    // sink
-        "ch_layouts",   AV_OPT_SET_STRING,                // sink option: channel_layout
-        sizeof(ch_layout),
-        ch_layout,
-        "sample_fmts",  AV_OPT_SET_BIN,                   // sink option: sample_fmt
-        sizeof(self->oavctx->sample_fmt),
-        &self->oavctx->sample_fmt,
-        "sample_rates", AV_OPT_SET_BIN,                   // sink option: sample_rate
-        sizeof(self->oavctx->sample_rate),
-        &self->oavctx->sample_rate,
-        NULL);                                            // _IMPORTANT!_
+                                       "abuffer", source_args,                           // source
+                                       filters,                                          // filters
+                                       "abuffersink",                                    // sink
+                                       "ch_layouts", AV_OPT_SET_STRING,                // sink option: channel_layout
+                                       sizeof(ch_layout),
+                                       ch_layout,
+                                       "sample_fmts", AV_OPT_SET_BIN,                   // sink option: sample_fmt
+                                       sizeof(self->oavctx->sample_fmt),
+                                       &self->oavctx->sample_fmt,
+                                       "sample_rates", AV_OPT_SET_BIN,                   // sink option: sample_rate
+                                       sizeof(self->oavctx->sample_rate),
+                                       &self->oavctx->sample_rate,
+                                       NULL);                                            // _IMPORTANT!_
 #else
     int ret = tvh_context_open_filters(self,
-        "abuffer", source_args,                           // source
-        filters,                                          // filters
-        "abuffersink",                                    // sink
-        "channel_layouts", &self->oavctx->channel_layout, // sink option: channel_layout
-        sizeof(self->oavctx->channel_layout),
-        "sample_fmts", &self->oavctx->sample_fmt,         // sink option: sample_fmt
-        sizeof(self->oavctx->sample_fmt),
-        "sample_rates", &self->oavctx->sample_rate,       // sink option: sample_rate
-        sizeof(self->oavctx->sample_rate),
-        NULL);                                            // _IMPORTANT!_
+                                       "abuffer", source_args,                           // source
+                                       filters,                                          // filters
+                                       "abuffersink",                                    // sink
+                                       "channel_layouts", &self->oavctx->channel_layout, // sink option: channel_layout
+                                       sizeof(self->oavctx->channel_layout),
+                                       "sample_fmts", &self->oavctx->sample_fmt,         // sink option: sample_fmt
+                                       sizeof(self->oavctx->sample_fmt),
+                                       "sample_rates", &self->oavctx->sample_rate,       // sink option: sample_rate
+                                       sizeof(self->oavctx->sample_rate),
+                                       NULL);                                            // _IMPORTANT!_
 #endif
     if (!ret) {
         av_buffersink_set_frame_size(self->oavfltctx, self->oavctx->frame_size);
@@ -329,16 +327,16 @@ static int
 tvh_audio_context_open(TVHContext *self, TVHOpenPhase phase, AVDictionary **opts)
 {
     switch (phase) {
-        case OPEN_ENCODER:
-            return tvh_audio_context_open_encoder(self, opts);
-        case OPEN_ENCODER_POST:
-            self->delta = av_rescale_q_rnd(self->oavctx->frame_size,
-                                           self->oavctx->time_base,
-                                           self->iavctx->time_base,
-                                           AV_ROUND_NEAR_INF|AV_ROUND_PASS_MINMAX);
-            return tvh_audio_context_open_filters(self, opts);
-        default:
-            break;
+    case OPEN_ENCODER:
+        return tvh_audio_context_open_encoder(self, opts);
+    case OPEN_ENCODER_POST:
+        self->delta = av_rescale_q_rnd(self->oavctx->frame_size,
+                                       self->oavctx->time_base,
+                                       self->iavctx->time_base,
+                                       AV_ROUND_NEAR_INF | AV_ROUND_PASS_MINMAX);
+        return tvh_audio_context_open_filters(self, opts);
+    default:
+        break;
     }
     return 0;
 }
@@ -352,11 +350,11 @@ tvh_audio_context_decode(TVHContext *self, AVPacket *avpkt)
 
     // rounding error?
     if (new_pts - 10 <= prev_pts && new_pts + 10 >= prev_pts) {
-      prev_pts = new_pts;
+        prev_pts = new_pts;
     }
 
     if (prev_pts != (self->pts = new_pts) && prev_pts > 12000) {
-        tvh_context_log(self, LOG_WARNING, "Detected framedrop in audio (%"PRId64" != %"PRId64")", prev_pts, new_pts);
+        tvh_context_log(self, LOG_WARNING, "Detected framedrop in audio (%" PRId64 " != %" PRId64 ")", prev_pts, new_pts);
     }
     self->duration += avpkt->duration;
     return 0;
@@ -384,13 +382,13 @@ tvh_audio_context_ship(TVHContext *self, AVPacket *avpkt)
 static int
 tvh_audio_context_wrap(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
 {
-    pkt->pkt_duration   = avpkt->duration;
+    pkt->pkt_duration = avpkt->duration;
 #if LIBAVCODEC_VERSION_MAJOR > 59
     pkt->a.pkt_channels = self->oavctx->ch_layout.nb_channels;
 #else
     pkt->a.pkt_channels = self->oavctx->channels;
 #endif
-    pkt->a.pkt_sri      = self->sri;
+    pkt->a.pkt_sri = self->sri;
     return 0;
 }
 

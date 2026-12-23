@@ -24,8 +24,7 @@
 struct memoryinfo_list memoryinfo_entries;
 
 static void
-service_class_get_title
-  ( idnode_t *self, const char *lang, char *dst, size_t dstsize )
+service_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   snprintf(dst, dstsize, "%s", ((memoryinfo_t *)self)->my_name);
 }

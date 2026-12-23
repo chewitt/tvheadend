@@ -84,7 +84,7 @@ typedef struct config {
   int hdhomerun_server_enable;
 #if ENABLE_VAAPI
   int enable_vainfo;
-  #endif
+#endif
   uint32_t page_size_ui;
   uint32_t default_tab;
 } config_t;
@@ -92,18 +92,17 @@ typedef struct config {
 extern const idclass_t config_class;
 extern config_t config;
 
-void config_boot
-  ( const char *path, gid_t gid, uid_t uid, const char *http_user_agent );
-void config_init( int backup );
-void config_done( void );
+void config_boot(const char *path, gid_t gid, uid_t uid, const char *http_user_agent);
+void config_init(int backup);
+void config_done(void);
 
-const char *config_get_server_name ( void );
-const char *config_get_http_server_name ( void );
-const char *config_get_language    ( void );
-const char *config_get_language_ui ( void );
+const char *config_get_server_name(void);
+const char *config_get_http_server_name(void);
+const char *config_get_language(void);
+const char *config_get_language_ui(void);
 
-#define CONFIG_DEFAULT_TAB_SYSTEM         0
-#define CONFIG_DEFAULT_TAB_EPG            1
+#define CONFIG_DEFAULT_TAB_SYSTEM        0
+#define CONFIG_DEFAULT_TAB_EPG           1
 #define CONFIG_DEFAULT_TAB_DVR_UPCOMING  10
 #define CONFIG_DEFAULT_TAB_DVR_FINISHED  11
 #define CONFIG_DEFAULT_TAB_DVR_FAILED    12

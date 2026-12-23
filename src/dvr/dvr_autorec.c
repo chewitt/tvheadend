@@ -27,7 +27,8 @@
 
 struct dvr_autorec_entry_queue autorec_entries;
 
-static void autorec_regfree(dvr_autorec_entry_t *dae)
+static void
+autorec_regfree(dvr_autorec_entry_t *dae)
 {
   if (dae->dae_title) {
     regex_free(&dae->dae_title_regex);
@@ -39,7 +40,8 @@ static void autorec_regfree(dvr_autorec_entry_t *dae)
 /*
  *
  */
-static uint32_t dvr_autorec_get_max_count(dvr_autorec_entry_t *dae)
+static uint32_t
+dvr_autorec_get_max_count(dvr_autorec_entry_t *dae)
 {
   uint32_t max_count = dae->dae_max_count;
   if (max_count == 0)
@@ -50,7 +52,8 @@ static uint32_t dvr_autorec_get_max_count(dvr_autorec_entry_t *dae)
 /*
  *
  */
-uint32_t dvr_autorec_get_max_sched_count(dvr_autorec_entry_t *dae)
+uint32_t
+dvr_autorec_get_max_sched_count(dvr_autorec_entry_t *dae)
 {
   uint32_t max_count = dae->dae_max_sched_count;
   if (max_count == 0)
@@ -68,7 +71,7 @@ dvr_autorec_purge_spawns(dvr_autorec_entry_t *dae, int del, int disabled)
   epg_broadcast_t **bcast = NULL, **nbcast;
   int i = 0, size = 0;
 
-  while((de = LIST_FIRST(&dae->dae_spawns)) != NULL) {
+  while ((de = LIST_FIRST(&dae->dae_spawns)) != NULL) {
     LIST_REMOVE(de, de_autorec_link);
     de->de_autorec = NULL;
     if (!del) continue;
@@ -197,37 +200,37 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
   idnode_list_mapping_t *ilm;
   dvr_config_t *cfg;
   double duration;
-  char    *mergedtext = NULL;
-  int     mergedtextResult = 0;
+  char *mergedtext = NULL;
+  int mergedtextResult = 0;
 
   if (!e) return 0;
   if (!e->channel) return 0;
-  if(dae->dae_enabled == 0 || dae->dae_weekdays == 0)
+  if (dae->dae_enabled == 0 || dae->dae_weekdays == 0)
     return 0;
 
-  if(dae->dae_channel == NULL &&
-     dae->dae_channel_tag == NULL &&
-     dae->dae_content_type == 0 &&
-     (dae->dae_title == NULL ||
-     dae->dae_title[0] == '\0') &&
-     (dae->dae_cat1 == NULL || *dae->dae_cat1 == 0) &&
-     (dae->dae_cat2 == NULL || *dae->dae_cat2 == 0) &&
-     (dae->dae_cat3 == NULL || *dae->dae_cat3 == 0) &&
-     dae->dae_minduration <= 0 &&
-     (dae->dae_maxduration <= 0 || dae->dae_maxduration > 24 * 3600) &&
-     dae->dae_minyear <= 0 &&
-     dae->dae_maxyear <= 0 &&
-     dae->dae_minseason <= 0 &&
-     dae->dae_maxseason <= 0 &&
-     dae->dae_serieslink_uri == NULL)
+  if (dae->dae_channel == NULL &&
+      dae->dae_channel_tag == NULL &&
+      dae->dae_content_type == 0 &&
+      (dae->dae_title == NULL ||
+       dae->dae_title[0] == '\0') &&
+      (dae->dae_cat1 == NULL || *dae->dae_cat1 == 0) &&
+      (dae->dae_cat2 == NULL || *dae->dae_cat2 == 0) &&
+      (dae->dae_cat3 == NULL || *dae->dae_cat3 == 0) &&
+      dae->dae_minduration <= 0 &&
+      (dae->dae_maxduration <= 0 || dae->dae_maxduration > 24 * 3600) &&
+      dae->dae_minyear <= 0 &&
+      dae->dae_maxyear <= 0 &&
+      dae->dae_minseason <= 0 &&
+      dae->dae_maxseason <= 0 &&
+      dae->dae_serieslink_uri == NULL)
     return 0; // Avoid super wildcard match
 
-  if(dae->dae_serieslink_uri) {
+  if (dae->dae_serieslink_uri) {
     if (!e->serieslink ||
         strcmp(dae->dae_serieslink_uri ?: "", e->serieslink->uri)) return 0;
   }
 
-  if(dae->dae_btype != DVR_AUTOREC_BTYPE_ALL) {
+  if (dae->dae_btype != DVR_AUTOREC_BTYPE_ALL) {
     if (dae->dae_btype == DVR_AUTOREC_BTYPE_NEW_OR_UNKNOWN && e->is_repeat)
       return 0;
     else if (dae->dae_btype == DVR_AUTOREC_BTYPE_NEW && !e->is_new)
@@ -239,7 +242,7 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
   /* Note: ignore channel test if we allow quality unlocking */
   if ((cfg = dae->dae_config) == NULL)
     return 0;
-  if(dae->dae_channel != NULL) {
+  if (dae->dae_channel != NULL) {
     if (dae->dae_channel != e->channel &&
         dae->dae_channel->ch_enabled)
       return 0;
@@ -247,15 +250,15 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
       return 0;
   }
 
-  if(dae->dae_channel_tag != NULL) {
+  if (dae->dae_channel_tag != NULL) {
     LIST_FOREACH(ilm, &dae->dae_channel_tag->ct_ctms, ilm_in1_link)
-      if((channel_t *)ilm->ilm_in2 == e->channel)
-	break;
-    if(ilm == NULL)
+      if ((channel_t *)ilm->ilm_in2 == e->channel)
+        break;
+    if (ilm == NULL)
       return 0;
   }
 
-  if(dae->dae_content_type != 0) {
+  if (dae->dae_content_type != 0) {
     epg_genre_t ct;
     memset(&ct, 0, sizeof(ct));
     ct.code = dae->dae_content_type;
@@ -280,8 +283,8 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
     return 0;
   }
 
-  if(dae->dae_start >= 0 && dae->dae_start_window >= 0 &&
-     dae->dae_start < 24*60 && dae->dae_start_window < 24*60) {
+  if (dae->dae_start >= 0 && dae->dae_start_window >= 0 &&
+      dae->dae_start < 24 * 60 && dae->dae_start_window < 24 * 60) {
     struct tm a_time, ev_time;
     time_t ta, te, tad;
     localtime_r(&e->start, &a_time);
@@ -290,29 +293,29 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
     a_time.tm_hour = dae->dae_start / 60;
     ta = mktime(&a_time);
     te = mktime(&ev_time);
-    if(dae->dae_start > dae->dae_start_window) {
+    if (dae->dae_start > dae->dae_start_window) {
       ta -= 24 * 3600; /* 24 hours */
       tad = ((24 * 60) - dae->dae_start + dae->dae_start_window) * 60;
-      if(ta > te || te > ta + tad) {
+      if (ta > te || te > ta + tad) {
         ta += 24 * 3600;
-        if(ta > te || te > ta + tad)
+        if (ta > te || te > ta + tad)
           return 0;
       }
     } else {
       tad = (dae->dae_start_window - dae->dae_start) * 60;
-      if(ta > te || te > ta + tad)
+      if (ta > te || te > ta + tad)
         return 0;
     }
   }
 
-  duration = difftime(e->stop,e->start);
+  duration = difftime(e->stop, e->start);
 
-  if(dae->dae_minduration > 0) {
-    if(duration < dae->dae_minduration) return 0;
+  if (dae->dae_minduration > 0) {
+    if (duration < dae->dae_minduration) return 0;
   }
 
-  if(dae->dae_maxduration > 0) {
-    if(duration > dae->dae_maxduration) return 0;
+  if (dae->dae_maxduration > 0) {
+    if (duration > dae->dae_maxduration) return 0;
   }
 
   /* Only do year/season checks when programme guide has these values available.
@@ -320,26 +323,26 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
    * no season (or season=0) and many people still want them to be picked up by
    * default.
    */
-  if(e->copyright_year && dae->dae_minyear > 0) {
-    if(e->copyright_year < dae->dae_minyear) return 0;
+  if (e->copyright_year && dae->dae_minyear > 0) {
+    if (e->copyright_year < dae->dae_minyear) return 0;
   }
 
-  if(e->copyright_year && dae->dae_maxyear > 0) {
-    if(e->copyright_year > dae->dae_maxyear) return 0;
+  if (e->copyright_year && dae->dae_maxyear > 0) {
+    if (e->copyright_year > dae->dae_maxyear) return 0;
   }
 
-  if(e->epnum.s_num && dae->dae_minseason > 0) {
-    if(e->epnum.s_num < dae->dae_minseason) return 0;
+  if (e->epnum.s_num && dae->dae_minseason > 0) {
+    if (e->epnum.s_num < dae->dae_minseason) return 0;
   }
 
-  if(e->epnum.s_num && dae->dae_maxseason > 0) {
-    if(e->epnum.s_num > dae->dae_maxseason) return 0;
+  if (e->epnum.s_num && dae->dae_maxseason > 0) {
+    if (e->epnum.s_num > dae->dae_maxseason) return 0;
   }
 
-  if(dae->dae_weekdays != 0x7f) {
+  if (dae->dae_weekdays != 0x7f) {
     struct tm tm;
     localtime_r(&e->start, &tm);
-    if(!((1 << ((tm.tm_wday ?: 7) - 1)) & dae->dae_weekdays))
+    if (!((1 << ((tm.tm_wday ?: 7) - 1)) & dae->dae_weekdays))
       return 0;
   }
 
@@ -354,17 +357,16 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
       return 0;
 
   /* Do not check title if the event is from the serieslink group */
-  if((dae->dae_serieslink_uri == NULL || dae->dae_serieslink_uri[0] == '\0') &&
-     dae->dae_title != NULL && dae->dae_title[0] != '\0') {
+  if ((dae->dae_serieslink_uri == NULL || dae->dae_serieslink_uri[0] == '\0') &&
+      dae->dae_title != NULL && dae->dae_title[0] != '\0') {
     lang_str_ele_t *ls = NULL;
 
     //Because a mergetext search is more comprehensive than a full text
     //search, if mergetext is enabled, it takes priority over fulltext.
-    if (!dae->dae_mergetext)
-    {
+    if (!dae->dae_mergetext) {
       //Only consider doing a fulltext if we are NOT doing a mergetext search.
       if (!dae->dae_fulltext) {
-        if(!e->title) return 0;
+        if (!e->title) return 0;
         RB_FOREACH(ls, e->title, link)
           if (!regex_match(&dae->dae_title_regex, ls->str)) break;
       } else {
@@ -388,23 +390,17 @@ dvr_autorec_cmp(dvr_autorec_entry_t *dae, epg_broadcast_t *e)
           RB_FOREACH(ls, e->keyword_cached, link)
             if (!regex_match(&dae->dae_title_regex, ls->str)) break;
       }//END fulltext block
-    }
-    else
-    {
+    } else {
       mergedtextResult = 0;
       mergedtext = epg_broadcast_get_merged_text(e);  //'e' is the EPG record being merged.
-      if(mergedtext)
-      {
+      if (mergedtext) {
         mergedtextResult = regex_match(&dae->dae_title_regex, mergedtext);
         free(mergedtext);
-        if(!mergedtextResult)
-        {
+        if (!mergedtextResult) {
           return 1;
         }
-      }
-      else
-      {
-          return 0;  //To get here, epg_broadcast_get_merged_text() returned NULL.
+      } else {
+        return 0;  //To get here, epg_broadcast_get_merged_text() returned NULL.
       }
     }//END mergetext block
 
@@ -452,7 +448,7 @@ dvr_autorec_create(const char *uuid, htsmsg_t *conf)
 }
 
 
-dvr_autorec_entry_t*
+dvr_autorec_entry_t *
 dvr_autorec_create_htsp(htsmsg_t *conf)
 {
   dvr_autorec_entry_t *dae;
@@ -475,7 +471,7 @@ dvr_autorec_update_htsp(dvr_autorec_entry_t *dae, htsmsg_t *conf)
   idnode_update(&dae->dae_id, conf);
   idnode_changed(&dae->dae_id);
   tvhinfo(LS_DVR, "autorec \"%s\" on \"%s\": Updated", dae->dae_title ? dae->dae_title : "",
-      (dae->dae_channel && dae->dae_channel->ch_name) ? dae->dae_channel->ch_name : "any channel");
+          (dae->dae_channel && dae->dae_channel->ch_name) ? dae->dae_channel->ch_name : "any channel");
 }
 
 /**
@@ -540,7 +536,7 @@ autorec_entry_destroy(dvr_autorec_entry_t *dae, int delconf)
   TAILQ_REMOVE(&autorec_entries, dae, dae_link);
   idnode_unlink(&dae->dae_id);
 
-  if(dae->dae_config)
+  if (dae->dae_config)
     LIST_REMOVE(dae, dae_config_link);
 
   free(dae->dae_name);
@@ -554,10 +550,10 @@ autorec_entry_destroy(dvr_autorec_entry_t *dae, int delconf)
 
   autorec_regfree(dae);
 
-  if(dae->dae_channel != NULL)
+  if (dae->dae_channel != NULL)
     LIST_REMOVE(dae, dae_channel_link);
 
-  if(dae->dae_channel_tag != NULL)
+  if (dae->dae_channel_tag != NULL)
     LIST_REMOVE(dae, dae_channel_tag_link);
 
   free(dae);
@@ -602,7 +598,7 @@ dvr_autorec_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write
 {
   dvr_autorec_entry_t *dae = (dvr_autorec_entry_t *)self;
 
-  if (access_verify2(a, ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER))
+  if (access_verify2(a, ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER))
     return -1;
   if (!access_verify2(a, ACCESS_ADMIN))
     return 0;
@@ -612,8 +608,7 @@ dvr_autorec_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write
 }
 
 static void
-dvr_autorec_entry_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+dvr_autorec_entry_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   dvr_autorec_entry_t *dae = (dvr_autorec_entry_t *)self;
   const char *s = "";
@@ -733,9 +728,9 @@ dvr_autorec_entry_class_time_set(void *o, const void *v, int *tm)
   const char *s = v;
   int t;
 
-  if(s == NULL || s[0] == '\0' || !isdigit(s[0]))
+  if (s == NULL || s[0] == '\0' || !isdigit(s[0]))
     t = -1;
-  else if(strchr(s, ':') != NULL)
+  else if (strchr(s, ':') != NULL)
     // formatted time string - convert
     t = (atoi(s) * 60) + atoi(s + 3);
   else {
@@ -795,7 +790,7 @@ dvr_autorec_entry_class_time_list(void *o, const char *null)
   htsmsg_t *l = htsmsg_create_list();
   char buf[16];
   htsmsg_add_str(l, NULL, null);
-  for (i = 0; i < 24*60;  i += 10) {
+  for (i = 0; i < 24 * 60; i += 10) {
     snprintf(buf, sizeof(buf), "%02d:%02d", i / 60, (i % 60));
     htsmsg_add_str(l, NULL, buf);
   }
@@ -813,21 +808,21 @@ static htsmsg_t *
 dvr_autorec_entry_class_extra_list(void *o, const char *lang)
 {
   const char *msg = N_("Not set (use channel or DVR configuration)");
-  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 4*60, 1, lang);
+  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 4 * 60, 1, lang);
 }
 
 static htsmsg_t *
 dvr_autorec_entry_class_minduration_list(void *o, const char *lang)
 {
   const char *msg = N_("Any");
-  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 24*60, 60, lang);
+  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 24 * 60, 60, lang);
 }
 
 static htsmsg_t *
 dvr_autorec_entry_class_maxduration_list(void *o, const char *lang)
 {
   const char *msg = N_("Any");
-  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 24*60, 60, lang);
+  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 24 * 60, 60, lang);
 }
 
 static int
@@ -835,7 +830,7 @@ dvr_autorec_entry_class_config_name_set(void *o, const void *v)
 {
   dvr_autorec_entry_t *dae = (dvr_autorec_entry_t *)o;
   dvr_config_t *cfg = v ? dvr_config_find_by_uuid(v) : NULL;
-  if (cfg == NULL) cfg = v ? dvr_config_find_by_name_default(v): NULL;
+  if (cfg == NULL) cfg = v ? dvr_config_find_by_name_default(v) : NULL;
   if (cfg == NULL && dae->dae_config) {
     dae->dae_config = NULL;
     LIST_REMOVE(dae, dae_config_link);
@@ -923,7 +918,7 @@ static const struct strtab dvr_autorec_entry_class_weekdays_tab[] = {
 };
 
 htsmsg_t *
-dvr_autorec_entry_class_weekdays_list ( void *o, const char *lang )
+dvr_autorec_entry_class_weekdays_list(void *o, const char *lang)
 {
   return strtab2htsmsg(dvr_autorec_entry_class_weekdays_tab, 1, lang);
 }
@@ -962,7 +957,7 @@ static int
 dvr_autorec_entry_class_star_rating_set(void *o, const void *v)
 {
   dvr_autorec_entry_t *dae = (dvr_autorec_entry_t *)o;
-  const uint16_t *val = (uint16_t*)v;
+  const uint16_t *val = (uint16_t *)v;
   if (*val > 100)
     return 0;
   dae->dae_star_rating = *val;
@@ -970,7 +965,7 @@ dvr_autorec_entry_class_star_rating_set(void *o, const void *v)
 }
 
 static htsmsg_t *
-dvr_autorec_entry_class_star_rating_list ( void *o, const char *lang )
+dvr_autorec_entry_class_star_rating_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_t *e = htsmsg_create_map();
@@ -988,7 +983,7 @@ dvr_autorec_entry_class_star_rating_list ( void *o, const char *lang )
    * likely to want to record something with a high rating than scroll
    * through the list to find programmes with a poor rating.
    */
-  for (i = 100; i > 0 ; i-=5) {
+  for (i = 100; i > 0; i -= 5) {
     e = htsmsg_create_map();
     htsmsg_add_u32(e, "key", i);
     htsmsg_add_u32(e, "val", i);
@@ -999,7 +994,7 @@ dvr_autorec_entry_class_star_rating_list ( void *o, const char *lang )
 
 /** Generate a year list to make it easier to select min/max year */
 static htsmsg_t *
-dvr_autorec_entry_class_year_list ( void *o, const char *lang )
+dvr_autorec_entry_class_year_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_t *e = htsmsg_create_map();
@@ -1011,7 +1006,7 @@ dvr_autorec_entry_class_year_list ( void *o, const char *lang )
   /* We create the list from highest to lowest since you're more
    * likely to want to record something recent.
    */
-  for (i = 2025; i > 1900 ; i-=5) {
+  for (i = 2025; i > 1900; i -= 5) {
     e = htsmsg_create_map();
     htsmsg_add_u32(e, "key", i);
     htsmsg_add_u32(e, "val", i);
@@ -1024,73 +1019,73 @@ static htsmsg_t *
 dvr_autorec_entry_class_content_type_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "epg/content_type/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "epg/content_type/list");
   return m;
 }
 
 static htsmsg_t *
-dvr_autorec_entry_class_dedup_list ( void *o, const char *lang )
+dvr_autorec_entry_class_dedup_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("Use DVR configuration"),
-        DVR_AUTOREC_RECORD_DVR_PROFILE },
+      DVR_AUTOREC_RECORD_DVR_PROFILE },
     { N_("Record all"),
-        DVR_AUTOREC_RECORD_ALL },
+      DVR_AUTOREC_RECORD_ALL },
     { N_("All: Record if EPG/XMLTV indicates it is a unique programme"),
-        DVR_AUTOREC_RECORD_UNIQUE },
+      DVR_AUTOREC_RECORD_UNIQUE },
     { N_("All: Record if different episode number"),
-        DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER },
+      DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER },
     { N_("All: Record if different subtitle"),
-        DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE },
+      DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE },
     { N_("All: Record if different description"),
-        DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION },
+      DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION },
     { N_("All: Record once per month"),
-        DVR_AUTOREC_RECORD_ONCE_PER_MONTH },
+      DVR_AUTOREC_RECORD_ONCE_PER_MONTH },
     { N_("All: Record once per week"),
-        DVR_AUTOREC_RECORD_ONCE_PER_WEEK },
+      DVR_AUTOREC_RECORD_ONCE_PER_WEEK },
     { N_("All: Record once per day"),
-        DVR_AUTOREC_RECORD_ONCE_PER_DAY },
+      DVR_AUTOREC_RECORD_ONCE_PER_DAY },
     { N_("Local: Record if different episode number"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER },
+      DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER },
     { N_("Local: Record if different title"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_TITLE },
+      DVR_AUTOREC_LRECORD_DIFFERENT_TITLE },
     { N_("Local: Record if different subtitle"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE },
+      DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE },
     { N_("Local: Record if different description"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION },
+      DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION },
     { N_("Local: Record once per month"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_MONTH },
+      DVR_AUTOREC_LRECORD_ONCE_PER_MONTH },
     { N_("Local: Record once per week"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_WEEK },
+      DVR_AUTOREC_LRECORD_ONCE_PER_WEEK },
     { N_("Local: Record once per day"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_DAY },
+      DVR_AUTOREC_LRECORD_ONCE_PER_DAY },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-dvr_autorec_entry_class_btype_list ( void *o, const char *lang )
+dvr_autorec_entry_class_btype_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("Any"),
-        DVR_AUTOREC_BTYPE_ALL },
+      DVR_AUTOREC_BTYPE_ALL },
     { N_("New / premiere / unknown"),
-        DVR_AUTOREC_BTYPE_NEW_OR_UNKNOWN },
+      DVR_AUTOREC_BTYPE_NEW_OR_UNKNOWN },
     { N_("New / premiere"),
-        DVR_AUTOREC_BTYPE_NEW },
+      DVR_AUTOREC_BTYPE_NEW },
     { N_("Repeated"),
-        DVR_AUTOREC_BTYPE_REPEAT },
+      DVR_AUTOREC_BTYPE_REPEAT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-dvr_autorec_entry_category_list ( void *o, const char *lang )
+dvr_autorec_entry_category_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "channelcategory/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "channelcategory/list");
   return m;
 }
 
@@ -1113,22 +1108,21 @@ PROP_DOC(autorec_directory)
  * to select several. So abstract the properties away since they
  * are nearly identical for each entry.
  */
-#define CATEGORY_SELECTION_PROP(NUM)                                  \
-  .type     = PT_STR,                                                 \
-  .id       = "cat" #NUM,                                             \
-  .name     = N_("Category " #NUM  " (selection)"),                   \
-  .desc     = N_("The category of the program to look for. The xmltv "\
-                 "providers often supply detailed categories such as "\
-                 "Sitcom, Movie, Track/field, etc. "                  \
-                 "This lets you select from categories for current programmes. " \
-                 "It is then combined (AND) with other fields to limit to " \
-                 "programmes that match all categories. "             \
-                 "If this selection list is empty then it means your provider does not " \
-                 "supply programme categories."                       \
-                 ),                                                   \
-  .off      = offsetof(dvr_autorec_entry_t, dae_cat ## NUM),          \
-  .opts     = PO_EXPERT,                                              \
-  .list     = dvr_autorec_entry_category_list
+#define CATEGORY_SELECTION_PROP(NUM)                                                 \
+  .type = PT_STR,                                                                    \
+  .id = "cat" #NUM,                                                                  \
+  .name = N_("Category " #NUM " (selection)"),                                       \
+  .desc = N_("The category of the program to look for. The xmltv "                   \
+             "providers often supply detailed categories such as "                   \
+             "Sitcom, Movie, Track/field, etc. "                                     \
+             "This lets you select from categories for current programmes. "         \
+             "It is then combined (AND) with other fields to limit to "              \
+             "programmes that match all categories. "                                \
+             "If this selection list is empty then it means your provider does not " \
+             "supply programme categories."),                                        \
+  .off = offsetof(dvr_autorec_entry_t, dae_cat##NUM),                                \
+  .opts = PO_EXPERT,                                                                 \
+  .list = dvr_autorec_entry_category_list
 
 
 /* clang-format off */
@@ -1509,9 +1503,9 @@ dvr_autorec_init(void)
 
   TAILQ_INIT(&autorec_entries);
   idclass_register(&dvr_autorec_entry_class);
-  if((l = hts_settings_load("dvr/autorec")) != NULL) {
+  if ((l = hts_settings_load("dvr/autorec")) != NULL) {
     HTSMSG_FOREACH(f, l) {
-      if((c = htsmsg_get_map_by_field(f)) == NULL)
+      if ((c = htsmsg_get_map_by_field(f)) == NULL)
         continue;
       (void)dvr_autorec_create(htsmsg_field_name(f), c);
     }
@@ -1574,7 +1568,7 @@ dvr_autorec_check_event(epg_broadcast_t *e)
   if (e->channel && !e->channel->ch_enabled)
     return;
   TAILQ_FOREACH(dae, &autorec_entries, dae_link)
-    if(dvr_autorec_cmp(dae, e))
+    if (dvr_autorec_cmp(dae, e))
       dvr_entry_create_by_autorec(1, e, dae);
   // Note: no longer updating event here as it will be done from EPG
   //       anyway
@@ -1596,7 +1590,7 @@ dvr_autorec_changed(dvr_autorec_entry_t *dae, int purge)
   CHANNEL_FOREACH(ch) {
     if (!ch->ch_enabled) continue;
     RB_FOREACH(e, &ch->ch_epg_schedule, sched_link) {
-      if(dvr_autorec_cmp(dae, e)) {
+      if (dvr_autorec_cmp(dae, e)) {
         enabled = 1;
         if (disabled) {
           for (p = disabled; *p && *p != e; p++);
@@ -1619,7 +1613,7 @@ autorec_destroy_by_channel(channel_t *ch, int delconf)
 {
   dvr_autorec_entry_t *dae;
 
-  while((dae = LIST_FIRST(&ch->ch_autorecs)) != NULL)
+  while ((dae = LIST_FIRST(&ch->ch_autorecs)) != NULL)
     autorec_entry_destroy(dae, delconf);
 }
 
@@ -1631,7 +1625,7 @@ autorec_destroy_by_channel_tag(channel_tag_t *ct, int delconf)
 {
   dvr_autorec_entry_t *dae;
 
-  while((dae = LIST_FIRST(&ct->ct_autorecs)) != NULL) {
+  while ((dae = LIST_FIRST(&ct->ct_autorecs)) != NULL) {
     LIST_REMOVE(dae, dae_channel_tag_link);
     dae->dae_channel_tag = NULL;
     idnode_notify_changed(&dae->dae_id);
@@ -1662,7 +1656,7 @@ autorec_destroy_by_config(dvr_config_t *kcfg, int delconf)
   dvr_autorec_entry_t *dae;
   dvr_config_t *cfg = NULL;
 
-  while((dae = LIST_FIRST(&kcfg->dvr_autorec_entries)) != NULL) {
+  while ((dae = LIST_FIRST(&kcfg->dvr_autorec_entries)) != NULL) {
     LIST_REMOVE(dae, dae_config_link);
     if (cfg == NULL && delconf)
       cfg = dvr_config_find_by_name_default(NULL);
@@ -1674,7 +1668,8 @@ autorec_destroy_by_config(dvr_config_t *kcfg, int delconf)
   }
 }
 
-static inline int extra_valid(time_t extra)
+static inline int
+extra_valid(time_t extra)
 {
   return extra != 0 && extra != (time_t)-1;
 }
@@ -1683,7 +1678,7 @@ static inline int extra_valid(time_t extra)
  *
  */
 int
-dvr_autorec_get_extra_time_pre( dvr_autorec_entry_t *dae )
+dvr_autorec_get_extra_time_pre(dvr_autorec_entry_t *dae)
 {
   time_t extra = dae->dae_start_extra;
 
@@ -1700,7 +1695,7 @@ dvr_autorec_get_extra_time_pre( dvr_autorec_entry_t *dae )
  *
  */
 int
-dvr_autorec_get_extra_time_post( dvr_autorec_entry_t *dae )
+dvr_autorec_get_extra_time_post(dvr_autorec_entry_t *dae)
 {
   time_t extra = dae->dae_stop_extra;
 
@@ -1717,7 +1712,7 @@ dvr_autorec_get_extra_time_post( dvr_autorec_entry_t *dae )
  *
  */
 uint32_t
-dvr_autorec_get_retention_days( dvr_autorec_entry_t *dae )
+dvr_autorec_get_retention_days(dvr_autorec_entry_t *dae)
 {
   if (dae->dae_retention > 0) {
     if (dae->dae_retention > DVR_RET_REM_FOREVER)
@@ -1732,7 +1727,7 @@ dvr_autorec_get_retention_days( dvr_autorec_entry_t *dae )
  *
  */
 uint32_t
-dvr_autorec_get_removal_days( dvr_autorec_entry_t *dae )
+dvr_autorec_get_removal_days(dvr_autorec_entry_t *dae)
 {
   if (dae->dae_removal > 0) {
     if (dae->dae_removal > DVR_RET_REM_FOREVER)

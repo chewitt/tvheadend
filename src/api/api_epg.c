@@ -29,7 +29,7 @@
 #include "epggrab.h"  //Needed to be able to test for epggrab_conf.epgdb_processparentallabels
 
 static htsmsg_t *
-api_epg_get_list ( const char *s )
+api_epg_get_list(const char *s)
 {
   htsmsg_t *m = NULL;
   char *r, *saveptr = NULL;
@@ -52,7 +52,7 @@ api_epg_get_list ( const char *s )
 }
 
 static void
-api_epg_add_channel ( htsmsg_t *m, channel_t *ch, const char *blank )
+api_epg_add_channel(htsmsg_t *m, channel_t *ch, const char *blank)
 {
   int64_t chnum;
   char buf[128];
@@ -77,7 +77,7 @@ api_epg_add_channel ( htsmsg_t *m, channel_t *ch, const char *blank )
 }
 
 static htsmsg_t *
-api_epg_entry ( epg_broadcast_t *eb, const char *lang, const access_t *perm, const char **blank )
+api_epg_entry(epg_broadcast_t *eb, const char *lang, const access_t *perm, const char **blank)
 {
   const char *s, *blank2 = NULL;
   char buf[128];
@@ -101,7 +101,7 @@ api_epg_entry ( epg_broadcast_t *eb, const char *lang, const access_t *perm, con
   /* EPG IDs */
   htsmsg_add_u32(m, "eventId", eb->id);
 
-  if(eb->xmltv_eid)  //This is the optional external reference provided by XMLTV.
+  if (eb->xmltv_eid)  //This is the optional external reference provided by XMLTV.
   {
     htsmsg_add_str(m, "eventId_xmltv", eb->xmltv_eid);
   }
@@ -203,22 +203,20 @@ api_epg_entry ( epg_broadcast_t *eb, const char *lang, const access_t *perm, con
   if (eb->age_rating)
     htsmsg_add_u32(m, "ageRating", eb->age_rating);
 
-  if(epggrab_conf.epgdb_processparentallabels)
-  {
-    if (eb->rating_label)
-      {
-        if(eb->rating_label->rl_display_label){
-          htsmsg_add_str(m, "ratingLabel", eb->rating_label->rl_display_label);
-        }
-        if(eb->rating_label->rl_icon){
-          s = eb->rating_label->rl_icon;
-          if (!strempty(s)) {
-            s = imagecache_get_propstr(s, buf, sizeof(buf));
-            if (s)
-              htsmsg_add_str(m, "ratingLabelIcon", s);
-          }//END we got an imagecache
-        }//END rating label icon is not null
-      }//END rating label is not null
+  if (epggrab_conf.epgdb_processparentallabels) {
+    if (eb->rating_label) {
+      if (eb->rating_label->rl_display_label) {
+        htsmsg_add_str(m, "ratingLabel", eb->rating_label->rl_display_label);
+      }
+      if (eb->rating_label->rl_icon) {
+        s = eb->rating_label->rl_icon;
+        if (!strempty(s)) {
+          s = imagecache_get_propstr(s, buf, sizeof(buf));
+          if (s)
+            htsmsg_add_str(m, "ratingLabelIcon", s);
+        }//END we got an imagecache
+      }//END rating label icon is not null
+    }//END rating label is not null
   }//END parental labels enabled.
 
   if (eb->first_aired)
@@ -259,16 +257,14 @@ api_epg_entry ( epg_broadcast_t *eb, const char *lang, const access_t *perm, con
 }
 
 static void
-api_epg_filter_set_str
-  ( epg_filter_str_t *f, const char *str, int comp )
+api_epg_filter_set_str(epg_filter_str_t *f, const char *str, int comp)
 {
   f->str = tvh_strdup(str);
   f->comp = comp;
 }
 
 static void
-api_epg_filter_add_str
-  ( epg_query_t *eq, const char *k, const char *v, int comp )
+api_epg_filter_add_str(epg_query_t *eq, const char *k, const char *v, int comp)
 {
   if (!strcmp(k, "channelName"))
     api_epg_filter_set_str(&eq->channel_name, v, comp);
@@ -285,8 +281,7 @@ api_epg_filter_add_str
 }
 
 static void
-api_epg_filter_set_num
-  ( epg_filter_num_t *f, int64_t v1, int64_t v2, int comp )
+api_epg_filter_set_num(epg_filter_num_t *f, int64_t v1, int64_t v2, int comp)
 {
   /* Range? */
   if (f->comp == EC_LT && comp == EC_GT) {
@@ -306,8 +301,7 @@ api_epg_filter_set_num
 }
 
 static void
-api_epg_filter_add_num
-  ( epg_query_t *eq, const char *k, int64_t v1, int64_t v2, int comp )
+api_epg_filter_add_num(epg_query_t *eq, const char *k, int64_t v1, int64_t v2, int comp)
 {
   if (!strcmp(k, "start"))
     api_epg_filter_set_num(&eq->start, v1, v2, comp);
@@ -350,18 +344,17 @@ static struct strtab filtcmptab[] = {
 /* clang-format on */
 
 static int64_t
-api_epg_decode_channel_num ( const char *s )
+api_epg_decode_channel_num(const char *s)
 {
-   int64_t v = atol(s);
-   const char *s1 = strchr(s, '.');
-   if (s1)
-     v += atol(s1 + 1) % CHANNEL_SPLIT;
-   return v;
+  int64_t v = atol(s);
+  const char *s1 = strchr(s, '.');
+  if (s1)
+    v += atol(s1 + 1) % CHANNEL_SPLIT;
+  return v;
 }
 
 static int
-api_epg_grid
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_epg_grid(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int i;
   epg_query_t eq;
@@ -371,7 +364,7 @@ api_epg_grid
   int64_t duration_min, duration_max;
   htsmsg_field_t *f, *f2;
   htsmsg_t *l = NULL, *e, *filter;
-  const char* mode;
+  const char *mode;
 
   memset(&eq, 0, sizeof(eq));
 
@@ -402,11 +395,11 @@ api_epg_grid
     eq.cat3 = tvh_strdup(str);
 
   if (mode != NULL) {
-      if (!strcmp(mode, "now")) {
-        eq.start.comp = EC_LT;
-        eq.stop.comp = EC_GT;
-        eq.start.val1 = eq.stop.val1 = gclk();
-      }
+    if (!strcmp(mode, "now")) {
+      eq.start.comp = EC_LT;
+      eq.stop.comp = EC_GT;
+      eq.start.val1 = eq.stop.val1 = gclk();
+    }
   }
 
   duration_min = -1;
@@ -432,7 +425,7 @@ api_epg_grid
       int comp;
       if (!(e = htsmsg_get_map_by_field(f))) continue;
       if (!(k = htsmsg_get_str(e, "field"))) continue;
-      if (!(t = htsmsg_get_str(e, "type")))  continue;
+      if (!(t = htsmsg_get_str(e, "type"))) continue;
       comp = str2val(htsmsg_get_str(e, "comparison") ?: "", filtcmptab);
       if (comp == -1) comp = EC_EQ;
       if (!strcmp(k, "channelNumber")) {
@@ -535,8 +528,8 @@ api_epg_grid
 
   /* Build response */
   start = MIN(eq.entries, start);
-  end   = MIN(eq.entries, start + limit);
-  l     = htsmsg_create_list();
+  end = MIN(eq.entries, start + limit);
+  l = htsmsg_create_list();
   for (i = start; i < end; i++) {
     if (!(e = api_epg_entry(eq.result[i], lang, perm, &blank))) continue;
     htsmsg_add_msg(l, NULL, e);
@@ -557,8 +550,8 @@ api_epg_grid
 static int
 api_epg_sort_by_time_t(const void *a, const void *b, void *arg)
 {
-  const time_t *at= (const time_t*)a;
-  const time_t *bt= (const time_t*)b;
+  const time_t *at = (const time_t *)a;
+  const time_t *bt = (const time_t *)b;
   return *at - *bt;
 }
 
@@ -602,10 +595,10 @@ api_epg_episode_sorted(const struct epg_set *set,
     }
   }
 
-  if(bcast_entries != NULL)
+  if (bcast_entries != NULL)
     tvh_qsort_r(bcast_entries, num_entries, sizeof(bcast_entry_t), api_epg_sort_by_time_t, 0);
 
-  for (i=0; i<num_entries; ++i) {
+  for (i = 0; i < num_entries; ++i) {
     htsmsg_t *m = bcast_entries[i].m;
     htsmsg_add_msg(l, NULL, m);
   }
@@ -616,9 +609,8 @@ api_epg_episode_sorted(const struct epg_set *set,
 
 
 static void
-api_epg_episode_broadcasts
-  ( access_t *perm, htsmsg_t *l, const char *lang, epg_broadcast_t *ep,
-    uint32_t *entries, epg_broadcast_t *ebc_skip )
+api_epg_episode_broadcasts(access_t *perm, htsmsg_t *l, const char *lang, epg_broadcast_t *ep,
+                           uint32_t *entries, epg_broadcast_t *ebc_skip)
 {
   epg_set_t *episodelink = ep->episodelink;
 
@@ -632,8 +624,7 @@ api_epg_episode_broadcasts
 }
 
 static int
-api_epg_alternative
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_epg_alternative(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   uint32_t id, entries = 0;
   htsmsg_t *l;
@@ -663,8 +654,7 @@ api_epg_alternative
 }
 
 static int
-api_epg_related
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_epg_related(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   uint32_t id, entries = 0;
   htsmsg_t *l;
@@ -724,8 +714,7 @@ api_epg_related
 }
 
 static int
-api_epg_load
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_epg_load(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   uint32_t id = 0, entries = 0;
   htsmsg_t *l, *ids = NULL, *m;
@@ -787,14 +776,15 @@ api_epg_content_type_list(access_t *perm, void *opaque, const char *op,
   return 0;
 }
 
-void api_epg_init ( void )
+void
+api_epg_init(void)
 {
   static api_hook_t ah[] = {
-    { "epg/events/grid",        ACCESS_ANONYMOUS, api_epg_grid, NULL },
+    { "epg/events/grid", ACCESS_ANONYMOUS, api_epg_grid, NULL },
     { "epg/events/alternative", ACCESS_ANONYMOUS, api_epg_alternative, NULL },
-    { "epg/events/related",     ACCESS_ANONYMOUS, api_epg_related, NULL },
-    { "epg/events/load",        ACCESS_ANONYMOUS, api_epg_load, NULL },
-    { "epg/content_type/list",  ACCESS_ANONYMOUS, api_epg_content_type_list, NULL },
+    { "epg/events/related", ACCESS_ANONYMOUS, api_epg_related, NULL },
+    { "epg/events/load", ACCESS_ANONYMOUS, api_epg_load, NULL },
+    { "epg/content_type/list", ACCESS_ANONYMOUS, api_epg_content_type_list, NULL },
 
     { NULL },
   };

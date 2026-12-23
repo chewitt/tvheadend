@@ -22,9 +22,9 @@
 #include "streaming.h"
 #include "htsmsg.h"
 
-#define MC_IS_EOS_ERROR(e) ((e) == EPIPE || (e) == ECONNRESET)
+#define MC_IS_EOS_ERROR(e)     ((e) == EPIPE || (e) == ECONNRESET)
 
-#define MC_CAP_ANOTHER_SERVICE (1<<0)	/* I can stream another service (SID must match!) */
+#define MC_CAP_ANOTHER_SERVICE (1 << 0) /* I can stream another service (SID must match!) */
 
 /* clang-format off */
 typedef enum {
@@ -48,12 +48,12 @@ typedef enum {
 /* clang-format on */
 
 typedef enum {
-  MC_CACHE_UNKNOWN      = 0,
-  MC_CACHE_SYSTEM       = 1,
-  MC_CACHE_DONTKEEP     = 2,
-  MC_CACHE_SYNC         = 3,
+  MC_CACHE_UNKNOWN = 0,
+  MC_CACHE_SYSTEM = 1,
+  MC_CACHE_DONTKEEP = 2,
+  MC_CACHE_SYNC = 3,
   MC_CACHE_SYNCDONTKEEP = 4,
-  MC_CACHE_LAST         = MC_CACHE_SYNCDONTKEEP
+  MC_CACHE_LAST = MC_CACHE_SYNCDONTKEEP
 } muxer_cache_type_t;
 
 /* Muxer configuration used when creating a muxer. */
@@ -144,14 +144,14 @@ typedef struct muxer {
 
 
 /* type <==> string converters */
-const char *           muxer_container_type2txt  (muxer_container_type_t mc);
-const char*            muxer_container_type2mime (muxer_container_type_t mc, int video);
-const char*            muxer_container_filename2mime (const char *filename, int video);
+const char *muxer_container_type2txt(muxer_container_type_t mc);
+const char *muxer_container_type2mime(muxer_container_type_t mc, int video);
+const char *muxer_container_filename2mime(const char *filename, int video);
 
-muxer_container_type_t muxer_container_txt2type  (const char *str);
-muxer_container_type_t muxer_container_mime2type (const char *str);
+muxer_container_type_t muxer_container_txt2type(const char *str);
+muxer_container_type_t muxer_container_mime2type(const char *str);
 
-const char*            muxer_container_suffix(muxer_container_type_t mc, int video);
+const char *muxer_container_suffix(muxer_container_type_t mc, int video);
 
 /* Muxer factory */
 muxer_t *muxer_create(muxer_config_t *m_cfg, muxer_hints_t *hints);
@@ -165,42 +165,85 @@ muxer_hints_t *muxer_hints_create(const char *agent);
 void muxer_hints_free(muxer_hints_t *hints);
 
 /* Wrapper functions */
-static inline int muxer_open_file (muxer_t *m, const char *filename)
-  { if(m && filename) return m->m_open_file(m, filename); return -1; }
+static inline int
+muxer_open_file(muxer_t *m, const char *filename)
+{
+  if (m && filename) return m->m_open_file(m, filename);
+  return -1;
+}
 
-static inline int muxer_open_stream (muxer_t *m, int fd)
-  { if(m && fd >= 0) return m->m_open_stream(m, fd); return -1; }
+static inline int
+muxer_open_stream(muxer_t *m, int fd)
+{
+  if (m && fd >= 0) return m->m_open_stream(m, fd);
+  return -1;
+}
 
-static inline int muxer_init (muxer_t *m, struct streaming_start *ss, const char *name)
-  { if(m && ss) return m->m_init(m, ss, name); return -1; }
+static inline int
+muxer_init(muxer_t *m, struct streaming_start *ss, const char *name)
+{
+  if (m && ss) return m->m_init(m, ss, name);
+  return -1;
+}
 
-static inline int muxer_reconfigure (muxer_t *m, const struct streaming_start *ss)
-  { if(m && ss) return m->m_reconfigure(m, ss); return -1; }
+static inline int
+muxer_reconfigure(muxer_t *m, const struct streaming_start *ss)
+{
+  if (m && ss) return m->m_reconfigure(m, ss);
+  return -1;
+}
 
-static inline int muxer_add_marker (muxer_t *m)
-  { if (m && m->m_add_marker) return m->m_add_marker(m); return -1; }
+static inline int
+muxer_add_marker(muxer_t *m)
+{
+  if (m && m->m_add_marker) return m->m_add_marker(m);
+  return -1;
+}
 
-static inline int muxer_close (muxer_t *m)
-  { if (m) return m->m_close(m); return -1; }
+static inline int
+muxer_close(muxer_t *m)
+{
+  if (m) return m->m_close(m);
+  return -1;
+}
 
-static inline int muxer_destroy (muxer_t *m)
-  { if (m) { m->m_destroy(m); return 0; } return -1; }
+static inline int
+muxer_destroy(muxer_t *m)
+{
+  if (m) {
+    m->m_destroy(m);
+    return 0;
+  }
+  return -1;
+}
 
-static inline int muxer_write_meta (muxer_t *m, struct epg_broadcast *eb, const char *comment)
-  { if (m) return m->m_write_meta(m, eb, comment); return -1; }
+static inline int
+muxer_write_meta(muxer_t *m, struct epg_broadcast *eb, const char *comment)
+{
+  if (m) return m->m_write_meta(m, eb, comment);
+  return -1;
+}
 
-static inline int muxer_write_pkt (muxer_t *m, streaming_message_type_t smt, void *data)
-  { if (m && data) return m->m_write_pkt(m, smt, data); return -1; }
+static inline int
+muxer_write_pkt(muxer_t *m, streaming_message_type_t smt, void *data)
+{
+  if (m && data) return m->m_write_pkt(m, smt, data);
+  return -1;
+}
 
-static inline const char* muxer_mime (muxer_t *m, const struct streaming_start *ss)
-  { if (m && ss) return m->m_mime(m, ss); return NULL; }
+static inline const char *
+muxer_mime(muxer_t *m, const struct streaming_start *ss)
+{
+  if (m && ss) return m->m_mime(m, ss);
+  return NULL;
+}
 
-const char* muxer_suffix      (muxer_t *m, const struct streaming_start *ss);
+const char *muxer_suffix(muxer_t *m, const struct streaming_start *ss);
 
 /* Cache */
-const char *       muxer_cache_type2txt(muxer_cache_type_t t);
+const char *muxer_cache_type2txt(muxer_cache_type_t t);
 muxer_cache_type_t muxer_cache_txt2type(const char *str);
-void               muxer_cache_update(muxer_t *m, int fd, off_t off, size_t size);
-int                muxer_cache_list(htsmsg_t *array);
+void muxer_cache_update(muxer_t *m, int fd, off_t off, size_t size);
+int muxer_cache_list(htsmsg_t *array);
 
 #endif

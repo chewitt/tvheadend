@@ -28,23 +28,21 @@
  */
 
 static void
-api_passwd_entry_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_passwd_entry_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   passwd_entry_t *pw;
 
   TAILQ_FOREACH(pw, &passwd_entries, pw_link)
-    idnode_set_add(ins, (idnode_t*)pw, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)pw, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_passwd_entry_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_passwd_entry_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   passwd_entry_t *pw;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   tvh_mutex_lock(&global_lock);
@@ -60,23 +58,21 @@ api_passwd_entry_create
  */
 
 static void
-api_ipblock_entry_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_ipblock_entry_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   ipblock_entry_t *ib;
 
   TAILQ_FOREACH(ib, &ipblock_entries, ib_link)
-    idnode_set_add(ins, (idnode_t*)ib, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)ib, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_ipblock_entry_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_ipblock_entry_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   ipblock_entry_t *ib;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   tvh_mutex_lock(&global_lock);
@@ -92,14 +88,13 @@ api_ipblock_entry_create
  */
 
 static int
-api_access_entry_userlist
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_access_entry_userlist(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int i;
-  idnode_set_t    *is;
-  idnode_t        *in;
-  access_entry_t  *ae;
-  htsmsg_t        *l;
+  idnode_set_t *is;
+  idnode_t *in;
+  access_entry_t *ae;
+  htsmsg_t *l;
 
   l = htsmsg_create_list();
 
@@ -132,23 +127,21 @@ empty:
 }
 
 static void
-api_access_entry_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_access_entry_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   access_entry_t *ae;
 
   TAILQ_FOREACH(ae, &access_entries, ae_link)
-    idnode_set_add(ins, (idnode_t*)ae, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)ae, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_access_entry_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_access_entry_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   access_entry_t *ae;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   tvh_mutex_lock(&global_lock);
@@ -164,8 +157,7 @@ api_access_entry_create
  * anonymous client. It takes no password and returns none.
  * API version 20. */
 static int
-api_access_entry_check
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_access_entry_check(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   struct sockaddr_storage addr;
   const char *username = htsmsg_get_str(args, "username");
@@ -188,31 +180,31 @@ api_access_entry_check
  * first comet message. The "address" field is comet-only (no
  * connection handle here). API version 20. */
 static int
-api_access_whoami
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_access_whoami(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   *resp = comet_access_info_build(perm, NULL);
   return 0;
 }
 
-void api_access_init ( void )
+void
+api_access_init(void)
 {
   static api_hook_t ah[] = {
-    { "passwd/entry/class",  ACCESS_ADMIN, api_idnode_class, (void*)&passwd_entry_class },
-    { "passwd/entry/grid",   ACCESS_ADMIN, api_idnode_grid,  api_passwd_entry_grid },
+    { "passwd/entry/class", ACCESS_ADMIN, api_idnode_class, (void *)&passwd_entry_class },
+    { "passwd/entry/grid", ACCESS_ADMIN, api_idnode_grid, api_passwd_entry_grid },
     { "passwd/entry/create", ACCESS_ADMIN, api_passwd_entry_create, NULL },
 
-    { "ipblock/entry/class",  ACCESS_ADMIN, api_idnode_class, (void*)&ipblock_entry_class },
-    { "ipblock/entry/grid",   ACCESS_ADMIN, api_idnode_grid,  api_ipblock_entry_grid },
+    { "ipblock/entry/class", ACCESS_ADMIN, api_idnode_class, (void *)&ipblock_entry_class },
+    { "ipblock/entry/grid", ACCESS_ADMIN, api_idnode_grid, api_ipblock_entry_grid },
     { "ipblock/entry/create", ACCESS_ADMIN, api_ipblock_entry_create, NULL },
 
-    { "access/entry/class",  ACCESS_ADMIN, api_idnode_class, (void*)&access_entry_class },
+    { "access/entry/class", ACCESS_ADMIN, api_idnode_class, (void *)&access_entry_class },
     { "access/entry/userlist", ACCESS_ANONYMOUS, api_access_entry_userlist, NULL },
-    { "access/entry/grid",   ACCESS_ADMIN, api_idnode_grid,  api_access_entry_grid },
+    { "access/entry/grid", ACCESS_ADMIN, api_idnode_grid, api_access_entry_grid },
     { "access/entry/create", ACCESS_ADMIN, api_access_entry_create, NULL },
-    { "access/entry/check",  ACCESS_ADMIN, api_access_entry_check, NULL },
+    { "access/entry/check", ACCESS_ADMIN, api_access_entry_check, NULL },
 
-    { "access/whoami",       ACCESS_WEB_INTERFACE, api_access_whoami, NULL },
+    { "access/whoami", ACCESS_WEB_INTERFACE, api_access_whoami, NULL },
 
     { NULL },
   };

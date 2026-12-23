@@ -21,29 +21,29 @@
 
 #if ENABLE_PCRE
 
-#  include <pcre.h>
-#  ifndef PCRE_STUDY_JIT_COMPILE
-#  define PCRE_STUDY_JIT_COMPILE 0
-#  endif
+#include <pcre.h>
+#ifndef PCRE_STUDY_JIT_COMPILE
+#define PCRE_STUDY_JIT_COMPILE 0
+#endif
 
-#define TVHREGEX_TYPE           "pcre1"
+#define TVHREGEX_TYPE "pcre1"
 
 #elif ENABLE_PCRE2
 
-#  define PCRE2_CODE_UNIT_WIDTH 8
-#  include <pcre2.h>
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include <pcre2.h>
 
-#define TVHREGEX_TYPE           "pcre2"
+#define TVHREGEX_TYPE "pcre2"
 
 #endif
 
-#  include <regex.h>
+#include <regex.h>
 
-#define TVHREGEX_MAX_MATCHES    10
+#define TVHREGEX_MAX_MATCHES 10
 
 /* Compile flags */
-#define TVHREGEX_POSIX          1       /* Use POSIX regex engine */
-#define TVHREGEX_CASELESS       2       /* Use case-insensitive matching */
+#define TVHREGEX_POSIX       1       /* Use POSIX regex engine */
+#define TVHREGEX_CASELESS    2       /* Use case-insensitive matching */
 
 typedef struct {
 #if ENABLE_PCRE

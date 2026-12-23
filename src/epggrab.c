@@ -40,23 +40,23 @@
 #include "memoryinfo.h"
 
 /* Thread protection */
-static int             epggrab_confver;
-tvh_mutex_t            epggrab_mutex;
-static tvh_cond_t      epggrab_cond;
-static tvh_mutex_t     epggrab_data_mutex;
-static tvh_cond_t      epggrab_data_cond;
-int                    epggrab_running;
+static int epggrab_confver;
+tvh_mutex_t epggrab_mutex;
+static tvh_cond_t epggrab_cond;
+static tvh_mutex_t epggrab_data_mutex;
+static tvh_cond_t epggrab_data_cond;
+int epggrab_running;
 
 static TAILQ_HEAD(, epggrab_module) epggrab_data_modules;
 
 static memoryinfo_t epggrab_data_memoryinfo = { .my_name = "EPG grabber data queue" };
 
 /* Config */
-epggrab_module_list_t  epggrab_modules;
+epggrab_module_list_t epggrab_modules;
 
-gtimer_t               epggrab_save_timer;
+gtimer_t epggrab_save_timer;
 
-static cron_multi_t   *epggrab_cron_multi;
+static cron_multi_t *epggrab_cron_multi;
 
 /* **************************************************************************
  * Internal Grab Thread
@@ -65,7 +65,8 @@ static cron_multi_t   *epggrab_cron_multi;
 /*
  * Grab from module
  */
-static void _epggrab_module_grab ( epggrab_module_int_t *mod )
+static void
+_epggrab_module_grab(epggrab_module_int_t *mod)
 {
   int64_t tm1, tm2;
   htsmsg_t *data;
@@ -79,8 +80,8 @@ static void _epggrab_module_grab ( epggrab_module_int_t *mod )
   tm2 = getfastmonoclock() + (MONOCLOCK_RESOLUTION / 2);
 
   /* Process */
-  if ( data ) {
-    tvhinfo(mod->subsys, "%s: grab took %"PRId64" seconds", mod->id, mono2sec(tm2 - tm1));
+  if (data) {
+    tvhinfo(mod->subsys, "%s: grab took %" PRId64 " seconds", mod->id, mono2sec(tm2 - tm1));
     epggrab_module_parse(mod, data);
   } else {
     tvhwarn(mod->subsys, "%s: grab returned no data", mod->id);
@@ -90,19 +91,20 @@ static void _epggrab_module_grab ( epggrab_module_int_t *mod )
 /*
  * Thread (for internal grabbing)
  */
-static void *_epggrab_internal_thread( void *aux )
+static void *
+_epggrab_internal_thread(void *aux)
 {
   epggrab_module_t *mod;
   int err, confver;
   struct timespec cron_next, current_time;
   time_t t;
 
-  confver   = epggrab_conf.int_initial ? -1 /* force first run */ : epggrab_confver;
+  confver = epggrab_conf.int_initial ? -1 /* force first run */ : epggrab_confver;
 
   /* Setup timeout */
   clock_gettime(CLOCK_REALTIME, &cron_next);
   cron_next.tv_nsec = 0;
-  cron_next.tv_sec  += 120;
+  cron_next.tv_sec += 120;
 
   /* Time for other jobs */
   while (atomic_get(&epggrab_running)) {
@@ -122,16 +124,16 @@ static void *_epggrab_internal_thread( void *aux )
 
     clock_gettime(CLOCK_REALTIME, &current_time);
     if (!cron_multi_next(epggrab_cron_multi, current_time.tv_sec, &t))
-        cron_next.tv_sec = t;
+      cron_next.tv_sec = t;
     else
-        cron_next.tv_sec += 60;
+      cron_next.tv_sec += 60;
 
     /* Check for config change */
     while (atomic_get(&epggrab_running) && confver == epggrab_confver) {
       err = tvh_cond_timedwait_ts(&epggrab_cond, &epggrab_mutex, &cron_next);
       if (err == ETIMEDOUT) break;
     }
-    confver    = epggrab_confver;
+    confver = epggrab_confver;
 
     tvh_mutex_unlock(&epggrab_mutex);
 
@@ -141,7 +143,7 @@ static void *_epggrab_internal_thread( void *aux )
       if (!atomic_get(&epggrab_running))
         break;
       if (mod->type == EPGGRAB_INT)
-         _epggrab_module_grab((epggrab_module_int_t *)mod);
+        _epggrab_module_grab((epggrab_module_int_t *)mod);
     }
   }
 
@@ -158,7 +160,8 @@ epggrab_rerun_internal(void)
 /*
  * Thread (for data queue processing)
  */
-static void *_epggrab_data_thread( void *aux )
+static void *
+_epggrab_data_thread(void *aux)
 {
   epggrab_module_t *mod;
   epggrab_queued_data_t *eq;
@@ -199,9 +202,10 @@ static void *_epggrab_data_thread( void *aux )
   return NULL;
 }
 
-void epggrab_queue_data(epggrab_module_t *mod,
-                        const void *data1, uint32_t len1,
-                        const void *data2, uint32_t len2)
+void
+epggrab_queue_data(epggrab_module_t *mod,
+                   const void *data1, uint32_t len1,
+                   const void *data2, uint32_t len2)
 {
   epggrab_queued_data_t *eq;
   size_t len;
@@ -231,7 +235,8 @@ void epggrab_queue_data(epggrab_module_t *mod,
  * Configuration
  * *************************************************************************/
 
-static void _epggrab_load ( void )
+static void
+_epggrab_load(void)
 {
   htsmsg_t *m, *a, *map;
   htsmsg_field_t *f;
@@ -339,11 +344,11 @@ epggrab_class_eit_processing_default_list(void *o, const char *lang)
   /* Per-service EIT_PROCESSING_DEFAULT defers here, so the global
    * choice list omits Default itself. */
   static const struct strtab tab[] = {
-    { N_("None"),                         EIT_PROCESSING_NONE        },
+    { N_("None"), EIT_PROCESSING_NONE },
     { N_("Actual transport stream only"), EIT_PROCESSING_ACTUAL_ONLY },
-    { N_("Other transport stream only"),  EIT_PROCESSING_OTHER_ONLY  },
-    { N_("Either"),                       EIT_PROCESSING_EITHER      },
-    { N_("Adaptive"),                     EIT_PROCESSING_ADAPTIVE    },
+    { N_("Other transport stream only"), EIT_PROCESSING_OTHER_ONLY },
+    { N_("Either"), EIT_PROCESSING_EITHER },
+    { N_("Adaptive"), EIT_PROCESSING_ADAPTIVE },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -544,7 +549,8 @@ const idclass_t epggrab_class = {
 /* **************************************************************************
  * Get the time for the next scheduled internal grabber
  * *************************************************************************/
-time_t epggrab_get_next_int(void)
+time_t
+epggrab_get_next_int(void)
 {
   time_t ret_time;
   struct timespec current_time;
@@ -553,11 +559,11 @@ time_t epggrab_get_next_int(void)
 
   tvh_mutex_lock(&epggrab_mutex);
 
-  if(cron_multi_next(epggrab_cron_multi, current_time.tv_sec, &ret_time))  //Zero means success
+  if (cron_multi_next(epggrab_cron_multi, current_time.tv_sec, &ret_time))  //Zero means success
   {
     ret_time = 0;   //Reset to zero in case it was set to garbage during failure.
   }
-  
+
   tvh_mutex_unlock(&epggrab_mutex);
 
   return ret_time;
@@ -567,35 +573,35 @@ time_t epggrab_get_next_int(void)
 /* **************************************************************************
  * Count the number of EPG grabbers of a specified type
  * *************************************************************************/
-int epggrab_count_type(int grabberType)
+int
+epggrab_count_type(int grabberType)
 {
   epggrab_module_t *mod;
   int temp_count = 0;
 
   LIST_FOREACH(mod, &epggrab_modules, link) {
-    if(mod->enabled && mod->type == grabberType)
-    {
+    if (mod->enabled && mod->type == grabberType) {
       temp_count++;
     }
   }
 
   return temp_count;
-
 }
 
 /* **************************************************************************
  * Initialisation
  * *************************************************************************/
 
-int epggrab_activate_module ( epggrab_module_t *mod, int a )
+int
+epggrab_activate_module(epggrab_module_t *mod, int a)
 {
   int save = 0;
   if (!mod) return 0;
   if (mod->activate) {
-    save         = mod->activate(mod, a);
+    save = mod->activate(mod, a);
   } else if (a != mod->active) {
-    mod->active  = a;
-    save         = 1;
+    mod->active = a;
+    save = 1;
   }
   return save;
 }
@@ -603,25 +609,26 @@ int epggrab_activate_module ( epggrab_module_t *mod, int a )
 /*
  * Initialise
  */
-pthread_t      epggrab_tid;
-pthread_t      epggrab_data_tid;
+pthread_t epggrab_tid;
+pthread_t epggrab_data_tid;
 
-void epggrab_init ( void )
+void
+epggrab_init(void)
 {
   memoryinfo_register(&epggrab_data_memoryinfo);
 
   /* Defaults */
-  epggrab_conf.cron               = NULL;
-  epggrab_conf.int_initial        = 1;
-  epggrab_conf.channel_rename     = 0;
-  epggrab_conf.channel_renumber   = 0;
-  epggrab_conf.channel_reicon     = 0;
+  epggrab_conf.cron = NULL;
+  epggrab_conf.int_initial = 1;
+  epggrab_conf.channel_rename = 0;
+  epggrab_conf.channel_renumber = 0;
+  epggrab_conf.channel_reicon = 0;
   epggrab_conf.epgdb_periodicsave = 0;
   epggrab_conf.epgdb_saveafterimport = 0;
   epggrab_conf.epgdb_processparentallabels = 0;
   epggrab_conf.eit_processing_default = EIT_PROCESSING_EITHER;
 
-  epggrab_cron_multi              = NULL;
+  epggrab_cron_multi = NULL;
 
   tvh_mutex_init(&epggrab_mutex, NULL);
   tvh_mutex_init(&epggrab_data_mutex, NULL);
@@ -666,7 +673,8 @@ void epggrab_init ( void )
 /*
  * Cleanup
  */
-void epggrab_done ( void )
+void
+epggrab_done(void)
 {
   epggrab_module_t *mod;
 

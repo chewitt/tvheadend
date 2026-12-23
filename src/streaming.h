@@ -97,17 +97,16 @@ struct descramble_info {
   uint32_t ecmtime;
   uint16_t hops;
   char cardsystem[128];
-  char reader    [128];
-  char from      [128];
-  char protocol  [128];
+  char reader[128];
+  char from[128];
+  char protocol[128];
 };
 
 /**
  *
  */
-struct timeshift_status
-{
-  int     full;
+struct timeshift_status {
+  int full;
   int64_t shift;
   int64_t pts_start;
   int64_t pts_end;
@@ -116,8 +115,7 @@ struct timeshift_status
 /**
  * Streaming skip
  */
-struct streaming_skip
-{
+struct streaming_skip {
   enum {
     SMT_SKIP_ERROR,
     SMT_SKIP_REL_TIME,
@@ -127,7 +125,7 @@ struct streaming_skip
     SMT_SKIP_LIVE
   } type;
   union {
-    off_t   size;
+    off_t size;
     int64_t time;
   };
 #if ENABLE_TIMESHIFT
@@ -256,55 +254,54 @@ enum streaming_message_type {
 
 };
 
-#define SMT_TO_MASK(x) (1 << ((unsigned int)x))
+#define SMT_TO_MASK(x)                  (1 << ((unsigned int)x))
 
 /**
  * Streaming codes
  */
-#define SM_CODE_OK                        0
+#define SM_CODE_OK                      0
 
-#define SM_CODE_UNDEFINED_ERROR           1
+#define SM_CODE_UNDEFINED_ERROR         1
 
-#define SM_CODE_FORCE_OK                  10
+#define SM_CODE_FORCE_OK                10
 
-#define SM_CODE_SOURCE_RECONFIGURED       100
-#define SM_CODE_BAD_SOURCE                101
-#define SM_CODE_SOURCE_DELETED            102
-#define SM_CODE_SUBSCRIPTION_OVERRIDDEN   103
-#define SM_CODE_INVALID_TARGET            104
-#define SM_CODE_USER_ACCESS               105
-#define SM_CODE_USER_LIMIT                106
-#define SM_CODE_WEAK_STREAM               107
-#define SM_CODE_USER_REQUEST              108
-#define SM_CODE_PREVIOUSLY_RECORDED       109
+#define SM_CODE_SOURCE_RECONFIGURED     100
+#define SM_CODE_BAD_SOURCE              101
+#define SM_CODE_SOURCE_DELETED          102
+#define SM_CODE_SUBSCRIPTION_OVERRIDDEN 103
+#define SM_CODE_INVALID_TARGET          104
+#define SM_CODE_USER_ACCESS             105
+#define SM_CODE_USER_LIMIT              106
+#define SM_CODE_WEAK_STREAM             107
+#define SM_CODE_USER_REQUEST            108
+#define SM_CODE_PREVIOUSLY_RECORDED     109
 
-#define SM_CODE_NO_FREE_ADAPTER           200
-#define SM_CODE_MUX_NOT_ENABLED           201
-#define SM_CODE_NOT_FREE                  202
-#define SM_CODE_TUNING_FAILED             203
-#define SM_CODE_SVC_NOT_ENABLED           204
-#define SM_CODE_BAD_SIGNAL                205
-#define SM_CODE_NO_SOURCE                 206
-#define SM_CODE_NO_SERVICE                207
-#define SM_CODE_NO_VALID_ADAPTER          208
-#define SM_CODE_NO_ADAPTERS               209
-#define SM_CODE_INVALID_SERVICE           210
-#define SM_CODE_CHN_NOT_ENABLED           211
-#define SM_CODE_DATA_TIMEOUT              212
-#define SM_CODE_OTHER_SERVICE             213
+#define SM_CODE_NO_FREE_ADAPTER         200
+#define SM_CODE_MUX_NOT_ENABLED         201
+#define SM_CODE_NOT_FREE                202
+#define SM_CODE_TUNING_FAILED           203
+#define SM_CODE_SVC_NOT_ENABLED         204
+#define SM_CODE_BAD_SIGNAL              205
+#define SM_CODE_NO_SOURCE               206
+#define SM_CODE_NO_SERVICE              207
+#define SM_CODE_NO_VALID_ADAPTER        208
+#define SM_CODE_NO_ADAPTERS             209
+#define SM_CODE_INVALID_SERVICE         210
+#define SM_CODE_CHN_NOT_ENABLED         211
+#define SM_CODE_DATA_TIMEOUT            212
+#define SM_CODE_OTHER_SERVICE           213
 
-#define SM_CODE_ABORTED                   300
+#define SM_CODE_ABORTED                 300
 
-#define SM_CODE_NO_DESCRAMBLER            400
-#define SM_CODE_NO_ACCESS                 401
-#define SM_CODE_NO_INPUT                  402
-#define SM_CODE_NO_SPACE                  403
+#define SM_CODE_NO_DESCRAMBLER          400
+#define SM_CODE_NO_ACCESS               401
+#define SM_CODE_NO_INPUT                402
+#define SM_CODE_NO_SPACE                403
 
 /**
  * Signal
  */
-enum signal_state
-{
+enum signal_state {
   SIGNAL_UNKNOWN,
   SIGNAL_GOOD,
   SIGNAL_BAD,
@@ -312,7 +309,7 @@ enum signal_state
   SIGNAL_NONE
 };
 
-const char * signal2str ( signal_state_t st );
+const char *signal2str(signal_state_t st);
 
 /**
  * Streaming messages are sent from the pad to its receivers
@@ -333,7 +330,7 @@ struct streaming_message {
 /**
  * A streaming target receives data.
  */
-typedef void (st_callback_t)(void *opaque, streaming_message_t *sm);
+typedef void(st_callback_t)(void *opaque, streaming_message_t *sm);
 
 struct streaming_ops {
   st_callback_t *st_cb;
@@ -356,13 +353,12 @@ struct streaming_queue {
   streaming_target_t sq_st;
 
   tvh_mutex_t sq_mutex;    /* Protects sp_queue */
-  tvh_cond_t  sq_cond;     /* Condvar for signalling new packets */
+  tvh_cond_t sq_cond;     /* Condvar for signalling new packets */
 
-  size_t      sq_maxsize;  /* Max queue size (bytes) */
-  size_t      sq_size;     /* Actual queue size (bytes) - only data */
+  size_t sq_maxsize;  /* Max queue size (bytes) */
+  size_t sq_size;     /* Actual queue size (bytes) - only data */
 
   struct streaming_message_queue sq_queue;
-
 };
 
 streaming_component_type_t streaming_component_txt2type(const char *str);
@@ -384,7 +380,7 @@ struct source_info {
   char *si_mux;
   char *si_provider;
   char *si_service;
-  int   si_type;
+  int si_type;
   uint16_t si_tsid;
   uint16_t si_onid;
 };
@@ -397,7 +393,7 @@ struct streaming_start_component {
 
   uint8_t ssc_disabled;
   uint8_t ssc_muxer_disabled;
-  
+
   pktbuf_t *ssc_gh;
 };
 
@@ -414,7 +410,6 @@ struct streaming_start {
   uint16_t ss_service_id;
 
   streaming_start_component_t ss_components[0];
-
 };
 
 /**
@@ -423,11 +418,10 @@ struct streaming_start {
 void streaming_pad_init(streaming_pad_t *sp);
 
 void streaming_target_init(streaming_target_t *st,
-			   streaming_ops_t *ops, void *opaque,
-			   int reject_filter);
+                           streaming_ops_t *ops, void *opaque,
+                           int reject_filter);
 
-void streaming_queue_init
-  (streaming_queue_t *sq, int reject_filter, size_t maxsize);
+void streaming_queue_init(streaming_queue_t *sq, int reject_filter, size_t maxsize);
 
 void streaming_queue_clear(struct streaming_message_queue *q);
 
@@ -449,21 +443,24 @@ streaming_message_t *streaming_msg_clone(streaming_message_t *src);
 
 streaming_message_t *streaming_msg_create(streaming_message_type_t type);
 
-streaming_message_t *streaming_msg_create_data(streaming_message_type_t type, 
-					       void *data);
+streaming_message_t *streaming_msg_create_data(streaming_message_type_t type,
+                                               void *data);
 
-streaming_message_t *streaming_msg_create_code(streaming_message_type_t type, 
-					       int code);
+streaming_message_t *streaming_msg_create_code(streaming_message_type_t type,
+                                               int code);
 
 streaming_message_t *streaming_msg_create_pkt(th_pkt_t *pkt);
 
 static inline void
 streaming_target_deliver(streaming_target_t *st, streaming_message_t *sm)
-  { st->st_ops.st_cb(st->st_opaque, sm); }
+{
+  st->st_ops.st_cb(st->st_opaque, sm);
+}
 
 void streaming_target_deliver2(streaming_target_t *st, streaming_message_t *sm);
 
-static inline void streaming_start_ref(streaming_start_t *ss)
+static inline void
+streaming_start_ref(streaming_start_t *ss)
 {
   atomic_add(&ss->ss_refcount, 1);
 }

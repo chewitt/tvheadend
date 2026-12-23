@@ -71,7 +71,7 @@ typedef struct bouquet {
 } bouquet_t;
 /* clang-format on */
 
-typedef RB_HEAD(,bouquet) bouquet_tree_t;
+typedef RB_HEAD(, bouquet) bouquet_tree_t;
 
 extern bouquet_tree_t bouquets;
 
@@ -81,10 +81,10 @@ extern const idclass_t bouquet_class;
  *
  */
 
-htsmsg_t * bouquet_class_get_list(void *o, const char *lang);
+htsmsg_t *bouquet_class_get_list(void *o, const char *lang);
 
-bouquet_t * bouquet_create(const char *uuid, htsmsg_t *conf,
-                           const char *name, const char *src);
+bouquet_t *bouquet_create(const char *uuid, htsmsg_t *conf,
+                          const char *name, const char *src);
 
 void bouquet_delete(bouquet_t *bq);
 
@@ -95,9 +95,11 @@ void bouquet_notify_service_enabled(service_t *t);
 
 static inline bouquet_t *
 bouquet_find_by_uuid(const char *uuid)
-  { return (bouquet_t *)idnode_find(uuid, &bouquet_class, NULL); }
+{
+  return (bouquet_t *)idnode_find(uuid, &bouquet_class, NULL);
+}
 
-bouquet_t * bouquet_find_by_source(const char *name, const char *src, int create);
+bouquet_t *bouquet_find_by_source(const char *name, const char *src, int create);
 
 void bouquet_map_to_channels(bouquet_t *bq);
 void bouquet_notify_channels(bouquet_t *bq);

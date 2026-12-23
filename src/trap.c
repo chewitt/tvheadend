@@ -94,43 +94,43 @@ addr2lineresolve(const char *binary, intptr_t addr, char *buf0, size_t buflen)
   argv[3] = addrstr;
   argv[4] = NULL;
 
-  snprintf(addrstr, sizeof(addrstr), "%p", (void *)(addr-1));
+  snprintf(addrstr, sizeof(addrstr), "%p", (void *)(addr - 1));
 
-  if(pipe(fd) == -1)
+  if (pipe(fd) == -1)
     return -1;
 
-  if((p = fork()) == -1)
+  if ((p = fork()) == -1)
     return -1;
 
-  if(p == 0) {
+  if (p == 0) {
     close(0);
     close(2);
     close(fd[0]);
     dup2(fd[1], 1);
     close(fd[1]);
-    if((f = open("/dev/null", O_RDWR)) == -1)
+    if ((f = open("/dev/null", O_RDWR)) == -1)
       exit(1);
 
     dup2(f, 0);
     dup2(f, 2);
     close(f);
 
-    execve("/usr/bin/addr2line", (char *const *) argv, environ);
+    execve("/usr/bin/addr2line", (char *const *)argv, environ);
     exit(2);
   }
 
   close(fd[1]);
   *buf = 0;
-  while(buflen > 1) {
+  while (buflen > 1) {
     r = read(fd[0], buf, buflen);
-    if(r < 1)
+    if (r < 1)
       break;
 
     buf += r;
     buflen -= r;
     *buf = 0;
     cp = strchr(buf0, '\n');
-    if(cp != NULL) {
+    if (cp != NULL) {
       *cp = 0;
       break;
     }
@@ -158,13 +158,13 @@ traphandler_libunwind()
     unw_get_reg(&cursor, UNW_REG_SP, &sp);
     unw_word_t offp = 0;
     const int pn = unw_get_proc_name(&cursor, buf, sizeof buf, &offp);
-    if (pn) *buf=0;
-    tvhlog_spawn (LOG_ALERT, LS_CRASH, "%s+%lx (ip=%lx sp=%lx)", buf, (long)offp, (long)ip, (long)sp);
+    if (pn) *buf = 0;
+    tvhlog_spawn(LOG_ALERT, LS_CRASH, "%s+%lx (ip=%lx sp=%lx)", buf, (long)offp, (long)ip, (long)sp);
   }
 }
 #endif
 
-static void 
+static void
 traphandler(int sig, siginfo_t *si, void *UC)
 {
 #ifdef NGREG
@@ -183,29 +183,29 @@ traphandler(int sig, siginfo_t *si, void *UC)
 
   tvhlog_spawn(LOG_ALERT, LS_CRASH, "Signal: %d in %s ", sig, line1);
 
-  switch(sig) {
+  switch (sig) {
   case SIGSEGV:
-    switch(si->si_code) {
-    case SEGV_MAPERR:  reason = "Address not mapped"; break;
-    case SEGV_ACCERR:  reason = "Access error"; break;
+    switch (si->si_code) {
+    case SEGV_MAPERR: reason = "Address not mapped"; break;
+    case SEGV_ACCERR: reason = "Access error"; break;
     }
     break;
 
   case SIGFPE:
-    switch(si->si_code) {
-    case FPE_INTDIV:  reason = "Integer division by zero"; break;
+    switch (si->si_code) {
+    case FPE_INTDIV: reason = "Integer division by zero"; break;
     }
     break;
   }
 
   tvhlog_spawn(LOG_ALERT, LS_CRASH, "Fault address %p (%s)",
-	       si->si_addr, reason ?: "N/A");
+               si->si_addr, reason ?: "N/A");
 
   tvhlog_spawn(LOG_ALERT, LS_CRASH, "Loaded libraries: %s ", libs);
 #ifdef NGREG
   snprintf(tmpbuf, sizeof(tmpbuf), "Register dump [%d]: ", (int)NGREG);
 
-  for(i = 0; i < NGREG; i++) {
+  for (i = 0; i < NGREG; i++) {
     sappend(tmpbuf, sizeof(tmpbuf), "%016" PRIx64, uc->uc_mcontext.gregs[i]);
   }
 #endif
@@ -225,11 +225,11 @@ traphandler(int sig, siginfo_t *si, void *UC)
 #if ENABLE_EXECINFO
   tvhlog_spawn(LOG_ALERT, LS_CRASH, "STACKTRACE");
 
-  for(i = 0; i < nframes; i++) {
+  for (i = 0; i < nframes; i++) {
 
-    if(dladdr(frames[i], &dli)) {
+    if (dladdr(frames[i], &dli)) {
 
-      if(dli.dli_sname != NULL && dli.dli_saddr != NULL) {
+      if (dli.dli_sname != NULL && dli.dli_saddr != NULL) {
         tvhlog_spawn(LOG_ALERT, LS_CRASH, "%s+0x%tx  (%s)",
                      dli.dli_sname,
                      frames[i] - dli.dli_saddr,
@@ -237,12 +237,12 @@ traphandler(int sig, siginfo_t *si, void *UC)
         continue;
       }
 
-      if(self[0] && !addr2lineresolve(self, frames[i] - dli.dli_fbase, buf, sizeof(buf))) {
+      if (self[0] && !addr2lineresolve(self, frames[i] - dli.dli_fbase, buf, sizeof(buf))) {
         tvhlog_spawn(LOG_ALERT, LS_CRASH, "%s %p %p", buf, frames[i], dli.dli_fbase);
         continue;
       }
 
-      if(dli.dli_fname != NULL && dli.dli_fbase != NULL) {
+      if (dli.dli_fname != NULL && dli.dli_fbase != NULL) {
         tvhlog_spawn(LOG_ALERT, LS_CRASH, "%s %p %p",
                      dli.dli_fname, frames[i], dli.dli_fbase);
         continue;
@@ -260,7 +260,7 @@ traphandler(int sig, siginfo_t *si, void *UC)
 static int
 callback(struct dl_phdr_info *info, size_t size, void *data)
 {
-  if(info->dlpi_name[0])
+  if (info->dlpi_name[0])
     sappend(libs, sizeof(libs), "%s ", info->dlpi_name);
   return 0;
 }
@@ -278,59 +278,60 @@ trap_init(const char *ver)
   int fd;
 
   r = readlink("/proc/self/exe", self, sizeof(self) - 1);
-  if(r == -1)
+  if (r == -1)
     self[0] = 0;
   else
     self[r] = 0;
 
-  memset(digest, 0, sizeof(digest));  
-  if((fd = open("/proc/self/exe", O_RDONLY)) != -1) {
+  memset(digest, 0, sizeof(digest));
+  if ((fd = open("/proc/self/exe", O_RDONLY)) != -1) {
     struct stat st;
-    if(!fstat(fd, &st)) {
+    if (!fstat(fd, &st)) {
       char *m = malloc(st.st_size);
-      if(m != NULL) {
-	if(read(fd, m, st.st_size) == st.st_size) {
-	  SHA1_Init(&binsum);
-	  SHA1_Update(&binsum, (void *)m, st.st_size);
-	  SHA1_Final(digest, &binsum);
-	}
-	free(m);
+      if (m != NULL) {
+        if (read(fd, m, st.st_size) == st.st_size) {
+          SHA1_Init(&binsum);
+          SHA1_Update(&binsum, (void *)m, st.st_size);
+          SHA1_Final(digest, &binsum);
+        }
+        free(m);
       }
     }
     close(fd);
   }
-  
+
   snprintf(line1, sizeof(line1),
-	   "PRG: %s (%s) "
-	   "[%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
-	   "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x] "
-	   "CWD: %s ", ver, tvheadend_version,
-	   digest[0],
-	   digest[1],
-	   digest[2],
-	   digest[3],
-	   digest[4],
-	   digest[5],
-	   digest[6],
-	   digest[7],
-	   digest[8],
-	   digest[9],
-	   digest[10],
-	   digest[11],
-	   digest[12],
-	   digest[13],
-	   digest[14],
-	   digest[15],
-	   digest[16],
-	   digest[17],
-	   digest[18],
-	   digest[19],
-	   getcwd(path, sizeof(path)));
+           "PRG: %s (%s) "
+           "[%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x"
+           "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x] "
+           "CWD: %s ",
+           ver, tvheadend_version,
+           digest[0],
+           digest[1],
+           digest[2],
+           digest[3],
+           digest[4],
+           digest[5],
+           digest[6],
+           digest[7],
+           digest[8],
+           digest[9],
+           digest[10],
+           digest[11],
+           digest[12],
+           digest[13],
+           digest[14],
+           digest[15],
+           digest[16],
+           digest[17],
+           digest[18],
+           digest[19],
+           getcwd(path, sizeof(path)));
 
   memcpy(tvh_binshasum, digest, 20);
 
   dl_iterate_phdr(callback, NULL);
-  
+
 #if ENABLE_EXECINFO
   void *frames[MAXFRAMES];
   /* warmup backtrace allocators */
@@ -350,10 +351,10 @@ trap_init(const char *ver)
   sa.sa_sigaction = traphandler;
   sa.sa_flags = SA_SIGINFO | SA_RESETHAND;
   sigaction(SIGSEGV, &sa, &old);
-  sigaction(SIGBUS,  &sa, &old);
-  sigaction(SIGILL,  &sa, &old);
+  sigaction(SIGBUS, &sa, &old);
+  sigaction(SIGILL, &sa, &old);
   sigaction(SIGABRT, &sa, &old);
-  sigaction(SIGFPE,  &sa, &old);
+  sigaction(SIGFPE, &sa, &old);
 
   sigprocmask(SIG_UNBLOCK, &m, NULL);
 }
@@ -383,6 +384,5 @@ trap_init(const char *ver)
 void
 trap_init(const char *ver)
 {
-
 }
 #endif

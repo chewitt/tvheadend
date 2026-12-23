@@ -25,16 +25,16 @@
 
 #include <assert.h>
 
-static bouquet_t * mpegts_network_bouquet_get (mpegts_network_t *, int);
+static bouquet_t *mpegts_network_bouquet_get(mpegts_network_t *, int);
 
 /* ****************************************************************************
  * Class definition
  * ***************************************************************************/
 
 static void
-mpegts_network_class_notify_enabled ( void *obj, const char *lang )
+mpegts_network_class_notify_enabled(void *obj, const char *lang)
 {
-  mpegts_network_t *mn = (mpegts_network_t*)obj;
+  mpegts_network_t *mn = (mpegts_network_t *)obj;
   mpegts_mux_instance_t *mmi;
   mpegts_mux_t *mm;
   if (!mn->mn_enabled) {
@@ -48,27 +48,25 @@ mpegts_network_class_notify_enabled ( void *obj, const char *lang )
 }
 
 static htsmsg_t *
-mpegts_network_class_save
-  ( idnode_t *in, char *filename, size_t fsize )
+mpegts_network_class_save(idnode_t *in, char *filename, size_t fsize)
 {
-  mpegts_network_t *mn = (mpegts_network_t*)in;
+  mpegts_network_t *mn = (mpegts_network_t *)in;
   if (mn->mn_config_save)
     return mn->mn_config_save(mn, filename, fsize);
   return NULL;
 }
 
 static void
-mpegts_network_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+mpegts_network_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
-  mpegts_network_t *mn = (mpegts_network_t*)in;
+  mpegts_network_t *mn = (mpegts_network_t *)in;
   *dst = 0;
   if (mn->mn_display_name)
     mn->mn_display_name(mn, dst, dstsize);
 }
 
 static const void *
-mpegts_network_class_get_num_mux ( void *ptr )
+mpegts_network_class_get_num_mux(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm;
@@ -82,7 +80,7 @@ mpegts_network_class_get_num_mux ( void *ptr )
 }
 
 static const void *
-mpegts_network_class_get_num_svc ( void *ptr )
+mpegts_network_class_get_num_svc(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm;
@@ -98,7 +96,7 @@ mpegts_network_class_get_num_svc ( void *ptr )
 }
 
 static const void *
-mpegts_network_class_get_num_chn ( void *ptr )
+mpegts_network_class_get_num_chn(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm;
@@ -116,7 +114,7 @@ mpegts_network_class_get_num_chn ( void *ptr )
 }
 
 static const void *
-mpegts_network_class_get_scanq_length ( void *ptr )
+mpegts_network_class_get_scanq_length(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm;
@@ -131,7 +129,7 @@ mpegts_network_class_get_scanq_length ( void *ptr )
 }
 
 static void
-mpegts_network_class_idlescan_notify ( void *p, const char *lang )
+mpegts_network_class_idlescan_notify(void *p, const char *lang)
 {
   mpegts_network_t *mn = p;
   mpegts_mux_t *mm;
@@ -139,7 +137,7 @@ mpegts_network_class_idlescan_notify ( void *p, const char *lang )
     if (mn->mn_idlescan)
       mpegts_network_scan_queue_add(mm, SUBSCRIPTION_PRIO_SCAN_IDLE,
                                     SUBSCRIPTION_IDLESCAN, 0);
-    else if (mm->mm_scan_state  == MM_SCAN_STATE_PEND &&
+    else if (mm->mm_scan_state == MM_SCAN_STATE_PEND &&
              mm->mm_scan_weight == SUBSCRIPTION_PRIO_SCAN_IDLE) {
       mm->mm_scan_flags = 0;
       mpegts_network_scan_queue_del(mm);
@@ -148,18 +146,18 @@ mpegts_network_class_idlescan_notify ( void *p, const char *lang )
 }
 
 static htsmsg_t *
-mpegts_network_discovery_enum ( void *o, const char *lang )
+mpegts_network_discovery_enum(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Disable"),                  MN_DISCOVERY_DISABLE },
-    { N_("New muxes only"),           MN_DISCOVERY_NEW },
+    { N_("Disable"), MN_DISCOVERY_DISABLE },
+    { N_("New muxes only"), MN_DISCOVERY_NEW },
     { N_("New muxes + changed muxes"), MN_DISCOVERY_CHANGE },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static void
-mpegts_network_class_notify_bouquet( void *in, const char *lang )
+mpegts_network_class_notify_bouquet(void *in, const char *lang)
 {
   mpegts_network_t *mn = in;
   bouquet_t *bq;
@@ -377,14 +375,13 @@ const idclass_t mpegts_network_class =
  * ***************************************************************************/
 
 static void
-mpegts_network_display_name
-  ( mpegts_network_t *mn, char *buf, size_t len )
+mpegts_network_display_name(mpegts_network_t *mn, char *buf, size_t len)
 {
   strlcpy(buf, tvh_str_default(mn->mn_network_name, "unknown"), len);
 }
 
 static bouquet_t *
-mpegts_network_bouquet_get (mpegts_network_t *mn, int create)
+mpegts_network_bouquet_get(mpegts_network_t *mn, int create)
 {
   char buf[128];
   if (mn->mn_bouquet_source(mn, buf, sizeof(buf)))
@@ -423,8 +420,7 @@ mpegts_network_bouquet_trigger0(mpegts_network_t *mn, int timeout)
 }
 
 static int
-mpegts_network_bouquet_source
-  ( mpegts_network_t *mn, char *source, size_t len)
+mpegts_network_bouquet_source(mpegts_network_t *mn, char *source, size_t len)
 {
   char ubuf[UUID_HEX_SIZE];
   snprintf(source, len, "mpegts-network://%s",
@@ -433,8 +429,7 @@ mpegts_network_bouquet_source
 }
 
 static int
-mpegts_network_bouquet_comment
-  ( mpegts_network_t *mn, char *comment, size_t len)
+mpegts_network_bouquet_comment(mpegts_network_t *mn, char *comment, size_t len)
 {
   if (tvh_str_default(mn->mn_provider_network_name, NULL) == NULL)
     return -1;
@@ -443,45 +438,40 @@ mpegts_network_bouquet_comment
 }
 
 static htsmsg_t *
-mpegts_network_config_save
-  ( mpegts_network_t *mn, char *filename, size_t size )
+mpegts_network_config_save(mpegts_network_t *mn, char *filename, size_t size)
 {
   // Nothing - leave to child classes
   return NULL;
 }
 
 static mpegts_mux_t *
-mpegts_network_create_mux
-  ( mpegts_network_t *mn, void *origin, uint32_t sid, uint32_t tsid,
-    void *aux, int force )
+mpegts_network_create_mux(mpegts_network_t *mn, void *origin, uint32_t sid, uint32_t tsid,
+                          void *aux, int force)
 {
   return NULL;
 }
 
 static mpegts_service_t *
-mpegts_network_create_service
- ( mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid )
+mpegts_network_create_service(mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid)
 {
   return NULL;
 }
 
 static const idclass_t *
-mpegts_network_mux_class
-  ( mpegts_network_t *mn )
+mpegts_network_mux_class(mpegts_network_t *mn)
 {
   extern const idclass_t mpegts_mux_class;
   return &mpegts_mux_class;
 }
 
 static mpegts_mux_t *
-mpegts_network_mux_create2
-  ( mpegts_network_t *mn, htsmsg_t *conf )
+mpegts_network_mux_create2(mpegts_network_t *mn, htsmsg_t *conf)
 {
   return NULL;
 }
 
 void
-mpegts_network_scan ( mpegts_network_t *mn )
+mpegts_network_scan(mpegts_network_t *mn)
 {
   mpegts_mux_t *mm;
   LIST_FOREACH(mm, &mn->mn_muxes, mm_network_link)
@@ -489,7 +479,7 @@ mpegts_network_scan ( mpegts_network_t *mn )
 }
 
 static void
-mpegts_network_link_delete ( mpegts_network_link_t *mnl )
+mpegts_network_link_delete(mpegts_network_link_t *mnl)
 {
   idnode_notify_changed(&mnl->mnl_input->ti_id);
   LIST_REMOVE(mnl, mnl_mn_link);
@@ -498,8 +488,7 @@ mpegts_network_link_delete ( mpegts_network_link_t *mnl )
 }
 
 void
-mpegts_network_delete
-  ( mpegts_network_t *mn, int delconf )
+mpegts_network_delete(mpegts_network_t *mn, int delconf)
 {
   mpegts_mux_t *mm;
   mpegts_network_link_t *mnl;
@@ -541,9 +530,8 @@ mpegts_network_delete
 mpegts_network_list_t mpegts_network_all;
 
 mpegts_network_t *
-mpegts_network_create0
-  ( mpegts_network_t *mn, const idclass_t *idc, const char *uuid,
-    const char *netname, htsmsg_t *conf )
+mpegts_network_create0(mpegts_network_t *mn, const idclass_t *idc, const char *uuid,
+                       const char *netname, htsmsg_t *conf)
 {
   char buf[256];
 
@@ -556,16 +544,16 @@ mpegts_network_create0
   }
 
   /* Default callbacks */
-  mn->mn_display_name   = mpegts_network_display_name;
+  mn->mn_display_name = mpegts_network_display_name;
   mn->mn_bouquet_source = mpegts_network_bouquet_source;
-  mn->mn_bouquet_comment= mpegts_network_bouquet_comment;
-  mn->mn_config_save    = mpegts_network_config_save;
-  mn->mn_create_mux     = mpegts_network_create_mux;
+  mn->mn_bouquet_comment = mpegts_network_bouquet_comment;
+  mn->mn_config_save = mpegts_network_config_save;
+  mn->mn_create_mux = mpegts_network_create_mux;
   mn->mn_create_service = mpegts_network_create_service;
-  mn->mn_mux_class      = mpegts_network_mux_class;
-  mn->mn_mux_create2    = mpegts_network_mux_create2;
-  mn->mn_scan           = mpegts_network_scan;
-  mn->mn_delete         = mpegts_network_delete;
+  mn->mn_mux_class = mpegts_network_mux_class;
+  mn->mn_mux_create2 = mpegts_network_mux_create2;
+  mn->mn_scan = mpegts_network_scan;
+  mn->mn_delete = mpegts_network_delete;
 
   /* Add to global list */
   LIST_INSERT_HEAD(&mpegts_network_all, mn, mn_global_link);
@@ -608,8 +596,7 @@ mpegts_network_class_delete(const idclass_t *idc, int delconf)
 }
 
 int
-mpegts_network_set_nid
-  ( mpegts_network_t *mn, uint16_t nid )
+mpegts_network_set_nid(mpegts_network_t *mn, uint16_t nid)
 {
   char buf[256];
   if (mn->mn_nid == nid)
@@ -621,8 +608,7 @@ mpegts_network_set_nid
 }
 
 int
-mpegts_network_set_network_name
-  ( mpegts_network_t *mn, const char *name )
+mpegts_network_set_network_name(mpegts_network_t *mn, const char *name)
 {
   char buf[256];
   int save = 0;
@@ -642,7 +628,7 @@ mpegts_network_set_network_name
 }
 
 void
-mpegts_network_get_type_str( mpegts_network_t *mn, char *buf, size_t buflen )
+mpegts_network_get_type_str(mpegts_network_t *mn, char *buf, size_t buflen)
 {
   const char *s = "IPTV";
 #if ENABLE_MPEGTS_DVB
@@ -659,9 +645,8 @@ mpegts_network_get_type_str( mpegts_network_t *mn, char *buf, size_t buflen )
  *****************************************************************************/
 
 htsmsg_t *
-mpegts_network_wizard_get
-  ( mpegts_input_t *mi, const idclass_t *idc,
-    mpegts_network_t *mn, const char *lang )
+mpegts_network_wizard_get(mpegts_input_t *mi, const idclass_t *idc,
+                          mpegts_network_t *mn, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map(), *l, *e;
   char buf[256];
@@ -680,8 +665,7 @@ mpegts_network_wizard_get
 }
 
 void
-mpegts_network_wizard_create
-  ( const char *clazz, htsmsg_t **nlist, const char *lang )
+mpegts_network_wizard_create(const char *clazz, htsmsg_t **nlist, const char *lang)
 {
   mpegts_network_t *mn;
   mpegts_network_builder_t *mnb;
@@ -721,20 +705,18 @@ found:
 mpegts_network_builder_list_t mpegts_network_builders;
 
 void
-mpegts_network_register_builder
-  ( const idclass_t *idc,
-    mpegts_network_t *(*build) (const idclass_t *idc, htsmsg_t *conf) )
+mpegts_network_register_builder(const idclass_t *idc,
+                                mpegts_network_t *(*build)(const idclass_t *idc, htsmsg_t *conf))
 {
   mpegts_network_builder_t *mnb = tvh_calloc(1, sizeof(mpegts_network_builder_t));
-  mnb->idc   = idc;
+  mnb->idc = idc;
   mnb->build = build;
   LIST_INSERT_HEAD(&mpegts_network_builders, mnb, link);
   idclass_register(idc);
 }
 
 void
-mpegts_network_unregister_builder
-  ( const idclass_t *idc )
+mpegts_network_unregister_builder(const idclass_t *idc)
 {
   mpegts_network_builder_t *mnb;
   LIST_FOREACH(mnb, &mpegts_network_builders, link) {
@@ -747,8 +729,7 @@ mpegts_network_unregister_builder
 }
 
 mpegts_network_builder_t *
-mpegts_network_builder_find
-  ( const char *clazz )
+mpegts_network_builder_find(const char *clazz)
 {
   mpegts_network_builder_t *mnb;
   if (clazz == NULL)
@@ -761,8 +742,7 @@ mpegts_network_builder_find
 }
 
 mpegts_network_t *
-mpegts_network_build
-  ( const char *clazz, htsmsg_t *conf )
+mpegts_network_build(const char *clazz, htsmsg_t *conf)
 {
   mpegts_network_builder_t *mnb;
   mnb = mpegts_network_builder_find(clazz);
@@ -776,8 +756,7 @@ mpegts_network_build
  *****************************************************************************/
 
 mpegts_mux_t *
-mpegts_network_find_mux
-  ( mpegts_network_t *mn, uint32_t onid, uint32_t tsid, int check )
+mpegts_network_find_mux(mpegts_network_t *mn, uint32_t onid, uint32_t tsid, int check)
 {
   mpegts_mux_t *mm;
 
@@ -792,8 +771,7 @@ mpegts_network_find_mux
 }
 
 mpegts_service_t *
-mpegts_network_find_active_service
-  ( mpegts_network_t *mn, uint16_t sid, mpegts_mux_t **rmm )
+mpegts_network_find_active_service(mpegts_network_t *mn, uint16_t sid, mpegts_mux_t **rmm)
 {
   mpegts_mux_t *mm;
   mpegts_service_t *s;

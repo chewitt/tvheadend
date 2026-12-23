@@ -26,8 +26,7 @@
 #include "lang_codes.h"
 
 static int
-api_language_enum
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_language_enum(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   const lang_code_t *c = lang_codes;
   htsmsg_t *l;
@@ -43,8 +42,7 @@ api_language_enum
 }
 
 static int
-_api_language_locale_enum
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp, int all )
+_api_language_locale_enum(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp, int all)
 {
   const lang_code_t *c = lang_codes;
   htsmsg_t *l;
@@ -77,25 +75,24 @@ _api_language_locale_enum
 }
 
 static int
-api_language_locale_enum
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_language_locale_enum(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return _api_language_locale_enum(perm, opaque, op, args, resp, 1);
 }
 
 static int
-api_language_ui_locale_enum
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_language_ui_locale_enum(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return _api_language_locale_enum(perm, opaque, op, args, resp, 0);
 }
 
-void api_language_init ( void )
+void
+api_language_init(void)
 {
   static api_hook_t ah[] = {
 
-    { "language/list",      ACCESS_ANONYMOUS, api_language_enum, NULL },
-    { "language/locale",    ACCESS_ANONYMOUS, api_language_locale_enum, NULL },
+    { "language/list", ACCESS_ANONYMOUS, api_language_enum, NULL },
+    { "language/locale", ACCESS_ANONYMOUS, api_language_locale_enum, NULL },
     { "language/ui_locale", ACCESS_ANONYMOUS, api_language_ui_locale_enum, NULL },
 
     { NULL },

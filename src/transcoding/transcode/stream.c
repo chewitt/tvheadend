@@ -67,7 +67,7 @@ tvh_stream_setup(TVHStream *self, TVHCodecProfile *profile, tvh_ssc_t *ssc)
     int hwaccel = -1;
     int hwaccel_details = -1;
     if (SCT_ISVIDEO(ssc->es_type)) {
-        if (((hwaccel         = tvh_codec_profile_video_get_hwaccel(profile)) < 0) ||
+        if (((hwaccel = tvh_codec_profile_video_get_hwaccel(profile)) < 0) ||
             ((hwaccel_details = tvh_codec_profile_video_get_hwaccel_details(profile)) < 0)) {
             return -1;
         }
@@ -83,7 +83,7 @@ tvh_stream_setup(TVHStream *self, TVHCodecProfile *profile, tvh_ssc_t *ssc)
         }
 #endif
 #if ENABLE_NVENC
-        if (!icodec && 
+        if (!icodec &&
             idnode_is_instance(&profile->idnode, (idclass_t *)&codec_profile_video_class) &&
             hwaccel &&
             ((hwaccel_details == HWACCEL_AUTO && strstr(profile->codec_name, "nvenc")) || hwaccel_details == HWACCEL_PRIORITIZE_NVDEC)) {
@@ -102,7 +102,7 @@ tvh_stream_setup(TVHStream *self, TVHCodecProfile *profile, tvh_ssc_t *ssc)
         }
 #endif
 #if ENABLE_VAAPI
-        if (!icodec && 
+        if (!icodec &&
             idnode_is_instance(&profile->idnode, (idclass_t *)&codec_profile_video_class) &&
             hwaccel &&
             (hwaccel_details == HWACCEL_PRIORITIZE_VAAPI)) {
@@ -202,8 +202,7 @@ tvh_stream_create(TVHTranscoder *transcoder, TVHCodecProfile *profile,
         if (ssc->ssc_gh) {
             pktbuf_ref_inc(ssc->ssc_gh);
         }
-    }
-    else if (is_copy < 0 || tvh_stream_setup(self, profile, ssc)) {
+    } else if (is_copy < 0 || tvh_stream_setup(self, profile, ssc)) {
         tvh_stream_destroy(self);
         return NULL;
     }

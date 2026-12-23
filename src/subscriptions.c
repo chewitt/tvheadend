@@ -32,8 +32,8 @@
 
 struct th_subscription_list subscriptions;
 struct th_subscription_list subscriptions_remove;
-static mtimer_t             subscription_reschedule_timer;
-static int                  subscription_postpone;
+static mtimer_t subscription_reschedule_timer;
+static int subscription_postpone;
 
 /**
  *
@@ -90,7 +90,7 @@ subscription_link_service(th_subscription_t *s, service_t *t)
 
   tvh_mutex_lock(&t->s_stream_mutex);
 
-  if(elementary_set_has_streams(&t->s_components, 1) || t->s_type != STYPE_STD) {
+  if (elementary_set_has_streams(&t->s_components, 1) || t->s_type != STYPE_STD) {
     streaming_msg_free(s->ths_start_message);
     ss = service_build_streaming_start(t);
     s->ths_start_message = streaming_msg_create_data(SMT_START, ss);
@@ -102,7 +102,7 @@ subscription_link_service(th_subscription_t *s, service_t *t)
   sm = streaming_msg_create_code(SMT_GRACE, s->ths_postpone + t->s_grace_delay);
   streaming_service_deliver(t, sm);
 
-  if(s->ths_start_message != NULL && t->s_streaming_status & TSS_PACKETS) {
+  if (s->ths_start_message != NULL && t->s_streaming_status & TSS_PACKETS) {
 
     subsetstate(s, SUBSCRIPTION_GOT_SERVICE);
 
@@ -112,8 +112,8 @@ subscription_link_service(th_subscription_t *s, service_t *t)
     t->s_running = 1;
 
     // Send status report
-    sm = streaming_msg_create_code(SMT_SERVICE_STATUS, 
-				   t->s_streaming_status);
+    sm = streaming_msg_create_code(SMT_SERVICE_STATUS,
+                                   t->s_streaming_status);
     streaming_target_deliver(s->ths_output, sm);
   }
 
@@ -137,7 +137,7 @@ subscription_unlink_service0(th_subscription_t *s, int reason, int resched)
 
   streaming_target_disconnect(&t->s_streaming_pad, &s->ths_input);
 
-  if(!resched && t->s_running) {
+  if (!resched && t->s_running) {
     // Send a STOP message to the subscription client
     sm = streaming_msg_create_code(SMT_STOP, reason);
     streaming_target_deliver(s->ths_output, sm);
@@ -160,7 +160,7 @@ subscription_unlink_service0(th_subscription_t *s, int reason, int resched)
     mtimer_arm_rel(&s->ths_remove_timer, subscription_unsubscribe_cb, s, 0);
 
 stop:
-  if(resched || LIST_FIRST(&t->s_subscriptions) == NULL)
+  if (resched || LIST_FIRST(&t->s_subscriptions) == NULL)
     service_stop(t);
   return 1;
 }
@@ -191,12 +191,11 @@ subscription_show_none(th_subscription_t *s)
   size_t l = 0;
 
   tvh_strlcatf(buf, sizeof(buf), l,
-                "No input source available for subscription \"%s\"",
-	        s->ths_title);
+               "No input source available for subscription \"%s\"",
+               s->ths_title);
   if (s->ths_channel)
     tvh_strlcatf(buf, sizeof(buf), l, " to channel \"%s\"",
-                  s->ths_channel ?
-                    channel_get_name(s->ths_channel, channel_blank_name) : "none");
+                 s->ths_channel ? channel_get_name(s->ths_channel, channel_blank_name) : "none");
 #if ENABLE_MPEGTS
   else if (s->ths_raw_service) {
     mpegts_service_t *ms = (mpegts_service_t *)s->ths_raw_service;
@@ -205,7 +204,7 @@ subscription_show_none(th_subscription_t *s)
 #endif
   else {
     tvh_strlcatf(buf, sizeof(buf), l, " to service \"%s\"",
-                  s->ths_service ? s->ths_service->s_nicename : "none");
+                 s->ths_service ? s->ths_service->s_nicename : "none");
 #if ENABLE_MPEGTS
     if (idnode_is_instance(&s->ths_service->s_id, &mpegts_service_class)) {
       mpegts_service_t *ms = (mpegts_service_t *)s->ths_service;
@@ -228,8 +227,7 @@ subscription_show_info(th_subscription_t *s)
   tvh_strlcatf(buf, sizeof(buf), l, "\"%s\" subscribing", s->ths_title);
   if (s->ths_channel) {
     tvh_strlcatf(buf, sizeof(buf), l, " on channel \"%s\"",
-                  s->ths_channel ?
-                    channel_get_name(s->ths_channel, channel_blank_name) : "none");
+                 s->ths_channel ? channel_get_name(s->ths_channel, channel_blank_name) : "none");
 #if ENABLE_MPEGTS
   } else if (s->ths_raw_service && si.si_mux) {
     tvh_strlcatf(buf, sizeof(buf), l, " to mux \"%s\"", si.si_mux);
@@ -237,7 +235,7 @@ subscription_show_info(th_subscription_t *s)
 #endif
   } else {
     tvh_strlcatf(buf, sizeof(buf), l, " to service \"%s\"",
-                  s->ths_service ? s->ths_service->s_nicename : "none");
+                 s->ths_service ? s->ths_service->s_nicename : "none");
     service = 1;
   }
   tvh_strlcatf(buf, sizeof(buf), l, ", weight: %d", s->ths_weight);
@@ -254,7 +252,7 @@ subscription_show_info(th_subscription_t *s)
 
   if (s->ths_prch && s->ths_prch->prch_pro)
     tvh_strlcatf(buf, sizeof(buf), l, ", profile=\"%s\"",
-                                      profile_get_name(s->ths_prch->prch_pro));
+                 profile_get_name(s->ths_prch->prch_pro));
 
   if (s->ths_hostname)
     tvh_strlcatf(buf, sizeof(buf), l, ", hostname=\"%s\"", s->ths_hostname);
@@ -315,15 +313,14 @@ void
 subscription_delayed_reschedule(int64_t mono)
 {
   mtimer_arm_rel(&subscription_reschedule_timer,
-	         subscription_reschedule_cb, NULL, mono);
+                 subscription_reschedule_cb, NULL, mono);
 }
 
 /**
  *
  */
 static service_instance_t *
-subscription_start_instance
-  (th_subscription_t *s, int *error)
+subscription_start_instance(th_subscription_t *s, int *error)
 {
   service_instance_t *si;
 
@@ -337,8 +334,7 @@ subscription_start_instance
                              s->ths_source, s->ths_prch,
                              &s->ths_instances, error, s->ths_weight,
                              s->ths_flags, s->ths_timeout,
-                             mclk() > s->ths_postpone_end ?
-                               0 : mono2sec(s->ths_postpone_end - mclk()));
+                             mclk() > s->ths_postpone_end ? 0 : mono2sec(s->ths_postpone_end - mclk()));
   if (si && (s->ths_flags & SUBSCRIPTION_CONTACCESS) == 0)
     mtimer_arm_rel(&s->ths_ca_check_timer, subscription_ca_check_cb, s, s->ths_ca_timeout);
   return s->ths_current_instance = si;
@@ -377,11 +373,11 @@ subscription_reschedule(void)
     }
 
     t = s->ths_service;
-    if(t != NULL && s->ths_current_instance != NULL) {
+    if (t != NULL && s->ths_current_instance != NULL) {
       /* Already got a service */
 
-      if(subgetstate(s) != SUBSCRIPTION_BAD_SERVICE)
-	continue; /* And it is not bad, so we're happy */
+      if (subgetstate(s) != SUBSCRIPTION_BAD_SERVICE)
+        continue; /* And it is not bad, so we're happy */
 
       tvhwarn(LS_SUBSCRIPTION, "%04X: service instance is bad, reason: %s",
               shortid(s), streaming_code2txt(s->ths_testing_error));
@@ -409,7 +405,7 @@ subscription_reschedule(void)
     si = subscription_start_instance(s, &error);
     s->ths_current_instance = si;
 
-    if(si == NULL) {
+    if (si == NULL) {
       if (s->ths_last_error != error ||
           s->ths_last_find + sec2mono(2) >= mclk() ||
           error == SM_CODE_TUNING_FAILED) {
@@ -481,7 +477,7 @@ subscription_set_postpone(void *aux, const char *path, int64_t postpone)
   tvh_mutex_lock(&global_lock);
   if (subscription_postpone != postpone) {
     subscription_postpone = postpone;
-    tvhinfo(LS_SUBSCRIPTION, "postpone set to %"PRId64" seconds", postpone);
+    tvhinfo(LS_SUBSCRIPTION, "postpone set to %" PRId64 " seconds", postpone);
     LIST_FOREACH(s, &subscriptions, ths_global_link) {
       s->ths_postpone = postpone;
       if (s->ths_postpone_end > now && s->ths_postpone_end - now > postpone2)
@@ -522,7 +518,7 @@ subscription_input_null_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t subscription_input_null_ops = {
-  .st_cb   = subscription_input_null,
+  .st_cb = subscription_input_null,
   .st_info = subscription_input_null_info
 };
 
@@ -535,12 +531,12 @@ subscription_input_direct(void *opauqe, streaming_message_t *sm)
   th_subscription_t *s = opauqe;
 
   /* Log data and errors */
-  if(sm->sm_type == SMT_PACKET) {
+  if (sm->sm_type == SMT_PACKET) {
     th_pkt_t *pkt = sm->sm_data;
     atomic_add(&s->ths_total_err, pkt->pkt_err);
     if (pkt->pkt_payload)
       subscription_add_bytes_in(s, pktbuf_len(pkt->pkt_payload));
-  } else if(sm->sm_type == SMT_MPEGTS) {
+  } else if (sm->sm_type == SMT_MPEGTS) {
     pktbuf_t *pb = sm->sm_data;
     atomic_add(&s->ths_total_err, pb->pb_err);
     subscription_add_bytes_in(s, pktbuf_len(pb));
@@ -558,7 +554,7 @@ subscription_input_direct_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t subscription_input_direct_ops = {
-  .st_cb   = subscription_input_direct,
+  .st_cb = subscription_input_direct,
   .st_info = subscription_input_direct_info
 };
 
@@ -572,22 +568,22 @@ subscription_input(void *opaque, streaming_message_t *sm)
   int error;
   th_subscription_t *s = opaque;
 
-  if(subgetstate(s) == SUBSCRIPTION_TESTING_SERVICE) {
+  if (subgetstate(s) == SUBSCRIPTION_TESTING_SERVICE) {
     // We are just testing if this service is good
 
-    if(sm->sm_type == SMT_GRACE) {
+    if (sm->sm_type == SMT_GRACE) {
       streaming_target_deliver(s->ths_output, sm);
       return;
     }
 
-    if(sm->sm_type == SMT_START) {
+    if (sm->sm_type == SMT_START) {
       streaming_msg_free(s->ths_start_message);
       s->ths_start_message = sm;
       return;
     }
 
-    if(sm->sm_type == SMT_SERVICE_STATUS &&
-       (sm->sm_code & (TSS_ERRORS|TSS_CA_CHECK))) {
+    if (sm->sm_type == SMT_SERVICE_STATUS &&
+        (sm->sm_code & (TSS_ERRORS | TSS_CA_CHECK))) {
       // No, mark our subscription as bad_service
       // the scheduler will take care of things
       error = tss2errcode(sm->sm_code);
@@ -602,9 +598,9 @@ subscription_input(void *opaque, streaming_message_t *sm)
         }
     }
 
-    if(sm->sm_type == SMT_SERVICE_STATUS &&
-       (sm->sm_code & TSS_PACKETS)) {
-      if(s->ths_start_message != NULL) {
+    if (sm->sm_type == SMT_SERVICE_STATUS &&
+        (sm->sm_code & TSS_PACKETS)) {
+      if (s->ths_start_message != NULL) {
         streaming_target_deliver(s->ths_output, s->ths_start_message);
         s->ths_start_message = NULL;
         if (s->ths_service)
@@ -614,13 +610,13 @@ subscription_input(void *opaque, streaming_message_t *sm)
     }
   }
 
-  if(subgetstate(s) != SUBSCRIPTION_GOT_SERVICE) {
+  if (subgetstate(s) != SUBSCRIPTION_GOT_SERVICE) {
     streaming_msg_free(sm);
     return;
   }
 
   if (sm->sm_type == SMT_SERVICE_STATUS &&
-      (sm->sm_code & (TSS_TUNING|TSS_TIMEOUT|TSS_NO_DESCRAMBLER|TSS_CA_CHECK))) {
+      (sm->sm_code & (TSS_TUNING | TSS_TIMEOUT | TSS_NO_DESCRAMBLER | TSS_CA_CHECK))) {
     error = tss2errcode(sm->sm_code);
     if (error != SM_CODE_OK)
       if (error != SM_CODE_NO_ACCESS ||
@@ -645,7 +641,7 @@ subscription_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t subscription_input_ops = {
-  .st_cb   = subscription_input,
+  .st_cb = subscription_input,
   .st_info = subscription_input_info
 };
 
@@ -668,8 +664,8 @@ subscription_destroy(th_subscription_t *s)
 {
   streaming_msg_free(s->ths_start_message);
 
-  if(s->ths_output->st_ops.st_cb == subscription_input_null)
-   free(s->ths_output);
+  if (s->ths_output->st_ops.st_cb == subscription_input_null)
+    free(s->ths_output);
 
   free(s->ths_title);
   free(s->ths_hostname);
@@ -677,7 +673,6 @@ subscription_destroy(th_subscription_t *s)
   free(s->ths_client);
   free(s->ths_dvrfile);
   free(s);
-
 }
 
 void
@@ -693,7 +688,7 @@ subscription_unsubscribe(th_subscription_t *s, int flags)
 
   lock_assert(&global_lock);
 
-  t   = s->ths_service;
+  t = s->ths_service;
   raw = s->ths_raw_service;
 
   if (subgetstate(s) == SUBSCRIPTION_ZOMBIE) {
@@ -718,7 +713,7 @@ subscription_unsubscribe(th_subscription_t *s, int flags)
   if (s->ths_channel != NULL) {
     LIST_REMOVE(s, ths_channel_link);
     tvh_strlcatf(buf, sizeof(buf), l, "\"%s\" unsubscribing from \"%s\"",
-             s->ths_title, channel_get_name(s->ths_channel, channel_blank_name));
+                 s->ths_title, channel_get_name(s->ths_channel, channel_blank_name));
   } else {
     tvh_strlcatf(buf, sizeof(buf), l, "\"%s\" unsubscribing", s->ths_title);
   }
@@ -761,10 +756,9 @@ subscription_unsubscribe(th_subscription_t *s, int flags)
  * Generic handler for all susbcription creation
  */
 th_subscription_t *
-subscription_create
-  (profile_chain_t *prch, int weight, const char *name,
-   int flags, streaming_ops_t *ops, const char *hostname,
-   const char *username, const char *client)
+subscription_create(profile_chain_t *prch, int weight, const char *name,
+                    int flags, streaming_ops_t *ops, const char *hostname,
+                    const char *username, const char *client)
 {
   th_subscription_t *s = tvh_calloc(1, sizeof(th_subscription_t));
   profile_t *pro = prch ? prch->prch_pro : NULL;
@@ -781,17 +775,17 @@ subscription_create
 
   streaming_target_init(&s->ths_input, ops, s, 0);
 
-  s->ths_prch              = prch && prch->prch_st ? prch : NULL;
-  s->ths_title             = tvh_strdup(name);
-  s->ths_hostname          = hostname ? tvh_strdup(hostname) : NULL;
-  s->ths_username          = username ? tvh_strdup(username) : NULL;
-  s->ths_client            = client   ? tvh_strdup(client)   : NULL;
-  s->ths_output            = st;
-  s->ths_flags             = flags;
-  s->ths_timeout           = pro ? pro->pro_timeout : 0;
-  s->ths_ca_timeout        = sec2mono(2);
-  s->ths_postpone          = subscription_postpone;
-  s->ths_postpone_end      = mclk() + sec2mono(s->ths_postpone);
+  s->ths_prch = prch && prch->prch_st ? prch : NULL;
+  s->ths_title = tvh_strdup(name);
+  s->ths_hostname = hostname ? tvh_strdup(hostname) : NULL;
+  s->ths_username = username ? tvh_strdup(username) : NULL;
+  s->ths_client = client ? tvh_strdup(client) : NULL;
+  s->ths_output = st;
+  s->ths_flags = flags;
+  s->ths_timeout = pro ? pro->pro_timeout : 0;
+  s->ths_ca_timeout = sec2mono(2);
+  s->ths_postpone = subscription_postpone;
+  s->ths_postpone_end = mclk() + sec2mono(s->ths_postpone);
   atomic_set(&s->ths_total_err, 0);
 
   if (s->ths_prch)
@@ -865,7 +859,7 @@ subscription_create_from_channel_or_service(profile_chain_t *prch,
   }
   s->ths_channel = ch;
   s->ths_service = service;
-  s->ths_source  = ti;
+  s->ths_source = ti;
   if (ch)
     LIST_INSERT_HEAD(&ch->ch_subscriptions, s, ths_channel_link);
 
@@ -894,17 +888,16 @@ th_subscription_t *
 subscription_create_from_channel(profile_chain_t *prch,
                                  tvh_input_t *ti,
                                  unsigned int weight,
-				 const char *name,
-				 int flags,
-				 const char *hostname,
-				 const char *username,
-				 const char *client,
-				 int *error)
+                                 const char *name,
+                                 int flags,
+                                 const char *hostname,
+                                 const char *username,
+                                 const char *client,
+                                 int *error)
 {
   assert(flags == SUBSCRIPTION_NONE || prch->prch_st);
-  return subscription_create_from_channel_or_service
-           (prch, ti, weight, name, flags, hostname, username, client,
-            error, NULL);
+  return subscription_create_from_channel_or_service(prch, ti, weight, name, flags, hostname, username, client,
+                                                     error, NULL);
 }
 
 /**
@@ -915,16 +908,15 @@ subscription_create_from_service(profile_chain_t *prch,
                                  tvh_input_t *ti,
                                  unsigned int weight,
                                  const char *name,
-				 int flags,
-				 const char *hostname,
-				 const char *username,
-				 const char *client,
-				 int *error)
+                                 int flags,
+                                 const char *hostname,
+                                 const char *username,
+                                 const char *client,
+                                 int *error)
 {
   assert(flags == SUBSCRIPTION_NONE || prch->prch_st);
-  return subscription_create_from_channel_or_service
-           (prch, ti, weight, name, flags, hostname, username, client,
-            error, prch->prch_id);
+  return subscription_create_from_channel_or_service(prch, ti, weight, name, flags, hostname, username, client,
+                                                     error, prch->prch_id);
 }
 
 /**
@@ -948,9 +940,8 @@ subscription_create_from_mux(profile_chain_t *prch,
   if (!s)
     return NULL;
 
-  return subscription_create_from_channel_or_service
-    (prch, ti, weight, name, flags, hostname, username, client,
-     error, (service_t *)s);
+  return subscription_create_from_channel_or_service(prch, ti, weight, name, flags, hostname, username, client,
+                                                     error, (service_t *)s);
 }
 #endif
 
@@ -961,9 +952,9 @@ th_subscription_t *
 subscription_create_from_file(const char *name,
                               const char *charset,
                               const char *filename,
-			      const char *hostname,
-			      const char *username,
-			      const char *client)
+                              const char *hostname,
+                              const char *username,
+                              const char *client)
 {
   th_subscription_t *ts;
   char *str, *url;
@@ -1012,7 +1003,7 @@ subscription_create_msg(th_subscription_t *s, const char *lang)
   htsmsg_add_u32(m, "start", s->ths_start);
   htsmsg_add_u32(m, "errors", atomic_get(&s->ths_total_err));
 
-  switch(subgetstate(s)) {
+  switch (subgetstate(s)) {
   default:
     state = N_("Idle");
     break;
@@ -1020,7 +1011,7 @@ subscription_create_msg(th_subscription_t *s, const char *lang)
   case SUBSCRIPTION_TESTING_SERVICE:
     state = N_("Testing");
     break;
-    
+
   case SUBSCRIPTION_GOT_SERVICE:
     state = N_("Running");
     break;
@@ -1043,10 +1034,10 @@ subscription_create_msg(th_subscription_t *s, const char *lang)
 
   if (s->ths_title != NULL)
     htsmsg_add_str(m, "title", s->ths_title);
-  
+
   if (s->ths_channel != NULL)
     htsmsg_add_str(m, "channel", channel_get_name(s->ths_channel, tvh_gettext_lang(lang, channel_blank_name)));
-  
+
   if ((t = s->ths_service) != NULL) {
     htsmsg_add_str(m, "service", service_adapter_nicename(t, buf, sizeof(buf)));
 
@@ -1103,7 +1094,7 @@ subscription_create_msg(th_subscription_t *s, const char *lang)
  * Check status (bandwidth, errors, etc.)
  */
 static void
-subscription_status_callback ( void *p )
+subscription_status_callback(void *p)
 {
   th_subscription_t *s;
   int64_t count = 0;
@@ -1164,7 +1155,8 @@ subscription_done(void)
 /**
  * Update incoming byte count
  */
-void subscription_add_bytes_in(th_subscription_t *s, size_t in)
+void
+subscription_add_bytes_in(th_subscription_t *s, size_t in)
 {
   atomic_add_u64(&s->ths_total_bytes_in, in);
 }
@@ -1172,7 +1164,8 @@ void subscription_add_bytes_in(th_subscription_t *s, size_t in)
 /**
  * Update outgoing byte count
  */
-void subscription_add_bytes_out(th_subscription_t *s, size_t out)
+void
+subscription_add_bytes_out(th_subscription_t *s, size_t out)
 {
   atomic_add_u64(&s->ths_total_bytes_out, out);
 }
@@ -1183,7 +1176,7 @@ void subscription_add_bytes_out(th_subscription_t *s, size_t out)
 void
 subscription_change_weight(th_subscription_t *s, int weight)
 {
-  if(s->ths_weight == weight)
+  if (s->ths_weight == weight)
     return;
 
   LIST_REMOVE(s, ths_global_link);
@@ -1202,7 +1195,7 @@ subscription_change_weight(th_subscription_t *s, int weight)
  * Set speed
  */
 void
-subscription_set_speed ( th_subscription_t *s, int speed )
+subscription_set_speed(th_subscription_t *s, int speed)
 {
   streaming_message_t *sm;
   service_t *t = s->ths_service;
@@ -1222,7 +1215,7 @@ subscription_set_speed ( th_subscription_t *s, int speed )
  * Set skip
  */
 void
-subscription_set_skip ( th_subscription_t *s, const streaming_skip_t *skip )
+subscription_set_skip(th_subscription_t *s, const streaming_skip_t *skip)
 {
   streaming_message_t *sm;
   service_t *t = s->ths_service;
@@ -1250,7 +1243,7 @@ subscription_set_skip ( th_subscription_t *s, const streaming_skip_t *skip )
 static void
 dummy_callback(void *opauqe, streaming_message_t *sm)
 {
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_START:
     fprintf(stderr, "dummysubscription START\n");
     break;
@@ -1276,7 +1269,7 @@ dummy_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t dummy_ops = {
-  .st_cb   = dummy_callback,
+  .st_cb = dummy_callback,
   .st_info = dummy_info
 };
 
@@ -1303,14 +1296,14 @@ subscription_dummy_join(const char *id, int first)
   streaming_target_t *st;
   th_subscription_t *s;
 
-  if(first) {
+  if (first) {
     mtimer_arm_rel(&dummy_sub_timer, dummy_retry, tvh_strdup(id), sec2mono(2));
     return;
   }
 
-  if(t == NULL) {
-    tvherror(LS_SUBSCRIPTION, 
-	    "Unable to dummy join %s, service not found, retrying...", id);
+  if (t == NULL) {
+    tvherror(LS_SUBSCRIPTION,
+             "Unable to dummy join %s, service not found, retrying...", id);
 
     mtimer_arm_rel(&dummy_sub_timer, dummy_retry, tvh_strdup(id), sec2mono(1));
     return;

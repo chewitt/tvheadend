@@ -29,8 +29,7 @@ tvh_codec_profile_libtheora_open(TVHCodecProfile *self, AVDictionary **opts)
     // bit_rate or global_quality
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_LIBTHEORA, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_GLOBAL_QUALITY(LST_LIBTHEORA, opts, self->qscale, 6);
     }
     return 0;
@@ -74,8 +73,8 @@ static const codec_profile_class_t codec_profile_libtheora_class = {
 
 
 TVHVideoCodec tvh_codec_libtheora = {
-    .name    = "libtheora",
-    .size    = sizeof(TVHVideoCodecProfile),
+    .name = "libtheora",
+    .size = sizeof(TVHVideoCodecProfile),
     .idclass = &codec_profile_libtheora_class,
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,

@@ -35,12 +35,12 @@
  * This is a safety against using up resources due to
  * potentially large files containing weird data.
  */
-#define DVR_MAX_CUT_ENTRIES 5000
+#define DVR_MAX_CUT_ENTRIES        5000
 
 /**
  * Max line length allowed in a cutpoints file. Excess will be ignored.
  */
-#define DVR_MAX_CUTPOINT_LINE 128
+#define DVR_MAX_CUTPOINT_LINE      128
 
 /* **************************************************************************
  * Parsers
@@ -60,8 +60,7 @@
  *
  */
 static int
-dvr_parse_edl
-  ( const char *line, dvr_cutpoint_t *cutpoint, float *frame )
+dvr_parse_edl(const char *line, dvr_cutpoint_t *cutpoint, float *frame)
 {
   int action = 0;
   double start = 0.0, end = 0.0;
@@ -71,16 +70,16 @@ dvr_parse_edl
     return 1;
 
   /* Sanity Checks */
-  if(start < 0 || end < 0 || end < start || start == end ||
-     action < DVR_CP_CUT || action > DVR_CP_COMM) {
+  if (start < 0 || end < 0 || end < start || start == end ||
+      action < DVR_CP_CUT || action > DVR_CP_COMM) {
     tvhwarn(LS_DVR, "Insane entry: start=%f, end=%f. Skipping.", start, end);
     return 1;
   }
 
   /* Set values */
-  cutpoint->dc_start_ms = (int) (start * 1000.0);
-  cutpoint->dc_end_ms   = (int) (end * 1000.0);
-  cutpoint->dc_type     = action;
+  cutpoint->dc_start_ms = (int)(start * 1000.0);
+  cutpoint->dc_end_ms = (int)(end * 1000.0);
+  cutpoint->dc_type = action;
 
   return 0;
 }
@@ -102,8 +101,7 @@ dvr_parse_edl
  *
  */
 static int
-dvr_parse_comskip
-  ( const char *line, dvr_cutpoint_t *cutpoint, float *frame_rate )
+dvr_parse_comskip(const char *line, dvr_cutpoint_t *cutpoint, float *frame_rate)
 {
   int start = 0, end = 0;
 
@@ -115,20 +113,20 @@ dvr_parse_comskip
   }
 
   /* Invalid line */
-  if(*frame_rate <= 0.0f || sscanf(line, "%d\t%d", &start, &end) != 2)
+  if (*frame_rate <= 0.0f || sscanf(line, "%d\t%d", &start, &end) != 2)
     return 1;
 
   /* Sanity Checks */
-  if(start < 0 || end < 0 || end < start || start == end) {
+  if (start < 0 || end < 0 || end < start || start == end) {
     tvherror(LS_DVR, "Insane EDL entry: start=%d, end=%d. Skipping.", start, end);
     return 1;
   }
 
   /* Set values */
-  cutpoint->dc_start_ms = (int) ((start * 1000) / *frame_rate);
-  cutpoint->dc_end_ms   = (int) ((end * 1000) / *frame_rate);
+  cutpoint->dc_start_ms = (int)((start * 1000) / *frame_rate);
+  cutpoint->dc_end_ms = (int)((end * 1000) / *frame_rate);
   // Comskip don't have different actions, so use DVR_CP_COMM (Commercial skip)
-  cutpoint->dc_type     = DVR_CP_COMM;
+  cutpoint->dc_type = DVR_CP_COMM;
 
   return 0;
 }
@@ -137,11 +135,10 @@ dvr_parse_comskip
  * Wrapper for basic file processing
  */
 static int
-dvr_parse_file
-  ( const char *path, dvr_cutpoint_list_t *cut_list, void *p )
+dvr_parse_file(const char *path, dvr_cutpoint_list_t *cut_list, void *p)
 {
   int line_count = 0, valid_lines = -1;
-  int (*parse) (const char *line, dvr_cutpoint_t *cp, float *framerate) = p;
+  int (*parse)(const char *line, dvr_cutpoint_t *cp, float *framerate) = p;
   dvr_cutpoint_t *cp = NULL;
   float frate = 0.0;
   char line[DVR_MAX_CUTPOINT_LINE];
@@ -150,11 +147,11 @@ dvr_parse_file
   if (file == NULL)
     return -1;
 
-  while (line_count  < DVR_MAX_READ_CUTFILE_LINES &&
+  while (line_count < DVR_MAX_READ_CUTFILE_LINES &&
          valid_lines < DVR_MAX_CUT_ENTRIES) {
 
     /* Read line */
-    if(fgets(line, DVR_MAX_CUTPOINT_LINE, file) == NULL)
+    if (fgets(line, DVR_MAX_CUTPOINT_LINE, file) == NULL)
       break;
     line_count++;
 
@@ -198,27 +195,27 @@ done:
 
 static struct {
   const char *ext;
-  int        (*parse) (const char *path, dvr_cutpoint_list_t *, void *);
-  void       *opaque;
-  int        merge;  //Allow merging.  If this parser has data, do not stop there.
+  int (*parse)(const char *path, dvr_cutpoint_list_t *, void *);
+  void *opaque;
+  int merge;  //Allow merging.  If this parser has data, do not stop there.
 } dvr_cutpoint_parsers[] = {
   {
-    .ext    = "sm",               // This is just an 'edl' file with an 'sm' extension containing
-    .parse  = dvr_parse_file,     // scene markers.  This is done first so that the results can be
+    .ext = "sm",               // This is just an 'edl' file with an 'sm' extension containing
+    .parse = dvr_parse_file,     // scene markers.  This is done first so that the results can be
     .opaque = dvr_parse_edl,      // merged with following edl or txt skip records.
-    .merge  = 1,
+    .merge = 1,
   },
   {
-    .ext    = "txt",
-    .parse  = dvr_parse_file,
+    .ext = "txt",
+    .parse = dvr_parse_file,
     .opaque = dvr_parse_comskip,
-    .merge  = 0,
+    .merge = 0,
   },
   {
-    .ext    = "edl",
-    .parse  = dvr_parse_file,
+    .ext = "edl",
+    .parse = dvr_parse_file,
     .opaque = dvr_parse_edl,
-    .merge  = 0,
+    .merge = 0,
   },
 };
 
@@ -226,7 +223,7 @@ static struct {
  * Return cutpoint data for a recording (if present).
  */
 dvr_cutpoint_list_t *
-dvr_get_cutpoint_list (dvr_entry_t *de)
+dvr_get_cutpoint_list(dvr_entry_t *de)
 {
   int i;
   char *path, *sptr;
@@ -260,7 +257,7 @@ dvr_get_cutpoint_list (dvr_entry_t *de)
   for (i = 0; i < ARRAY_SIZE(dvr_cutpoint_parsers); i++) {
 
     /* Add extension */
-    strcpy(sptr+1, dvr_cutpoint_parsers[i].ext);
+    strcpy(sptr + 1, dvr_cutpoint_parsers[i].ext);
 
     /* Check file exists (and readable) */
     if (access(path, R_OK))
@@ -268,19 +265,16 @@ dvr_get_cutpoint_list (dvr_entry_t *de)
 
     /* Try parsing */
     if (dvr_cutpoint_parsers[i].parse(path, cuts,
-                                      dvr_cutpoint_parsers[i].opaque) != -1)
-    {
+                                      dvr_cutpoint_parsers[i].opaque) != -1) {
       found_count++;
-      if(!dvr_cutpoint_parsers[i].merge)
-      {
+      if (!dvr_cutpoint_parsers[i].merge) {
         break;
       }
     }
   }//END loop through parsers
 
   /* Cleanup */
-  if (found_count == 0)
-  {
+  if (found_count == 0) {
     dvr_cutpoint_list_destroy(cuts);
     return NULL;
   }
@@ -292,10 +286,10 @@ dvr_get_cutpoint_list (dvr_entry_t *de)
  * Delete list
  */
 void
-dvr_cutpoint_list_destroy (dvr_cutpoint_list_t *list)
+dvr_cutpoint_list_destroy(dvr_cutpoint_list_t *list)
 {
   dvr_cutpoint_t *cp;
-  if(!list) return;
+  if (!list) return;
   while ((cp = TAILQ_FIRST(list))) {
     TAILQ_REMOVE(list, cp, dc_link);
     free(cp);
@@ -307,7 +301,7 @@ dvr_cutpoint_list_destroy (dvr_cutpoint_list_t *list)
  * Delete cutpoint files
  */
 void
-dvr_cutpoint_delete_files (const char *s)
+dvr_cutpoint_delete_files(const char *s)
 {
   char *path, *dot;
   int i;
@@ -319,7 +313,7 @@ dvr_cutpoint_delete_files (const char *s)
   for (i = 0; i < ARRAY_SIZE(dvr_cutpoint_parsers); i++) {
 
     strcpy(path, s);
-    
+
     dot = strrchr(path, '.');
     if (dot && strchr(dot, '/')) dot = NULL; // Dot is in a directory, that doesn't count
     if (dot) {

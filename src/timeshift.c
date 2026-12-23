@@ -57,13 +57,12 @@ timeshift_play_start_set(timeshift_t *ts, streaming_start_t *ss)
  * Packet log
  */
 void
-timeshift_packet_log0
-  ( const char *source, timeshift_t *ts, streaming_message_t *sm )
+timeshift_packet_log0(const char *source, timeshift_t *ts, streaming_message_t *sm)
 {
   th_pkt_t *pkt = sm->sm_data;
   tvhtrace(LS_TIMESHIFT,
-           "ts %d pkt %s - stream %d type %c pts %10"PRId64
-           " dts %10"PRId64" dur %10d len %6zu time %14"PRId64,
+           "ts %d pkt %s - stream %d type %c pts %10" PRId64
+           " dts %10" PRId64 " dur %10d len %6zu time %14" PRId64,
            ts->id, source,
            pkt->pkt_componentindex,
            SCT_ISVIDEO(pkt->pkt_type) ? pkt_frametype_to_char(pkt->v.pkt_frametype) : '-',
@@ -77,7 +76,8 @@ timeshift_packet_log0
 /*
  * Safe values for RAM configuration
  */
-static void timeshift_fixup ( void )
+static void
+timeshift_fixup(void)
 {
   if (timeshift_conf.ram_only)
     timeshift_conf.max_size = timeshift_conf.ram_size;
@@ -86,7 +86,8 @@ static void timeshift_fixup ( void )
 /*
  * Intialise global file manager
  */
-void timeshift_init ( void )
+void
+timeshift_init(void)
 {
   htsmsg_t *m;
 
@@ -98,8 +99,8 @@ void timeshift_init ( void )
   /* Defaults */
   memset(&timeshift_conf, 0, sizeof(timeshift_conf));
   timeshift_conf.idnode.in_class = &timeshift_conf_class;
-  timeshift_conf.max_period       = 60;                      // Hr (60mins)
-  timeshift_conf.max_size         = 10000 * (size_t)1048576; // 10G
+  timeshift_conf.max_period = 60;                      // Hr (60mins)
+  timeshift_conf.max_size = 10000 * (size_t)1048576; // 10G
 
   idclass_register(&timeshift_conf_class);
 
@@ -114,7 +115,8 @@ void timeshift_init ( void )
 /*
  * Terminate global file manager
  */
-void timeshift_term ( void )
+void
+timeshift_term(void)
 {
   timeshift_filemgr_term();
   free(timeshift_conf.path);
@@ -128,7 +130,7 @@ void timeshift_term ( void )
  * Changed settings
  */
 static void
-timeshift_conf_class_changed ( idnode_t *self )
+timeshift_conf_class_changed(idnode_t *self)
 {
   timeshift_fixup();
 }
@@ -137,7 +139,7 @@ timeshift_conf_class_changed ( idnode_t *self )
  * Save settings
  */
 static htsmsg_t *
-timeshift_conf_class_save ( idnode_t *self, char *filename, size_t fsize )
+timeshift_conf_class_save(idnode_t *self, char *filename, size_t fsize)
 {
   htsmsg_t *m = htsmsg_create_map();
   idnode_save(&timeshift_conf.idnode, m);
@@ -150,7 +152,7 @@ timeshift_conf_class_save ( idnode_t *self, char *filename, size_t fsize )
  * Class
  */
 static const void *
-timeshift_conf_class_max_size_get ( void *o )
+timeshift_conf_class_max_size_get(void *o)
 {
   static uint64_t r;
   r = timeshift_conf.max_size / 1048576LL;
@@ -158,7 +160,7 @@ timeshift_conf_class_max_size_get ( void *o )
 }
 
 static int
-timeshift_conf_class_max_size_set ( void *o, const void *v )
+timeshift_conf_class_max_size_set(void *o, const void *v)
 {
   uint64_t u64 = *(uint64_t *)v * 1048576LL;
   if (u64 != timeshift_conf.max_size) {
@@ -169,7 +171,7 @@ timeshift_conf_class_max_size_set ( void *o, const void *v )
 }
 
 static const void *
-timeshift_conf_class_ram_size_get ( void *o )
+timeshift_conf_class_ram_size_get(void *o)
 {
   static uint64_t r;
   r = timeshift_conf.ram_size / 1048576LL;
@@ -177,7 +179,7 @@ timeshift_conf_class_ram_size_get ( void *o )
 }
 
 static int
-timeshift_conf_class_ram_size_set ( void *o, const void *v )
+timeshift_conf_class_ram_size_set(void *o, const void *v)
 {
   uint64_t u64 = *(uint64_t *)v * 1048576LL;
   timeshift_conf.ram_segment_size = u64 / 10;
@@ -322,7 +324,7 @@ const idclass_t timeshift_conf_class = {
  */
 
 static int
-timeshift_packet( timeshift_t *ts, streaming_message_t *sm )
+timeshift_packet(timeshift_t *ts, streaming_message_t *sm)
 {
   th_pkt_t *pkt = sm->sm_data;
   int64_t time;
@@ -359,7 +361,7 @@ timeshift_packet_rebase_target(int64_t last_pts, int64_t adjusted_pts)
 }
 
 static void
-timeshift_packet_rebase( timeshift_t *ts, streaming_message_t *sm )
+timeshift_packet_rebase(timeshift_t *ts, streaming_message_t *sm)
 {
   th_pkt_t *pkt = sm->sm_data;
   th_pkt_t *pkt2;
@@ -376,7 +378,7 @@ timeshift_packet_rebase( timeshift_t *ts, streaming_message_t *sm )
       ts->start_pts = target_pts - pkt->pkt_pts;
       tvhdebug(LS_TIMESHIFT,
                "ts %d rebase packet clock after source reconfiguration:"
-               " offset=%"PRId64,
+               " offset=%" PRId64,
                ts->id, ts->start_pts);
     }
     ts->pts_rebase_pending = 0;
@@ -398,8 +400,8 @@ timeshift_packet_rebase( timeshift_t *ts, streaming_message_t *sm )
 /*
  * Receive data
  */
-static void timeshift_input
-  ( void *opaque, streaming_message_t *sm )
+static void
+timeshift_input(void *opaque, streaming_message_t *sm)
 {
   int type = sm->sm_type;
   timeshift_t *ts = opaque;
@@ -461,7 +463,7 @@ timeshift_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t timeshift_input_ops = {
-  .st_cb   = timeshift_input,
+  .st_cb = timeshift_input,
   .st_info = timeshift_input_info
 };
 
@@ -472,7 +474,7 @@ static streaming_ops_t timeshift_input_ops = {
 void
 timeshift_destroy(streaming_target_t *pad)
 {
-  timeshift_t *ts = (timeshift_t*)pad;
+  timeshift_t *ts = (timeshift_t *)pad;
   streaming_message_t *sm;
 
   /* Must hold global lock */
@@ -519,8 +521,8 @@ timeshift_destroy(streaming_target_t *pad)
  * max_period of buffer in seconds (0 = unlimited)
  * max_size   of buffer in bytes   (0 = unlimited)
  */
-streaming_target_t *timeshift_create
-  (streaming_target_t *out, time_t max_time)
+streaming_target_t *
+timeshift_create(streaming_target_t *out, time_t max_time)
 {
   timeshift_t *ts = tvh_calloc(1, sizeof(timeshift_t));
 
@@ -531,23 +533,23 @@ streaming_target_t *timeshift_create
 
   /* Setup structure */
   TAILQ_INIT(&ts->files);
-  ts->output     = out;
-  ts->path       = NULL;
-  ts->max_time   = max_time;
-  ts->state      = TS_LIVE;
-  ts->exit       = 0;
-  ts->full       = 0;
-  ts->vididx     = -1;
-  ts->id         = timeshift_index;
-  ts->ondemand   = timeshift_conf.ondemand;
-  ts->dobuf      = ts->ondemand ? 0 : 1;
-  ts->packet_mode= 1;
+  ts->output = out;
+  ts->path = NULL;
+  ts->max_time = max_time;
+  ts->state = TS_LIVE;
+  ts->exit = 0;
+  ts->full = 0;
+  ts->vididx = -1;
+  ts->id = timeshift_index;
+  ts->ondemand = timeshift_conf.ondemand;
+  ts->dobuf = ts->ondemand ? 0 : 1;
+  ts->packet_mode = 1;
   ts->last_wr_time = 0;
-  ts->buf_time   = 0;
-  ts->start_pts  = 0;
+  ts->buf_time = 0;
+  ts->start_pts = 0;
   ts->pts_rebase_pending = 0;
-  ts->ref_time   = 0;
-  ts->seek.file  = NULL;
+  ts->ref_time = 0;
+  ts->seek.file = NULL;
   ts->seek.frame = NULL;
   ts->ram_segments = 0;
   ts->file_segments = 0;

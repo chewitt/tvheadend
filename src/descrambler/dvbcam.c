@@ -31,18 +31,18 @@
 
 #if ENABLE_LINUXDVB_CA
 
-#define DVBCAM_SEL_ALL      0
-#define DVBCAM_SEL_FIRST    1
-#define DVBCAM_SEL_LAST     2
+#define DVBCAM_SEL_ALL   0
+#define DVBCAM_SEL_FIRST 1
+#define DVBCAM_SEL_LAST  2
 
 typedef struct dvbcam_active_cam {
   TAILQ_ENTRY(dvbcam_active_cam) global_link;
-  uint16_t              caids[32];
-  int                   caids_count;
-  linuxdvb_ca_t        *ca;
-  uint8_t               slot;
-  int                   active_programs;
-  int                   allocated_programs;
+  uint16_t caids[32];
+  int caids_count;
+  linuxdvb_ca_t *ca;
+  uint8_t slot;
+  int active_programs;
+  int allocated_programs;
 } dvbcam_active_cam_t;
 
 /* clang-format off */
@@ -66,15 +66,15 @@ typedef struct dvbcam_active_service {
 
 typedef struct dvbcam {
   caclient_t;
-  LIST_HEAD(,dvbcam_active_service) services;
+  LIST_HEAD(, dvbcam_active_service) services;
   int limit;
   int multi;
   int caid_select;
   uint16_t caid_list[32];
 } dvbcam_t;
 
-static TAILQ_HEAD(,dvbcam_active_service) dvbcam_active_services;
-static TAILQ_HEAD(,dvbcam_active_cam) dvbcam_active_cams;
+static TAILQ_HEAD(, dvbcam_active_service) dvbcam_active_services;
+static TAILQ_HEAD(, dvbcam_active_cam) dvbcam_active_cams;
 
 static tvh_mutex_t dvbcam_mutex;
 
@@ -155,7 +155,7 @@ dvbcam_is_ddci(struct service *t)
   int ret = 0;
 
   if (dr) {
-    dvbcam_active_service_t  *as = (dvbcam_active_service_t *)dr->dr_descrambler;
+    dvbcam_active_service_t *as = (dvbcam_active_service_t *)dr->dr_descrambler;
     if (as && as->ac)
       ret = as->lddci != NULL;
   }
@@ -167,7 +167,7 @@ dvbcam_is_ddci(struct service *t)
  *
  */
 void
-dvbcam_register_cam(linuxdvb_ca_t * lca, uint16_t * caids,
+dvbcam_register_cam(linuxdvb_ca_t *lca, uint16_t *caids,
                     int caids_count)
 {
   dvbcam_active_cam_t *ac, *ac_first;
@@ -205,7 +205,6 @@ reterr:
 
   if (call_update)
     dvbcam_status_update();
-
 }
 
 /*
@@ -262,14 +261,14 @@ dvbcam_ca_lookup(dvbcam_active_cam_t *ac, mpegts_input_t *input, uint16_t caid)
     return 0;
 
   if (idnode_is_instance(&input->ti_id, &linuxdvb_frontend_class))
-    lfe = (linuxdvb_frontend_t*)input;
+    lfe = (linuxdvb_frontend_t *)input;
 
   lcat = ac->ca->lca_transport;
 #if ENABLE_DDCI
   if (!lcat->lddci)
 #endif
-  if (lfe == NULL || lcat->lcat_adapter != lfe->lfe_adapter)
-    return 0;
+    if (lfe == NULL || lcat->lcat_adapter != lfe->lfe_adapter)
+      return 0;
 
   for (i = 0; i < ac->caids_count; i++)
     if (ac->caids[i] == caid)
@@ -407,8 +406,8 @@ dvbcam_service_destroy(th_descrambler_t *td)
 static int
 dvbcam_descramble_ddci(service_t *t, elementary_stream_t *st, const uint8_t *tsb, int len)
 {
-  th_descrambler_runtime_t  *dr = ((mpegts_service_t *)t)->s_descramble;
-  dvbcam_active_service_t   *as = (dvbcam_active_service_t *)dr->dr_descrambler;
+  th_descrambler_runtime_t *dr = ((mpegts_service_t *)t)->s_descramble;
+  dvbcam_active_service_t *as = (dvbcam_active_service_t *)dr->dr_descrambler;
 
   if (as->ac != NULL)
     linuxdvb_ddci_put(as->ac->ca->lca_transport->lddci, t, tsb, len);
@@ -507,7 +506,7 @@ dvbcam_service_start(caclient_t *cac, service_t *t)
               continue;
 #endif
             tvhtrace(LS_DVBCAM, "%s/%p: match CAID %04X PID %d (%04X)",
-                                ac->ca->lca_name, t, c->caid, c->pid, c->pid);
+                     ac->ca->lca_name, t, c->caid, c->pid, c->pid);
             goto end_of_search_for_cam;
           }
         }
@@ -531,7 +530,7 @@ end_of_search_for_cam:
     as->caid_list[0] = c->caid;
     as->caid_list[1] = 0;
     tvhtrace(LS_DVBCAM, "%s/%p: first CAID %04X selected",
-                        ac->ca->lca_name, t, as->caid_list[0]);
+             ac->ca->lca_name, t, as->caid_list[0]);
   } else {
     for (i = j = 0; i < ARRAY_SIZE(dc->caid_list); i++) {
       if (dc->caid_list[0]) {
@@ -546,7 +545,7 @@ end_of_search_for_cam:
         LIST_FOREACH(c, &st->es_caids, link) {
           if (i >= ARRAY_SIZE(as->caid_list)) {
             tvherror(LS_DVBCAM, "%s/%p: CAID service list overflow",
-                                ac->ca->lca_name, t);
+                     ac->ca->lca_name, t);
             break;
           }
           if (!c->use) continue;
@@ -556,7 +555,7 @@ end_of_search_for_cam:
                                 c->caid)) continue;
           if (dc->caid_select != DVBCAM_SEL_LAST)
             tvhtrace(LS_DVBCAM, "%s/%p: add CAID %04X to selection",
-                                ac->ca->lca_name, t, c->caid);
+                     ac->ca->lca_name, t, c->caid);
           as->caid_list[j++] = c->caid;
         }
       }
@@ -564,10 +563,10 @@ end_of_search_for_cam:
     if (j < ARRAY_SIZE(as->caid_list))
       as->caid_list[j] = 0;
     if (dc->caid_select == DVBCAM_SEL_LAST && j > 0) {
-      as->caid_list[0] = as->caid_list[j-1];
+      as->caid_list[0] = as->caid_list[j - 1];
       as->caid_list[1] = 0;
       tvhtrace(LS_DVBCAM, "%s/%p: last CAID %04X selected",
-                          ac->ca->lca_name, t, as->caid_list[0]);
+               ac->ca->lca_name, t, as->caid_list[0]);
     }
   }
 
@@ -609,7 +608,7 @@ update_pid:
       if (dvbcam_service_check_caid(as, c->caid)) {
         mpegts_pid_add(&ecm_pids, st->es_pid, 0);
         tvhtrace(LS_DVBCAM, "%s/%p: add ECM PID %d (%04X) for CAID %04X",
-                            ac->ca->lca_name, t, st->es_pid, st->es_pid, c->caid);
+                 ac->ca->lca_name, t, st->es_pid, st->es_pid, c->caid);
       }
     }
   }
@@ -632,7 +631,7 @@ update_pid:
       ((mpegts_service_t *)t)->s_cat_opened = 1;
       for (i = 0; i < ecm_to_open.count; i++)
         mpegts_input_open_pid(mi, mm, ecm_to_open.pids[i].pid, MPS_SERVICE,
-                             MPS_WEIGHT_CA, t, 0);
+                              MPS_WEIGHT_CA, t, 0);
       for (i = 0; i < ecm_to_close.count; i++)
         mpegts_input_close_pid(mi, mm, ecm_to_close.pids[i].pid, MPS_SERVICE, t);
       tvh_mutex_unlock(&t->s_stream_mutex);
@@ -677,14 +676,14 @@ typedef struct __cat_entry {
  *
  */
 #if ENABLE_DDCI
-static void dvbcam_cat_entry
-  ( void *_aux, uint16_t caid, uint32_t prov, uint16_t pid )
+static void
+dvbcam_cat_entry(void *_aux, uint16_t caid, uint32_t prov, uint16_t pid)
 {
   __cat_entry_t *aux = _aux;
   if (!mpegts_pid_rexists(aux->pids, pid)) {
     mpegts_pid_add(aux->pids, pid, 0);
     tvhtrace(LS_DVBCAM, "%p: add EMM PID %d (%04X) for CAID %04X",
-                        aux->service, pid, pid, caid);
+             aux->service, pid, pid, caid);
   }
 }
 #endif
@@ -746,7 +745,7 @@ dvbcam_cat_update(caclient_t *cac, mpegts_mux_t *mux, const uint8_t *data, int l
         tvh_mutex_lock(&sp->service->s_stream_mutex);
         for (i = 0; i < sp->to_open.count; i++)
           mpegts_input_open_pid(mi, mux, sp->to_open.pids[i].pid, MPS_SERVICE,
-                               MPS_WEIGHT_CAT, sp->service, 0);
+                                MPS_WEIGHT_CAT, sp->service, 0);
         for (i = 0; i < sp->to_close.count; i++)
           mpegts_input_close_pid(mi, mux, sp->to_close.pids[i].pid, MPS_SERVICE,
                                  sp->service);
@@ -773,18 +772,18 @@ dvbcam_conf_changed(caclient_t *cac)
  *
  */
 static htsmsg_t *
-caclient_dvbcam_class_caid_selection_list ( void *o, const char *lang )
+caclient_dvbcam_class_caid_selection_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("All CAIDs"),           DVBCAM_SEL_ALL },
-    { N_("First hit"),           DVBCAM_SEL_FIRST },
-    { N_("Last hit"),            DVBCAM_SEL_LAST },
+    { N_("All CAIDs"), DVBCAM_SEL_ALL },
+    { N_("First hit"), DVBCAM_SEL_FIRST },
+    { N_("Last hit"), DVBCAM_SEL_LAST },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static int
-caclient_dvbcam_class_caid_list_set( void *obj, const void *p )
+caclient_dvbcam_class_caid_list_set(void *obj, const void *p)
 {
   dvbcam_t *dc = obj;
   htsmsg_t *list = htsmsg_csv_2_list((const char *)p, ',');
@@ -821,7 +820,7 @@ caclient_dvbcam_class_caid_list_set( void *obj, const void *p )
 }
 
 static const void *
-caclient_dvbcam_class_caid_list_get( void *obj )
+caclient_dvbcam_class_caid_list_get(void *obj)
 {
   dvbcam_t *dc = obj;
   size_t l = 0;
@@ -902,14 +901,15 @@ const idclass_t caclient_dvbcam_class =
 /*
  *
  */
-caclient_t *dvbcam_create(void)
+caclient_t *
+dvbcam_create(void)
 {
   dvbcam_t *dc = tvh_calloc(1, sizeof(*dc));
 
-  dc->cac_free         = dvbcam_free;
-  dc->cac_start        = dvbcam_service_start;
+  dc->cac_free = dvbcam_free;
+  dc->cac_start = dvbcam_service_start;
   dc->cac_conf_changed = dvbcam_conf_changed;
-  dc->cac_cat_update   = dvbcam_cat_update;
+  dc->cac_cat_update = dvbcam_cat_update;
   return (caclient_t *)dc;
 }
 

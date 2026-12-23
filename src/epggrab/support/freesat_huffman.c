@@ -27,14 +27,14 @@
 #include "epggrab/private.h"
 
 struct fsattab {
-	unsigned int value;
-	short bits;
-	char next;
+  unsigned int value;
+  short bits;
+  char next;
 };
 
-#define START   '\0'
-#define STOP    '\0'
-#define ESCAPE  '\1'
+#define START  '\0'
+#define STOP   '\0'
+#define ESCAPE '\1'
 
 /* clang-format off */
 struct fsattab fsat_table_1[] = {
@@ -5751,106 +5751,106 @@ unsigned fsat_index_2[] = {
 };
 /* clang-format on */
 
-size_t freesat_huffman_decode
-  (char *dst, size_t* dstlen, const uint8_t *src, size_t srclen)
+size_t
+freesat_huffman_decode(char *dst, size_t *dstlen, const uint8_t *src, size_t srclen)
 {
-	struct fsattab *fsat_table;
-	unsigned int *fsat_index;
+  struct fsattab *fsat_table;
+  unsigned int *fsat_index;
   size_t p;
-	unsigned int value;
-	unsigned int byte;
-	unsigned int bit;
-	char lastch;
-	int found;
-	unsigned int bitShift;
-	char nextCh;
-	unsigned int indx;
-	unsigned int j;
-	unsigned int mask;
-	unsigned int maskbit;
-	unsigned short kk;
-	unsigned int b;
+  unsigned int value;
+  unsigned int byte;
+  unsigned int bit;
+  char lastch;
+  int found;
+  unsigned int bitShift;
+  char nextCh;
+  unsigned int indx;
+  unsigned int j;
+  unsigned int mask;
+  unsigned int maskbit;
+  unsigned short kk;
+  unsigned int b;
 
   if (src[0] != 0x1f) return -1;
 
-	p = 0;
-	if (src[1] == 1 || src[1] == 2) {
-		if (src[1] == 1) {
-			fsat_table = fsat_table_1;
-			fsat_index = fsat_index_1;
-		} else {
-			fsat_table = fsat_table_2;
-			fsat_index = fsat_index_2;
-		}
-		value = 0;
-		byte = 2;
-		bit = 0;
-		while (byte < 6 && byte < srclen) {
-			value |= src[byte] << ((5 - byte) * 8);
-			byte++;
-		}
-		lastch = START;
+  p = 0;
+  if (src[1] == 1 || src[1] == 2) {
+    if (src[1] == 1) {
+      fsat_table = fsat_table_1;
+      fsat_index = fsat_index_1;
+    } else {
+      fsat_table = fsat_table_2;
+      fsat_index = fsat_index_2;
+    }
+    value = 0;
+    byte = 2;
+    bit = 0;
+    while (byte < 6 && byte < srclen) {
+      value |= src[byte] << ((5 - byte) * 8);
+      byte++;
+    }
+    lastch = START;
 
-		do {
-			found = 0;
-			bitShift = 0;
-			nextCh = STOP;
-			if (lastch == ESCAPE) {
-				found = 1;
-				// Encoded in the next 8 bits.
-				// Terminated by the first ASCII character.
-				nextCh = (value >> 24) & 0xff;
-				bitShift = 8;
-				if ((nextCh & 0x80) == 0) {
-					lastch = nextCh;
-					if ((nextCh < 0x20) && (nextCh != '\n'))
-						nextCh = ESCAPE;
-				}
-			} else {
-				indx = (unsigned int) lastch;
-				//if (src[1] == 2)
-				//    indx |= 0x80;
-				for (j = fsat_index[indx]; j < fsat_index[indx + 1]; j++) {
-					mask = 0;
-					maskbit = 0x80000000;
-					for (kk = 0; kk < fsat_table[j].bits; kk++) {
-						mask |= maskbit;
-						maskbit >>= 1;
-					}
-					if ((value & mask) == fsat_table[j].value) {
-						nextCh = fsat_table[j].next;
-						bitShift = fsat_table[j].bits;
-						found = 1;
-						lastch = nextCh;
-						break;
-					}
-				}
-			}
-			if (found) {
-				if (nextCh != STOP && nextCh != ESCAPE) {
-					if (p >= *dstlen) return 0;
-					dst[p++] = nextCh;
-				}
-				// Shift up by the number of bits.
-				for (b = 0; b < bitShift; b++) {
-					value = (value << 1) & 0xfffffffe;
-					if (byte < srclen)
-						value |= (src[byte] >> (7 - bit)) & 1;
-					if (bit == 7) {
-						bit = 0;
-						byte++;
-					} else
-						bit++;
-				}
-			} else {
+    do {
+      found = 0;
+      bitShift = 0;
+      nextCh = STOP;
+      if (lastch == ESCAPE) {
+        found = 1;
+    // Encoded in the next 8 bits.
+    // Terminated by the first ASCII character.
+        nextCh = (value >> 24) & 0xff;
+        bitShift = 8;
+        if ((nextCh & 0x80) == 0) {
+          lastch = nextCh;
+          if ((nextCh < 0x20) && (nextCh != '\n'))
+            nextCh = ESCAPE;
+        }
+      } else {
+        indx = (unsigned int)lastch;
+    //if (src[1] == 2)
+    //    indx |= 0x80;
+        for (j = fsat_index[indx]; j < fsat_index[indx + 1]; j++) {
+          mask = 0;
+          maskbit = 0x80000000;
+          for (kk = 0; kk < fsat_table[j].bits; kk++) {
+            mask |= maskbit;
+            maskbit >>= 1;
+          }
+          if ((value & mask) == fsat_table[j].value) {
+            nextCh = fsat_table[j].next;
+            bitShift = fsat_table[j].bits;
+            found = 1;
+            lastch = nextCh;
+            break;
+          }
+        }
+      }
+      if (found) {
+        if (nextCh != STOP && nextCh != ESCAPE) {
+          if (p >= *dstlen) return 0;
+          dst[p++] = nextCh;
+        }
+    // Shift up by the number of bits.
+        for (b = 0; b < bitShift; b++) {
+          value = (value << 1) & 0xfffffffe;
+          if (byte < srclen)
+            value |= (src[byte] >> (7 - bit)) & 1;
+          if (bit == 7) {
+            bit = 0;
+            byte++;
+          } else
+            bit++;
+        }
+      } else {
         return -1;
-			}
-		} while (lastch != STOP && byte < srclen + 4);
+      }
+    } while (lastch != STOP && byte < srclen + 4);
 
-		dst[p] = '\0';
+    dst[p] = '\0';
     *dstlen = p;
-		return 0;
-	} else {
+    return 0;
+  } else {
     return -1;
-	}
+  }
 }

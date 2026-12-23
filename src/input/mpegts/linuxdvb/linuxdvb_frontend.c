@@ -31,25 +31,27 @@
 #include <fcntl.h>
 #include <assert.h>
 #include <linux/dvb/dmx.h>
-#include <linux/dvb/frontend.h> 
+#include <linux/dvb/frontend.h>
 
 #define NOSIGNAL(x) (((x) & FE_HAS_SIGNAL) == 0)
 
 static void
-linuxdvb_frontend_monitor ( void *aux );
+linuxdvb_frontend_monitor(void *aux);
 static void *
-linuxdvb_frontend_input_thread ( void *aux );
+linuxdvb_frontend_input_thread(void *aux);
 
 /*
  *
  */
-static inline int sig_multiply ( int value, int multiplier )
+static inline int
+sig_multiply(int value, int multiplier)
 {
   return ((value * MAX(1, multiplier)) + 99) / 100;
 }
 
-static inline int lfe_group ( linuxdvb_frontend_t *lfe1,
-                                         linuxdvb_frontend_t *lfe2 )
+static inline int
+lfe_group(linuxdvb_frontend_t *lfe1,
+          linuxdvb_frontend_t *lfe2)
 {
   return strcmp(lfe1->lfe_dmx_path, lfe2->lfe_dmx_path) == 0 ||
          strcmp(lfe1->lfe_fe_path, lfe2->lfe_fe_path) == 0;
@@ -60,23 +62,23 @@ static inline int lfe_group ( linuxdvb_frontend_t *lfe1,
  * *************************************************************************/
 
 static void
-linuxdvb_frontend_class_changed ( idnode_t *in )
+linuxdvb_frontend_class_changed(idnode_t *in)
 {
-  linuxdvb_adapter_t *la = ((linuxdvb_frontend_t*)in)->lfe_adapter;
+  linuxdvb_adapter_t *la = ((linuxdvb_frontend_t *)in)->lfe_adapter;
   linuxdvb_adapter_changed(la);
 }
 
 const void *
-linuxdvb_frontend_class_active_get ( void *obj )
+linuxdvb_frontend_class_active_get(void *obj)
 {
   int *active;
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)obj, *lfe2;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)obj, *lfe2;
   active = (int *)mpegts_input_class_active_get(obj);
   if (!(*active)) {
     LIST_FOREACH(lfe2, &lfe->lfe_adapter->la_frontends, lfe_link) {
       if (!lfe_group(lfe, lfe2))
         continue;
-      if (lfe2->mi_is_enabled((mpegts_input_t*)lfe2, NULL, 0, -1) != MI_IS_ENABLED_NEVER) {
+      if (lfe2->mi_is_enabled((mpegts_input_t *)lfe2, NULL, 0, -1) != MI_IS_ENABLED_NEVER) {
         *active = 1;
         return active;
       }
@@ -87,7 +89,7 @@ linuxdvb_frontend_class_active_get ( void *obj )
 
 CLASS_DOC(linuxdvb_frontend)
 CLASS_DOC(linuxdvb_frontend_dvbs)
-CLASS_DOC(linuxdvb_frontend_dvbt) 
+CLASS_DOC(linuxdvb_frontend_dvbt)
 CLASS_DOC(linuxdvb_frontend_dvbc)
 
 /* clang-format off */
@@ -281,16 +283,16 @@ const idclass_t linuxdvb_frontend_dvbt_class =
 /* clang-format on */
 
 static idnode_set_t *
-linuxdvb_frontend_dvbs_class_get_childs ( idnode_t *self )
+linuxdvb_frontend_dvbs_class_get_childs(idnode_t *self)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)self;
-  idnode_set_t        *is  = idnode_set_create(0);
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)self;
+  idnode_set_t *is = idnode_set_create(0);
   idnode_set_add(is, &lfe->lfe_satconf->ls_id, NULL, NULL);
   return is;
 }
 
 static int
-linuxdvb_frontend_dvbs_class_satconf_set ( void *self, const void *str )
+linuxdvb_frontend_dvbs_class_satconf_set(void *self, const void *str)
 {
   linuxdvb_frontend_t *lfe = self;
   htsmsg_t *conf;
@@ -308,7 +310,7 @@ linuxdvb_frontend_dvbs_class_satconf_set ( void *self, const void *str )
 }
 
 static const void *
-linuxdvb_frontend_dvbs_class_satconf_get ( void *self )
+linuxdvb_frontend_dvbs_class_satconf_get(void *self)
 {
   linuxdvb_frontend_t *lfe = self;
   if (lfe->lfe_satconf)
@@ -319,7 +321,7 @@ linuxdvb_frontend_dvbs_class_satconf_get ( void *self )
 }
 
 static htsmsg_t *
-linuxdvb_frontend_dvbs_class_master_enum( void * self, const char *lang )
+linuxdvb_frontend_dvbs_class_master_enum(void *self, const char *lang)
 {
   linuxdvb_frontend_t *lfe = self, *lfe2;
   linuxdvb_adapter_t *la;
@@ -331,7 +333,7 @@ linuxdvb_frontend_dvbs_class_master_enum( void * self, const char *lang )
   htsmsg_add_msg(m, NULL, e);
   LIST_FOREACH(th, &tvh_hardware, th_link) {
     if (!idnode_is_instance(&th->th_id, &linuxdvb_adapter_class)) continue;
-    la = (linuxdvb_adapter_t*)th;
+    la = (linuxdvb_adapter_t *)th;
     LIST_FOREACH(lfe2, &la->la_frontends, lfe_link) {
       if (lfe2 != lfe && lfe2->lfe_type == lfe->lfe_type) {
         e = htsmsg_create_key_val(idnode_uuid_as_str(&lfe2->ti_id, ubuf), lfe2->mi_name);
@@ -509,7 +511,7 @@ const idclass_t linuxdvb_frontend_dab_class =
  * *************************************************************************/
 
 static void
-linuxdvb_frontend_close_fd ( linuxdvb_frontend_t *lfe, const char *name )
+linuxdvb_frontend_close_fd(linuxdvb_frontend_t *lfe, const char *name)
 {
   char buf[256];
 
@@ -530,7 +532,7 @@ linuxdvb_frontend_close_fd ( linuxdvb_frontend_t *lfe, const char *name )
 }
 
 static int
-linuxdvb_frontend_open_fd ( linuxdvb_frontend_t *lfe, const char *name )
+linuxdvb_frontend_open_fd(linuxdvb_frontend_t *lfe, const char *name)
 {
   linuxdvb_frontend_t *lfe2;
   const char *extra = "";
@@ -561,10 +563,10 @@ linuxdvb_frontend_open_fd ( linuxdvb_frontend_t *lfe, const char *name )
 }
 
 static void
-linuxdvb_frontend_enabled_updated ( mpegts_input_t *mi )
+linuxdvb_frontend_enabled_updated(mpegts_input_t *mi)
 {
   char buf[512];
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi;
 
   mi->mi_display_name(mi, buf, sizeof(buf));
 
@@ -578,27 +580,26 @@ linuxdvb_frontend_enabled_updated ( mpegts_input_t *mi )
   } else if (!lfe->lfe_powersave && lfe->lfe_fe_fd <= 0 && lfe->lfe_fe_path) {
 
     linuxdvb_frontend_open_fd(lfe, buf);
-
   }
 }
 
 static int
-linuxdvb_frontend_get_weight ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+linuxdvb_frontend_get_weight(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   int w = 0;
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi, *lfe2;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi, *lfe2;
   LIST_FOREACH(lfe2, &lfe->lfe_adapter->la_frontends, lfe_link) {
     if (!lfe_group(lfe, lfe2))
       continue;
-    w = MAX(w, mpegts_input_get_weight((mpegts_input_t*)lfe2, mm, flags, weight));
+    w = MAX(w, mpegts_input_get_weight((mpegts_input_t *)lfe2, mm, flags, weight));
   }
   return w;
 }
 
 static int
-linuxdvb_frontend_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
+linuxdvb_frontend_get_priority(mpegts_input_t *mi, mpegts_mux_t *mm, int flags)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi;
   int r = mpegts_input_get_priority(mi, mm, flags);
   if (lfe->lfe_satconf)
     r += linuxdvb_satconf_get_priority(lfe->lfe_satconf, mm);
@@ -606,17 +607,16 @@ linuxdvb_frontend_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags
 }
 
 static int
-linuxdvb_frontend_get_grace ( mpegts_input_t *mi, mpegts_mux_t *mm )
+linuxdvb_frontend_get_grace(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi;
   return lfe->lfe_satconf ? linuxdvb_satconf_get_grace(lfe->lfe_satconf, mm) : lfe->lfe_grace_period;
 }
 
 static int
-linuxdvb_frontend_is_enabled
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+linuxdvb_frontend_is_enabled(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi, *lfe2;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi, *lfe2;
   linuxdvb_adapter_t *la;
   tvh_hardware_t *th;
   char ubuf[UUID_HEX_SIZE];
@@ -639,7 +639,7 @@ linuxdvb_frontend_is_enabled
   /* check if any "blocking" tuner is running */
   LIST_FOREACH(th, &tvh_hardware, th_link) {
     if (!idnode_is_instance(&th->th_id, &linuxdvb_adapter_class)) continue;
-    la = (linuxdvb_adapter_t*)th;
+    la = (linuxdvb_adapter_t *)th;
     LIST_FOREACH(lfe2, &la->la_frontends, lfe_link) {
       if (lfe2 == lfe) continue;
       if (lfe2->lfe_type != DVB_TYPE_S) continue;
@@ -678,11 +678,10 @@ ok:
 }
 
 static void
-linuxdvb_frontend_stop_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+linuxdvb_frontend_stop_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   char buf1[256];
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi, *lfe2;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi, *lfe2;
 
   if (lfe->lfe_master)
     assert(lfe->lfe_type == DVB_TYPE_S);
@@ -700,9 +699,9 @@ linuxdvb_frontend_stop_mux
   }
 
   /* Not locked */
-  lfe->lfe_ready   = 0;
-  lfe->lfe_locked  = 0;
-  lfe->lfe_status  = 0;
+  lfe->lfe_ready = 0;
+  lfe->lfe_locked = 0;
+  lfe->lfe_status = 0;
   lfe->lfe_status2 = 0;
 
   /* Ensure it won't happen immediately */
@@ -718,9 +717,9 @@ linuxdvb_frontend_stop_mux
     if (lfe2) { /* master tuner shutdown procedure */
       assert(lfe2->lfe_refcount >= 0);
       if (--lfe2->lfe_refcount == 0) {
-        lfe2->lfe_ready   = 0;
-        lfe2->lfe_locked  = 0;
-        lfe2->lfe_status  = 0;
+        lfe2->lfe_ready = 0;
+        lfe2->lfe_locked = 0;
+        lfe2->lfe_status = 0;
         lfe2->lfe_status2 = 0;
         /* Ensure it won't happen immediately */
         mtimer_arm_rel(&lfe2->lfe_monitor_timer, linuxdvb_frontend_monitor, lfe, sec2mono(2));
@@ -739,9 +738,9 @@ linuxdvb_frontend_stop_mux
 }
 
 static int
-linuxdvb_frontend_warm_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+linuxdvb_frontend_warm_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi, *lfe2 = NULL;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi, *lfe2 = NULL;
   mpegts_mux_instance_t *lmmi = NULL;
   int r;
 
@@ -766,17 +765,16 @@ linuxdvb_frontend_warm_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
 }
 
 static int
-linuxdvb_frontend_start_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight )
+linuxdvb_frontend_start_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi, *lfe2;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi, *lfe2;
   int res, f;
 
   assert(lfe->lfe_in_setup == 0);
 
   lfe->lfe_refcount++;
   lfe->lfe_in_setup = 1;
-  lfe->lfe_ioctls   = 0;
+  lfe->lfe_ioctls = 0;
 
   if (lfe->lfe_master) {
     assert(lfe->lfe_type == DVB_TYPE_S);
@@ -790,12 +788,12 @@ linuxdvb_frontend_start_mux
         goto end;
       if (lfe2->lfe_refcount++ == 0) {
         lfe2->lfe_in_setup = 1;
-        lfe2->lfe_ioctls   = 0;
+        lfe2->lfe_ioctls = 0;
         res = linuxdvb_satconf_start_mux(lfe2->lfe_satconf, mmi, 0);
         if (res)
           goto end;
       }
-      res = linuxdvb_frontend_tune1((linuxdvb_frontend_t*)mi, mmi, f);
+      res = linuxdvb_frontend_tune1((linuxdvb_frontend_t *)mi, mmi, f);
     }
     goto end;
   }
@@ -803,7 +801,7 @@ linuxdvb_frontend_start_mux
   if (lfe->lfe_satconf)
     res = linuxdvb_satconf_start_mux(lfe->lfe_satconf, mmi, lfe->lfe_refcount > 1);
   else
-    res = linuxdvb_frontend_tune1((linuxdvb_frontend_t*)mi, mmi, -1);
+    res = linuxdvb_frontend_tune1((linuxdvb_frontend_t *)mi, mmi, -1);
 
 end:
   if (res) {
@@ -814,10 +812,9 @@ end:
 }
 
 static void
-linuxdvb_frontend_update_pids
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+linuxdvb_frontend_update_pids(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi;
   mpegts_pid_t *mp;
   mpegts_pid_sub_t *mps;
 
@@ -838,8 +835,7 @@ linuxdvb_frontend_update_pids
 }
 
 static void
-linuxdvb_frontend_create_mux_instance
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+linuxdvb_frontend_create_mux_instance(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   tvh_hardware_t *th;
   linuxdvb_adapter_t *la;
@@ -851,7 +847,7 @@ linuxdvb_frontend_create_mux_instance
   /* create the instances for the slaves */
   LIST_FOREACH(th, &tvh_hardware, th_link) {
     if (!idnode_is_instance(&th->th_id, &linuxdvb_adapter_class)) continue;
-    la = (linuxdvb_adapter_t*)th;
+    la = (linuxdvb_adapter_t *)th;
     LIST_FOREACH(lfe2, &la->la_frontends, lfe_link)
       if (lfe2->lfe_master && strcmp(lfe2->lfe_master, ubuf) == 0)
         mpegts_input_create_mux_instance((mpegts_input_t *)lfe2, mm);
@@ -859,9 +855,9 @@ linuxdvb_frontend_create_mux_instance
 }
 
 static idnode_set_t *
-linuxdvb_frontend_network_list ( mpegts_input_t *mi )
+linuxdvb_frontend_network_list(mpegts_input_t *mi)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)mi;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)mi;
 
   tvhtrace(LS_LINUXDVB, "%s: network list for %s",
            mi->mi_name ?: "", dvb_type2str(lfe->lfe_type));
@@ -874,19 +870,19 @@ linuxdvb_frontend_network_list ( mpegts_input_t *mi )
  * *************************************************************************/
 
 static inline int
-ioctl_check( linuxdvb_frontend_t *lfe, int bit )
+ioctl_check(linuxdvb_frontend_t *lfe, int bit)
 {
   return !(lfe->lfe_ioctls & (1 << bit));
 }
 
 static inline void
-ioctl_bad( linuxdvb_frontend_t *lfe, int bit )
+ioctl_bad(linuxdvb_frontend_t *lfe, int bit)
 {
   lfe->lfe_ioctls |= 1 << bit;
 }
 
 static void
-linuxdvb_frontend_monitor ( void *aux )
+linuxdvb_frontend_monitor(void *aux)
 {
   uint16_t u16;
   uint32_t u32;
@@ -901,15 +897,15 @@ linuxdvb_frontend_monitor ( void *aux )
   service_t *s;
   int logit = 0, retune, e;
   uint32_t period = MINMAX(lfe->lfe_status_period, 250, 8000);
-#if DVB_VER_ATLEAST(5,10)
+#if DVB_VER_ATLEAST(5, 10)
   struct dtv_property fe_properties[6];
   struct dtv_properties dtv_prop;
   int gotprop;
 #endif
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf, sizeof(buf));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf, sizeof(buf));
   tvhtrace(LS_LINUXDVB, "%s - checking FE status%s", buf, lfe->lfe_ready ? " (ready)" : "");
-  
+
   /* Disabled */
   if (!lfe->mi_enabled && mmi)
     mmi->mmi_mux->mm_stop(mmi->mmi_mux, 1, SM_CODE_ABORTED);
@@ -959,12 +955,12 @@ linuxdvb_frontend_monitor ( void *aux )
   if (fe_status != lfe->lfe_status) {
     tvhdebug(LS_LINUXDVB, "%s - status %7s (%s%s%s%s%s%s)", buf,
              signal2str(status),
-             (fe_status & FE_HAS_SIGNAL) ?  "SIGNAL"  : "",
+             (fe_status & FE_HAS_SIGNAL) ? "SIGNAL" : "",
              (fe_status & FE_HAS_CARRIER) ? " | CARRIER" : "",
              (fe_status & FE_HAS_VITERBI) ? " | VITERBI" : "",
-             (fe_status & FE_HAS_SYNC) ?    " | SYNC"    : "",
-             (fe_status & FE_HAS_LOCK) ?    " | LOCK"  : "",
-             (fe_status & FE_TIMEDOUT) ?    "TIMEOUT" : "");
+             (fe_status & FE_HAS_SYNC) ? " | SYNC" : "",
+             (fe_status & FE_HAS_LOCK) ? " | LOCK" : "",
+             (fe_status & FE_TIMEDOUT) ? "TIMEOUT" : "");
   } else {
     tvhtrace(LS_LINUXDVB, "%s - status %d (%04X)", buf, status, fe_status);
   }
@@ -993,7 +989,7 @@ linuxdvb_frontend_monitor ( void *aux )
     if (status == SIGNAL_GOOD) {
       tvhdebug(LS_LINUXDVB, "%s - locked", buf);
       lfe->lfe_locked = 1;
-  
+
       /* Start input */
       tvh_pipe(O_NONBLOCK, &lfe->lfe_dvr_pipe);
       tvh_mutex_lock(&lfe->lfe_dvr_lock);
@@ -1030,7 +1026,7 @@ linuxdvb_frontend_monitor ( void *aux )
   tvh_mutex_lock(&mmi->tii_stats_mutex);
 
   /* Statistics - New API */
-#if DVB_VER_ATLEAST(5,10)
+#if DVB_VER_ATLEAST(5, 10)
   memset(&fe_properties, 0, sizeof(fe_properties));
 
   /* Signal strength */
@@ -1052,8 +1048,8 @@ linuxdvb_frontend_monitor ( void *aux )
   logit = tvhlog_limit(&lfe->lfe_status_log, 3600);
 
   gotprop = 0;
-  if(ioctl_check(lfe, 0) && !lfe->lfe_old_status &&
-     !ioctl(lfe->lfe_fe_fd, FE_GET_PROPERTY, &dtv_prop)) {
+  if (ioctl_check(lfe, 0) && !lfe->lfe_old_status &&
+      !ioctl(lfe->lfe_fe_fd, FE_GET_PROPERTY, &dtv_prop)) {
     for (e = 0; e < dtv_prop.num; e++)
       if (fe_properties[e].u.st.len > 0) {
         gotprop = 1;
@@ -1061,21 +1057,18 @@ linuxdvb_frontend_monitor ( void *aux )
       }
   }
 
-  if(gotprop) {
+  if (gotprop) {
     /* Signal strength */
-    if(ioctl_check(lfe, 1) && fe_properties[0].u.st.len > 0) {
-      if(fe_properties[0].u.st.stat[0].scale == FE_SCALE_RELATIVE) {
+    if (ioctl_check(lfe, 1) && fe_properties[0].u.st.len > 0) {
+      if (fe_properties[0].u.st.stat[0].scale == FE_SCALE_RELATIVE) {
         mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_RELATIVE;
         mmi->tii_stats.signal = sig_multiply(fe_properties[0].u.st.stat[0].uvalue, lfe->lfe_sig_multiplier);
-      }
-      else if(fe_properties[0].u.st.stat[0].scale == FE_SCALE_DECIBEL) {
+      } else if (fe_properties[0].u.st.stat[0].scale == FE_SCALE_DECIBEL) {
         mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_DECIBEL;
         mmi->tii_stats.signal = sig_multiply(fe_properties[0].u.st.stat[0].svalue, lfe->lfe_sig_multiplier);
-      }
-      else if(fe_properties[0].u.st.stat[0].scale == FE_SCALE_NOT_AVAILABLE) {
+      } else if (fe_properties[0].u.st.stat[0].scale == FE_SCALE_NOT_AVAILABLE) {
         mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
-      }
-      else {
+      } else {
         ioctl_bad(lfe, 1);
         mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
         if (logit)
@@ -1084,8 +1077,8 @@ linuxdvb_frontend_monitor ( void *aux )
       }
     }
     /* ERROR_BIT_COUNT */
-    if(ioctl_check(lfe, 3) && fe_properties[1].u.st.len > 0) {
-      if(fe_properties[1].u.st.stat[0].scale == FE_SCALE_COUNTER) {
+    if (ioctl_check(lfe, 3) && fe_properties[1].u.st.len > 0) {
+      if (fe_properties[1].u.st.stat[0].scale == FE_SCALE_COUNTER) {
         mmi->tii_stats.ec_bit = fe_properties[1].u.st.stat[0].uvalue;
       } else {
         ioctl_bad(lfe, 3);
@@ -1096,8 +1089,8 @@ linuxdvb_frontend_monitor ( void *aux )
       }
     }
     /* TOTAL_BIT_COUNT */
-    if(fe_properties[2].u.st.len > 0) {
-      if(ioctl_check(lfe, 4) && fe_properties[2].u.st.stat[0].scale == FE_SCALE_COUNTER) {
+    if (fe_properties[2].u.st.len > 0) {
+      if (ioctl_check(lfe, 4) && fe_properties[2].u.st.stat[0].scale == FE_SCALE_COUNTER) {
         mmi->tii_stats.tc_bit = fe_properties[2].u.st.stat[0].uvalue;
       } else {
         ioctl_bad(lfe, 4);
@@ -1108,16 +1101,14 @@ linuxdvb_frontend_monitor ( void *aux )
       }
     }
     /* SNR */
-    if(ioctl_check(lfe, 6) && fe_properties[3].u.st.len > 0) {
-      if(fe_properties[3].u.st.stat[0].scale == FE_SCALE_RELATIVE) {
+    if (ioctl_check(lfe, 6) && fe_properties[3].u.st.len > 0) {
+      if (fe_properties[3].u.st.stat[0].scale == FE_SCALE_RELATIVE) {
         mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_RELATIVE;
         mmi->tii_stats.snr = sig_multiply(fe_properties[3].u.st.stat[0].uvalue, lfe->lfe_snr_multiplier);
-      }
-      else if(fe_properties[3].u.st.stat[0].scale == FE_SCALE_DECIBEL) {
+      } else if (fe_properties[3].u.st.stat[0].scale == FE_SCALE_DECIBEL) {
         mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_DECIBEL;
         mmi->tii_stats.snr = sig_multiply(fe_properties[3].u.st.stat[0].svalue, lfe->lfe_snr_multiplier);
-      }
-      else if(fe_properties[3].u.st.stat[0].scale == FE_SCALE_NOT_AVAILABLE) {
+      } else if (fe_properties[3].u.st.stat[0].scale == FE_SCALE_NOT_AVAILABLE) {
         mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
       } else {
         ioctl_bad(lfe, 6);
@@ -1128,8 +1119,8 @@ linuxdvb_frontend_monitor ( void *aux )
       }
     }
     /* ERROR_BLOCK_COUNT == Uncorrected blocks (UNC) */
-    if(ioctl_check(lfe, 8) && fe_properties[4].u.st.len > 0) {
-      if(fe_properties[4].u.st.stat[0].scale == FE_SCALE_COUNTER) {
+    if (ioctl_check(lfe, 8) && fe_properties[4].u.st.len > 0) {
+      if (fe_properties[4].u.st.stat[0].scale == FE_SCALE_COUNTER) {
         atomic_set(&mmi->tii_stats.unc, fe_properties[4].u.st.stat[0].uvalue);
         mmi->tii_stats.ec_block = fe_properties[4].u.st.stat[0].uvalue;
       } else {
@@ -1142,8 +1133,8 @@ linuxdvb_frontend_monitor ( void *aux )
       }
     }
     /* TOTAL_BLOCK_COUNT */
-    if(ioctl_check(lfe, 9) && fe_properties[5].u.st.len > 0) {
-      if(fe_properties[5].u.st.stat[0].scale == FE_SCALE_COUNTER) {
+    if (ioctl_check(lfe, 9) && fe_properties[5].u.st.len > 0) {
+      if (fe_properties[5].u.st.stat[0].scale == FE_SCALE_COUNTER) {
         mmi->tii_stats.tc_block = fe_properties[5].u.st.stat[0].uvalue;
       } else {
         ioctl_bad(lfe, 9);
@@ -1161,8 +1152,7 @@ linuxdvb_frontend_monitor ( void *aux )
     if (ioctl_check(lfe, 1) && !ioctl(lfe->lfe_fe_fd, FE_READ_SIGNAL_STRENGTH, &u16)) {
       mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_RELATIVE;
       mmi->tii_stats.signal = sig_multiply(u16, lfe->lfe_sig_multiplier);
-    }
-    else {
+    } else {
       ioctl_bad(lfe, 1);
       mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
       if (logit)
@@ -1178,8 +1168,7 @@ linuxdvb_frontend_monitor ( void *aux )
     if (ioctl_check(lfe, 3) && !ioctl(lfe->lfe_fe_fd, FE_READ_SNR, &u16)) {
       mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_RELATIVE;
       mmi->tii_stats.snr = sig_multiply(u16, lfe->lfe_snr_multiplier);
-    }
-    else {
+    } else {
       ioctl_bad(lfe, 3);
       mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
       if (logit)
@@ -1195,17 +1184,17 @@ linuxdvb_frontend_monitor ( void *aux )
   }
 
   /* Send message */
-  sigstat.status_text  = signal2str(status);
-  sigstat.snr          = mmi->tii_stats.snr;
-  sigstat.signal       = mmi->tii_stats.signal;
-  sigstat.ber          = mmi->tii_stats.ber;
-  sigstat.unc          = atomic_get(&mmi->tii_stats.unc);
+  sigstat.status_text = signal2str(status);
+  sigstat.snr = mmi->tii_stats.snr;
+  sigstat.signal = mmi->tii_stats.signal;
+  sigstat.ber = mmi->tii_stats.ber;
+  sigstat.unc = atomic_get(&mmi->tii_stats.unc);
   sigstat.signal_scale = mmi->tii_stats.signal_scale;
-  sigstat.snr_scale    = mmi->tii_stats.snr_scale;
-  sigstat.ec_bit       = mmi->tii_stats.ec_bit;
-  sigstat.tc_bit       = mmi->tii_stats.tc_bit;
-  sigstat.ec_block     = mmi->tii_stats.ec_block;
-  sigstat.tc_block     = mmi->tii_stats.tc_block;
+  sigstat.snr_scale = mmi->tii_stats.snr_scale;
+  sigstat.ec_bit = mmi->tii_stats.ec_bit;
+  sigstat.tc_bit = mmi->tii_stats.tc_bit;
+  sigstat.ec_block = mmi->tii_stats.ec_block;
+  sigstat.tc_block = mmi->tii_stats.tc_block;
   memset(&sm, 0, sizeof(sm));
   sm.sm_type = SMT_SIGNAL_STATUS;
   sm.sm_data = &sigstat;
@@ -1225,14 +1214,13 @@ typedef struct linuxdvb_pid {
 } linuxdvb_pid_t;
 
 static void
-linuxdvb_frontend_open_pid0
-  ( linuxdvb_frontend_t *lfe, const char *name,
-    linuxdvb_pid_t *pids, int pids_size, int pid )
+linuxdvb_frontend_open_pid0(linuxdvb_frontend_t *lfe, const char *name,
+                            linuxdvb_pid_t *pids, int pids_size, int pid)
 {
   struct dmx_pes_filter_params dmx_param;
   int fd;
 
-  for ( ; pids_size > 0 && pids->fd >= 0; pids_size--, pids++);
+  for (; pids_size > 0 && pids->fd >= 0; pids_size--, pids++);
   if (pids_size == 0) {
     tvherror(LS_LINUXDVB, "%s - maximum PID count reached, pid %d ignored",
              name, pid);
@@ -1241,7 +1229,7 @@ linuxdvb_frontend_open_pid0
 
   /* Open DMX */
   fd = tvh_open(lfe->lfe_dmx_path, O_RDWR, 0);
-  if(fd == -1) {
+  if (fd == -1) {
     tvherror(LS_LINUXDVB, "%s - failed to open dmx for pid %d [e=%s]",
              name, pid, strerror(errno));
     return;
@@ -1250,13 +1238,13 @@ linuxdvb_frontend_open_pid0
   /* Install filter */
   tvhtrace(LS_LINUXDVB, "%s - open PID %04X (%d) fd %d", name, pid, pid, fd);
   memset(&dmx_param, 0, sizeof(dmx_param));
-  dmx_param.pid      = pid;
-  dmx_param.input    = DMX_IN_FRONTEND;
-  dmx_param.output   = DMX_OUT_TS_TAP;
+  dmx_param.pid = pid;
+  dmx_param.input = DMX_IN_FRONTEND;
+  dmx_param.output = DMX_OUT_TS_TAP;
   dmx_param.pes_type = DMX_PES_OTHER;
-  dmx_param.flags    = DMX_IMMEDIATE_START;
+  dmx_param.flags = DMX_IMMEDIATE_START;
 
-  if(ioctl(fd, DMX_SET_PES_FILTER, &dmx_param)) {
+  if (ioctl(fd, DMX_SET_PES_FILTER, &dmx_param)) {
     tvherror(LS_LINUXDVB, "%s - failed to config dmx for pid %d [e=%s]",
              name, pid, strerror(errno));
     close(fd);
@@ -1269,12 +1257,11 @@ linuxdvb_frontend_open_pid0
 }
 
 static void
-linuxdvb_frontend_close_pid0
-  ( linuxdvb_frontend_t *lfe, const char *name,
-    linuxdvb_pid_t *pids, int pids_size, int pid )
+linuxdvb_frontend_close_pid0(linuxdvb_frontend_t *lfe, const char *name,
+                             linuxdvb_pid_t *pids, int pids_size, int pid)
 {
-  for ( ; pids_size > 0 && pids->pid != pid;
-          pids_size--, pids++);
+  for (; pids_size > 0 && pids->pid != pid;
+       pids_size--, pids++);
   if (pids_size == 0)
     return;
   tvhtrace(LS_LINUXDVB, "%s - close PID %04X (%d) fd %d", name, pid, pid, pids->fd);
@@ -1284,7 +1271,7 @@ linuxdvb_frontend_close_pid0
 }
 
 static int
-linuxdvb_pid_exists ( linuxdvb_pid_t *pids, int pids_size, int pid )
+linuxdvb_pid_exists(linuxdvb_pid_t *pids, int pids_size, int pid)
 {
   int i;
   for (i = 0; i < pids_size; i++)
@@ -1294,9 +1281,9 @@ linuxdvb_pid_exists ( linuxdvb_pid_t *pids, int pids_size, int pid )
 }
 
 static void
-linuxdvb_update_pids ( linuxdvb_frontend_t *lfe, const char *name,
-                       mpegts_apids_t *tuned, linuxdvb_pid_t *pids,
-                       int pids_size )
+linuxdvb_update_pids(linuxdvb_frontend_t *lfe, const char *name,
+                     mpegts_apids_t *tuned, linuxdvb_pid_t *pids,
+                     int pids_size)
 {
   mpegts_apids_t wpid, padd, pdel;
   int i, max = MAX(14, lfe->lfe_pids_max), overlimit;
@@ -1321,7 +1308,7 @@ linuxdvb_update_pids ( linuxdvb_frontend_t *lfe, const char *name,
       for (i = 0; i < pdel.count; i++)
         linuxdvb_frontend_close_pid0(lfe, name, pids, pids_size, pdel.pids[i].pid);
       for (i = 0; i < padd.count; i++)
-       linuxdvb_frontend_open_pid0(lfe, name, pids, pids_size, padd.pids[i].pid);
+        linuxdvb_frontend_open_pid0(lfe, name, pids, pids_size, padd.pids[i].pid);
       mpegts_pid_done(&padd);
       mpegts_pid_done(&pdel);
       mpegts_pid_copy(tuned, &wpid);
@@ -1340,7 +1327,7 @@ linuxdvb_update_pids ( linuxdvb_frontend_t *lfe, const char *name,
 }
 
 static void *
-linuxdvb_frontend_input_thread ( void *aux )
+linuxdvb_frontend_input_thread(void *aux)
 {
   linuxdvb_frontend_t *lfe = aux;
   mpegts_mux_instance_t *mmi;
@@ -1348,7 +1335,7 @@ linuxdvb_frontend_input_thread ( void *aux )
   tvhpoll_event_t ev[2];
   tvhpoll_t *efd;
   ssize_t n;
-  size_t skip = (MIN(lfe->lfe_skip_bytes, 1024*1024) / 188) * 188;
+  size_t skip = (MIN(lfe->lfe_skip_bytes, 1024 * 1024) / 188) * 188;
   size_t counter = 0;
   linuxdvb_pid_t pids[128];
   mpegts_apids_t tuned;
@@ -1363,7 +1350,7 @@ linuxdvb_frontend_input_thread ( void *aux )
 
   /* Get MMI */
   tvh_mutex_lock(&lfe->lfe_dvr_lock);
-  lfe->mi_display_name((mpegts_input_t*)lfe, name, sizeof(name));
+  lfe->mi_display_name((mpegts_input_t *)lfe, name, sizeof(name));
   mmi = LIST_FIRST(&lfe->mi_mux_active);
   tvh_cond_signal(&lfe->lfe_dvr_cond, 0);
   tvh_mutex_unlock(&lfe->lfe_dvr_lock);
@@ -1380,11 +1367,11 @@ linuxdvb_frontend_input_thread ( void *aux )
   efd = tvhpoll_create(2);
   memset(ev, 0, sizeof(ev));
   ev[0].events = TVHPOLL_IN;
-  ev[0].fd     = dvr;
-  ev[0].ptr    = lfe;
+  ev[0].fd = dvr;
+  ev[0].ptr = lfe;
   ev[1].events = TVHPOLL_IN;
-  ev[1].fd     = lfe->lfe_dvr_pipe.rd;
-  ev[1].ptr    = &lfe->lfe_dvr_pipe;
+  ev[1].fd = lfe->lfe_dvr_pipe.rd;
+  ev[1].ptr = &lfe->lfe_dvr_pipe;
   tvhpoll_add(efd, ev, 2);
 
   /* Allocate memory */
@@ -1419,7 +1406,7 @@ linuxdvb_frontend_input_thread ( void *aux )
 
     nodata = 50;
     lfe->lfe_nodata = 0;
-    
+
     /* Read */
     if ((n = sbuf_read(&sb, dvr)) < 0) {
       if (ERRNO_AGAIN(errno))
@@ -1442,7 +1429,7 @@ linuxdvb_frontend_input_thread ( void *aux )
         sbuf_cut(&sb, skip - (counter - n));
       }
     }
-    
+
     /* Process */
     mpegts_input_recv_packets(mmi, &sb, 0, NULL);
   }
@@ -1470,7 +1457,7 @@ typedef struct linuxdvb_tbl {
 
 #if DVB_API_VERSION >= 5
 static int
-linuxdvb2tvh ( const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval )
+linuxdvb2tvh(const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval)
 {
   while (tbl->t != TABLE_EOD) {
     if (tbl->l == key)
@@ -1483,7 +1470,7 @@ linuxdvb2tvh ( const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval )
 #endif
 
 static int
-tvh2linuxdvb ( const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval )
+tvh2linuxdvb(const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval)
 {
   while (tbl->t != TABLE_EOD) {
     if (tbl->t == key)
@@ -1494,9 +1481,9 @@ tvh2linuxdvb ( const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval )
   return defval;
 }
 
-#define TOSTR(s) #s
-#define TR(s, t, d)  tvh2linuxdvb(TOSTR(s), t, dmc->dmc_fe_##s , d)
-#define TRU(s, t, d) tvh2linuxdvb(TOSTR(s), t, dmc->u.dmc_fe_##s , d)
+#define TOSTR(s)     #s
+#define TR(s, t, d)  tvh2linuxdvb(TOSTR(s), t, dmc->dmc_fe_##s, d)
+#define TRU(s, t, d) tvh2linuxdvb(TOSTR(s), t, dmc->u.dmc_fe_##s, d)
 
 #if DVB_API_VERSION >= 5
 /* clang-format off */
@@ -1535,27 +1522,27 @@ static linuxdvb_tbl_t delsys_tbl[] = {
   { .t = TABLE_EOD }
 };
 /* clang-format on */
-int linuxdvb2tvh_delsys ( int delsys )
+int
+linuxdvb2tvh_delsys(int delsys)
 {
   return linuxdvb2tvh("delsys", delsys_tbl, delsys, DVB_SYS_NONE);
 }
 #endif
 
 int
-linuxdvb_frontend_clear
-  ( linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi )
+linuxdvb_frontend_clear(linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi)
 {
   char buf1[256];
 
   /* Open FE */
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf1, sizeof(buf1));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf1, sizeof(buf1));
   tvhtrace(LS_LINUXDVB, "%s - frontend clear", buf1);
 
   if (linuxdvb_frontend_open_fd(lfe, buf1))
     return SM_CODE_TUNING_FAILED;
 
-  lfe->lfe_locked  = 0;
-  lfe->lfe_status  = 0;
+  lfe->lfe_locked = 0;
+  lfe->lfe_status = 0;
   lfe->lfe_status2 = 0;
 
 #if DVB_API_VERSION >= 5
@@ -1572,7 +1559,7 @@ linuxdvb_frontend_clear
   }
 
   if (mmi) {
-    dvb_mux_t *lm = (dvb_mux_t*)mmi->mmi_mux;
+    dvb_mux_t *lm = (dvb_mux_t *)mmi->mmi_mux;
     dvb_mux_conf_t *dmc = &lm->lm_tuning;
 
     struct dtv_property delsys_p;
@@ -1594,178 +1581,180 @@ linuxdvb_frontend_clear
 }
 
 int
-linuxdvb_frontend_tune0
-  ( linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi, uint32_t freq )
+linuxdvb_frontend_tune0(linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi, uint32_t freq)
 {
   static linuxdvb_tbl_t inv_tbl[] = {
-    { .t = DVB_INVERSION_AUTO,          .l = INVERSION_AUTO  },
-    { .t = DVB_INVERSION_OFF,           .l = INVERSION_OFF   },
-    { .t = DVB_INVERSION_ON,            .l = INVERSION_ON    },
+    { .t = DVB_INVERSION_AUTO, .l = INVERSION_AUTO },
+    { .t = DVB_INVERSION_OFF, .l = INVERSION_OFF },
+    { .t = DVB_INVERSION_ON, .l = INVERSION_ON },
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t bw_tbl[] = {
-    { .t = DVB_BANDWIDTH_AUTO,          .l = BANDWIDTH_AUTO      },
-#if DVB_VER_ATLEAST(5,3)
-    { .t = DVB_BANDWIDTH_1_712_MHZ,     .l = BANDWIDTH_1_712_MHZ },
-    { .t = DVB_BANDWIDTH_5_MHZ,         .l = BANDWIDTH_5_MHZ     },
+    { .t = DVB_BANDWIDTH_AUTO, .l = BANDWIDTH_AUTO },
+#if DVB_VER_ATLEAST(5, 3)
+    { .t = DVB_BANDWIDTH_1_712_MHZ, .l = BANDWIDTH_1_712_MHZ },
+    { .t = DVB_BANDWIDTH_5_MHZ, .l = BANDWIDTH_5_MHZ },
 #endif
-    { .t = DVB_BANDWIDTH_6_MHZ,         .l = BANDWIDTH_6_MHZ     },
-    { .t = DVB_BANDWIDTH_7_MHZ,         .l = BANDWIDTH_7_MHZ     },
-    { .t = DVB_BANDWIDTH_8_MHZ,         .l = BANDWIDTH_8_MHZ     },
-#if DVB_VER_ATLEAST(5,3)
-    { .t = DVB_BANDWIDTH_10_MHZ,        .l = BANDWIDTH_10_MHZ    },
+    { .t = DVB_BANDWIDTH_6_MHZ, .l = BANDWIDTH_6_MHZ },
+    { .t = DVB_BANDWIDTH_7_MHZ, .l = BANDWIDTH_7_MHZ },
+    { .t = DVB_BANDWIDTH_8_MHZ, .l = BANDWIDTH_8_MHZ },
+#if DVB_VER_ATLEAST(5, 3)
+    { .t = DVB_BANDWIDTH_10_MHZ, .l = BANDWIDTH_10_MHZ },
 #endif
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t fec_tbl[] = {
-    { .t = DVB_FEC_NONE,                .l = FEC_NONE  },
-    { .t = DVB_FEC_AUTO,                .l = FEC_AUTO  },
-    { .t = DVB_FEC_1_2,                 .l = FEC_1_2   },
-    { .t = DVB_FEC_2_3,                 .l = FEC_2_3   },
-#if DVB_VER_ATLEAST(5,7)
-    { .t = DVB_FEC_2_5,                 .l = FEC_2_5   },
+    { .t = DVB_FEC_NONE, .l = FEC_NONE },
+    { .t = DVB_FEC_AUTO, .l = FEC_AUTO },
+    { .t = DVB_FEC_1_2, .l = FEC_1_2 },
+    { .t = DVB_FEC_2_3, .l = FEC_2_3 },
+#if DVB_VER_ATLEAST(5, 7)
+    { .t = DVB_FEC_2_5, .l = FEC_2_5 },
 #endif
-    { .t = DVB_FEC_3_4,                 .l = FEC_3_4   },
-#if DVB_VER_ATLEAST(5,0)
-    { .t = DVB_FEC_3_5,                 .l = FEC_3_5   },
+    { .t = DVB_FEC_3_4, .l = FEC_3_4 },
+#if DVB_VER_ATLEAST(5, 0)
+    { .t = DVB_FEC_3_5, .l = FEC_3_5 },
 #endif
-    { .t = DVB_FEC_4_5,                 .l = FEC_4_5   },
-    { .t = DVB_FEC_5_6,                 .l = FEC_5_6   },
-    { .t = DVB_FEC_6_7,                 .l = FEC_6_7   },
-    { .t = DVB_FEC_7_8,                 .l = FEC_7_8   },
-    { .t = DVB_FEC_8_9,                 .l = FEC_8_9   },
-#if DVB_VER_ATLEAST(5,0)
-    { .t = DVB_FEC_9_10,                .l = FEC_9_10  },
+    { .t = DVB_FEC_4_5, .l = FEC_4_5 },
+    { .t = DVB_FEC_5_6, .l = FEC_5_6 },
+    { .t = DVB_FEC_6_7, .l = FEC_6_7 },
+    { .t = DVB_FEC_7_8, .l = FEC_7_8 },
+    { .t = DVB_FEC_8_9, .l = FEC_8_9 },
+#if DVB_VER_ATLEAST(5, 0)
+    { .t = DVB_FEC_9_10, .l = FEC_9_10 },
 #endif
-#if DVB_VER_ATLEAST(5,12)
-    { .t = DVB_FEC_1_3,                 .l = FEC_1_3   },
-    { .t = DVB_FEC_1_4,                 .l = FEC_1_4   },
-    { .t = DVB_FEC_4_15,                .l = FEC_4_15  },
-    { .t = DVB_FEC_5_9,                 .l = FEC_5_9   },
-    { .t = DVB_FEC_7_9,                 .l = FEC_7_9   },
-    { .t = DVB_FEC_7_15,                .l = FEC_7_15  },
-    { .t = DVB_FEC_8_15,                .l = FEC_8_15  },
-    { .t = DVB_FEC_9_20,                .l = FEC_9_20  },
-    { .t = DVB_FEC_11_15,               .l = FEC_11_15 },
-    { .t = DVB_FEC_11_20,               .l = FEC_11_20 },
-    { .t = DVB_FEC_11_45,               .l = FEC_11_45 },
-    { .t = DVB_FEC_13_18,               .l = FEC_13_18 },
-    { .t = DVB_FEC_13_45,               .l = FEC_13_45 },
-    { .t = DVB_FEC_14_45,               .l = FEC_14_45 },
-    { .t = DVB_FEC_23_36,               .l = FEC_23_36 },
-    { .t = DVB_FEC_25_36,               .l = FEC_25_36 },
-    { .t = DVB_FEC_26_45,               .l = FEC_26_45 },
-    { .t = DVB_FEC_28_45,               .l = FEC_28_45 },
-    { .t = DVB_FEC_32_45,               .l = FEC_32_45 },
-    { .t = DVB_FEC_77_90,               .l = FEC_77_90 },    
+#if DVB_VER_ATLEAST(5, 12)
+    { .t = DVB_FEC_1_3, .l = FEC_1_3 },
+    { .t = DVB_FEC_1_4, .l = FEC_1_4 },
+    { .t = DVB_FEC_4_15, .l = FEC_4_15 },
+    { .t = DVB_FEC_5_9, .l = FEC_5_9 },
+    { .t = DVB_FEC_7_9, .l = FEC_7_9 },
+    { .t = DVB_FEC_7_15, .l = FEC_7_15 },
+    { .t = DVB_FEC_8_15, .l = FEC_8_15 },
+    { .t = DVB_FEC_9_20, .l = FEC_9_20 },
+    { .t = DVB_FEC_11_15, .l = FEC_11_15 },
+    { .t = DVB_FEC_11_20, .l = FEC_11_20 },
+    { .t = DVB_FEC_11_45, .l = FEC_11_45 },
+    { .t = DVB_FEC_13_18, .l = FEC_13_18 },
+    { .t = DVB_FEC_13_45, .l = FEC_13_45 },
+    { .t = DVB_FEC_14_45, .l = FEC_14_45 },
+    { .t = DVB_FEC_23_36, .l = FEC_23_36 },
+    { .t = DVB_FEC_25_36, .l = FEC_25_36 },
+    { .t = DVB_FEC_26_45, .l = FEC_26_45 },
+    { .t = DVB_FEC_28_45, .l = FEC_28_45 },
+    { .t = DVB_FEC_32_45, .l = FEC_32_45 },
+    { .t = DVB_FEC_77_90, .l = FEC_77_90 },
 #endif
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t mod_tbl[] = {
-    { .t = DVB_MOD_AUTO,                .l = QAM_AUTO },
-    { .t = DVB_MOD_QPSK,                .l = QPSK     },
-    { .t = DVB_MOD_QAM_16,              .l = QAM_16   },
-    { .t = DVB_MOD_QAM_32,              .l = QAM_32   },
-    { .t = DVB_MOD_QAM_64,              .l = QAM_64   },
-    { .t = DVB_MOD_QAM_128,             .l = QAM_128  },
-    { .t = DVB_MOD_QAM_256,             .l = QAM_256  },
-    { .t = DVB_MOD_QAM_AUTO,            .l = QAM_AUTO },
-    { .t = DVB_MOD_VSB_8,               .l = VSB_8    },
-    { .t = DVB_MOD_VSB_16,              .l = VSB_16   },
-#if DVB_VER_ATLEAST(5,1)
-    { .t = DVB_MOD_PSK_8,               .l = PSK_8,   },
-    { .t = DVB_MOD_APSK_16,             .l = APSK_16  },
-    { .t = DVB_MOD_APSK_32,             .l = APSK_32  },
+    { .t = DVB_MOD_AUTO, .l = QAM_AUTO },
+    { .t = DVB_MOD_QPSK, .l = QPSK },
+    { .t = DVB_MOD_QAM_16, .l = QAM_16 },
+    { .t = DVB_MOD_QAM_32, .l = QAM_32 },
+    { .t = DVB_MOD_QAM_64, .l = QAM_64 },
+    { .t = DVB_MOD_QAM_128, .l = QAM_128 },
+    { .t = DVB_MOD_QAM_256, .l = QAM_256 },
+    { .t = DVB_MOD_QAM_AUTO, .l = QAM_AUTO },
+    { .t = DVB_MOD_VSB_8, .l = VSB_8 },
+    { .t = DVB_MOD_VSB_16, .l = VSB_16 },
+#if DVB_VER_ATLEAST(5, 1)
+    {
+      .t = DVB_MOD_PSK_8,
+      .l = PSK_8,
+    },
+    { .t = DVB_MOD_APSK_16, .l = APSK_16 },
+    { .t = DVB_MOD_APSK_32, .l = APSK_32 },
 #endif
-#if DVB_VER_ATLEAST(5,0)
-    { .t = DVB_MOD_DQPSK,               .l = DQPSK    },
+#if DVB_VER_ATLEAST(5, 0)
+    { .t = DVB_MOD_DQPSK, .l = DQPSK },
 #endif
-#if DVB_VER_ATLEAST(5,7)
-    { .t = DVB_MOD_QAM_4_NR,            .l = QAM_4_NR },
+#if DVB_VER_ATLEAST(5, 7)
+    { .t = DVB_MOD_QAM_4_NR, .l = QAM_4_NR },
 #endif
-#if DVB_VER_ATLEAST(5,12)
-    { .t = DVB_MOD_QAM_1024,            .l = QAM_1024 },
-    { .t = DVB_MOD_QAM_4096,            .l = QAM_4096 },
-    { .t = DVB_MOD_APSK_8_L,            .l = APSK_8_L },
-    { .t = DVB_MOD_APSK_16_L,           .l = APSK_16_L},
-    { .t = DVB_MOD_APSK_32_L,           .l = APSK_32_L},
-    { .t = DVB_MOD_APSK_64,             .l = APSK_64  },
-    { .t = DVB_MOD_APSK_64_L,           .l = APSK_64_L},
+#if DVB_VER_ATLEAST(5, 12)
+    { .t = DVB_MOD_QAM_1024, .l = QAM_1024 },
+    { .t = DVB_MOD_QAM_4096, .l = QAM_4096 },
+    { .t = DVB_MOD_APSK_8_L, .l = APSK_8_L },
+    { .t = DVB_MOD_APSK_16_L, .l = APSK_16_L },
+    { .t = DVB_MOD_APSK_32_L, .l = APSK_32_L },
+    { .t = DVB_MOD_APSK_64, .l = APSK_64 },
+    { .t = DVB_MOD_APSK_64_L, .l = APSK_64_L },
 #endif
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t trans_tbl[] = {
-    { .t = DVB_TRANSMISSION_MODE_AUTO,  .l = TRANSMISSION_MODE_AUTO  },
-#if DVB_VER_ATLEAST(5,3)
-    { .t = DVB_TRANSMISSION_MODE_1K,    .l = TRANSMISSION_MODE_1K    },
+    { .t = DVB_TRANSMISSION_MODE_AUTO, .l = TRANSMISSION_MODE_AUTO },
+#if DVB_VER_ATLEAST(5, 3)
+    { .t = DVB_TRANSMISSION_MODE_1K, .l = TRANSMISSION_MODE_1K },
 #endif
-    { .t = DVB_TRANSMISSION_MODE_2K,    .l = TRANSMISSION_MODE_2K    },
-#if DVB_VER_ATLEAST(5,1)
-    { .t = DVB_TRANSMISSION_MODE_4K,    .l = TRANSMISSION_MODE_4K    },
+    { .t = DVB_TRANSMISSION_MODE_2K, .l = TRANSMISSION_MODE_2K },
+#if DVB_VER_ATLEAST(5, 1)
+    { .t = DVB_TRANSMISSION_MODE_4K, .l = TRANSMISSION_MODE_4K },
 #endif
-    { .t = DVB_TRANSMISSION_MODE_8K,    .l = TRANSMISSION_MODE_8K    },
-#if DVB_VER_ATLEAST(5,3)
-    { .t = DVB_TRANSMISSION_MODE_16K,   .l = TRANSMISSION_MODE_16K   },
-    { .t = DVB_TRANSMISSION_MODE_32K,   .l = TRANSMISSION_MODE_32K   },
+    { .t = DVB_TRANSMISSION_MODE_8K, .l = TRANSMISSION_MODE_8K },
+#if DVB_VER_ATLEAST(5, 3)
+    { .t = DVB_TRANSMISSION_MODE_16K, .l = TRANSMISSION_MODE_16K },
+    { .t = DVB_TRANSMISSION_MODE_32K, .l = TRANSMISSION_MODE_32K },
 #endif
-#if DVB_VER_ATLEAST(5,7)
+#if DVB_VER_ATLEAST(5, 7)
     { .t = DVB_TRANSMISSION_MODE_C3780, .l = TRANSMISSION_MODE_C3780 },
-    { .t = DVB_TRANSMISSION_MODE_C1,    .l = TRANSMISSION_MODE_C1    },
+    { .t = DVB_TRANSMISSION_MODE_C1, .l = TRANSMISSION_MODE_C1 },
 #endif
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t guard_tbl[] = {
-    { .t = DVB_GUARD_INTERVAL_AUTO,     .l = GUARD_INTERVAL_AUTO   },
-    { .t = DVB_GUARD_INTERVAL_1_4,      .l = GUARD_INTERVAL_1_4    },
-    { .t = DVB_GUARD_INTERVAL_1_8,      .l = GUARD_INTERVAL_1_8    },
-    { .t = DVB_GUARD_INTERVAL_1_16,     .l = GUARD_INTERVAL_1_16   },
-    { .t = DVB_GUARD_INTERVAL_1_32,     .l = GUARD_INTERVAL_1_32   },
-#if DVB_VER_ATLEAST(5,3)
-    { .t = DVB_GUARD_INTERVAL_1_128,    .l = GUARD_INTERVAL_1_128  },
-    { .t = DVB_GUARD_INTERVAL_19_128,   .l = GUARD_INTERVAL_19_128 },
-    { .t = DVB_GUARD_INTERVAL_19_256,   .l = GUARD_INTERVAL_19_256 },
+    { .t = DVB_GUARD_INTERVAL_AUTO, .l = GUARD_INTERVAL_AUTO },
+    { .t = DVB_GUARD_INTERVAL_1_4, .l = GUARD_INTERVAL_1_4 },
+    { .t = DVB_GUARD_INTERVAL_1_8, .l = GUARD_INTERVAL_1_8 },
+    { .t = DVB_GUARD_INTERVAL_1_16, .l = GUARD_INTERVAL_1_16 },
+    { .t = DVB_GUARD_INTERVAL_1_32, .l = GUARD_INTERVAL_1_32 },
+#if DVB_VER_ATLEAST(5, 3)
+    { .t = DVB_GUARD_INTERVAL_1_128, .l = GUARD_INTERVAL_1_128 },
+    { .t = DVB_GUARD_INTERVAL_19_128, .l = GUARD_INTERVAL_19_128 },
+    { .t = DVB_GUARD_INTERVAL_19_256, .l = GUARD_INTERVAL_19_256 },
 #endif
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t h_tbl[] = {
-    { .t = DVB_HIERARCHY_NONE,          .l = HIERARCHY_NONE },
-    { .t = DVB_HIERARCHY_AUTO,          .l = HIERARCHY_AUTO },
-    { .t = DVB_HIERARCHY_1,             .l = HIERARCHY_1    },
-    { .t = DVB_HIERARCHY_2,             .l = HIERARCHY_2    },
-    { .t = DVB_HIERARCHY_4,             .l = HIERARCHY_4    },
+    { .t = DVB_HIERARCHY_NONE, .l = HIERARCHY_NONE },
+    { .t = DVB_HIERARCHY_AUTO, .l = HIERARCHY_AUTO },
+    { .t = DVB_HIERARCHY_1, .l = HIERARCHY_1 },
+    { .t = DVB_HIERARCHY_2, .l = HIERARCHY_2 },
+    { .t = DVB_HIERARCHY_4, .l = HIERARCHY_4 },
     { .t = TABLE_EOD }
   };
-#if DVB_VER_ATLEAST(5,0)
+#if DVB_VER_ATLEAST(5, 0)
   static linuxdvb_tbl_t pilot_tbl[] = {
-    { .t = DVB_PILOT_AUTO,              .l = PILOT_AUTO },
-    { .t = DVB_PILOT_ON,                .l = PILOT_ON   },
-    { .t = DVB_PILOT_OFF,               .l = PILOT_OFF  },
+    { .t = DVB_PILOT_AUTO, .l = PILOT_AUTO },
+    { .t = DVB_PILOT_ON, .l = PILOT_ON },
+    { .t = DVB_PILOT_OFF, .l = PILOT_OFF },
     { .t = TABLE_EOD }
   };
   static linuxdvb_tbl_t rolloff_tbl[] = {
-    { .t = DVB_HIERARCHY_AUTO,          .l = ROLLOFF_AUTO },
-#if DVB_VER_ATLEAST(5,12)
-    { .t = DVB_ROLLOFF_5,               .l = ROLLOFF_5    },
-    { .t = DVB_ROLLOFF_10,              .l = ROLLOFF_10   },
-    { .t = DVB_ROLLOFF_15,              .l = ROLLOFF_15   },    
+    { .t = DVB_HIERARCHY_AUTO, .l = ROLLOFF_AUTO },
+#if DVB_VER_ATLEAST(5, 12)
+    { .t = DVB_ROLLOFF_5, .l = ROLLOFF_5 },
+    { .t = DVB_ROLLOFF_10, .l = ROLLOFF_10 },
+    { .t = DVB_ROLLOFF_15, .l = ROLLOFF_15 },
 #endif
-    { .t = DVB_ROLLOFF_20,              .l = ROLLOFF_20   },
-    { .t = DVB_ROLLOFF_25,              .l = ROLLOFF_25   },
-    { .t = DVB_ROLLOFF_35,              .l = ROLLOFF_35   },
+    { .t = DVB_ROLLOFF_20, .l = ROLLOFF_20 },
+    { .t = DVB_ROLLOFF_25, .l = ROLLOFF_25 },
+    { .t = DVB_ROLLOFF_35, .l = ROLLOFF_35 },
     { .t = TABLE_EOD },
   };
 #endif
   int r;
   struct dvb_frontend_event ev;
   char buf1[256];
-  dvb_mux_t *lm = (dvb_mux_t*)mmi->mmi_mux;
+  dvb_mux_t *lm = (dvb_mux_t *)mmi->mmi_mux;
   dvb_mux_conf_t *dmc;
   struct dvb_frontend_parameters p;
 
   r = linuxdvb_frontend_clear(lfe, NULL);
   if (r) return r;
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf1, sizeof(buf1));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf1, sizeof(buf1));
 
   /*
    * copy the universal parameters to the Linux kernel structure
@@ -1778,35 +1767,34 @@ linuxdvb_frontend_tune0
     tvhtrace(LS_LINUXDVB, "tuner %s tuning to %s (freq %i)", buf1, buf2, freq);
   }
   memset(&p, 0, sizeof(p));
-  p.frequency                = dmc->dmc_fe_freq;
-  p.inversion                = TR(inversion, inv_tbl, INVERSION_AUTO);
+  p.frequency = dmc->dmc_fe_freq;
+  p.inversion = TR(inversion, inv_tbl, INVERSION_AUTO);
   switch (dmc->dmc_fe_type) {
   case DVB_TYPE_T:
   case DVB_TYPE_DTMB:
 #define _OFDM(xyz) p.u.ofdm.xyz
-    _OFDM(bandwidth)         = TRU(ofdm.bandwidth, bw_tbl, BANDWIDTH_AUTO);
-    _OFDM(code_rate_HP)      = TRU(ofdm.code_rate_HP, fec_tbl, FEC_AUTO);
-    _OFDM(code_rate_LP)      = TRU(ofdm.code_rate_LP, fec_tbl, FEC_AUTO);
-    _OFDM(constellation)     = TR(modulation, mod_tbl, QAM_AUTO);
+    _OFDM(bandwidth) = TRU(ofdm.bandwidth, bw_tbl, BANDWIDTH_AUTO);
+    _OFDM(code_rate_HP) = TRU(ofdm.code_rate_HP, fec_tbl, FEC_AUTO);
+    _OFDM(code_rate_LP) = TRU(ofdm.code_rate_LP, fec_tbl, FEC_AUTO);
+    _OFDM(constellation) = TR(modulation, mod_tbl, QAM_AUTO);
     _OFDM(transmission_mode) = TRU(ofdm.transmission_mode, trans_tbl, TRANSMISSION_MODE_AUTO);
-    _OFDM(guard_interval)    = TRU(ofdm.guard_interval, guard_tbl, GUARD_INTERVAL_AUTO);
-    _OFDM(hierarchy_information)
-                             = TRU(ofdm.hierarchy_information, h_tbl, HIERARCHY_AUTO);
+    _OFDM(guard_interval) = TRU(ofdm.guard_interval, guard_tbl, GUARD_INTERVAL_AUTO);
+    _OFDM(hierarchy_information) = TRU(ofdm.hierarchy_information, h_tbl, HIERARCHY_AUTO);
 #undef _OFDM
     break;
   case DVB_TYPE_C:
   case DVB_TYPE_ATSC_C:
   case DVB_TYPE_ISDB_C:
-    p.u.qam.symbol_rate      = dmc->u.dmc_fe_qam.symbol_rate;
-    p.u.qam.fec_inner        = TRU(qam.fec_inner, fec_tbl, FEC_AUTO);
-    p.u.qam.modulation       = TR(modulation, mod_tbl, QAM_AUTO);
+    p.u.qam.symbol_rate = dmc->u.dmc_fe_qam.symbol_rate;
+    p.u.qam.fec_inner = TRU(qam.fec_inner, fec_tbl, FEC_AUTO);
+    p.u.qam.modulation = TR(modulation, mod_tbl, QAM_AUTO);
     break;
   case DVB_TYPE_S:
-    p.u.qpsk.symbol_rate     = dmc->u.dmc_fe_qpsk.symbol_rate;
-    p.u.qpsk.fec_inner       = TRU(qpsk.fec_inner, fec_tbl, FEC_AUTO);
+    p.u.qpsk.symbol_rate = dmc->u.dmc_fe_qpsk.symbol_rate;
+    p.u.qpsk.fec_inner = TRU(qpsk.fec_inner, fec_tbl, FEC_AUTO);
     break;
   case DVB_TYPE_ATSC_T:
-    p.u.vsb.modulation       = TR(modulation, mod_tbl, QAM_AUTO);
+    p.u.vsb.modulation = TR(modulation, mod_tbl, QAM_AUTO);
     break;
 #if DVB_API_VERSION >= 5
   case DVB_TYPE_ISDB_T:
@@ -1830,7 +1818,7 @@ linuxdvb_frontend_tune0
 #if DVB_API_VERSION >= 5
   struct dtv_property cmds[32];
   struct dtv_properties cmdseq;
-  
+
 
   if (freq == (uint32_t)-1)
     freq = p.frequency;
@@ -1838,39 +1826,40 @@ linuxdvb_frontend_tune0
   memset(&cmdseq, 0, sizeof(cmdseq));
   cmdseq.props = cmds;
   memset(&cmds, 0, sizeof(cmds));
-  
+
   /* Tune */
-#define S2CMD(c, d) do { \
-  cmds[cmdseq.num].cmd      = c; \
-  cmds[cmdseq.num++].u.data = d; \
-} while (0)
+#define S2CMD(c, d)                \
+  do {                             \
+    cmds[cmdseq.num].cmd = c;      \
+    cmds[cmdseq.num++].u.data = d; \
+  } while (0)
 
   memset(&cmds, 0, sizeof(cmds));
   S2CMD(DTV_DELIVERY_SYSTEM, TR(delsys, delsys_tbl, SYS_UNDEFINED));
-  S2CMD(DTV_FREQUENCY,       freq);
-  S2CMD(DTV_INVERSION,       p.inversion);
+  S2CMD(DTV_FREQUENCY, freq);
+  S2CMD(DTV_INVERSION, p.inversion);
 
   /* DVB-T */
   if (lfe->lfe_type == DVB_TYPE_T || lfe->lfe_type == DVB_TYPE_DTMB) {
-    S2CMD(DTV_BANDWIDTH_HZ,      dvb_bandwidth(dmc->u.dmc_fe_ofdm.bandwidth));
-#if DVB_VER_ATLEAST(5,1)
-    S2CMD(DTV_CODE_RATE_HP,      p.u.ofdm.code_rate_HP);
-    S2CMD(DTV_CODE_RATE_LP,      p.u.ofdm.code_rate_LP);
+    S2CMD(DTV_BANDWIDTH_HZ, dvb_bandwidth(dmc->u.dmc_fe_ofdm.bandwidth));
+#if DVB_VER_ATLEAST(5, 1)
+    S2CMD(DTV_CODE_RATE_HP, p.u.ofdm.code_rate_HP);
+    S2CMD(DTV_CODE_RATE_LP, p.u.ofdm.code_rate_LP);
 #endif
-    S2CMD(DTV_MODULATION,        p.u.ofdm.constellation);
-#if DVB_VER_ATLEAST(5,1)
+    S2CMD(DTV_MODULATION, p.u.ofdm.constellation);
+#if DVB_VER_ATLEAST(5, 1)
     S2CMD(DTV_TRANSMISSION_MODE, p.u.ofdm.transmission_mode);
-    S2CMD(DTV_GUARD_INTERVAL,    p.u.ofdm.guard_interval);
-    S2CMD(DTV_HIERARCHY,         p.u.ofdm.hierarchy_information);
+    S2CMD(DTV_GUARD_INTERVAL, p.u.ofdm.guard_interval);
+    S2CMD(DTV_HIERARCHY, p.u.ofdm.hierarchy_information);
 #endif
     if (lm->lm_tuning.dmc_fe_delsys == DVB_SYS_DVBT2) {
-#if DVB_VER_ATLEAST(5,9)
+#if DVB_VER_ATLEAST(5, 9)
       S2CMD(DTV_STREAM_ID, dmc->dmc_fe_stream_id);
-#elif DVB_VER_ATLEAST(5,3)
+#elif DVB_VER_ATLEAST(5, 3)
       S2CMD(DTV_DVBT2_PLP_ID, dmc->dmc_fe_stream_id);
 #endif
     }
-#if DVB_VER_ATLEAST(5,9)
+#if DVB_VER_ATLEAST(5, 9)
     if (lfe->lfe_lna)
       S2CMD(DTV_LNA, 1);
 #endif
@@ -1879,62 +1868,63 @@ linuxdvb_frontend_tune0
   } else if (lfe->lfe_type == DVB_TYPE_C ||
              lfe->lfe_type == DVB_TYPE_ATSC_C ||
              lfe->lfe_type == DVB_TYPE_ISDB_C) {
-    S2CMD(DTV_SYMBOL_RATE,       p.u.qam.symbol_rate);
-    S2CMD(DTV_MODULATION,        p.u.qam.modulation);
-    S2CMD(DTV_INNER_FEC,         p.u.qam.fec_inner);
+    S2CMD(DTV_SYMBOL_RATE, p.u.qam.symbol_rate);
+    S2CMD(DTV_MODULATION, p.u.qam.modulation);
+    S2CMD(DTV_INNER_FEC, p.u.qam.fec_inner);
     r = dmc->dmc_fe_stream_id != DVB_NO_STREAM_ID_FILTER ? (dmc->dmc_fe_stream_id & 0xFF) |
-          ((dmc->dmc_fe_data_slice & 0xFF)<<8) : DVB_NO_STREAM_ID_FILTER;
-#if DVB_VER_ATLEAST(5,9)
-    S2CMD(DTV_STREAM_ID,         r);
+                                                             ((dmc->dmc_fe_data_slice & 0xFF) << 8)
+                                                         : DVB_NO_STREAM_ID_FILTER;
+#if DVB_VER_ATLEAST(5, 9)
+    S2CMD(DTV_STREAM_ID, r);
 #endif
 
   /* DVB-S */
   } else if (lfe->lfe_type == DVB_TYPE_S) {
-    S2CMD(DTV_SYMBOL_RATE,       p.u.qpsk.symbol_rate);
-    S2CMD(DTV_INNER_FEC,         p.u.qpsk.fec_inner);
-    S2CMD(DTV_MODULATION,        TR(modulation, mod_tbl, QPSK));
+    S2CMD(DTV_SYMBOL_RATE, p.u.qpsk.symbol_rate);
+    S2CMD(DTV_INNER_FEC, p.u.qpsk.fec_inner);
+    S2CMD(DTV_MODULATION, TR(modulation, mod_tbl, QPSK));
     if (lm->lm_tuning.dmc_fe_delsys == DVB_SYS_DVBS) {
-      S2CMD(DTV_ROLLOFF,         ROLLOFF_35);
+      S2CMD(DTV_ROLLOFF, ROLLOFF_35);
     } else {
-      S2CMD(DTV_PILOT,           TR(pilot, pilot_tbl, PILOT_AUTO));
-      S2CMD(DTV_ROLLOFF,         TR(rolloff, rolloff_tbl, ROLLOFF_AUTO));
+      S2CMD(DTV_PILOT, TR(pilot, pilot_tbl, PILOT_AUTO));
+      S2CMD(DTV_ROLLOFF, TR(rolloff, rolloff_tbl, ROLLOFF_AUTO));
       r = dmc->dmc_fe_stream_id != DVB_NO_STREAM_ID_FILTER ? (dmc->dmc_fe_stream_id & 0xFF) |
-          ((dmc->dmc_fe_pls_code & 0x3FFFF)<<8) | ((dmc->dmc_fe_pls_mode & 0x3)<<26) :
-          DVB_NO_STREAM_ID_FILTER;
-#if DVB_VER_ATLEAST(5,9)
-      S2CMD(DTV_STREAM_ID,       r);
-#if DVB_VER_ATLEAST(5,11)
+                                                               ((dmc->dmc_fe_pls_code & 0x3FFFF) << 8) | ((dmc->dmc_fe_pls_mode & 0x3) << 26)
+                                                           : DVB_NO_STREAM_ID_FILTER;
+#if DVB_VER_ATLEAST(5, 9)
+      S2CMD(DTV_STREAM_ID, r);
+#if DVB_VER_ATLEAST(5, 11)
       r = dvb_sat_pls(dmc);
       if (r != 0) /* default PLS gold code */
         S2CMD(DTV_SCRAMBLING_SEQUENCE_INDEX, r);
 #endif
-#elif DVB_VER_ATLEAST(5,3)
-      S2CMD(DTV_DVBT2_PLP_ID,    r);
+#elif DVB_VER_ATLEAST(5, 3)
+      S2CMD(DTV_DVBT2_PLP_ID, r);
 #endif
     }
 
   /* ATSC-T */
   } else if (lfe->lfe_type == DVB_TYPE_ATSC_T) {
-    S2CMD(DTV_MODULATION,        p.u.vsb.modulation);
+    S2CMD(DTV_MODULATION, p.u.vsb.modulation);
 
-#if DVB_VER_ATLEAST(5,0)
+#if DVB_VER_ATLEAST(5, 0)
   /* ISDB-T */
   } else if (lfe->lfe_type == DVB_TYPE_ISDB_T) {
     int i, j;
-    S2CMD(DTV_BANDWIDTH_HZ,      dvb_bandwidth(dmc->u.dmc_fe_isdbt.bandwidth));
-#if DVB_VER_ATLEAST(5,1)
+    S2CMD(DTV_BANDWIDTH_HZ, dvb_bandwidth(dmc->u.dmc_fe_isdbt.bandwidth));
+#if DVB_VER_ATLEAST(5, 1)
     S2CMD(DTV_GUARD_INTERVAL, TRU(isdbt.guard_interval, guard_tbl, GUARD_INTERVAL_AUTO));
     S2CMD(DTV_TRANSMISSION_MODE, TRANSMISSION_MODE_AUTO);
-    S2CMD(DTV_ISDBT_LAYER_ENABLED,     7);
+    S2CMD(DTV_ISDBT_LAYER_ENABLED, 7);
     S2CMD(DTV_ISDBT_PARTIAL_RECEPTION, 1);
-    S2CMD(DTV_ISDBT_SOUND_BROADCASTING,0);
-    S2CMD(DTV_ISDBT_SB_SUBCHANNEL_ID,  0);
-    S2CMD(DTV_ISDBT_SB_SEGMENT_IDX,    0);
-    S2CMD(DTV_ISDBT_SB_SEGMENT_COUNT,  0);
+    S2CMD(DTV_ISDBT_SOUND_BROADCASTING, 0);
+    S2CMD(DTV_ISDBT_SB_SUBCHANNEL_ID, 0);
+    S2CMD(DTV_ISDBT_SB_SEGMENT_IDX, 0);
+    S2CMD(DTV_ISDBT_SB_SEGMENT_COUNT, 0);
     for (i = j = 0; i < 3; i++, j += DTV_ISDBT_LAYERB_FEC - DTV_ISDBT_LAYERA_FEC) {
-      S2CMD(DTV_ISDBT_LAYERA_FEC               + j, TRU(isdbt.layers[i].fec, fec_tbl, FEC_AUTO));
-      S2CMD(DTV_ISDBT_LAYERA_MODULATION        + j, TRU(isdbt.layers[i].modulation, mod_tbl, QAM_AUTO));
-      S2CMD(DTV_ISDBT_LAYERA_SEGMENT_COUNT     + j, dmc->u.dmc_fe_isdbt.layers[i].segment_count);
+      S2CMD(DTV_ISDBT_LAYERA_FEC + j, TRU(isdbt.layers[i].fec, fec_tbl, FEC_AUTO));
+      S2CMD(DTV_ISDBT_LAYERA_MODULATION + j, TRU(isdbt.layers[i].modulation, mod_tbl, QAM_AUTO));
+      S2CMD(DTV_ISDBT_LAYERA_SEGMENT_COUNT + j, dmc->u.dmc_fe_isdbt.layers[i].segment_count);
       S2CMD(DTV_ISDBT_LAYERA_TIME_INTERLEAVING + j, dmc->u.dmc_fe_isdbt.layers[i].time_interleaving);
     }
 #endif
@@ -1942,17 +1932,17 @@ linuxdvb_frontend_tune0
   /* ISDB-S */
   } else if (lfe->lfe_type == DVB_TYPE_ISDB_S) {
     r = dmc->dmc_fe_stream_id != DVB_NO_STREAM_ID_FILTER ? (dmc->dmc_fe_stream_id & 0xFF) |
-        ((dmc->dmc_fe_pls_code & 0x3FFFF)<<8) | ((dmc->dmc_fe_pls_mode & 0x3)<<26) :
-        DVB_NO_STREAM_ID_FILTER;
-#if DVB_VER_ATLEAST(5,9)
-    S2CMD(DTV_STREAM_ID,       r);
-#if DVB_VER_ATLEAST(5,11)
+                                                             ((dmc->dmc_fe_pls_code & 0x3FFFF) << 8) | ((dmc->dmc_fe_pls_mode & 0x3) << 26)
+                                                         : DVB_NO_STREAM_ID_FILTER;
+#if DVB_VER_ATLEAST(5, 9)
+    S2CMD(DTV_STREAM_ID, r);
+#if DVB_VER_ATLEAST(5, 11)
     r = dvb_sat_pls(dmc);
     if (r != 0) /* default PLS gold code */
       S2CMD(DTV_SCRAMBLING_SEQUENCE_INDEX, r);
 #endif
-#elif DVB_VER_ATLEAST(5,3)
-    S2CMD(DTV_DVBT2_PLP_ID,    r);
+#elif DVB_VER_ATLEAST(5, 3)
+    S2CMD(DTV_DVBT2_PLP_ID, r);
 #endif
 
   /* DAB */
@@ -1997,13 +1987,12 @@ linuxdvb_frontend_tune0
 }
 
 int
-linuxdvb_frontend_tune1
-  ( linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi, uint32_t freq )
+linuxdvb_frontend_tune1(linuxdvb_frontend_t *lfe, mpegts_mux_instance_t *mmi, uint32_t freq)
 {
   int r = 0, i, rep;
   char buf1[256];
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf1, sizeof(buf1));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf1, sizeof(buf1));
   tvhdebug(LS_LINUXDVB, "%s - starting %s", buf1, mmi->mmi_mux->mm_nicename);
 
   /* Tune */
@@ -2025,7 +2014,7 @@ linuxdvb_frontend_tune1
   }
 
   lfe->lfe_in_setup = 0;
-  
+
   return r;
 }
 
@@ -2035,7 +2024,7 @@ linuxdvb_frontend_tune1
  * *************************************************************************/
 
 static mpegts_network_t *
-linuxdvb_frontend_wizard_network ( linuxdvb_frontend_t *lfe )
+linuxdvb_frontend_wizard_network(linuxdvb_frontend_t *lfe)
 {
   linuxdvb_satconf_ele_t *ele = NULL;
 
@@ -2048,9 +2037,9 @@ linuxdvb_frontend_wizard_network ( linuxdvb_frontend_t *lfe )
 }
 
 static htsmsg_t *
-linuxdvb_frontend_wizard_get( tvh_input_t *ti, const char *lang )
+linuxdvb_frontend_wizard_get(tvh_input_t *ti, const char *lang)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)ti;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)ti;
   mpegts_network_t *mn;
   const idclass_t *idc = NULL;
 
@@ -2061,9 +2050,9 @@ linuxdvb_frontend_wizard_get( tvh_input_t *ti, const char *lang )
 }
 
 static void
-linuxdvb_frontend_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
+linuxdvb_frontend_wizard_set(tvh_input_t *ti, htsmsg_t *conf, const char *lang)
 {
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)ti;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)ti;
   const char *ntype = htsmsg_get_str(conf, "mpegts_network_type");
   mpegts_network_t *mn;
   htsmsg_t *nlist;
@@ -2101,10 +2090,9 @@ linuxdvb_frontend_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang 
 }
 
 linuxdvb_frontend_t *
-linuxdvb_frontend_create
-  ( htsmsg_t *conf, linuxdvb_adapter_t *la, int number,
-    const char *fe_path, const char *dmx_path, const char *dvr_path,
-    dvb_fe_type_t type, const char *name )
+linuxdvb_frontend_create(htsmsg_t *conf, linuxdvb_adapter_t *la, int number,
+                         const char *fe_path, const char *dmx_path, const char *dvr_path,
+                         dvb_fe_type_t type, const char *name)
 {
   const idclass_t *idc;
   const char *str, *uuid = NULL, *muuid = NULL;
@@ -2142,8 +2130,7 @@ linuxdvb_frontend_create
 
   /* Class */
   if (type == DVB_TYPE_S)
-    idc = muuid ? &linuxdvb_frontend_dvbs_slave_class :
-                  &linuxdvb_frontend_dvbs_class;
+    idc = muuid ? &linuxdvb_frontend_dvbs_slave_class : &linuxdvb_frontend_dvbs_class;
   else if (type == DVB_TYPE_C)
     idc = &linuxdvb_frontend_dvbc_class;
   else if (type == DVB_TYPE_T)
@@ -2173,9 +2160,9 @@ linuxdvb_frontend_create
   //       in mpegts_input_create()). So we must set early.
   lfe = tvh_calloc(1, sizeof(linuxdvb_frontend_t));
   lfe->lfe_number = number;
-  lfe->lfe_type   = type;
+  lfe->lfe_type = type;
   lfe->lfe_master = muuid ? tvh_strdup(muuid) : NULL;
-  lfe->lfe_name   = tvh_strdup(name);
+  lfe->lfe_name = tvh_strdup(name);
   lfe->lfe_ibuf_size = 188000;
   lfe->lfe_status_period = 1000;
   lfe->lfe_pids_max = 32;
@@ -2183,7 +2170,7 @@ linuxdvb_frontend_create
   lfe->lfe_sig_multiplier = 100;
   lfe->lfe_snr_multiplier = 100;
   lfe->lfe_grace_period = 5;
-  lfe = (linuxdvb_frontend_t*)mpegts_input_create0((mpegts_input_t*)lfe, idc, uuid, conf);
+  lfe = (linuxdvb_frontend_t *)mpegts_input_create0((mpegts_input_t *)lfe, idc, uuid, conf);
   if (!lfe) return NULL;
 
   /* Sysfs path */
@@ -2197,9 +2184,9 @@ linuxdvb_frontend_create
   }
 
   /* Callbacks */
-  lfe->mi_get_weight   = linuxdvb_frontend_get_weight;
+  lfe->mi_get_weight = linuxdvb_frontend_get_weight;
   lfe->mi_get_priority = linuxdvb_frontend_get_priority;
-  lfe->mi_get_grace    = linuxdvb_frontend_get_grace;
+  lfe->mi_get_grace = linuxdvb_frontend_get_grace;
 
   /* Default name */
   if (!lfe->mi_name) {
@@ -2208,22 +2195,22 @@ linuxdvb_frontend_create
   }
 
   /* Set paths */
-  lfe->lfe_fe_path  = tvh_strdup(fe_path);
+  lfe->lfe_fe_path = tvh_strdup(fe_path);
   lfe->lfe_dmx_path = tvh_strdup(dmx_path);
   lfe->lfe_dvr_path = tvh_strdup(dvr_path);
 
   /* Input callbacks */
-  lfe->ti_wizard_get          = linuxdvb_frontend_wizard_get;
-  lfe->ti_wizard_set          = linuxdvb_frontend_wizard_set;
-  lfe->mi_is_enabled          = linuxdvb_frontend_is_enabled;
-  lfe->mi_warm_mux            = linuxdvb_frontend_warm_mux;
-  lfe->mi_start_mux           = linuxdvb_frontend_start_mux;
-  lfe->mi_stop_mux            = linuxdvb_frontend_stop_mux;
-  lfe->mi_network_list        = linuxdvb_frontend_network_list;
-  lfe->mi_update_pids         = linuxdvb_frontend_update_pids;
+  lfe->ti_wizard_get = linuxdvb_frontend_wizard_get;
+  lfe->ti_wizard_set = linuxdvb_frontend_wizard_set;
+  lfe->mi_is_enabled = linuxdvb_frontend_is_enabled;
+  lfe->mi_warm_mux = linuxdvb_frontend_warm_mux;
+  lfe->mi_start_mux = linuxdvb_frontend_start_mux;
+  lfe->mi_stop_mux = linuxdvb_frontend_stop_mux;
+  lfe->mi_network_list = linuxdvb_frontend_network_list;
+  lfe->mi_update_pids = linuxdvb_frontend_update_pids;
   lfe->mi_create_mux_instance = linuxdvb_frontend_create_mux_instance;
-  lfe->mi_enabled_updated     = linuxdvb_frontend_enabled_updated;
-  lfe->mi_empty_status        = mpegts_input_empty_status;
+  lfe->mi_enabled_updated = linuxdvb_frontend_enabled_updated;
+  lfe->mi_empty_status = mpegts_input_empty_status;
 
   /* Adapter link */
   lfe->lfe_adapter = la;
@@ -2233,7 +2220,7 @@ linuxdvb_frontend_create
   tvh_mutex_init(&lfe->lfe_dvr_lock, NULL);
   tvh_cond_init(&lfe->lfe_dvr_cond, 1);
   mpegts_pid_init(&lfe->lfe_pids);
- 
+
   /* Create satconf */
   if (lfe->lfe_type == DVB_TYPE_S && !lfe->lfe_satconf && !muuid) {
     scconf = conf ? htsmsg_get_map(conf, "satconf") : NULL;
@@ -2248,19 +2235,19 @@ linuxdvb_frontend_create
   }
 
   /* Double check enabled */
-  linuxdvb_frontend_enabled_updated((mpegts_input_t*)lfe);
+  linuxdvb_frontend_enabled_updated((mpegts_input_t *)lfe);
 
   return lfe;
 }
 
 void
-linuxdvb_frontend_save ( linuxdvb_frontend_t *lfe, htsmsg_t *fe )
+linuxdvb_frontend_save(linuxdvb_frontend_t *lfe, htsmsg_t *fe)
 {
   char id[16];
   htsmsg_t *m = htsmsg_create_map();
 
   /* Save frontend */
-  mpegts_input_save((mpegts_input_t*)lfe, m);
+  mpegts_input_save((mpegts_input_t *)lfe, m);
   htsmsg_add_str(m, "type", dvb_type2str(lfe->lfe_type));
   htsmsg_add_uuid(m, "uuid", &lfe->ti_id.in_uuid);
   if (lfe->lfe_satconf && !lfe->lfe_master) {
@@ -2282,14 +2269,14 @@ linuxdvb_frontend_save ( linuxdvb_frontend_t *lfe, htsmsg_t *fe )
 }
 
 void
-linuxdvb_frontend_destroy ( linuxdvb_frontend_t *lfe )
+linuxdvb_frontend_destroy(linuxdvb_frontend_t *lfe)
 {
   char *name;
 
   lock_assert(&global_lock);
 
   /* Ensure we're stopped */
-  mpegts_input_stop_all((mpegts_input_t*)lfe);
+  mpegts_input_stop_all((mpegts_input_t *)lfe);
 
   /* Stop monitor */
   mtimer_disarm(&lfe->lfe_monitor_timer);
@@ -2314,7 +2301,7 @@ linuxdvb_frontend_destroy ( linuxdvb_frontend_t *lfe )
     linuxdvb_satconf_destroy(lfe->lfe_satconf, 0);
 
   /* Finish */
-  mpegts_input_delete((mpegts_input_t*)lfe, 0);
+  mpegts_input_delete((mpegts_input_t *)lfe, 0);
 
   free(name);
 }

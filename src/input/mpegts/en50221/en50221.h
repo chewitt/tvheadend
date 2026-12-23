@@ -24,66 +24,66 @@
 #include "sbuf.h"
 
 /* Session resource IDs */
-#define CICAM_RI_RESOURCE_MANAGER            0x00010041
-#define CICAM_RI_APPLICATION_INFORMATION     0x00020041
-#define CICAM_RI_CONDITIONAL_ACCESS_SUPPORT  0x00030041
-#define CICAM_RI_HOST_CONTROL                0x00200041
-#define CICAM_RI_DATE_TIME                   0x00240041
-#define CICAM_RI_MMI                         0x00400041
+#define CICAM_RI_RESOURCE_MANAGER           0x00010041
+#define CICAM_RI_APPLICATION_INFORMATION    0x00020041
+#define CICAM_RI_CONDITIONAL_ACCESS_SUPPORT 0x00030041
+#define CICAM_RI_HOST_CONTROL               0x00200041
+#define CICAM_RI_DATE_TIME                  0x00240041
+#define CICAM_RI_MMI                        0x00400041
 
-#define CICAM_RI_DUMMY_CAPMT                 0x00ffffff
+#define CICAM_RI_DUMMY_CAPMT                0x00ffffff
 
 /* Application tags */
-#define CICAM_AOT_NONE                       0x000000
-#define CICAM_AOT_PROFILE_ENQ                0x9F8010
-#define CICAM_AOT_PROFILE                    0x9F8011
-#define CICAM_AOT_PROFILE_CHANGE             0x9F8012
-#define CICAM_AOT_APPLICATION_INFO_ENQ       0x9F8020
-#define CICAM_AOT_APPLICATION_INFO           0x9F8021
-#define CICAM_AOT_ENTER_MENU                 0x9F8022
-#define CICAM_AOT_PCMCIA_DATA_RATE           0x9F8024
-#define CICAM_AOT_CA_INFO_ENQ                0x9F8030
-#define CICAM_AOT_CA_INFO                    0x9F8031
-#define CICAM_AOT_CA_PMT                     0x9F8032
-#define CICAM_AOT_CA_PMT_REPLY               0x9F8033
-#define CICAM_AOT_CA_UPDATE                  0x9F8034
-#define CICAM_AOT_TUNE                       0x9F8400
-#define CICAM_AOT_REPLACE                    0x9F8401
-#define CICAM_AOT_CLEAR_REPLACE              0x9F8402
-#define CICAM_AOT_ASK_RELEASE                0x9F8403
-#define CICAM_AOT_DATE_TIME_ENQ              0x9F8440
-#define CICAM_AOT_DATE_TIME                  0x9F8441
-#define CICAM_AOT_CLOSE_MMI                  0x9F8800
-#define CICAM_AOT_DISPLAY_CONTROL            0x9F8801
-#define CICAM_AOT_DISPLAY_REPLY              0x9F8802
-#define CICAM_AOT_TEXT_LAST                  0x9F8803
-#define CICAM_AOT_TEXT_MORE                  0x9F8804
-#define CICAM_AOT_KEYPAD_CONTROL             0x9F8805
-#define CICAM_AOT_KEYPRESS                   0x9F8806
-#define CICAM_AOT_ENQ                        0x9F8807
-#define CICAM_AOT_ANSW                       0x9F8808
-#define CICAM_AOT_MENU_LAST                  0x9F8809
-#define CICAM_AOT_MENU_MORE                  0x9F880A
-#define CICAM_AOT_MENU_ANSW                  0x9F880B
-#define CICAM_AOT_LIST_LAST                  0x9F880C
-#define CICAM_AOT_LIST_MORE                  0x9F880D
-#define CICAM_AOT_SUBTITLE_SEGMENT_LAST      0x9F880E
-#define CICAM_AOT_SUBTITLE_SEGMENT_MORE      0x9F880F
-#define CICAM_AOT_DISPLAY_MESSAGE            0x9F8810
-#define CICAM_AOT_SCENE_END_MARK             0x9F8811
-#define CICAM_AOT_SCENE_DONE                 0x9F8812
-#define CICAM_AOT_SCENE_CONTROL              0x9F8813
-#define CICAM_AOT_SUBTITLE_DOWNLOAD_LAST     0x9F8814
-#define CICAM_AOT_SUBTITLE_DOWNLOAD_MORE     0x9F8815
-#define CICAM_AOT_FLUSH_DOWNLOAD             0x9F8816
-#define CICAM_AOT_DOWNLOAD_REPLY             0x9F8817
-#define CICAM_AOT_COMMS_CMD                  0x9F8C00
-#define CICAM_AOT_CONNECTION_DESCRIPTOR      0x9F8C01
-#define CICAM_AOT_COMMS_REPLY                0x9F8C02
-#define CICAM_AOT_COMMS_SEND_LAST            0x9F8C03
-#define CICAM_AOT_COMMS_SEND_MORE            0x9F8C04
-#define CICAM_AOT_COMMS_RCV_LAST             0x9F8C05
-#define CICAM_AOT_COMMS_RCV_MORE             0x9F8C06
+#define CICAM_AOT_NONE                      0x000000
+#define CICAM_AOT_PROFILE_ENQ               0x9F8010
+#define CICAM_AOT_PROFILE                   0x9F8011
+#define CICAM_AOT_PROFILE_CHANGE            0x9F8012
+#define CICAM_AOT_APPLICATION_INFO_ENQ      0x9F8020
+#define CICAM_AOT_APPLICATION_INFO          0x9F8021
+#define CICAM_AOT_ENTER_MENU                0x9F8022
+#define CICAM_AOT_PCMCIA_DATA_RATE          0x9F8024
+#define CICAM_AOT_CA_INFO_ENQ               0x9F8030
+#define CICAM_AOT_CA_INFO                   0x9F8031
+#define CICAM_AOT_CA_PMT                    0x9F8032
+#define CICAM_AOT_CA_PMT_REPLY              0x9F8033
+#define CICAM_AOT_CA_UPDATE                 0x9F8034
+#define CICAM_AOT_TUNE                      0x9F8400
+#define CICAM_AOT_REPLACE                   0x9F8401
+#define CICAM_AOT_CLEAR_REPLACE             0x9F8402
+#define CICAM_AOT_ASK_RELEASE               0x9F8403
+#define CICAM_AOT_DATE_TIME_ENQ             0x9F8440
+#define CICAM_AOT_DATE_TIME                 0x9F8441
+#define CICAM_AOT_CLOSE_MMI                 0x9F8800
+#define CICAM_AOT_DISPLAY_CONTROL           0x9F8801
+#define CICAM_AOT_DISPLAY_REPLY             0x9F8802
+#define CICAM_AOT_TEXT_LAST                 0x9F8803
+#define CICAM_AOT_TEXT_MORE                 0x9F8804
+#define CICAM_AOT_KEYPAD_CONTROL            0x9F8805
+#define CICAM_AOT_KEYPRESS                  0x9F8806
+#define CICAM_AOT_ENQ                       0x9F8807
+#define CICAM_AOT_ANSW                      0x9F8808
+#define CICAM_AOT_MENU_LAST                 0x9F8809
+#define CICAM_AOT_MENU_MORE                 0x9F880A
+#define CICAM_AOT_MENU_ANSW                 0x9F880B
+#define CICAM_AOT_LIST_LAST                 0x9F880C
+#define CICAM_AOT_LIST_MORE                 0x9F880D
+#define CICAM_AOT_SUBTITLE_SEGMENT_LAST     0x9F880E
+#define CICAM_AOT_SUBTITLE_SEGMENT_MORE     0x9F880F
+#define CICAM_AOT_DISPLAY_MESSAGE           0x9F8810
+#define CICAM_AOT_SCENE_END_MARK            0x9F8811
+#define CICAM_AOT_SCENE_DONE                0x9F8812
+#define CICAM_AOT_SCENE_CONTROL             0x9F8813
+#define CICAM_AOT_SUBTITLE_DOWNLOAD_LAST    0x9F8814
+#define CICAM_AOT_SUBTITLE_DOWNLOAD_MORE    0x9F8815
+#define CICAM_AOT_FLUSH_DOWNLOAD            0x9F8816
+#define CICAM_AOT_DOWNLOAD_REPLY            0x9F8817
+#define CICAM_AOT_COMMS_CMD                 0x9F8C00
+#define CICAM_AOT_CONNECTION_DESCRIPTOR     0x9F8C01
+#define CICAM_AOT_COMMS_REPLY               0x9F8C02
+#define CICAM_AOT_COMMS_SEND_LAST           0x9F8C03
+#define CICAM_AOT_COMMS_SEND_MORE           0x9F8C04
+#define CICAM_AOT_COMMS_RCV_LAST            0x9F8C05
+#define CICAM_AOT_COMMS_RCV_MORE            0x9F8C06
 
 typedef struct en50221_app_prop en50221_app_prop_t;
 typedef struct en50221_app en50221_app_t;
@@ -135,7 +135,7 @@ struct en50221_slot {
   uint8_t cil_closing;
   uint16_t cil_last_session_number;
   int64_t cil_monitor_read;
-  TAILQ_HEAD(,en50221_slot_wmsg) cil_write_queue;
+  TAILQ_HEAD(, en50221_slot_wmsg) cil_write_queue;
   LIST_HEAD(, en50221_app) cil_apps;
 };
 
@@ -199,29 +199,25 @@ int en50221_app_pdu_send(en50221_app_t *app, uint32_t atag,
                          int reply_is_expected);
 void en50221_register_apps(void);
 
-#define CICAM_CALL_APP_CB(app, name, ...) ({ \
-  en50221_slot_t *__s = app->cia_slot; \
-  en50221_transport_t *__t = __s->cil_transport; \
-  int __r = __t->cit_ops ? \
-    __t->cit_ops->name(__t->cit_ops_aux, __s, ##__VA_ARGS__) : 0; \
-  __r; \
+#define CICAM_CALL_APP_CB(app, name, ...) ({                                             \
+  en50221_slot_t *__s = app->cia_slot;                                                   \
+  en50221_transport_t *__t = __s->cil_transport;                                         \
+  int __r = __t->cit_ops ? __t->cit_ops->name(__t->cit_ops_aux, __s, ##__VA_ARGS__) : 0; \
+  __r;                                                                                   \
 })
 
 /*
  *
  */
-int en50221_extract_len
-  (const uint8_t *data, size_t datalen, const uint8_t **ptr, size_t *len,
-   const char *prefix, const char *pdu_name);
+int en50221_extract_len(const uint8_t *data, size_t datalen, const uint8_t **ptr, size_t *len,
+                        const char *prefix, const char *pdu_name);
 
 /*
  * random public functions
  */
-int en50221_send_capmt
-  (en50221_slot_t *slot, const uint8_t *capmt, size_t capmtlen);
+int en50221_send_capmt(en50221_slot_t *slot, const uint8_t *capmt, size_t capmtlen);
 int en50221_pcmcia_data_rate(en50221_slot_t *slot, uint8_t rate);
-int en50221_mmi_answer
-  (en50221_slot_t *slot, const uint8_t *data, size_t datalen);
+int en50221_mmi_answer(en50221_slot_t *slot, const uint8_t *data, size_t datalen);
 int en50221_mmi_close(en50221_slot_t *slot);
 
 #endif /* EN50221_H */

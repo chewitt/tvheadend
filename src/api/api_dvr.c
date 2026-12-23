@@ -28,21 +28,19 @@
  */
 
 static void
-api_dvr_config_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_config_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_config_t *cfg;
 
   LIST_FOREACH(cfg, &dvrconfigs, config_link)
     if (!idnode_perm((idnode_t *)cfg, perm, NULL)) {
-      idnode_set_add(ins, (idnode_t*)cfg, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)cfg, &conf->filter, perm->aa_lang_ui);
       idnode_perm_unset((idnode_t *)cfg);
     }
 }
 
 static int
-api_dvr_config_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_config_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   dvr_config_t *cfg;
   htsmsg_t *conf;
@@ -66,18 +64,16 @@ api_dvr_config_create
 }
 
 static void
-api_dvr_entry_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_entry_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_entry_t *de;
 
   LIST_FOREACH(de, &dvrentries, de_global_link)
-    idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
 }
 
 static void
-api_dvr_entry_grid_upcoming
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_entry_grid_upcoming(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_entry_t *de;
   int duplicates = htsmsg_get_s32_or_default(args, "duplicates", 1);
@@ -85,50 +81,46 @@ api_dvr_entry_grid_upcoming
   if (duplicates) {
     LIST_FOREACH(de, &dvrentries, de_global_link)
       if (dvr_entry_is_upcoming(de))
-        idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+        idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
   } else {
     LIST_FOREACH(de, &dvrentries, de_global_link)
       if (dvr_entry_is_upcoming_nodup(de))
-        idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+        idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
   }
 }
 
 static void
-api_dvr_entry_grid_finished
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_entry_grid_finished(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_entry_t *de;
 
   LIST_FOREACH(de, &dvrentries, de_global_link)
     if (dvr_entry_is_finished(de, DVR_FINISHED_SUCCESS))
-      idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
 }
 
 static void
-api_dvr_entry_grid_failed
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_entry_grid_failed(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_entry_t *de;
 
   LIST_FOREACH(de, &dvrentries, de_global_link)
     if (dvr_entry_is_finished(de, DVR_FINISHED_FAILED))
-      idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
 }
 
 static void
-api_dvr_entry_grid_removed
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_entry_grid_removed(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_entry_t *de;
 
   LIST_FOREACH(de, &dvrentries, de_global_link)
     if (dvr_entry_is_finished(de, DVR_FINISHED_REMOVED_SUCCESS | DVR_FINISHED_REMOVED_FAILED))
-      idnode_set_add(ins, (idnode_t*)de, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)de, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_dvr_entry_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   dvr_entry_t *de;
   dvr_config_t *cfg;
@@ -204,8 +196,7 @@ api_dvr_entry_create_from_single(htsmsg_t *args)
 }
 
 static int
-api_dvr_entry_create_by_event
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_create_by_event(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   dvr_entry_t *de;
   epg_broadcast_t *e;
@@ -271,8 +262,7 @@ api_dvr_rerecord_toggle(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_rerecord_toggle
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_rerecord_toggle(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_rerecord_toggle, "rerecord", 0);
 }
@@ -284,8 +274,7 @@ api_dvr_rerecord_deny(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_rerecord_deny
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_rerecord_deny(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_rerecord_deny, "rerecord", 0);
 }
@@ -297,8 +286,7 @@ api_dvr_rerecord_allow(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_rerecord_allow
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_rerecord_allow(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_rerecord_allow, "rerecord", 0);
 }
@@ -310,8 +298,7 @@ api_dvr_stop(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_stop
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_stop(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_stop, "stop", 0);
 }
@@ -323,8 +310,7 @@ api_dvr_cancel(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_cancel
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_cancel(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_cancel, "cancel", 0);
 }
@@ -338,8 +324,7 @@ api_dvr_remove(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_remove
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_remove(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_remove, "remove", 0);
 }
@@ -351,8 +336,7 @@ api_dvr_prevrec_toggle(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_prevrec_toggle
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_prevrec_toggle(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_prevrec_toggle, "prevrec", 0);
 }
@@ -364,8 +348,7 @@ api_dvr_prevrec_unset(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_prevrec_unset
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_prevrec_unset(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_prevrec_unset, "prevrec", 0);
 }
@@ -377,8 +360,7 @@ api_dvr_prevrec_set(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_prevrec_set
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_prevrec_set(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_prevrec_set, "prevrec", 0);
 }
@@ -390,8 +372,7 @@ api_dvr_move_finished(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_move_finished
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_move_finished(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_move_finished, "move finished", 0);
 }
@@ -403,32 +384,29 @@ api_dvr_move_failed(access_t *perm, idnode_t *self)
 }
 
 static int
-api_dvr_entry_move_failed
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_move_failed(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return api_idnode_handler(&dvr_entry_class, perm, args, resp, api_dvr_move_failed, "move failed", 0);
 }
 
 static void
-api_dvr_autorec_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_autorec_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_autorec_entry_t *dae;
 
   TAILQ_FOREACH(dae, &autorec_entries, dae_link)
-    idnode_set_add(ins, (idnode_t*)dae, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)dae, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_dvr_autorec_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_autorec_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   dvr_config_t *cfg;
   dvr_autorec_entry_t *dae;
   const char *s1;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   htsmsg_set_str2(conf, "owner", perm->aa_username);
@@ -455,8 +433,7 @@ api_dvr_autorec_create
 }
 
 static int
-api_dvr_autorec_create_by_series
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_autorec_create_by_series(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   dvr_autorec_entry_t *dae;
   epg_broadcast_t *e;
@@ -465,7 +442,7 @@ api_dvr_autorec_create_by_series
   const char *config_uuid, *s, *title;
   int count = 0;
   char ubuf[UUID_HEX_SIZE];
-  const char * msg = " - Created from EPG query";
+  const char *msg = " - Created from EPG query";
   char *comment;
 
   if (!(entries = htsmsg_get_list(args, "entries"))) {
@@ -514,23 +491,21 @@ api_dvr_autorec_create_by_series
 }
 
 static void
-api_dvr_timerec_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_dvr_timerec_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   dvr_timerec_entry_t *dte;
 
   TAILQ_FOREACH(dte, &timerec_entries, dte_link)
-    idnode_set_add(ins, (idnode_t*)dte, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)dte, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_dvr_timerec_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_timerec_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   dvr_timerec_entry_t *dte;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   htsmsg_set_str2(conf, "owner", perm->aa_username);
@@ -548,8 +523,7 @@ api_dvr_timerec_create
 }
 
 static int
-api_dvr_entry_file_moved
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_dvr_entry_file_moved(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   const char *src, *dst;
   if (!(src = htsmsg_get_str(args, "src")))
@@ -562,44 +536,45 @@ api_dvr_entry_file_moved
 }
 
 
-void api_dvr_init ( void )
+void
+api_dvr_init(void)
 {
   static api_hook_t ah[] = {
-    { "dvr/config/class",          ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER,
-                                     api_idnode_class, (void*)&dvr_config_class },
-    { "dvr/config/grid",           ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER,
-                                     api_idnode_grid, api_dvr_config_grid },
-    { "dvr/config/create",         ACCESS_ADMIN, api_dvr_config_create, NULL },
+    { "dvr/config/class", ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER,
+      api_idnode_class, (void *)&dvr_config_class },
+    { "dvr/config/grid", ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER,
+      api_idnode_grid, api_dvr_config_grid },
+    { "dvr/config/create", ACCESS_ADMIN, api_dvr_config_create, NULL },
 
-    { "dvr/entry/class",           ACCESS_RECORDER, api_idnode_class, (void*)&dvr_entry_class },
-    { "dvr/entry/grid",            ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid },
-    { "dvr/entry/grid_upcoming",   ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_upcoming },
-    { "dvr/entry/grid_finished",   ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_finished },
-    { "dvr/entry/grid_failed",     ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_failed },
-    { "dvr/entry/grid_removed",    ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_removed },
-    { "dvr/entry/create",          ACCESS_RECORDER, api_dvr_entry_create, NULL },
+    { "dvr/entry/class", ACCESS_RECORDER, api_idnode_class, (void *)&dvr_entry_class },
+    { "dvr/entry/grid", ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid },
+    { "dvr/entry/grid_upcoming", ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_upcoming },
+    { "dvr/entry/grid_finished", ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_finished },
+    { "dvr/entry/grid_failed", ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_failed },
+    { "dvr/entry/grid_removed", ACCESS_RECORDER, api_idnode_grid, api_dvr_entry_grid_removed },
+    { "dvr/entry/create", ACCESS_RECORDER, api_dvr_entry_create, NULL },
     { "dvr/entry/create_by_event", ACCESS_RECORDER, api_dvr_entry_create_by_event, NULL },
     { "dvr/entry/rerecord/toggle", ACCESS_RECORDER, api_dvr_entry_rerecord_toggle, NULL },
-    { "dvr/entry/rerecord/deny",   ACCESS_RECORDER, api_dvr_entry_rerecord_deny, NULL },
-    { "dvr/entry/rerecord/allow",  ACCESS_RECORDER, api_dvr_entry_rerecord_allow, NULL },
-    { "dvr/entry/stop",            ACCESS_RECORDER, api_dvr_entry_stop, NULL },   /* Stop active recording gracefully */
-    { "dvr/entry/cancel",          ACCESS_RECORDER, api_dvr_entry_cancel, NULL }, /* Cancel scheduled or active recording */
-    { "dvr/entry/prevrec/toggle",  ACCESS_RECORDER, api_dvr_entry_prevrec_toggle, NULL },
-    { "dvr/entry/prevrec/set",     ACCESS_RECORDER, api_dvr_entry_prevrec_set, NULL },
-    { "dvr/entry/prevrec/unset",   ACCESS_RECORDER, api_dvr_entry_prevrec_unset, NULL },
-    { "dvr/entry/remove",          ACCESS_RECORDER, api_dvr_entry_remove, NULL }, /* Remove recorded files from storage */
-    { "dvr/entry/filemoved",       ACCESS_ADMIN,    api_dvr_entry_file_moved, NULL },
-    { "dvr/entry/move/finished",   ACCESS_RECORDER, api_dvr_entry_move_finished, NULL },
-    { "dvr/entry/move/failed",     ACCESS_RECORDER, api_dvr_entry_move_failed, NULL },
+    { "dvr/entry/rerecord/deny", ACCESS_RECORDER, api_dvr_entry_rerecord_deny, NULL },
+    { "dvr/entry/rerecord/allow", ACCESS_RECORDER, api_dvr_entry_rerecord_allow, NULL },
+    { "dvr/entry/stop", ACCESS_RECORDER, api_dvr_entry_stop, NULL },   /* Stop active recording gracefully */
+    { "dvr/entry/cancel", ACCESS_RECORDER, api_dvr_entry_cancel, NULL }, /* Cancel scheduled or active recording */
+    { "dvr/entry/prevrec/toggle", ACCESS_RECORDER, api_dvr_entry_prevrec_toggle, NULL },
+    { "dvr/entry/prevrec/set", ACCESS_RECORDER, api_dvr_entry_prevrec_set, NULL },
+    { "dvr/entry/prevrec/unset", ACCESS_RECORDER, api_dvr_entry_prevrec_unset, NULL },
+    { "dvr/entry/remove", ACCESS_RECORDER, api_dvr_entry_remove, NULL }, /* Remove recorded files from storage */
+    { "dvr/entry/filemoved", ACCESS_ADMIN, api_dvr_entry_file_moved, NULL },
+    { "dvr/entry/move/finished", ACCESS_RECORDER, api_dvr_entry_move_finished, NULL },
+    { "dvr/entry/move/failed", ACCESS_RECORDER, api_dvr_entry_move_failed, NULL },
 
-    { "dvr/autorec/class",         ACCESS_RECORDER, api_idnode_class, (void*)&dvr_autorec_entry_class },
-    { "dvr/autorec/grid",          ACCESS_RECORDER, api_idnode_grid,  api_dvr_autorec_grid },
-    { "dvr/autorec/create",        ACCESS_RECORDER, api_dvr_autorec_create, NULL },
+    { "dvr/autorec/class", ACCESS_RECORDER, api_idnode_class, (void *)&dvr_autorec_entry_class },
+    { "dvr/autorec/grid", ACCESS_RECORDER, api_idnode_grid, api_dvr_autorec_grid },
+    { "dvr/autorec/create", ACCESS_RECORDER, api_dvr_autorec_create, NULL },
     { "dvr/autorec/create_by_series", ACCESS_RECORDER, api_dvr_autorec_create_by_series, NULL },
 
-    { "dvr/timerec/class",         ACCESS_RECORDER, api_idnode_class, (void*)&dvr_timerec_entry_class },
-    { "dvr/timerec/grid",          ACCESS_RECORDER, api_idnode_grid,  api_dvr_timerec_grid },
-    { "dvr/timerec/create",        ACCESS_RECORDER, api_dvr_timerec_create, NULL },
+    { "dvr/timerec/class", ACCESS_RECORDER, api_idnode_class, (void *)&dvr_timerec_entry_class },
+    { "dvr/timerec/grid", ACCESS_RECORDER, api_idnode_grid, api_dvr_timerec_grid },
+    { "dvr/timerec/create", ACCESS_RECORDER, api_dvr_timerec_create, NULL },
 
     { NULL },
   };

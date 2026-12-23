@@ -35,7 +35,7 @@
 #include <strings.h>
 #include <ctype.h>
 
-#define SCANFILE_LIMIT (64*1024*1024)
+#define SCANFILE_LIMIT (64 * 1024 * 1024)
 
 /* clang-format off */
 static const char *scanfile_region_types[][2] = {
@@ -48,14 +48,14 @@ static const char *scanfile_region_types[][2] = {
 };
 /* clang-format on */
 
-#define REGIONS ARRAY_SIZE(scanfile_region_types)
+#define REGIONS        ARRAY_SIZE(scanfile_region_types)
 
 static scanfile_region_list_t *scanfile_regions;
 static scanfile_region_list_t *scanfile_regions_load;
 static int64_t scanfile_total_load;
 static memoryinfo_t scanfile_memoryinfo = { .my_name = "Scan files" };
 
-static void scanfile_done_muxes( scanfile_network_t *net );
+static void scanfile_done_muxes(scanfile_network_t *net);
 
 
 /* **************************************************************************
@@ -66,61 +66,61 @@ static const struct {
   const char *code;
   const char *name;
 } tldlist[] = {
-  {"auto", "--Generic--"},
-  {"ad", "Andorra"},
-  {"ar", "Argentina"},
-  {"at", "Austria"},
-  {"au", "Australia"},
-  {"ax", "Aland Islands"},
-  {"be", "Belgium"},
-  {"bg", "Bulgaria"},
-  {"br", "Brazil"},
-  {"ca", "Canada"},
-  {"ch", "Switzerland"},
-  {"cz", "Czech Republic"},
-  {"de", "Germany"},
-  {"dk", "Denmark"},
-  {"ee", "Estonia"},
-  {"es", "Spain"},
-  {"fi", "Finland"},
-  {"fr", "France"},
-  {"gr", "Greece"},
-  {"hk", "Hong Kong"},
-  {"hr", "Croatia"},
-  {"hu", "Hungary"},
-  {"ie", "Ireland"},
-  {"il", "Israel"},
-  {"ir", "Iran"},
-  {"is", "Iceland"},
-  {"it", "Italy"},
-  {"lt", "Lithuania"},
-  {"lu", "Luxembourg"},
-  {"lv", "Latvia"},
-  {"nl", "Netherlands"},
-  {"no", "Norway"},
-  {"nz", "New Zealand"},
-  {"pl", "Poland"},
-  {"pt", "Portugal"},
-  {"ro", "Romania"},
-  {"ru", "Russia"},
-  {"se", "Sweden"},
-  {"si", "Slovenia"},
-  {"sk", "Slovakia"},
-  {"tw", "Taiwan"},
-  {"ua", "Ukraine"},
-  {"ug", "Uganda"},
-  {"uk", "United Kingdom"},
-  {"us", "United States"},
-  {"vn", "Vietnam"},
-  {"za", "South Africa"},
+  { "auto", "--Generic--" },
+  { "ad", "Andorra" },
+  { "ar", "Argentina" },
+  { "at", "Austria" },
+  { "au", "Australia" },
+  { "ax", "Aland Islands" },
+  { "be", "Belgium" },
+  { "bg", "Bulgaria" },
+  { "br", "Brazil" },
+  { "ca", "Canada" },
+  { "ch", "Switzerland" },
+  { "cz", "Czech Republic" },
+  { "de", "Germany" },
+  { "dk", "Denmark" },
+  { "ee", "Estonia" },
+  { "es", "Spain" },
+  { "fi", "Finland" },
+  { "fr", "France" },
+  { "gr", "Greece" },
+  { "hk", "Hong Kong" },
+  { "hr", "Croatia" },
+  { "hu", "Hungary" },
+  { "ie", "Ireland" },
+  { "il", "Israel" },
+  { "ir", "Iran" },
+  { "is", "Iceland" },
+  { "it", "Italy" },
+  { "lt", "Lithuania" },
+  { "lu", "Luxembourg" },
+  { "lv", "Latvia" },
+  { "nl", "Netherlands" },
+  { "no", "Norway" },
+  { "nz", "New Zealand" },
+  { "pl", "Poland" },
+  { "pt", "Portugal" },
+  { "ro", "Romania" },
+  { "ru", "Russia" },
+  { "se", "Sweden" },
+  { "si", "Slovenia" },
+  { "sk", "Slovakia" },
+  { "tw", "Taiwan" },
+  { "ua", "Ukraine" },
+  { "ug", "Uganda" },
+  { "uk", "United Kingdom" },
+  { "us", "United States" },
+  { "vn", "Vietnam" },
+  { "za", "South Africa" },
 };
 
 static const char *
 tldcode2longname(const char *tld)
 {
   int i;
-  for(i = 0; i < sizeof(tldlist) / sizeof(tldlist[0]); i++)
-    if(!strcmp(tld, tldlist[i].code))
+  for (i = 0; i < sizeof(tldlist) / sizeof(tldlist[0]); i++)
+    if (!strcmp(tld, tldlist[i].code))
       return tldlist[i].name;
   return tld;
 }
@@ -130,7 +130,7 @@ tldcode2longname(const char *tld)
  * *************************************************************************/
 
 static int
-scanfile_load_atsc ( dvb_mux_conf_t *mux, const char *line )
+scanfile_load_atsc(dvb_mux_conf_t *mux, const char *line)
 {
   char qam[20];
   int r;
@@ -144,7 +144,7 @@ scanfile_load_atsc ( dvb_mux_conf_t *mux, const char *line )
 }
 
 static int
-scanfile_load_dvbt ( dvb_mux_conf_t *mux, const char *line )
+scanfile_load_dvbt(dvb_mux_conf_t *mux, const char *line)
 {
   char bw[20], fec[20], fec2[20], qam[20], mode[20], guard[20], hier[20];
   int r;
@@ -152,39 +152,39 @@ scanfile_load_dvbt ( dvb_mux_conf_t *mux, const char *line )
   if (*line == '2') {
     unsigned int system_id;
     dvb_mux_conf_init(NULL, mux, DVB_SYS_DVBT2);
-    r = sscanf(line+1, "%u %s", &mux->dmc_fe_stream_id, bw);
+    r = sscanf(line + 1, "%u %s", &mux->dmc_fe_stream_id, bw);
     if (r == 2 && mux->dmc_fe_stream_id < 1000 && strstr(bw, "MHz") == 0) {
-      r = sscanf(line+1, "%u %u %u %10s %10s %10s %10s %10s %10s %10s",
-	             &mux->dmc_fe_stream_id, &system_id, &mux->dmc_fe_freq, bw, fec, fec2, qam,
-                     mode, guard, hier);
-      if(r != 10) return 1;
+      r = sscanf(line + 1, "%u %u %u %10s %10s %10s %10s %10s %10s %10s",
+                 &mux->dmc_fe_stream_id, &system_id, &mux->dmc_fe_freq, bw, fec, fec2, qam,
+                 mode, guard, hier);
+      if (r != 10) return 1;
     } else {
-      r = sscanf(line+1, "%u %10s %10s %10s %10s %10s %10s %10s %u",
-	             &mux->dmc_fe_freq, bw, fec, fec2, qam,
-                     mode, guard, hier, &mux->dmc_fe_stream_id);
-      if(r == 8) mux->dmc_fe_stream_id = DVB_NO_STREAM_ID_FILTER; else
-      if(r != 9) return 1;
+      r = sscanf(line + 1, "%u %10s %10s %10s %10s %10s %10s %10s %u",
+                 &mux->dmc_fe_freq, bw, fec, fec2, qam,
+                 mode, guard, hier, &mux->dmc_fe_stream_id);
+      if (r == 8) mux->dmc_fe_stream_id = DVB_NO_STREAM_ID_FILTER;
+      else if (r != 9) return 1;
     }
   } else {
     dvb_mux_conf_init(NULL, mux, DVB_SYS_DVBT);
     r = sscanf(line, "%u %10s %10s %10s %10s %10s %10s %10s",
-	             &mux->dmc_fe_freq, bw, fec, fec2, qam, mode, guard, hier);
-    if(r != 8) return 1;
+               &mux->dmc_fe_freq, bw, fec, fec2, qam, mode, guard, hier);
+    if (r != 8) return 1;
   }
 
-  if ((mux->u.dmc_fe_ofdm.bandwidth             = dvb_str2bw(bw))       == -1) return 1;
-  if ((mux->dmc_fe_modulation                   = dvb_str2qam(qam))     == -1) return 1;
-  if ((mux->u.dmc_fe_ofdm.code_rate_HP          = dvb_str2fec(fec))     == -1) return 1;
-  if ((mux->u.dmc_fe_ofdm.code_rate_LP          = dvb_str2fec(fec2))    == -1) return 1;
-  if ((mux->u.dmc_fe_ofdm.transmission_mode     = dvb_str2mode(mode))   == -1) return 1;
-  if ((mux->u.dmc_fe_ofdm.guard_interval        = dvb_str2guard(guard)) == -1) return 1;
-  if ((mux->u.dmc_fe_ofdm.hierarchy_information = dvb_str2hier(hier))   == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.bandwidth = dvb_str2bw(bw)) == -1) return 1;
+  if ((mux->dmc_fe_modulation = dvb_str2qam(qam)) == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.code_rate_HP = dvb_str2fec(fec)) == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.code_rate_LP = dvb_str2fec(fec2)) == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.transmission_mode = dvb_str2mode(mode)) == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.guard_interval = dvb_str2guard(guard)) == -1) return 1;
+  if ((mux->u.dmc_fe_ofdm.hierarchy_information = dvb_str2hier(hier)) == -1) return 1;
 
   return 0;
 }
 
 static int
-scanfile_load_dvbs ( dvb_mux_conf_t *mux, const char *line )
+scanfile_load_dvbs(dvb_mux_conf_t *mux, const char *line)
 {
   char pol[20], fec[20], qam[20], rolloff[20];
   int r, v2 = 0;
@@ -197,20 +197,20 @@ scanfile_load_dvbs ( dvb_mux_conf_t *mux, const char *line )
   dvb_mux_conf_init(NULL, mux, v2 ? DVB_SYS_DVBS2 : DVB_SYS_DVBS);
 
   r = sscanf(line, "%u %s %u %s %s %s %d %d %d",
-	           &mux->dmc_fe_freq, pol, &mux->u.dmc_fe_qpsk.symbol_rate,
-             fec, rolloff, qam, &mux->dmc_fe_stream_id, &mux->dmc_fe_pls_code, (int*)&mux->dmc_fe_pls_mode);
-  if (r < (4+v2)) return 1;
+             &mux->dmc_fe_freq, pol, &mux->u.dmc_fe_qpsk.symbol_rate,
+             fec, rolloff, qam, &mux->dmc_fe_stream_id, &mux->dmc_fe_pls_code, (int *)&mux->dmc_fe_pls_mode);
+  if (r < (4 + v2)) return 1;
 
-  if ((mux->u.dmc_fe_qpsk.polarisation  = dvb_str2pol(pol)) == -1) return 1;
-  if ((mux->u.dmc_fe_qpsk.fec_inner     = dvb_str2fec(fec)) == -1) return 1;
+  if ((mux->u.dmc_fe_qpsk.polarisation = dvb_str2pol(pol)) == -1) return 1;
+  if ((mux->u.dmc_fe_qpsk.fec_inner = dvb_str2fec(fec)) == -1) return 1;
   if (v2) {
-    if ((mux->dmc_fe_rolloff    = dvb_str2rolloff(rolloff)) == -1) return 1;
-    if ((mux->dmc_fe_modulation = dvb_str2qam(qam))         == -1) return 1;
-    if (r < (4+v2+1)) mux->dmc_fe_stream_id = DVB_NO_STREAM_ID_FILTER;
-    if (r < (4+v2+2)) mux->dmc_fe_pls_code = 1;
-    if (r < (4+v2+3)) mux->dmc_fe_pls_mode = 0;
+    if ((mux->dmc_fe_rolloff = dvb_str2rolloff(rolloff)) == -1) return 1;
+    if ((mux->dmc_fe_modulation = dvb_str2qam(qam)) == -1) return 1;
+    if (r < (4 + v2 + 1)) mux->dmc_fe_stream_id = DVB_NO_STREAM_ID_FILTER;
+    if (r < (4 + v2 + 2)) mux->dmc_fe_pls_code = 1;
+    if (r < (4 + v2 + 3)) mux->dmc_fe_pls_mode = 0;
   } else {
-    mux->dmc_fe_rolloff    = DVB_ROLLOFF_35;
+    mux->dmc_fe_rolloff = DVB_ROLLOFF_35;
     mux->dmc_fe_modulation = DVB_MOD_QPSK;
   }
 
@@ -218,18 +218,18 @@ scanfile_load_dvbs ( dvb_mux_conf_t *mux, const char *line )
 }
 
 static int
-scanfile_load_dvbc ( dvb_mux_conf_t *mux, const char *line )
+scanfile_load_dvbc(dvb_mux_conf_t *mux, const char *line)
 {
   char fec[20], qam[20];
   int r;
 
   r = sscanf(line, "%u %u %s %s",
-	           &mux->dmc_fe_freq, &mux->u.dmc_fe_qam.symbol_rate, fec, qam);
-  if(r != 4) return 1;
+             &mux->dmc_fe_freq, &mux->u.dmc_fe_qam.symbol_rate, fec, qam);
+  if (r != 4) return 1;
 
   dvb_mux_conf_init(NULL, mux, DVB_SYS_DVBC_ANNEX_A);
-  if ((mux->u.dmc_fe_qam.fec_inner  = dvb_str2fec(fec)) == -1) return 1;
-  if ((mux->dmc_fe_modulation       = dvb_str2qam(qam)) == -1) return 1;
+  if ((mux->u.dmc_fe_qam.fec_inner = dvb_str2fec(fec)) == -1) return 1;
+  if ((mux->dmc_fe_modulation = dvb_str2qam(qam)) == -1) return 1;
 
   return 0;
 }
@@ -268,22 +268,20 @@ scanfile_network_dvbs_pos(char *n, int *rpos)
   n[pos] = '\0';
   *rpos *= 10;
   *rpos += frac;
-  if (toupper(n[len-1]) == 'W')
+  if (toupper(n[len - 1]) == 'W')
     *rpos = -*rpos;
   return 1;
 }
 
 static int
-scanfile_network_cmp
-  ( scanfile_network_t *a, scanfile_network_t *b )
+scanfile_network_cmp(scanfile_network_t *a, scanfile_network_t *b)
 {
   if (a->sfn_satpos == b->sfn_satpos)
     return strcmp(a->sfn_name, b->sfn_name);
   return b->sfn_satpos - a->sfn_satpos;
 }
 static int
-scanfile_region_cmp
-  ( scanfile_region_t *a, scanfile_region_t *b )
+scanfile_region_cmp(scanfile_region_t *a, scanfile_region_t *b)
 {
   return strcmp(a->sfr_name, b->sfr_name);
 }
@@ -294,8 +292,7 @@ scanfile_region_cmp
  * TODO: not sure why I didn't use RB here!
  */
 static scanfile_region_t *
-scanfile_region_create 
-  ( const char *type, const char *id, const char *desc )
+scanfile_region_create(const char *type, const char *id, const char *desc)
 {
   scanfile_region_t *reg;
   scanfile_region_list_t *list = NULL;
@@ -315,11 +312,11 @@ scanfile_region_create
     tvhtrace(LS_SCANFILE, "%s region %s created", type, id);
     reg = tvh_calloc(1, sizeof(scanfile_region_t));
     memoryinfo_alloc(&scanfile_memoryinfo, sizeof(*reg) + strlen(id) + 1 + strlen(desc) + 1);
-    reg->sfr_id   = tvh_strdup(id);
+    reg->sfr_id = tvh_strdup(id);
     reg->sfr_name = tvh_strdup(desc);
     LIST_INSERT_SORTED(&list->srl_regions, reg, sfr_link, scanfile_region_cmp);
   }
-  
+
   return reg;
 }
 
@@ -327,10 +324,9 @@ scanfile_region_create
  *
  */
 static int
-scanfile_create_network
-  ( scanfile_network_t **_net, const char *type,
-    const char *path, const char *name,
-    dvb_fe_delivery_system_t delsys )
+scanfile_create_network(scanfile_network_t **_net, const char *type,
+                        const char *path, const char *name,
+                        dvb_fe_delivery_system_t delsys)
 {
   scanfile_region_t *reg = NULL;
   scanfile_network_t *net;
@@ -349,7 +345,7 @@ scanfile_create_network
         *str = '\0';
         if (!strcmp(type, "atsc"))
           type = delsys == DVB_SYS_ATSC ? "atsc-t" : "atsc-c";
-        reg  = scanfile_region_create(type, buf, tldcode2longname(buf));
+        reg = scanfile_region_create(type, buf, tldcode2longname(buf));
         *str = '-';
         break;
       }
@@ -371,14 +367,14 @@ scanfile_create_network
   opos = INT_MAX;
   if (!strcmp(type, "dvb-s") && scanfile_network_dvbs_pos(buf, &opos)) {
     int sizeneeded = snprintf(NULL, 0, "%c%3i.%i%c:%s", opos < 0 ? '<' : '>',
-                                                   abs(opos) / 10, abs(opos) % 10,
-                                                   opos < 0 ? 'W' :'E', buf);
+                              abs(opos) / 10, abs(opos) % 10,
+                              opos < 0 ? 'W' : 'E', buf);
 
     buf3 = tvh_malloc(sizeneeded + 1);
 
     snprintf(buf3, sizeneeded, "%c%3i.%i%c:%s", opos < 0 ? '<' : '>',
-                                                   abs(opos) / 10, abs(opos) % 10,
-                                                   opos < 0 ? 'W' :'E', buf);
+             abs(opos) / 10, abs(opos) % 10,
+             opos < 0 ? 'W' : 'E', buf);
     free(buf);
     buf = buf3;
   }
@@ -387,8 +383,8 @@ scanfile_create_network
   snprintf(buf2, sizeneeded, "%s_%s", type, buf);
   net = tvh_calloc(1, sizeof(scanfile_network_t));
   memoryinfo_alloc(&scanfile_memoryinfo, sizeof(*net) + strlen(buf2) + 1 + strlen(buf) + 1 +
-                                                        strlen(path) + 1 + strlen(type) + 1);
-  net->sfn_id   = tvh_strdup(buf2);
+                                           strlen(path) + 1 + strlen(type) + 1);
+  net->sfn_id = tvh_strdup(buf2);
   net->sfn_name = tvh_strdup(buf);
   net->sfn_path = tvh_strdup(path);
   net->sfn_type = tvh_strdup(type);
@@ -406,26 +402,25 @@ scanfile_create_network
  * Process mux entry
  */
 static int
-scanfile_load_one
-  ( scanfile_network_t **net, const char *type, const char *path,
-    const char *name, const char *line, int test )
+scanfile_load_one(scanfile_network_t **net, const char *type, const char *path,
+                  const char *name, const char *line, int test)
 {
   int r = 1;
   dvb_mux_conf_t *mux = tvh_malloc(sizeof(dvb_mux_conf_t));
-  
+
   switch (line[0]) {
-    case 'A':
-      r = scanfile_load_atsc(mux, line+1);
-      break;
-    case 'T':
-      r = scanfile_load_dvbt(mux, line+1);
-      break;
-    case 'S':
-      r = scanfile_load_dvbs(mux, line+1);
-      break;
-    case 'C':
-      r = scanfile_load_dvbc(mux, line+1);
-      break;
+  case 'A':
+    r = scanfile_load_atsc(mux, line + 1);
+    break;
+  case 'T':
+    r = scanfile_load_dvbt(mux, line + 1);
+    break;
+  case 'S':
+    r = scanfile_load_dvbs(mux, line + 1);
+    break;
+  case 'C':
+    r = scanfile_load_dvbc(mux, line + 1);
+    break;
   }
 
   tvhtrace(LS_SCANFILE, "[%s] %s", line, r ? "FAIL" : "OK");
@@ -468,21 +463,22 @@ str_trim(char *s)
   return s;
 }
 
-#define mux_fail0(r, text) do { \
-  if (!fail[0]) snprintf(fail, sizeof(fail), text); \
-  ((r) = -1); \
-} while (0)
-#define mux_fail(r, text, val) do { \
-  if (!fail[0]) snprintf(fail, sizeof(fail), text, val); \
-  ((r) = -1); \
-} while (0)
-#define mux_ok(r)   ((r) = ((r) > 0) ? 0 : (r))
+#define mux_fail0(r, text)                            \
+  do {                                                \
+    if (!fail[0]) snprintf(fail, sizeof(fail), text); \
+    ((r) = -1);                                       \
+  } while (0)
+#define mux_fail(r, text, val)                             \
+  do {                                                     \
+    if (!fail[0]) snprintf(fail, sizeof(fail), text, val); \
+    ((r) = -1);                                            \
+  } while (0)
+#define mux_ok(r) ((r) = ((r) > 0) ? 0 : (r))
 
 static int
-scanfile_load_dvbv5
-  ( scanfile_network_t **net, const char *type,
-    const char *path, const char *name,
-    char *line, fb_file *fp, int test )
+scanfile_load_dvbv5(scanfile_network_t **net, const char *type,
+                    const char *path, const char *name,
+                    char *line, fb_file *fp, int test)
 {
   int res = 1, r = 1, i;
   char buf[256], fail[sizeof(buf) + 64] = "";
@@ -501,7 +497,7 @@ scanfile_load_dvbv5
   /* Process file */
   while (!fb_eof(fp)) {
     /* Get line */
-    buf[sizeof(buf)-1] = '\0';
+    buf[sizeof(buf) - 1] = '\0';
     if (!fb_gets(fp, buf, sizeof(buf) - 1)) break;
     s = str_trim(buf);
     if (*s == '#' || *s == '\0')
@@ -587,7 +583,7 @@ scanfile_load_dvbv5
     mux->dmc_fe_modulation =
       mux->dmc_fe_delsys == DVB_SYS_DVBS2 ? DVB_MOD_PSK_8 : DVB_MOD_QPSK;
     mux->u.dmc_fe_qpsk.fec_inner = DVB_FEC_AUTO;
-    mux->dmc_fe_rolloff    = DVB_ROLLOFF_35;
+    mux->dmc_fe_rolloff = DVB_ROLLOFF_35;
 
     if ((x = htsmsg_get_str(l, "MODULATION")))
       if ((mux->dmc_fe_modulation = dvb_str2qam(x)) == -1)
@@ -608,11 +604,10 @@ scanfile_load_dvbv5
       mux->dmc_fe_stream_id = DVB_NO_STREAM_ID_FILTER;
       mux->dmc_fe_pls_mode = 0;
       mux->dmc_fe_pls_code = 1;
-    }
-    else {
-      mux->dmc_fe_stream_id = sid&0xff;
-      mux->dmc_fe_pls_mode = (sid>>26)&0x3;
-      mux->dmc_fe_pls_code = (sid>>8)&0x3FFFF;
+    } else {
+      mux->dmc_fe_stream_id = sid & 0xff;
+      mux->dmc_fe_pls_mode = (sid >> 26) & 0x3;
+      mux->dmc_fe_pls_code = (sid >> 8) & 0x3FFFF;
     }
 
     if (htsmsg_get_u32(l, "PLS_CODE", &mux->dmc_fe_pls_code) == 0)
@@ -621,7 +616,8 @@ scanfile_load_dvbv5
 
     if ((x = htsmsg_get_str(l, "POLARIZATION"))) {
       char pol[2];
-      pol[0] = x[0]; pol[1] = '\0';
+      pol[0] = x[0];
+      pol[1] = '\0';
       if ((mux->u.dmc_fe_qpsk.polarisation = dvb_str2pol(pol)) == -1)
         mux_fail(r, "wrong polarisation '%s'", x);
     } else {
@@ -673,7 +669,7 @@ scanfile_load_dvbv5
       if ((mux->u.dmc_fe_ofdm.bandwidth = dvb_str2bw(x)) == -1)
         mux_fail(r, "wrong bandwidth '%s'", x);
     }
-    
+
     if ((x = htsmsg_get_str(l, "INVERSION")))
       if ((mux->dmc_fe_inversion = dvb_str2inver(x)) == -1)
         mux_fail(r, "wrong inversion '%s'", x);
@@ -717,7 +713,6 @@ scanfile_load_dvbv5
   } else {
 
     mux_fail(r, "wrong delivery system '%s'", x);
-
   }
 
   if (!htsmsg_get_u32(l, "FREQUENCY", &mux->dmc_fe_freq))
@@ -757,14 +752,13 @@ scanfile_load_dvbv5
  * Process a file
  */
 static scanfile_network_t *
-scanfile_load_file
-  ( scanfile_network_t *net, const char *type, const char *path,
-    fb_file *fp, const char *name, int test )
+scanfile_load_file(scanfile_network_t *net, const char *type, const char *path,
+                   fb_file *fp, const char *name, int test)
 {
   char *str, buf[256];
   int load = 0;
 
-  tvhtrace(LS_SCANFILE, "load file %s (processed bytes %"PRId64")",
+  tvhtrace(LS_SCANFILE, "load file %s (processed bytes %" PRId64 ")",
            name, scanfile_total_load);
 
   if (!fp) return NULL;
@@ -778,7 +772,7 @@ scanfile_load_file
 
     /* Get line */
     if (load) {
-      buf[sizeof(buf)-1] = '\0';
+      buf[sizeof(buf) - 1] = '\0';
       if (!fb_gets(fp, buf, sizeof(buf) - 1)) break;
       str = buf + strlen(buf) - 1;
       if (buf[0])
@@ -790,17 +784,17 @@ scanfile_load_file
     /* Process mux */
     load = 1;
     switch (*buf) {
-      case 'A':
-      case 'C':
-      case 'T':
-      case 'S':
-        load = scanfile_load_one(&net, type, path, name, buf, test);
-        break;
-      case '[':
-        load = scanfile_load_dvbv5(&net, type, path, name, buf, fp, test);
-        break;
-      default:
-        break;
+    case 'A':
+    case 'C':
+    case 'T':
+    case 'S':
+      load = scanfile_load_one(&net, type, path, name, buf, test);
+      break;
+    case '[':
+      load = scanfile_load_dvbv5(&net, type, path, name, buf, fp, test);
+      break;
+    default:
+      break;
     }
   }
 end:
@@ -814,8 +808,7 @@ end:
  * Note: should we follow symlinks?
  */
 static void
-scanfile_load_dir
-  ( const char *path, const char *type, int lvl, int test )
+scanfile_load_dir(const char *path, const char *type, int lvl, int test)
 {
   char p[PATH_MAX];
   fb_dir *dir;
@@ -828,12 +821,12 @@ scanfile_load_dir
   if (lvl >= 3) return;
   if (!(dir = fb_opendir(path))) return;
   lvl++;
-  
+
   while ((de = fb_readdir(dir))) {
     if (*de->name == '.') continue;
     if (de->type == FB_DIR) {
       snprintf(p, sizeof(p), "%s/%s", path, de->name);
-      scanfile_load_dir(p, de->name, lvl+1, test);
+      scanfile_load_dir(p, de->name, lvl + 1, test);
     } else if (type) {
       snprintf(p, sizeof(p), "%s/%s", path, de->name);
       if (scanfile_total_load > SCANFILE_LIMIT) continue;
@@ -854,7 +847,7 @@ scanfile_stats(const char *what, scanfile_region_list_t *list)
 {
   scanfile_region_t *reg;
   scanfile_network_t *sfn;
-  int regions = 0, networks =0;
+  int regions = 0, networks = 0;
 
   LIST_FOREACH(reg, &list->srl_regions, sfr_link) {
     regions++;
@@ -872,7 +865,7 @@ scanfile_stats(const char *what, scanfile_region_list_t *list)
  * Destroy the muxes
  */
 static void
-scanfile_done_muxes( scanfile_network_t *net )
+scanfile_done_muxes(scanfile_network_t *net)
 {
   dvb_mux_conf_t *mux;
   if (!net) return;
@@ -888,7 +881,7 @@ scanfile_done_muxes( scanfile_network_t *net )
  * Destroy the region
  */
 static void
-scanfile_done_region( scanfile_region_list_t *list )
+scanfile_done_region(scanfile_region_list_t *list)
 {
   scanfile_region_t *reg;
   scanfile_network_t *net;
@@ -899,10 +892,10 @@ scanfile_done_region( scanfile_region_list_t *list )
       LIST_REMOVE(net, sfn_link);
       scanfile_done_muxes(net);
       memoryinfo_free(&scanfile_memoryinfo, sizeof(*net) +
-                      (net->sfn_id ? strlen(net->sfn_id) + 1 : 0) +
-                      (net->sfn_name ? strlen(net->sfn_name) + 1 : 0) +
-                      (net->sfn_path ? strlen(net->sfn_path) + 1 : 0) +
-                      (net->sfn_type ? strlen(net->sfn_type) + 1 : 0));
+                                              (net->sfn_id ? strlen(net->sfn_id) + 1 : 0) +
+                                              (net->sfn_name ? strlen(net->sfn_name) + 1 : 0) +
+                                              (net->sfn_path ? strlen(net->sfn_path) + 1 : 0) +
+                                              (net->sfn_type ? strlen(net->sfn_type) + 1 : 0));
       free((void *)net->sfn_id);
       free((void *)net->sfn_name);
       free((void *)net->sfn_path);
@@ -910,8 +903,8 @@ scanfile_done_region( scanfile_region_list_t *list )
       free(net);
     }
     memoryinfo_free(&scanfile_memoryinfo, sizeof(*reg) +
-                    (reg->sfr_id ? strlen(reg->sfr_id) + 1 : 0) +
-                    (reg->sfr_name ? strlen(reg->sfr_name) + 1 : 0));
+                                            (reg->sfr_id ? strlen(reg->sfr_id) + 1 : 0) +
+                                            (reg->sfr_name ? strlen(reg->sfr_name) + 1 : 0));
     free((void *)reg->sfr_id);
     free((void *)reg->sfr_name);
     free(reg);
@@ -922,7 +915,7 @@ scanfile_done_region( scanfile_region_list_t *list )
  * Initialise the mux list
  */
 void
-scanfile_init ( const char *muxconf_path, int lock )
+scanfile_init(const char *muxconf_path, int lock)
 {
   static int initialized = 0;
   const char *path = muxconf_path;
@@ -957,8 +950,8 @@ scanfile_init ( const char *muxconf_path, int lock )
   scanfile_load_dir(path, NULL, 0, 1);
 
   for (i = 0; i < REGIONS; i++) {
-    snprintf(buf, sizeof(buf)-1, "%s", scanfile_regions_load[i].srl_type);
-    buf[sizeof(buf)-1] = '\0';
+    snprintf(buf, sizeof(buf) - 1, "%s", scanfile_regions_load[i].srl_type);
+    buf[sizeof(buf) - 1] = '\0';
     for (p = buf; *p; p++) *p = toupper(*p);
     r += scanfile_stats(buf, &scanfile_regions_load[i]);
   }
@@ -987,7 +980,7 @@ scanfile_init ( const char *muxconf_path, int lock )
  * Destroy the mux list
  */
 void
-scanfile_done ( void )
+scanfile_done(void)
 {
   scanfile_region_list_t *l;
   int i;
@@ -1006,7 +999,7 @@ scanfile_done ( void )
  * Find region list by type
  */
 scanfile_region_list_t *
-scanfile_find_region_list ( const char *type )
+scanfile_find_region_list(const char *type)
 {
   scanfile_region_list_t *list = NULL;
   scanfile_region_list_t *ptr = scanfile_regions;
@@ -1027,7 +1020,7 @@ scanfile_find_region_list ( const char *type )
  * Find scanfile and load muxes
  */
 scanfile_network_t *
-scanfile_find ( const char *id )
+scanfile_find(const char *id)
 {
   char *tok, *s = NULL, *tmp;
   const char *basename;
@@ -1078,7 +1071,7 @@ fail:
  * Remove muxes from scanfile
  */
 void
-scanfile_clean( scanfile_network_t *sfn )
+scanfile_clean(scanfile_network_t *sfn)
 {
   scanfile_done_muxes(sfn);
 }

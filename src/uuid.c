@@ -41,10 +41,10 @@ static int fd = -1;
 static inline int
 hexnibble(char c)
 {
-  switch(c) {
-  case '0' ... '9':    return c - '0';
-  case 'a' ... 'f':    return c - 'a' + 10;
-  case 'A' ... 'F':    return c - 'A' + 10;
+  switch (c) {
+  case '0' ... '9': return c - '0';
+  case 'a' ... 'f': return c - 'a' + 10;
+  case 'A' ... 'F': return c - 'A' + 10;
   default:
     return -1;
   }
@@ -59,12 +59,12 @@ hex2bin(uint8_t *buf, size_t buflen, const char *str)
 {
   int hi, lo;
 
-  while(*str) {
-    if(buflen == 0)
+  while (*str) {
+    if (buflen == 0)
       return -1;
-    if((hi = hexnibble(*str++)) == -1)
+    if ((hi = hexnibble(*str++)) == -1)
       return -1;
-    if((lo = hexnibble(*str++)) == -1)
+    if ((lo = hexnibble(*str++)) == -1)
       return -1;
 
     *buf++ = hi << 4 | lo;
@@ -81,7 +81,7 @@ bin2hex(char *dst, size_t dstlen, const uint8_t *src, size_t srclen)
 {
   static const char table[] = "0123456789abcdef";
   char *ret = dst;
-  while(dstlen > 2 && srclen > 0) {
+  while (dstlen > 2 && srclen > 0) {
     *dst++ = table[*src >> 4];
     *dst++ = table[*src & 0xf];
     src++;
@@ -97,7 +97,7 @@ bin2hex(char *dst, size_t dstlen, const uint8_t *src, size_t srclen)
  * *************************************************************************/
 
 void
-uuid_init ( void )
+uuid_init(void)
 {
   fd = tvh_open(RANDOM_PATH, O_RDONLY, 0);
   if (fd == -1) {
@@ -107,7 +107,7 @@ uuid_init ( void )
 }
 
 void
-uuid_random ( uint8_t *buf, size_t bufsize )
+uuid_random(uint8_t *buf, size_t bufsize)
 {
   if (read(fd, buf, bufsize) != bufsize) {
     tvherror(LS_UUID, "random failed: %s", strerror(errno));
@@ -117,7 +117,7 @@ uuid_random ( uint8_t *buf, size_t bufsize )
 
 /* Initialise binary */
 int
-uuid_set ( tvh_uuid_t *u, const char *str )
+uuid_set(tvh_uuid_t *u, const char *str)
 {
   if (str) {
     if (strlen(str) != UUID_HEX_SIZE - 1) {
@@ -139,7 +139,7 @@ uuid_set ( tvh_uuid_t *u, const char *str )
 
 /* Initialise hex string */
 char *
-uuid_get_hex ( const tvh_uuid_t *u, char *dst )
+uuid_get_hex(const tvh_uuid_t *u, char *dst)
 {
   assert(dst);
   return bin2hex(dst, UUID_HEX_SIZE, u->bin, sizeof(u->bin));
@@ -147,7 +147,7 @@ uuid_get_hex ( const tvh_uuid_t *u, char *dst )
 
 /* Validate the hexadecimal representation of uuid */
 int
-uuid_hexvalid ( const char *uuid )
+uuid_hexvalid(const char *uuid)
 {
   int i;
   if (uuid == NULL)
@@ -160,7 +160,7 @@ uuid_hexvalid ( const char *uuid )
 
 /* Init uuid set */
 void
-uuid_set_init( tvh_uuid_set_t *us, uint32_t alloc_chunk )
+uuid_set_init(tvh_uuid_set_t *us, uint32_t alloc_chunk)
 {
   memset(us, 0, sizeof(*us));
   us->us_alloc_chunk = alloc_chunk ?: 10;
@@ -168,7 +168,7 @@ uuid_set_init( tvh_uuid_set_t *us, uint32_t alloc_chunk )
 
 /* Copy uuid set */
 tvh_uuid_set_t *
-uuid_set_copy( tvh_uuid_set_t *dst, const tvh_uuid_set_t *src )
+uuid_set_copy(tvh_uuid_set_t *dst, const tvh_uuid_set_t *src)
 {
   size_t size;
   memset(dst, 0, sizeof(*dst));
@@ -185,7 +185,7 @@ uuid_set_copy( tvh_uuid_set_t *dst, const tvh_uuid_set_t *src )
 
 /* Add an uuid to set */
 tvh_uuid_t *
-uuid_set_add ( tvh_uuid_set_t *us, const tvh_uuid_t *u ) 
+uuid_set_add(tvh_uuid_set_t *us, const tvh_uuid_t *u)
 {
   tvh_uuid_t *nu;
 
@@ -203,7 +203,7 @@ uuid_set_add ( tvh_uuid_set_t *us, const tvh_uuid_t *u )
 
 /* Free uuid set */
 void
-uuid_set_free ( tvh_uuid_set_t *us )
+uuid_set_free(tvh_uuid_set_t *us)
 {
   if (us) {
     free(us->us_array);
@@ -214,7 +214,7 @@ uuid_set_free ( tvh_uuid_set_t *us )
 
 /* Destroy uuid set */
 void
-uuid_set_destroy ( tvh_uuid_set_t *us )
+uuid_set_destroy(tvh_uuid_set_t *us)
 {
   if (us) {
     uuid_set_free(us);

@@ -43,7 +43,7 @@
 #define COMPAT_IPTOS
 #include "compat.h"
 
-static void config_muxconfpath_notify ( void *o, const char *lang );
+static void config_muxconfpath_notify(void *o, const char *lang);
 
 void tvh_str_set(char **strp, const char *src);
 int tvh_str_update(char **strp, const char *src);
@@ -64,13 +64,13 @@ int vainfo_probe_enabled;
  * Config migration
  * ************************************************************************/
 
-typedef void (*config_migrate_t) (void);
+typedef void (*config_migrate_t)(void);
 
 /*
  * Get channel UUID (by number)
  */
 static const char *
-config_migrate_v1_chn_id_to_uuid ( htsmsg_t *chns, uint32_t id )
+config_migrate_v1_chn_id_to_uuid(htsmsg_t *chns, uint32_t id)
 {
   htsmsg_field_t *f;
   htsmsg_t *e;
@@ -89,7 +89,7 @@ config_migrate_v1_chn_id_to_uuid ( htsmsg_t *chns, uint32_t id )
  * Get channel UUID (by name)
  */
 static const char *
-config_migrate_v1_chn_name_to_uuid ( htsmsg_t *chns, const char *name )
+config_migrate_v1_chn_name_to_uuid(htsmsg_t *chns, const char *name)
 {
   htsmsg_t *chn = htsmsg_get_map(chns, name);
   if (chn)
@@ -101,8 +101,7 @@ config_migrate_v1_chn_name_to_uuid ( htsmsg_t *chns, const char *name )
  * Helper to add service to channel
  */
 static void
-config_migrate_v1_chn_add_svc
-  ( htsmsg_t *chns, const char *chnname, const char *svcuuid )
+config_migrate_v1_chn_add_svc(htsmsg_t *chns, const char *chnname, const char *svcuuid)
 {
   htsmsg_t *chn = htsmsg_get_map(chns, chnname);
   if (chn) {
@@ -116,8 +115,7 @@ config_migrate_v1_chn_add_svc
  * Helper function to migrate a muxes services
  */
 static void
-config_migrate_v1_dvb_svcs
-  ( const char *name, const char *netu, const char *muxu, htsmsg_t *channels )
+config_migrate_v1_dvb_svcs(const char *name, const char *netu, const char *muxu, htsmsg_t *channels)
 {
   tvh_uuid_t svcu;
   char ubuf[UUID_HEX_SIZE];
@@ -168,8 +166,7 @@ config_migrate_v1_dvb_svcs
  * Helper to convert a DVB network
  */
 static void
-config_migrate_v1_dvb_network
-  ( const char *name, htsmsg_t *c, htsmsg_t *channels )
+config_migrate_v1_dvb_network(const char *name, htsmsg_t *c, htsmsg_t *channels)
 {
   int i;
   tvh_uuid_t netu, muxu;
@@ -210,9 +207,9 @@ config_migrate_v1_dvb_network
   else
     htsmsg_add_str(net, "class", "linuxdvb_network_dvbt");
   if (!htsmsg_get_u32(tun, "autodiscovery", &u32))
-    htsmsg_add_u32(net, "autodiscovery",  u32);
+    htsmsg_add_u32(net, "autodiscovery", u32);
   if (!htsmsg_get_u32(tun, "skip_initialscan", &u32))
-    htsmsg_add_u32(net, "skipinitscan",   u32);
+    htsmsg_add_u32(net, "skipinitscan", u32);
 
   /* Each mux */
   HTSMSG_FOREACH(f, c) {
@@ -254,11 +251,11 @@ config_migrate_v1_dvb_network
     }
     if ((str = htsmsg_get_str(e, "rolloff")))
       if (strlen(str) > 8)
-        htsmsg_add_str(mux, "rolloff", str+8);
+        htsmsg_add_str(mux, "rolloff", str + 8);
 
     if ((str = htsmsg_get_str(e, "delivery_system")) &&
-        strlen(str) > 4 )
-      htsmsg_add_str(mux, "delsys", str+4);
+        strlen(str) > 4)
+      htsmsg_add_str(mux, "delsys", str + 4);
     else if (!strcmp(type, "ATSC"))
       htsmsg_add_str(mux, "delsys", "ATSC");
     else if (!strcmp(type, "DVB-S"))
@@ -291,7 +288,7 @@ config_migrate_v1_dvb_network
  * Migrate DVR/autorec entries
  */
 static void
-config_migrate_v1_dvr ( const char *path, htsmsg_t *channels )
+config_migrate_v1_dvr(const char *path, htsmsg_t *channels)
 {
   htsmsg_t *c, *e, *m;
   htsmsg_field_t *f;
@@ -320,7 +317,7 @@ config_migrate_v1_dvr ( const char *path, htsmsg_t *channels )
  * Migrate Epggrab entries
  */
 static void
-config_migrate_v1_epggrab ( const char *path, htsmsg_t *channels )
+config_migrate_v1_epggrab(const char *path, htsmsg_t *channels)
 {
   htsmsg_t *c, *e, *m, *l, *chns;
   htsmsg_field_t *f, *f2;
@@ -330,7 +327,7 @@ config_migrate_v1_epggrab ( const char *path, htsmsg_t *channels )
   if ((c = hts_settings_load_r(1, path))) {
     HTSMSG_FOREACH(f, c) {
       if (!(e = htsmsg_field_get_map(f))) continue;
-      m    = htsmsg_copy(e);
+      m = htsmsg_copy(e);
       chns = htsmsg_create_list();
       if ((l = htsmsg_get_list(e, "channels"))) {
         htsmsg_delete_field(m, "channels");
@@ -359,7 +356,7 @@ config_migrate_v1_epggrab ( const char *path, htsmsg_t *channels )
  * using early versions of 4.0 would already have been on this version.
  */
 static void
-config_migrate_v1 ( void )
+config_migrate_v1(void)
 {
   tvh_uuid_t netu, muxu, svcu, chnu;
   htsmsg_t *c, *e, *l, *m = NULL;
@@ -380,7 +377,7 @@ config_migrate_v1 ( void )
 
       /* Build entry */
       uuid_set(&chnu, NULL);
-      if(m != NULL) htsmsg_destroy(m);
+      if (m != NULL) htsmsg_destroy(m);
       m = htsmsg_create_map();
       htsmsg_add_u32(m, "channelid", atoi(htsmsg_field_name(f)));
       htsmsg_add_str(m, "uuid", uuid_get_hex(&chnu, ubufc));
@@ -410,22 +407,22 @@ config_migrate_v1 ( void )
 
     /* Create a network */
     uuid_set(&netu, NULL);
-    if(m != NULL) htsmsg_destroy(m);
+    if (m != NULL) htsmsg_destroy(m);
     m = htsmsg_create_map();
-    htsmsg_add_str(m, "networkname",    "IPTV Network");
-    htsmsg_add_u32(m, "skipinitscan",   1);
-    htsmsg_add_u32(m, "autodiscovery",  0);
-    htsmsg_add_u32(m, "max_streams",    0);
-    htsmsg_add_u32(m, "max_bandwidth",  0);
+    htsmsg_add_str(m, "networkname", "IPTV Network");
+    htsmsg_add_u32(m, "skipinitscan", 1);
+    htsmsg_add_u32(m, "autodiscovery", 0);
+    htsmsg_add_u32(m, "max_streams", 0);
+    htsmsg_add_u32(m, "max_bandwidth", 0);
     hts_settings_save(m, "input/iptv/networks/%s/config",
                       uuid_get_hex(&netu, ubufn));
     htsmsg_destroy(m);
 
     /* Process services */
     HTSMSG_FOREACH(f, c) {
-      if (!(e = htsmsg_field_get_map(f)))       continue;
-      if (!(str = htsmsg_get_str(e, "group")))  continue;
-      if (htsmsg_get_u32(e, "port", &u32))      continue;
+      if (!(e = htsmsg_field_get_map(f))) continue;
+      if (!(str = htsmsg_get_str(e, "group"))) continue;
+      if (htsmsg_get_u32(e, "port", &u32)) continue;
 
       /* Create mux entry */
       uuid_set(&muxu, NULL);
@@ -485,7 +482,7 @@ config_migrate_v1 ( void )
   /* Save the channels */
   // Note: UUID will be stored in the file (redundant) but that's no biggy
   HTSMSG_FOREACH(f, channels) {
-    if (!(e   = htsmsg_field_get_map(f)))   continue;
+    if (!(e = htsmsg_field_get_map(f))) continue;
     if (!(str = htsmsg_get_str(e, "uuid"))) continue;
     hts_settings_save(e, "channel/%s", str);
   }
@@ -496,7 +493,7 @@ config_migrate_v1 ( void )
  * v1 -> v2 : changes to IPTV arrangements
  */
 static void
-config_migrate_v2 ( void )
+config_migrate_v2(void)
 {
   htsmsg_t *m;
   tvh_uuid_t u;
@@ -529,7 +526,7 @@ config_migrate_v2 ( void )
  * v2 -> v3 : changes to DVB layout
  */
 static void
-config_migrate_v3 ( void )
+config_migrate_v3(void)
 {
   char src[1024], dst[1024];
 
@@ -551,7 +548,7 @@ config_migrate_v3 ( void )
  * v3 -> v5 : fix broken DVB network / mux files
  */
 static void
-config_migrate_v5 ( void )
+config_migrate_v5(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -560,11 +557,11 @@ config_migrate_v5 ( void )
   /* Remove linux prefix from class */
   if ((c = hts_settings_load_r(1, "input/dvb/networks"))) {
     HTSMSG_FOREACH(f, c) {
-      if (!(e   = htsmsg_field_get_map(f)))    	continue;
-      if (!(e   = htsmsg_get_map(e, "config"))) continue;
-      if (!(str = htsmsg_get_str(e, "class"))) 	continue;
+      if (!(e = htsmsg_field_get_map(f))) continue;
+      if (!(e = htsmsg_get_map(e, "config"))) continue;
+      if (!(str = htsmsg_get_str(e, "class"))) continue;
       if (!strncmp(str, "linux", 5)) {
-        str = tvh_strdupa(str+5);
+        str = tvh_strdupa(str + 5);
         htsmsg_delete_field(e, "class");
         htsmsg_add_str(e, "class", str);
         hts_settings_save(e, "input/dvb/networks/%s/config", htsmsg_field_name(f));
@@ -578,7 +575,7 @@ config_migrate_v5 ( void )
  * v5 -> v6 : epggrab changes, also xmltv/config
  */
 static void
-config_migrate_v6 ( void )
+config_migrate_v6(void)
 {
   htsmsg_t *c, *m;
   htsmsg_field_t *f;
@@ -651,7 +648,7 @@ config_migrate_v6 ( void )
     /* Migrate XMLTV channels */
     htsmsg_t *xc, *ch;
     htsmsg_t *xchs = hts_settings_load("xmltv/channels");
-    htsmsg_t *chs  = hts_settings_load_r(1, "channel");
+    htsmsg_t *chs = hts_settings_load_r(1, "channel");
     if (chs) {
       HTSMSG_FOREACH(f, chs) {
         if ((ch = htsmsg_get_map_by_field(f))) {
@@ -681,12 +678,12 @@ config_migrate_v6 ( void )
  * v6 -> v7 : acesscontrol changes
  */
 static void
-config_migrate_simple ( const char *dir, htsmsg_t *list,
-                        void (*modify)(htsmsg_t *record,
-                                       uint32_t id,
-                                       const char *uuid,
-                                       const void *aux),
-                        const void *aux )
+config_migrate_simple(const char *dir, htsmsg_t *list,
+                      void (*modify)(htsmsg_t *record,
+                                     uint32_t id,
+                                     const char *uuid,
+                                     const void *aux),
+                      const void *aux)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -723,7 +720,7 @@ config_migrate_simple ( const char *dir, htsmsg_t *list,
 }
 
 static void
-config_modify_acl( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
+config_modify_acl(htsmsg_t *c, uint32_t id, const char *uuid, const void *aux)
 {
   uint32_t a, b;
   const char *s;
@@ -740,13 +737,13 @@ config_modify_acl( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
 }
 
 static void
-config_migrate_v7 ( void )
+config_migrate_v7(void)
 {
   config_migrate_simple("accesscontrol", NULL, config_modify_acl, NULL);
 }
 
 static void
-config_modify_tag( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
+config_modify_tag(htsmsg_t *c, uint32_t id, const char *uuid, const void *aux)
 {
   htsmsg_t *ch = (htsmsg_t *)aux;
   htsmsg_t *e, *m, *t;
@@ -779,7 +776,7 @@ config_modify_tag( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
 }
 
 static void
-config_migrate_v8 ( void )
+config_migrate_v8(void)
 {
   htsmsg_t *ch, *e, *m;
   htsmsg_field_t *f;
@@ -802,7 +799,7 @@ config_migrate_v8 ( void )
 }
 
 static void
-config_modify_autorec( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
+config_modify_autorec(htsmsg_t *c, uint32_t id, const char *uuid, const void *aux)
 {
   uint32_t u32;
   htsmsg_delete_field(c, "index");
@@ -820,7 +817,7 @@ config_modify_autorec( htsmsg_t *c, uint32_t id, const char *uuid, const void *a
 }
 
 static void
-config_modify_dvr_log( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
+config_modify_dvr_log(htsmsg_t *c, uint32_t id, const char *uuid, const void *aux)
 {
   const htsmsg_t *list = aux;
   const char *chname = htsmsg_get_str(c, "channelname");
@@ -862,7 +859,7 @@ config_modify_dvr_log( htsmsg_t *c, uint32_t id, const char *uuid, const void *a
 }
 
 static void
-config_migrate_v9 ( void )
+config_migrate_v9(void)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_t *c, *e;
@@ -908,8 +905,8 @@ config_migrate_v9 ( void )
 }
 
 static void
-config_migrate_move ( const char *dir,
-                      const char *newdir )
+config_migrate_move(const char *dir,
+                    const char *newdir)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -927,14 +924,14 @@ config_migrate_move ( const char *dir,
 }
 
 static void
-config_migrate_v10 ( void )
+config_migrate_v10(void)
 {
   config_migrate_move("channel", "channel/config");
   config_migrate_move("channeltags", "channel/tag");
 }
 
 static const char *
-config_find_uuid( htsmsg_t *map, const char *name, const char *value )
+config_find_uuid(htsmsg_t *map, const char *name, const char *value)
 {
   htsmsg_t *e;
   htsmsg_field_t *f;
@@ -953,7 +950,7 @@ config_find_uuid( htsmsg_t *map, const char *name, const char *value )
 }
 
 static void
-config_modify_acl_dvallcfg( htsmsg_t *c, htsmsg_t *dvr_config )
+config_modify_acl_dvallcfg(htsmsg_t *c, htsmsg_t *dvr_config)
 {
   uint32_t a;
   const char *username, *uuid;
@@ -969,7 +966,7 @@ config_modify_acl_dvallcfg( htsmsg_t *c, htsmsg_t *dvr_config )
 }
 
 static void
-config_modify_acl_tag_only( htsmsg_t *c, htsmsg_t *channel_tag )
+config_modify_acl_tag_only(htsmsg_t *c, htsmsg_t *channel_tag)
 {
   uint32_t a;
   const char *username, *tag, *uuid;
@@ -995,7 +992,7 @@ config_modify_acl_tag_only( htsmsg_t *c, htsmsg_t *channel_tag )
 }
 
 static void
-config_modify_dvr_config_name( htsmsg_t *c, htsmsg_t *dvr_config )
+config_modify_dvr_config_name(htsmsg_t *c, htsmsg_t *dvr_config)
 {
   const char *config_name, *uuid;
 
@@ -1007,7 +1004,7 @@ config_modify_dvr_config_name( htsmsg_t *c, htsmsg_t *dvr_config )
 
 
 static void
-config_migrate_v11 ( void )
+config_migrate_v11(void)
 {
   htsmsg_t *dvr_config;
   htsmsg_t *channel_tag;
@@ -1039,7 +1036,7 @@ config_migrate_v11 ( void )
 }
 
 static void
-config_modify_caclient( htsmsg_t *c, uint32_t id, const char *uuid, const void *aux )
+config_modify_caclient(htsmsg_t *c, uint32_t id, const char *uuid, const void *aux)
 {
   uint32_t u;
 
@@ -1053,7 +1050,7 @@ config_modify_caclient( htsmsg_t *c, uint32_t id, const char *uuid, const void *
 }
 
 static void
-config_migrate_v12 ( void )
+config_migrate_v12(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1080,7 +1077,7 @@ config_migrate_v12 ( void )
 }
 
 static void
-config_migrate_v13 ( void )
+config_migrate_v13(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1120,7 +1117,7 @@ config_migrate_v14_codec(int i)
 }
 
 static void
-config_migrate_v14 ( void )
+config_migrate_v14(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1146,7 +1143,7 @@ config_migrate_v14 ( void )
 }
 
 static void
-config_migrate_v15 ( void )
+config_migrate_v15(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1169,9 +1166,9 @@ config_dvr_autorec_start_set(const char *s, int *tm)
 {
   int t;
 
-  if(s == NULL || s[0] == '\0' || !isdigit(s[0]))
+  if (s == NULL || s[0] == '\0' || !isdigit(s[0]))
     t = -1;
-  else if(strchr(s, ':') != NULL)
+  else if (strchr(s, ':') != NULL)
     // formatted time string - convert
     t = (atoi(s) * 60) + atoi(s + 3);
   else {
@@ -1187,7 +1184,7 @@ config_dvr_autorec_start_set(const char *s, int *tm)
 }
 
 static void
-config_modify_dvrauto( htsmsg_t *c )
+config_modify_dvrauto(htsmsg_t *c)
 {
   int tm = -1, tw = -1;
   char buf[16];
@@ -1209,7 +1206,7 @@ config_modify_dvrauto( htsmsg_t *c )
 }
 
 static void
-config_migrate_v16 ( void )
+config_migrate_v16(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1225,7 +1222,7 @@ config_migrate_v16 ( void )
 }
 
 static void
-config_migrate_v17 ( void )
+config_migrate_v17(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1247,7 +1244,7 @@ config_migrate_v17 ( void )
 }
 
 static void
-config_migrate_v18 ( void )
+config_migrate_v18(void)
 {
   htsmsg_t *c, *e, *l, *m;
   htsmsg_field_t *f;
@@ -1273,7 +1270,7 @@ config_migrate_v18 ( void )
 }
 
 static void
-config_migrate_v19 ( void )
+config_migrate_v19(void)
 {
   htsmsg_t *c, *e, *m;
   htsmsg_field_t *f;
@@ -1302,7 +1299,7 @@ config_migrate_v19 ( void )
 }
 
 static void
-config_migrate_v20_helper ( htsmsg_t *e, const char *fname )
+config_migrate_v20_helper(htsmsg_t *e, const char *fname)
 {
   htsmsg_t *l;
   const char *str;
@@ -1319,7 +1316,7 @@ config_migrate_v20_helper ( htsmsg_t *e, const char *fname )
 }
 
 static void
-config_migrate_v20 ( void )
+config_migrate_v20(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1340,7 +1337,7 @@ config_migrate_v20 ( void )
  * v20 -> v21 : epggrab changes
  */
 static void
-config_migrate_v21 ( void )
+config_migrate_v21(void)
 {
   htsmsg_t *c, *m, *e, *a;
   htsmsg_field_t *f;
@@ -1375,7 +1372,7 @@ config_migrate_v21 ( void )
  * v21 -> v22 : epggrab missing changes
  */
 static void
-config_migrate_v22 ( void )
+config_migrate_v22(void)
 {
   htsmsg_t *c;
   uint32_t u32;
@@ -1398,7 +1395,7 @@ config_migrate_v22 ( void )
  * v21 -> v23 : epggrab xmltv/pyepg channels
  */
 static void
-config_migrate_v23_one ( const char *modname )
+config_migrate_v23_one(const char *modname)
 {
   htsmsg_t *c, *m, *n;
   htsmsg_field_t *f;
@@ -1430,14 +1427,14 @@ config_migrate_v23_one ( const char *modname )
 }
 
 static void
-config_migrate_v23 ( void )
+config_migrate_v23(void)
 {
   config_migrate_v23_one("xmltv");
   config_migrate_v23_one("pyepg");
 }
 
 static void
-config_migrate_v24_helper ( const char **list, htsmsg_t *e, const char *name )
+config_migrate_v24_helper(const char **list, htsmsg_t *e, const char *name)
 {
   htsmsg_t *l = htsmsg_create_list();
   const char **p = list;
@@ -1452,7 +1449,7 @@ config_migrate_v24_helper ( const char **list, htsmsg_t *e, const char *name )
 }
 
 static void
-config_migrate_v24 ( void )
+config_migrate_v24(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1485,7 +1482,7 @@ config_migrate_v24 ( void )
  * v24 -> v25 : "blue" and "gray" themes replaced by "light"
  */
 static void
-config_migrate_v25 ( void )
+config_migrate_v25(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1521,7 +1518,7 @@ config_migrate_v25 ( void )
  *              a rule becomes one for "q??", which is all of them.
  */
 static void
-config_migrate_v26 ( void )
+config_migrate_v26(void)
 {
   htsmsg_t *c;
   htsmsg_t *e;
@@ -1569,7 +1566,7 @@ dobackup(const char *oldver)
   assert(root);
 
   tvhinfo(LS_CONFIG, "backup: migrating config from %s (running %s)",
-                    oldver, tvheadend_version);
+          oldver, tvheadend_version);
 
   if (getcwd(cwd, sizeof(cwd)) == NULL) {
     tvherror(LS_CONFIG, "unable to get the current working directory");
@@ -1596,7 +1593,7 @@ dobackup(const char *oldver)
   }
 
   snprintf(outfile, sizeof(outfile), "%s/backup/%s.tar.bz2",
-                                     root, oldver);
+           root, oldver);
   tvhinfo(LS_CONFIG, "backup: running, output file %s", outfile);
 
   if (spawnv(argv[0], (void *)argv, &pid, 1, 1)) {
@@ -1677,7 +1674,7 @@ static const config_migrate_t config_migrate_table[] = {
  * Perform migrations (if required)
  */
 static int
-config_migrate ( int backup )
+config_migrate(int backup)
 {
   uint32_t v;
   const char *s;
@@ -1707,8 +1704,8 @@ config_migrate ( int backup )
   }
 
   /* Run migrations */
-  for ( ; v < ARRAY_SIZE(config_migrate_table); v++) {
-    tvhinfo(LS_CONFIG, "migrating config from v%d to v%d", v, v+1);
+  for (; v < ARRAY_SIZE(config_migrate_table); v++) {
+    tvhinfo(LS_CONFIG, "migrating config from v%d to v%d", v, v + 1);
     config_migrate_table[v]();
   }
 
@@ -1724,7 +1721,7 @@ update:
  *
  */
 static void
-config_check_one ( const char *dir )
+config_check_one(const char *dir)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1746,7 +1743,7 @@ config_check_one ( const char *dir )
  * Perform a simple check for UUID files
  */
 static void
-config_check ( void )
+config_check(void)
 {
   config_check_one("accesscontrol");
   config_check_one("channel/config");
@@ -1763,7 +1760,8 @@ config_check ( void )
 
 static int config_newcfg = 0;
 
-static char *config_get_dir ( uid_t uid )
+static char *
+config_get_dir(uid_t uid)
 {
   char hts_home[PATH_MAX + sizeof("/.hts/tvheadend")]; /* Must be largest of the 3 config strings! */
   char config_home[PATH_MAX];
@@ -1810,7 +1808,7 @@ static char *config_get_dir ( uid_t uid )
     }
     tvhwarn(LS_CONFIG, "Found legacy '.hts/tvheadend', consider moving this to '.config/hts' instead.");
   } else if ((realpath(getenv("XDG_CONFIG_HOME"), config_home) != NULL) &&
-      (config_home[0] != 0)) {
+             (config_home[0] != 0)) {
     snprintf(hts_home, sizeof(hts_home), "%s/hts", config_home);
   } else {
     snprintf(hts_home, sizeof(hts_home), "%s/.config/hts", home_dir);
@@ -1820,8 +1818,7 @@ static char *config_get_dir ( uid_t uid )
 }
 
 void
-config_boot
-  ( const char *path, gid_t gid, uid_t uid, const char *http_user_agent )
+config_boot(const char *path, gid_t gid, uid_t uid, const char *http_user_agent)
 {
   struct stat st;
   htsmsg_t *config2;
@@ -1841,8 +1838,8 @@ config_boot
   config.dscp = -1;
   config.descrambler_buffer = 9000;
   config.epg_compress = 1;
-  config.epg_cut_window = 5*60;
-  config.epg_update_window = 24*3600;
+  config.epg_cut_window = 5 * 60;
+  config.epg_update_window = 24 * 3600;
   config_scanfile_ok = 0;
   config.theme_ui = tvh_strdup("auto");
   config.chname_num = 1;
@@ -1873,7 +1870,8 @@ config_boot
     config_newcfg = 1;
     if (makedirs(LS_CONFIG, config.confdir, 0700, 1, gid, uid)) {
       tvhwarn(LS_START, "failed to create settings directory %s,"
-                       " settings will not be saved", config.confdir);
+                        " settings will not be saved",
+              config.confdir);
       return;
     }
   }
@@ -1881,8 +1879,8 @@ config_boot
   /* And is usable */
   else if (access(config.confdir, R_OK | W_OK)) {
     tvhwarn(LS_START, "configuration path %s is not r/w"
-                     " for UID:%d GID:%d [e=%s],"
-                     " settings will not be saved",
+                      " for UID:%d GID:%d [e=%s],"
+                      " settings will not be saved",
             config.confdir, getuid(), getgid(), strerror(errno));
     return;
   }
@@ -1948,14 +1946,14 @@ config_boot
 }
 
 void
-config_init ( int backup )
+config_init(int backup)
 {
   const char *path = hts_settings_get_root();
 
   if (path == NULL || access(path, R_OK | W_OK)) {
     tvhwarn(LS_START, "configuration path %s is not r/w"
-                     " for UID:%d GID:%d [e=%s],"
-                     " settings will not be saved",
+                      " for UID:%d GID:%d [e=%s],"
+                      " settings will not be saved",
             path, getuid(), getgid(), strerror(errno));
     return;
   }
@@ -1980,7 +1978,8 @@ config_init ( int backup )
   tvhinfo(LS_CONFIG, "loaded");
 }
 
-void config_done ( void )
+void
+config_done(void)
 {
   /* note: tvhlog is inactive !!! */
   free(config.confdir);
@@ -2022,7 +2021,7 @@ config_class_save(idnode_t *self, char *filename, size_t fsize)
 }
 
 static int
-config_class_cors_origin_set ( void *o, const void *v )
+config_class_cors_origin_set(void *o, const void *v)
 {
   const char *s = v;
   url_t u;
@@ -2056,13 +2055,13 @@ wrong:
 }
 
 static const void *
-config_class_language_get ( void *o )
+config_class_language_get(void *o)
 {
   return htsmsg_csv_2_list(config.language, ',');
 }
 
 static int
-config_class_language_set ( void *o, const void *v )
+config_class_language_set(void *o, const void *v)
 {
   char *s = htsmsg_list_2_csv((htsmsg_t *)v, ',', 3);
   if (strcmp(s ?: "", config.language ?: "")) {
@@ -2076,22 +2075,22 @@ config_class_language_set ( void *o, const void *v )
 }
 
 static htsmsg_t *
-config_class_language_list ( void *o, const char *lang )
+config_class_language_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "language/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "language/list");
   return m;
 }
 
 static const void *
-config_class_info_area_get ( void *o )
+config_class_info_area_get(void *o)
 {
   return htsmsg_csv_2_list(config.info_area, ',');
 }
 
 static int
-config_class_info_area_set ( void *o, const void *v )
+config_class_info_area_set(void *o, const void *v)
 {
   char *s = htsmsg_list_2_csv((htsmsg_t *)v, ',', 3);
   if (strcmp(s ?: "", config.info_area ?: "")) {
@@ -2105,15 +2104,15 @@ config_class_info_area_set ( void *o, const void *v )
 }
 
 static void
-config_class_info_area_list1 ( htsmsg_t *m, const char *key,
-                               const char *val, const char *lang )
+config_class_info_area_list1(htsmsg_t *m, const char *key,
+                             const char *val, const char *lang)
 {
   htsmsg_t *e = htsmsg_create_key_val(key, tvh_gettext_lang(lang, val));
   htsmsg_add_msg(m, NULL, e);
 }
 
 static htsmsg_t *
-config_class_info_area_list ( void *o, const char *lang )
+config_class_info_area_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   config_class_info_area_list1(m, "login", N_("Login/Logout"), lang);
@@ -2123,114 +2122,114 @@ config_class_info_area_list ( void *o, const char *lang )
 }
 
 static htsmsg_t *
-config_class_dscp_list ( void *o, const char *lang )
+config_class_dscp_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("Default"), -1 },
-    { N_("CS0"),  IPTOS_CLASS_CS0 },
-    { N_("CS1"),  IPTOS_CLASS_CS1 },
+    { N_("CS0"), IPTOS_CLASS_CS0 },
+    { N_("CS1"), IPTOS_CLASS_CS1 },
     { N_("AF11"), IPTOS_DSCP_AF11 },
     { N_("AF12"), IPTOS_DSCP_AF12 },
     { N_("AF13"), IPTOS_DSCP_AF13 },
-    { N_("CS2"),  IPTOS_CLASS_CS2 },
+    { N_("CS2"), IPTOS_CLASS_CS2 },
     { N_("AF21"), IPTOS_DSCP_AF21 },
     { N_("AF22"), IPTOS_DSCP_AF22 },
     { N_("AF23"), IPTOS_DSCP_AF23 },
-    { N_("CS3"),  IPTOS_CLASS_CS3 },
+    { N_("CS3"), IPTOS_CLASS_CS3 },
     { N_("AF31"), IPTOS_DSCP_AF31 },
     { N_("AF32"), IPTOS_DSCP_AF32 },
     { N_("AF33"), IPTOS_DSCP_AF33 },
-    { N_("CS4"),  IPTOS_CLASS_CS4 },
+    { N_("CS4"), IPTOS_CLASS_CS4 },
     { N_("AF41"), IPTOS_DSCP_AF41 },
     { N_("AF42"), IPTOS_DSCP_AF42 },
     { N_("AF43"), IPTOS_DSCP_AF43 },
-    { N_("CS5"),  IPTOS_CLASS_CS5 },
-    { N_("EF"),   IPTOS_DSCP_EF },
-    { N_("CS6"),  IPTOS_CLASS_CS6 },
-    { N_("CS7"),  IPTOS_CLASS_CS7 },
+    { N_("CS5"), IPTOS_CLASS_CS5 },
+    { N_("EF"), IPTOS_DSCP_EF },
+    { N_("CS6"), IPTOS_CLASS_CS6 },
+    { N_("CS7"), IPTOS_CLASS_CS7 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-config_class_uilevel ( void *o, const char *lang )
+config_class_uilevel(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Basic"),    UILEVEL_BASIC },
+    { N_("Basic"), UILEVEL_BASIC },
     { N_("Advanced"), UILEVEL_ADVANCED },
-    { N_("Expert"),   UILEVEL_EXPERT },
+    { N_("Expert"), UILEVEL_EXPERT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-config_class_chiconscheme_list ( void *o, const char *lang )
+config_class_chiconscheme_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("No scheme"),           CHICON_NONE },
-    { N_("All lower-case"),      CHICON_LOWERCASE },
+    { N_("No scheme"), CHICON_NONE },
+    { N_("All lower-case"), CHICON_LOWERCASE },
     { N_("Service name picons"), CHICON_SVCNAME },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-config_class_piconscheme_list ( void *o, const char *lang )
+config_class_piconscheme_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Standard"),                PICON_STANDARD },
+    { N_("Standard"), PICON_STANDARD },
     { N_("Force service type to 1"), PICON_ISVCTYPE },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-config_class_http_auth_list ( void *o, const char *lang )
+config_class_http_auth_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Plain (insecure)"),      HTTP_AUTH_PLAIN },
-    { N_("Digest"),                HTTP_AUTH_DIGEST },
+    { N_("Plain (insecure)"), HTTP_AUTH_PLAIN },
+    { N_("Digest"), HTTP_AUTH_DIGEST },
     { N_("Both plain and digest"), HTTP_AUTH_PLAIN_DIGEST },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-config_class_http_auth_algo_list ( void *o, const char *lang )
+config_class_http_auth_algo_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("MD5"),                   HTTP_AUTH_ALGO_MD5 },
-    { N_("SHA-256"),               HTTP_AUTH_ALGO_SHA256 },
-    { N_("SHA-512/256"),           HTTP_AUTH_ALGO_SHA512_256 },
+    { N_("MD5"), HTTP_AUTH_ALGO_MD5 },
+    { N_("SHA-256"), HTTP_AUTH_ALGO_SHA256 },
+    { N_("SHA-512/256"), HTTP_AUTH_ALGO_SHA512_256 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 htsmsg_t *
-config_class_default_tab_list ( void *o, const char *lang )
+config_class_default_tab_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("System Default"),        CONFIG_DEFAULT_TAB_SYSTEM },
-    { N_("EPG"),                   CONFIG_DEFAULT_TAB_EPG },
-    { N_("DVR-Upcoming/Current"),  CONFIG_DEFAULT_TAB_DVR_UPCOMING },
-    { N_("DVR-Finished"),          CONFIG_DEFAULT_TAB_DVR_FINISHED },
-    { N_("DVR-Failed"),            CONFIG_DEFAULT_TAB_DVR_FAILED },
-    { N_("DVR-Removed"),           CONFIG_DEFAULT_TAB_DVR_REMOVED },
-    { N_("DVR-Autorecs"),          CONFIG_DEFAULT_TAB_DVR_AUTORECS },
-    { N_("DVR-Timers"),            CONFIG_DEFAULT_TAB_DVR_TIMERS },
-    { N_("Config-General"),        CONFIG_DEFAULT_TAB_CFG_GENERAL },
-    { N_("Config-Users"),          CONFIG_DEFAULT_TAB_CFG_USERS },
-    { N_("Config-DVB Inputs"),     CONFIG_DEFAULT_TAB_CFG_DVB },
-    { N_("Config-Channel/EPG"),    CONFIG_DEFAULT_TAB_CFG_CHANNEL },
-    { N_("Config-Stream"),         CONFIG_DEFAULT_TAB_CFG_STREAM },
-    { N_("Config-Recording"),      CONFIG_DEFAULT_TAB_CFG_REC },
-    { N_("Config-CAs"),            CONFIG_DEFAULT_TAB_CFG_CA },
-    { N_("Config-Debugging"),      CONFIG_DEFAULT_TAB_CFG_DEBUG },
-    { N_("Status-Stream"),         CONFIG_DEFAULT_TAB_STATUS_STREAM },
-    { N_("Status-Subscriptions"),  CONFIG_DEFAULT_TAB_STATUS_SUBS },
-    { N_("Status-Connections"),    CONFIG_DEFAULT_TAB_STATUS_CONN },
+    { N_("System Default"), CONFIG_DEFAULT_TAB_SYSTEM },
+    { N_("EPG"), CONFIG_DEFAULT_TAB_EPG },
+    { N_("DVR-Upcoming/Current"), CONFIG_DEFAULT_TAB_DVR_UPCOMING },
+    { N_("DVR-Finished"), CONFIG_DEFAULT_TAB_DVR_FINISHED },
+    { N_("DVR-Failed"), CONFIG_DEFAULT_TAB_DVR_FAILED },
+    { N_("DVR-Removed"), CONFIG_DEFAULT_TAB_DVR_REMOVED },
+    { N_("DVR-Autorecs"), CONFIG_DEFAULT_TAB_DVR_AUTORECS },
+    { N_("DVR-Timers"), CONFIG_DEFAULT_TAB_DVR_TIMERS },
+    { N_("Config-General"), CONFIG_DEFAULT_TAB_CFG_GENERAL },
+    { N_("Config-Users"), CONFIG_DEFAULT_TAB_CFG_USERS },
+    { N_("Config-DVB Inputs"), CONFIG_DEFAULT_TAB_CFG_DVB },
+    { N_("Config-Channel/EPG"), CONFIG_DEFAULT_TAB_CFG_CHANNEL },
+    { N_("Config-Stream"), CONFIG_DEFAULT_TAB_CFG_STREAM },
+    { N_("Config-Recording"), CONFIG_DEFAULT_TAB_CFG_REC },
+    { N_("Config-CAs"), CONFIG_DEFAULT_TAB_CFG_CA },
+    { N_("Config-Debugging"), CONFIG_DEFAULT_TAB_CFG_DEBUG },
+    { N_("Status-Stream"), CONFIG_DEFAULT_TAB_STATUS_STREAM },
+    { N_("Status-Subscriptions"), CONFIG_DEFAULT_TAB_STATUS_SUBS },
+    { N_("Status-Connections"), CONFIG_DEFAULT_TAB_STATUS_CONN },
     { N_("Status-Service Mapper"), CONFIG_DEFAULT_TAB_STATUS_SVC },
-    { N_("About"),                 CONFIG_DEFAULT_TAB_ABOUT },
+    { N_("About"), CONFIG_DEFAULT_TAB_ABOUT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -2251,7 +2250,7 @@ config_muxconfpath_notify_cb(void *opaque, int disarmed)
 #endif
 
 static void
-config_muxconfpath_notify ( void *o, const char *lang )
+config_muxconfpath_notify(void *o, const char *lang)
 {
 #if ENABLE_MPEGTS_DVB
   config_scanfile_ok = 1;
@@ -2957,22 +2956,26 @@ const idclass_t config_class = {
  * Access routines
  * *************************************************************************/
 
-const char *config_get_server_name ( void )
+const char *
+config_get_server_name(void)
 {
   return tvh_str_default(config.server_name, "Tvheadend");
 }
 
-const char *config_get_http_server_name ( void )
+const char *
+config_get_http_server_name(void)
 {
   return tvh_str_default(config.http_server_name, "HTS/tvheadend");
 }
 
-const char *config_get_language ( void )
+const char *
+config_get_language(void)
 {
   return tvh_str_default(config.language, "eng");
 }
 
-const char *config_get_language_ui ( void )
+const char *
+config_get_language_ui(void)
 {
   return tvh_str_default(config.language_ui, NULL);
 }

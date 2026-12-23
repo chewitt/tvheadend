@@ -68,7 +68,7 @@ string_list_remove_first(string_list_t *l)
 static inline int
 string_list_item_cmp(const void *a, const void *b)
 {
-  return strcmp(((const string_list_item_t*)a)->id, ((const string_list_item_t*)b)->id);
+  return strcmp(((const string_list_item_t *)a)->id, ((const string_list_item_t *)b)->id);
 }
 
 void

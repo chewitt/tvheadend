@@ -41,26 +41,28 @@
  * Buffered position handling
  * *************************************************************************/
 
-static timeshift_seek_t *_seek_reset ( timeshift_seek_t *seek )
+static timeshift_seek_t *
+_seek_reset(timeshift_seek_t *seek)
 {
   timeshift_file_t *tsf = seek->file;
-  seek->file  = NULL;
+  seek->file = NULL;
   seek->frame = NULL;
   timeshift_file_put(tsf);
   return seek;
 }
 
-static timeshift_seek_t *_seek_set_file
-  ( timeshift_seek_t *seek, timeshift_file_t *tsf, off_t roff )
+static timeshift_seek_t *
+_seek_set_file(timeshift_seek_t *seek, timeshift_file_t *tsf, off_t roff)
 {
-  seek->file  = tsf;
+  seek->file = tsf;
   seek->frame = NULL;
   if (tsf)
     tsf->roff = roff;
   return seek;
 }
 
-static timeshift_seek_t *_read_close ( timeshift_seek_t *seek )
+static timeshift_seek_t *
+_read_close(timeshift_seek_t *seek)
 {
   if (seek->file && seek->file->rfd >= 0) {
     close(seek->file->rfd);
@@ -73,7 +75,8 @@ static timeshift_seek_t *_read_close ( timeshift_seek_t *seek )
  * File Reading
  * *************************************************************************/
 
-static ssize_t _read_buf ( timeshift_file_t *tsf, int fd, void *buf, size_t size )
+static ssize_t
+_read_buf(timeshift_file_t *tsf, int fd, void *buf, size_t size)
 {
   ssize_t r;
   size_t ret;
@@ -110,7 +113,8 @@ static ssize_t _read_buf ( timeshift_file_t *tsf, int fd, void *buf, size_t size
   }
 }
 
-static ssize_t _read_pktbuf ( timeshift_file_t *tsf, int fd, pktbuf_t **pktbuf )
+static ssize_t
+_read_pktbuf(timeshift_file_t *tsf, int fd, pktbuf_t **pktbuf)
 {
   ssize_t r, cnt = 0;
   size_t sz;
@@ -141,7 +145,8 @@ static ssize_t _read_pktbuf ( timeshift_file_t *tsf, int fd, pktbuf_t **pktbuf )
 }
 
 
-static ssize_t _read_msg ( timeshift_file_t *tsf, int fd, streaming_message_t **sm )
+static ssize_t
+_read_msg(timeshift_file_t *tsf, int fd, streaming_message_t **sm)
 {
   ssize_t r, cnt = 0;
   size_t sz;
@@ -188,64 +193,64 @@ static ssize_t _read_msg ( timeshift_file_t *tsf, int fd, streaming_message_t **
   switch (type) {
 
     /* Unhandled */
-    case SMT_START:
-    case SMT_NOSTART:
-    case SMT_NOSTART_WARN:
-    case SMT_SERVICE_STATUS:
-    case SMT_DESCRAMBLE_INFO:
-      return -1;
-      break;
+  case SMT_START:
+  case SMT_NOSTART:
+  case SMT_NOSTART_WARN:
+  case SMT_SERVICE_STATUS:
+  case SMT_DESCRAMBLE_INFO:
+    return -1;
+    break;
 
     /* Code */
-    case SMT_STOP:
-    case SMT_EXIT:
-    case SMT_SPEED:
-      if (sz != sizeof(code)) return -1;
-      r = _read_buf(tsf, fd, &code, sz);
-      if (r != sz) {
-        if (r < 0) return -1;
-        return 0;
-      }
-      *sm = streaming_msg_create_code(type, code);
-      break;
+  case SMT_STOP:
+  case SMT_EXIT:
+  case SMT_SPEED:
+    if (sz != sizeof(code)) return -1;
+    r = _read_buf(tsf, fd, &code, sz);
+    if (r != sz) {
+      if (r < 0) return -1;
+      return 0;
+    }
+    *sm = streaming_msg_create_code(type, code);
+    break;
 
     /* Data */
-    case SMT_SKIP:
-    case SMT_SIGNAL_STATUS:
-    case SMT_MPEGTS:
-    case SMT_PACKET:
-      data = tvh_malloc(sz);
-      r = _read_buf(tsf, fd, data, sz);
-      if (r != sz) {
-        free(data);
-        if (r < 0) return -1;
-        return 0;
+  case SMT_SKIP:
+  case SMT_SIGNAL_STATUS:
+  case SMT_MPEGTS:
+  case SMT_PACKET:
+    data = tvh_malloc(sz);
+    r = _read_buf(tsf, fd, data, sz);
+    if (r != sz) {
+      free(data);
+      if (r < 0) return -1;
+      return 0;
+    }
+    if (type == SMT_PACKET) {
+      th_pkt_t *pkt = data;
+      pkt->pkt_payload = pkt->pkt_meta = NULL;
+      pkt->pkt_refcount = 0;
+      *sm = streaming_msg_create_pkt(pkt);
+      r = _read_pktbuf(tsf, fd, &pkt->pkt_meta);
+      if (r < 0) {
+        streaming_msg_free(*sm);
+        return r;
       }
-      if (type == SMT_PACKET) {
-        th_pkt_t *pkt = data;
-        pkt->pkt_payload  = pkt->pkt_meta = NULL;
-        pkt->pkt_refcount = 0;
-        *sm = streaming_msg_create_pkt(pkt);
-        r   = _read_pktbuf(tsf, fd, &pkt->pkt_meta);
-        if (r < 0) {
-          streaming_msg_free(*sm);
-          return r;
-        }
-        cnt += r;
-        r   = _read_pktbuf(tsf, fd, &pkt->pkt_payload);
-        if (r < 0) {
-          streaming_msg_free(*sm);
-          return r;
-        }
-        cnt += r;
-      } else {
-        *sm = streaming_msg_create_data(type, data);
+      cnt += r;
+      r = _read_pktbuf(tsf, fd, &pkt->pkt_payload);
+      if (r < 0) {
+        streaming_msg_free(*sm);
+        return r;
       }
-      (*sm)->sm_time = time;
-      break;
+      cnt += r;
+    } else {
+      *sm = streaming_msg_create_data(type, data);
+    }
+    (*sm)->sm_time = time;
+    break;
 
-    default:
-      return -1;
+  default:
+    return -1;
   }
 
   /* OK */
@@ -305,13 +310,13 @@ _timeshift_apply_sstart(timeshift_t *ts, timeshift_file_t *tsf, off_t pos)
   reconfigured =
     ts->smt_play && _timeshift_sstart_layout_differs(ts->smt_play, ss);
   tvhdebug(LS_TIMESHIFT,
-           "ts %d replay stream start at buffer position %"PRId64
+           "ts %d replay stream start at buffer position %" PRId64
            " (source reconfigured: %d)",
            ts->id, (int64_t)pos, reconfigured);
 
   if (reconfigured)
     streaming_target_deliver2(ts->output, streaming_msg_create_code(
-      SMT_STOP, SM_CODE_SOURCE_RECONFIGURED));
+                                            SMT_STOP, SM_CODE_SOURCE_RECONFIGURED));
   streaming_target_deliver2(ts->output, streaming_msg_clone(sm));
   timeshift_play_start_set(ts, ss);
 }
@@ -320,9 +325,9 @@ _timeshift_apply_sstart(timeshift_t *ts, timeshift_file_t *tsf, off_t pos)
  * Utilities
  * *************************************************************************/
 
-static int64_t _timeshift_first_time
-  ( timeshift_t *ts, int *active )
-{ 
+static int64_t
+_timeshift_first_time(timeshift_t *ts, int *active)
+{
   int64_t ret = 0;
   int end;
   timeshift_index_iframe_t *tsi = NULL;
@@ -339,15 +344,15 @@ static int64_t _timeshift_first_time
   return ret;
 }
 
-static int _timeshift_skip
-  ( timeshift_t *ts, int64_t req_time, int64_t cur_time,
-    timeshift_seek_t *seek, timeshift_seek_t *nseek )
+static int
+_timeshift_skip(timeshift_t *ts, int64_t req_time, int64_t cur_time,
+                timeshift_seek_t *seek, timeshift_seek_t *nseek)
 {
-  timeshift_index_iframe_t *tsi  = seek->frame;
-  timeshift_file_t         *tsf  = seek->file, *tsf_last;
-  int64_t                   sec  = mono2sec(req_time) / TIMESHIFT_FILE_PERIOD;
-  int                       back = (req_time < cur_time) ? 1 : 0;
-  int                       end  = 0;
+  timeshift_index_iframe_t *tsi = seek->frame;
+  timeshift_file_t *tsf = seek->file, *tsf_last;
+  int64_t sec = mono2sec(req_time) / TIMESHIFT_FILE_PERIOD;
+  int back = (req_time < cur_time) ? 1 : 0;
+  int end = 0;
 
   /* Coarse search */
   if (!tsi) {
@@ -419,7 +424,7 @@ static int _timeshift_skip
   }
 
   /* Done */
-  nseek->file  = tsf;
+  nseek->file = tsf;
   nseek->frame = tsi;
   return end;
 }
@@ -427,14 +432,14 @@ static int _timeshift_skip
 /*
  *
  */
-static int _timeshift_do_skip
-  ( timeshift_t *ts, int64_t req_time, int64_t last_time,
-    timeshift_seek_t *seek )
+static int
+_timeshift_do_skip(timeshift_t *ts, int64_t req_time, int64_t last_time,
+                   timeshift_seek_t *seek)
 {
   timeshift_seek_t nseek;
   int end;
 
-  tvhdebug(LS_TIMESHIFT, "ts %d skip to %"PRId64" from %"PRId64,
+  tvhdebug(LS_TIMESHIFT, "ts %d skip to %" PRId64 " from %" PRId64,
            ts->id, req_time, last_time);
 
   timeshift_file_get(seek->file);
@@ -442,7 +447,7 @@ static int _timeshift_do_skip
   /* Find */
   end = _timeshift_skip(ts, req_time, last_time, seek, &nseek);
   if (nseek.frame)
-    tvhdebug(LS_TIMESHIFT, "ts %d skip found pkt @ %"PRId64,
+    tvhdebug(LS_TIMESHIFT, "ts %d skip found pkt @ %" PRId64,
              ts->id, nseek.frame->time);
 
   /* File changed (close) */
@@ -458,7 +463,7 @@ static int _timeshift_do_skip
       nseek.file->roff = nseek.frame->pos;
     else
       nseek.file->roff = req_time > last_time ? nseek.file->size : 0;
-    tvhtrace(LS_TIMESHIFT, "do skip seek->file %p roff %"PRId64,
+    tvhtrace(LS_TIMESHIFT, "do skip seek->file %p roff %" PRId64,
              nseek.file, (int64_t)nseek.file->roff);
   }
 
@@ -469,9 +474,9 @@ static int _timeshift_do_skip
 /*
  * Output packet
  */
-static int _timeshift_read
-  ( timeshift_t *ts, timeshift_seek_t *seek,
-    streaming_message_t **sm, int *wait, int apply_sstart )
+static int
+_timeshift_read(timeshift_t *ts, timeshift_seek_t *seek,
+                streaming_message_t **sm, int *wait, int apply_sstart)
 {
   timeshift_file_t *tsf = seek->file;
   ssize_t r;
@@ -491,7 +496,7 @@ static int _timeshift_read
     }
     if (tsf->rfd >= 0)
       if ((off = lseek(tsf->rfd, tsf->roff, SEEK_SET)) != tsf->roff)
-        tvherror(LS_TIMESHIFT, "ts %d seek to %s failed (off %"PRId64" != %"PRId64"): %s",
+        tvherror(LS_TIMESHIFT, "ts %d seek to %s failed (off %" PRId64 " != %" PRId64 "): %s",
                  ts->id, tsf->path, (int64_t)tsf->roff, (int64_t)off, strerror(errno));
 
     /* Read msg */
@@ -503,7 +508,7 @@ static int _timeshift_read
       tvherror(LS_TIMESHIFT, "ts %d could not read buffer", ts->id);
       return -1;
     }
-    tvhtrace(LS_TIMESHIFT, "ts %d seek to %jd (fd %i) read msg %p/%"PRId64" (%"PRId64")",
+    tvhtrace(LS_TIMESHIFT, "ts %d seek to %jd (fd %i) read msg %p/%" PRId64 " (%" PRId64 ")",
              ts->id, (intmax_t)off, tsf->rfd, *sm, *sm ? (*sm)->sm_time : -1, (int64_t)r);
 
     if (*sm && apply_sstart)
@@ -514,7 +519,7 @@ static int _timeshift_read
       timeshift_file_get(seek->file); /* _read_close decreases file reference */
       _read_close(seek);
       _seek_set_file(seek, timeshift_filemgr_next(tsf, NULL, 0), 0);
-      *wait     = 0;
+      *wait = 0;
       tvhtrace(LS_TIMESHIFT, "ts %d eof, seek->file %p (prev %p)", ts->id, seek->file, tsf);
       timeshift_filemgr_dump(ts);
     }
@@ -525,8 +530,8 @@ static int _timeshift_read
 /*
  * Flush all data to live
  */
-static int _timeshift_flush_to_live
-  ( timeshift_t *ts, timeshift_seek_t *seek, int *wait )
+static int
+_timeshift_flush_to_live(timeshift_t *ts, timeshift_seek_t *seek, int *wait)
 {
   streaming_message_t *sm;
 
@@ -543,14 +548,14 @@ static int _timeshift_flush_to_live
 /*
  * Send the status message
  */
-static void timeshift_fill_status
-  ( timeshift_t *ts, timeshift_status_t *status, int64_t current_time )
+static void
+timeshift_fill_status(timeshift_t *ts, timeshift_status_t *status, int64_t current_time)
 {
   int active = 0;
   int64_t start, end;
 
   start = _timeshift_first_time(ts, &active);
-  end   = ts->buf_time;
+  end = ts->buf_time;
   if (ts->state <= TS_LIVE) {
     current_time = end;
   } else {
@@ -560,21 +565,20 @@ static void timeshift_fill_status
       current_time = end;
   }
   status->full = ts->full;
-  tvhtrace(LS_TIMESHIFT, "ts %d status start %"PRId64" end %"PRId64
-                        " current %"PRId64" state %d",
+  tvhtrace(LS_TIMESHIFT, "ts %d status start %" PRId64 " end %" PRId64 " current %" PRId64 " state %d",
            ts->id, start, end, current_time, ts->state);
   status->shift = ts_rescale_inv(end - current_time, 1000000);
   if (active) {
     status->pts_start = ts_rescale_inv(start, 1000000);
-    status->pts_end   = ts_rescale_inv(end,   1000000);
+    status->pts_end = ts_rescale_inv(end, 1000000);
   } else {
     status->pts_start = PTS_UNSET;
-    status->pts_end   = PTS_UNSET;
+    status->pts_end = PTS_UNSET;
   }
 }
 
-static void timeshift_status
-  ( timeshift_t *ts, int64_t current_time )
+static void
+timeshift_status(timeshift_t *ts, int64_t current_time)
 {
   streaming_message_t *tsm;
   timeshift_status_t *status;
@@ -593,7 +597,8 @@ static void timeshift_status
 /*
  * Timeshift thread
  */
-void *timeshift_reader ( void *p )
+void *
+timeshift_reader(void *p)
 {
   timeshift_t *ts = p;
   int nfds, end, run = 1, wait = -1, state;
@@ -621,14 +626,14 @@ void *timeshift_reader ( void *p )
       wait = 1000;
 
     /* Wait for data */
-    if(wait)
+    if (wait)
       nfds = tvhpoll_wait(pd, &ev, 1, wait);
     else
       nfds = 0;
-    wait      = -1;
-    end       = 0;
-    skip      = NULL;
-    mono_now  = getfastmonoclock();
+    wait = -1;
+    end = 0;
+    skip = NULL;
+    mono_now = getfastmonoclock();
 
     /* Control */
     tvh_mutex_lock(&ts->state_mutex);
@@ -648,7 +653,7 @@ void *timeshift_reader ( void *p )
           int keyframe;
 
           /* Bound it */
-          if (speed > 3200)  speed = 3200;
+          if (speed > 3200) speed = 3200;
           if (speed < -3200) speed = -3200;
 
           /* Ignore negative */
@@ -682,17 +687,17 @@ void *timeshift_reader ( void *p )
                 seek->file = timeshift_filemgr_get(ts, i64);
                 if (seek->file != NULL) {
                   seek->file->roff = seek->file->size;
-                  pause_time       = seek->file->last;
-                  last_time        = pause_time;
+                  pause_time = seek->file->last;
+                  last_time = pause_time;
                 } else {
-                  pause_time       = i64;
-                  last_time        = pause_time;
+                  pause_time = i64;
+                  last_time = pause_time;
                 }
               }
             }
 
             /* Check keyframe mode */
-            keyframe      = (speed < 0) || (speed > 400);
+            keyframe = (speed < 0) || (speed > 400);
             if (keyframe != keyframe_mode) {
               tvhdebug(LS_TIMESHIFT, "using keyframe mode? %s", keyframe ? "yes" : "no");
               keyframe_mode = keyframe;
@@ -707,7 +712,7 @@ void *timeshift_reader ( void *p )
             }
             if ((ts->state == TS_PLAY && state != TS_PLAY) || (speed != cur_speed)) {
               mono_play_time = mono_now;
-              tvhtrace(LS_TIMESHIFT, "update play time TS_LIVE - %"PRId64" play buffer from %"PRId64,
+              tvhtrace(LS_TIMESHIFT, "update play time TS_LIVE - %" PRId64 " play buffer from %" PRId64,
                        mono_now, pause_time);
               if (speed != cur_speed)
                 pause_time = last_time;
@@ -727,103 +732,103 @@ void *timeshift_reader ( void *p )
         } else if (ctrl->sm_type == SMT_SKIP) {
           skip = ctrl->sm_data;
           switch (skip->type) {
-            case SMT_SKIP_LIVE:
-              if (ts->state != TS_LIVE) {
+          case SMT_SKIP_LIVE:
+            if (ts->state != TS_LIVE) {
 
                 /* Reset */
-                if (ts->full) {
-                  timeshift_filemgr_flush(ts, NULL);
-                  _seek_reset(seek);
-                  ts->full = 0;
-                }
+              if (ts->full) {
+                timeshift_filemgr_flush(ts, NULL);
+                _seek_reset(seek);
+                ts->full = 0;
+              }
 
                 /* Release */
+              if (sm) {
+                streaming_msg_free(sm);
+                sm = NULL;
+              }
+
+                /* Find end */
+              skip_time = 0x7fffffffffffffffLL;
+                // TODO: change this sometime!
+            }
+            break;
+
+          case SMT_SKIP_ABS_TIME:
+              /* -fallthrough */
+          case SMT_SKIP_REL_TIME:
+
+              /* Convert */
+            skip_time = ts_rescale(skip->time, 1000000);
+            tvhdebug(LS_TIMESHIFT, "ts %d skip %" PRId64 " requested %" PRId64, ts->id, skip_time, skip->time);
+
+              /* Live playback (stage1) */
+            if (ts->state == TS_LIVE) {
+              _seek_reset(seek);
+              tmp_file = timeshift_filemgr_newest(ts);
+              if (tmp_file) {
+                i64 = tmp_file->last;
+                timeshift_file_put(tmp_file);
+              }
+              if (tmp_file && (seek->file = timeshift_filemgr_get(ts, i64)) != NULL) {
+                seek->file->roff = seek->file->size;
+                last_time = seek->file->last;
+              } else {
+                last_time = ts->buf_time;
+              }
+            }
+
+              /* May have failed */
+            if (skip->type == SMT_SKIP_REL_TIME)
+              skip_time += last_time;
+            tvhdebug(LS_TIMESHIFT, "ts %d skip time %" PRId64, ts->id, skip_time);
+
+              /* Live (stage2) */
+            if (ts->state == TS_LIVE) {
+              if (skip_time >= ts->buf_time - TIMESHIFT_PLAY_BUF) {
+                tvhdebug(LS_TIMESHIFT, "ts %d skip ignored, already live", ts->id);
+                skip = NULL;
+              } else {
+                ts->state = TS_PLAY;
+                ts->dobuf = 1;
+                tvhtrace(LS_TIMESHIFT, "reader - set TS_PLAY");
+              }
+            }
+
+              /* OK */
+            if (skip) {
+                /* seek */
+              seek->frame = NULL;
+              end = _timeshift_do_skip(ts, skip_time, last_time, seek);
+              if (seek->frame) {
+                pause_time = seek->frame->time;
+                tvhtrace(LS_TIMESHIFT, "ts %d skip - play buffer from %" PRId64 " last_time %" PRId64,
+                         ts->id, pause_time, last_time);
+
+                  /* Adjust time */
+                if (mono_play_time != mono_now)
+                  tvhtrace(LS_TIMESHIFT, "ts %d update play time skip - %" PRId64, ts->id, mono_now);
+                mono_play_time = mono_now;
+
+                  /* Clear existing packet */
                 if (sm) {
                   streaming_msg_free(sm);
                   sm = NULL;
                 }
-
-                /* Find end */
-                skip_time = 0x7fffffffffffffffLL;
-                // TODO: change this sometime!
+              } else {
+                skip = NULL;
               }
-              break;
-
-            case SMT_SKIP_ABS_TIME:
-              /* -fallthrough */
-            case SMT_SKIP_REL_TIME:
-
-              /* Convert */
-              skip_time = ts_rescale(skip->time, 1000000);
-              tvhdebug(LS_TIMESHIFT, "ts %d skip %"PRId64" requested %"PRId64, ts->id, skip_time, skip->time);
-
-              /* Live playback (stage1) */
-              if (ts->state == TS_LIVE) {
-                _seek_reset(seek);
-                tmp_file = timeshift_filemgr_newest(ts);
-                if (tmp_file) {
-                  i64 = tmp_file->last;
-                  timeshift_file_put(tmp_file);
-                }
-                if (tmp_file && (seek->file = timeshift_filemgr_get(ts, i64)) != NULL) {
-                  seek->file->roff = seek->file->size;
-                  last_time        = seek->file->last;
-                } else {
-                  last_time        = ts->buf_time;
-                }
-              }
-
-              /* May have failed */
-              if (skip->type == SMT_SKIP_REL_TIME)
-                skip_time += last_time;
-              tvhdebug(LS_TIMESHIFT, "ts %d skip time %"PRId64, ts->id, skip_time);
-
-              /* Live (stage2) */
-              if (ts->state == TS_LIVE) {
-                if (skip_time >= ts->buf_time - TIMESHIFT_PLAY_BUF) {
-                  tvhdebug(LS_TIMESHIFT, "ts %d skip ignored, already live", ts->id);
-                  skip = NULL;
-                } else {
-                  ts->state = TS_PLAY;
-                  ts->dobuf = 1;
-                  tvhtrace(LS_TIMESHIFT, "reader - set TS_PLAY");
-                }
-              }
-
-              /* OK */
-              if (skip) {
-                /* seek */
-                seek->frame = NULL;
-                end = _timeshift_do_skip(ts, skip_time, last_time, seek);
-                if (seek->frame) {
-                  pause_time = seek->frame->time;
-                  tvhtrace(LS_TIMESHIFT, "ts %d skip - play buffer from %"PRId64" last_time %"PRId64,
-                           ts->id, pause_time, last_time);
-
-                  /* Adjust time */
-                  if (mono_play_time != mono_now)
-                    tvhtrace(LS_TIMESHIFT, "ts %d update play time skip - %"PRId64, ts->id, mono_now);
-                  mono_play_time = mono_now;
-
-                  /* Clear existing packet */
-                  if (sm) {
-                    streaming_msg_free(sm);
-                    sm = NULL;
-                  }
-                } else {
-                  skip = NULL;
-                }
-              }
-              break;
-            default:
-              tvherror(LS_TIMESHIFT, "ts %d invalid/unsupported skip type: %d", ts->id, skip->type);
-              skip = NULL;
-              break;
+            }
+            break;
+          default:
+            tvherror(LS_TIMESHIFT, "ts %d invalid/unsupported skip type: %d", ts->id, skip->type);
+            skip = NULL;
+            break;
           }
 
           /* Error */
           if (!skip) {
-            ((streaming_skip_t*)ctrl->sm_data)->type = SMT_SKIP_ERROR;
+            ((streaming_skip_t *)ctrl->sm_data)->type = SMT_SKIP_ERROR;
             streaming_target_deliver2(ts->output, ctrl);
             ctrl = NULL;
           }
@@ -851,7 +856,7 @@ void *timeshift_reader ( void *p )
     deliver0 = (mono_now - mono_play_time) + TIMESHIFT_PLAY_BUF;
     deliver = (deliver0 * cur_speed) / 100;
     deliver = (deliver + pause_time);
-    tvhtrace(LS_TIMESHIFT, "speed %d now %"PRId64" play_time %"PRId64" deliver %"PRId64" deliver0 %"PRId64,
+    tvhtrace(LS_TIMESHIFT, "speed %d now %" PRId64 " play_time %" PRId64 " deliver %" PRId64 " deliver0 %" PRId64,
              cur_speed, mono_now, mono_play_time, deliver, deliver0);
 
     /* Determine next packet */
@@ -890,14 +895,14 @@ void *timeshift_reader ( void *p )
         /* Status message */
         skip->time = ts_rescale_inv(sm->sm_time, 1000000);
         skip->type = SMT_SKIP_ABS_TIME;
-        tvhdebug(LS_TIMESHIFT, "ts %d skip to pts %"PRId64" ok", ts->id, sm->sm_time);
+        tvhdebug(LS_TIMESHIFT, "ts %d skip to pts %" PRId64 " ok", ts->id, sm->sm_time);
         /* Update timeshift status */
         timeshift_fill_status(ts, &skip->timeshift, sm->sm_time);
         mono_last_status = mono_now;
       } else {
         /* Report error */
         skip->type = SMT_SKIP_ERROR;
-        skip       = NULL;
+        skip = NULL;
         tvhdebug(LS_TIMESHIFT, "ts %d skip failed (%d)", ts->id, sm ? sm->sm_type : -1);
       }
       streaming_target_deliver2(ts->output, ctrl);
@@ -920,8 +925,8 @@ void *timeshift_reader ( void *p )
         timeshift_status(ts, last_time);
       timeshift_packet_log("out", ts, sm);
       streaming_target_deliver2(ts->output, sm);
-      sm        = NULL;
-      wait      = 0;
+      sm = NULL;
+      wait = 0;
 
     } else if (sm) {
 
@@ -930,9 +935,8 @@ void *timeshift_reader ( void *p )
       else
         wait = (deliver - sm->sm_time) / 1000;
       if (wait == 0) wait = 1;
-      tvhtrace(LS_TIMESHIFT, "ts %d wait %d speed %d sm_time %"PRId64" deliver %"PRId64,
+      tvhtrace(LS_TIMESHIFT, "ts %d wait %d speed %d sm_time %" PRId64 " deliver %" PRId64,
                ts->id, wait, cur_speed, sm->sm_time, deliver);
-
     }
 
     /* Periodic timeshift status */
@@ -948,9 +952,9 @@ void *timeshift_reader ( void *p )
       if ((end == 1 && !ts->full) || !seek->file) {
         tvhdebug(LS_TIMESHIFT, "ts %d eob revert to live mode", ts->id);
         cur_speed = 100;
-        ctrl      = streaming_msg_create_code(SMT_SPEED, cur_speed);
+        ctrl = streaming_msg_create_code(SMT_SPEED, cur_speed);
         streaming_target_deliver2(ts->output, ctrl);
-        ctrl      = NULL;
+        ctrl = NULL;
         tvhtrace(LS_TIMESHIFT, "reader - set TS_LIVE");
 
         /* Flush timeshift buffer to live */
@@ -977,17 +981,16 @@ void *timeshift_reader ( void *p )
             ts->state = TS_PLAY;
             ts->dobuf = 1;
             if (mono_play_time != mono_now)
-              tvhtrace(LS_TIMESHIFT, "update play time (pause) - %"PRId64, mono_now);
+              tvhtrace(LS_TIMESHIFT, "update play time (pause) - %" PRId64, mono_now);
             mono_play_time = mono_now;
           }
         }
-        tvhdebug(LS_TIMESHIFT, "ts %d sob speed %d last time %"PRId64, ts->id, cur_speed, last_time);
+        tvhdebug(LS_TIMESHIFT, "ts %d sob speed %d last time %" PRId64, ts->id, cur_speed, last_time);
         pause_time = last_time;
-        ctrl       = streaming_msg_create_code(SMT_SPEED, cur_speed);
+        ctrl = streaming_msg_create_code(SMT_SPEED, cur_speed);
         streaming_target_deliver2(ts->output, ctrl);
-        ctrl       = NULL;
+        ctrl = NULL;
       }
-
     }
 
     tvh_mutex_unlock(&ts->state_mutex);
@@ -996,8 +999,8 @@ void *timeshift_reader ( void *p )
   /* Cleanup */
   tvhpoll_destroy(pd);
   _read_close(seek);
-  if (sm)       streaming_msg_free(sm);
-  if (ctrl)     streaming_msg_free(ctrl);
+  if (sm) streaming_msg_free(sm);
+  if (ctrl) streaming_msg_free(ctrl);
   tvhtrace(LS_TIMESHIFT, "ts %d exit reader thread", ts->id);
 
   return NULL;

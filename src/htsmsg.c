@@ -35,7 +35,7 @@ memoryinfo_t htsmsg_field_memoryinfo = { .my_name = "htsmsg field" };
 #endif
 
 static void htsmsg_clear(htsmsg_t *msg);
-static htsmsg_t *htsmsg_field_get_msg ( htsmsg_field_t *f, int islist );
+static htsmsg_t *htsmsg_field_get_msg(htsmsg_field_t *f, int islist);
 
 /**
  *
@@ -43,11 +43,11 @@ static htsmsg_t *htsmsg_field_get_msg ( htsmsg_field_t *f, int islist );
 static void
 htsmsg_field_data_destroy(htsmsg_field_t *f)
 {
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   case HMF_MAP:
   case HMF_LIST:
     htsmsg_clear(f->hmf_msg);
-    if(f->hmf_flags & HMF_ALLOCED) {
+    if (f->hmf_flags & HMF_ALLOCED) {
 #if ENABLE_SLOW_MEMORYINFO
       memoryinfo_remove(&htsmsg_field_memoryinfo, sizeof(htsmsg_t));
 #endif
@@ -56,7 +56,7 @@ htsmsg_field_data_destroy(htsmsg_field_t *f)
     break;
 
   case HMF_STR:
-    if(f->hmf_flags & HMF_ALLOCED) {
+    if (f->hmf_flags & HMF_ALLOCED) {
 #if ENABLE_SLOW_MEMORYINFO
       memoryinfo_remove(&htsmsg_field_memoryinfo, strlen(f->hmf_str) + 1);
 #endif
@@ -65,7 +65,7 @@ htsmsg_field_data_destroy(htsmsg_field_t *f)
     break;
 
   case HMF_BIN:
-    if(f->hmf_flags & HMF_ALLOCED) {
+    if (f->hmf_flags & HMF_ALLOCED) {
 #if ENABLE_SLOW_MEMORYINFO
       memoryinfo_remove(&htsmsg_field_memoryinfo, f->hmf_binsize);
 #endif
@@ -103,7 +103,7 @@ htsmsg_clear(htsmsg_t *msg)
 {
   htsmsg_field_t *f;
 
-  while((f = TAILQ_FIRST(&msg->hm_fields)) != NULL)
+  while ((f = TAILQ_FIRST(&msg->hm_fields)) != NULL)
     htsmsg_field_destroy(msg, f);
 }
 
@@ -116,7 +116,7 @@ htsmsg_field_add(htsmsg_t *msg, const char *name, int type, int flags, size_t es
 {
   size_t nsize;
   htsmsg_field_t *f;
-  
+
   if (msg->hm_islist) {
     assert(name == NULL || *name == '\0');
     name = NULL;
@@ -141,13 +141,13 @@ htsmsg_field_add(htsmsg_t *msg, const char *name, int type, int flags, size_t es
     strcpy((char *)f->_hmf_name, name);
 
   if (esize) {
-    if(type == HMF_STR) {
+    if (type == HMF_STR) {
       f->hmf_str = f->_hmf_name + nsize;
-    } else if(type == HMF_UUID) {
+    } else if (type == HMF_UUID) {
       f->hmf_uuid = (uint8_t *)f->_hmf_name + nsize;
-    } else if(type == HMF_LIST || type == HMF_MAP) {
+    } else if (type == HMF_LIST || type == HMF_MAP) {
       f->hmf_msg = (htsmsg_t *)(f->_hmf_name + nsize);
-    } else if(type == HMF_BIN) {
+    } else if (type == HMF_BIN) {
       f->hmf_bin = f->_hmf_name + nsize;
       f->hmf_binsize = esize;
     }
@@ -175,7 +175,7 @@ htsmsg_field_find(const htsmsg_t *msg, const char *name)
   if (msg == NULL || name == NULL)
     return NULL;
   TAILQ_FOREACH(f, &msg->hm_fields, hmf_link) {
-    if(!strcmp(htsmsg_field_name(f), name))
+    if (!strcmp(htsmsg_field_name(f), name))
       return f;
   }
   return NULL;
@@ -202,7 +202,7 @@ htsmsg_delete_field(htsmsg_t *msg, const char *name)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
   htsmsg_field_destroy(msg, f);
   return 0;
@@ -289,7 +289,7 @@ htsmsg_concat(htsmsg_t *msg, htsmsg_t *sub)
 void
 htsmsg_destroy(htsmsg_t *msg)
 {
-  if(msg == NULL)
+  if (msg == NULL)
     return;
 
   htsmsg_clear(msg);
@@ -499,8 +499,7 @@ htsmsg_field_set_bin(htsmsg_field_t *f, const void *bin, size_t len)
 #endif
     free((void *)f->hmf_bin);
     f->hmf_flags &= ~HMF_ALLOCED;
-  }
-  else if (f->hmf_flags & HMF_INALLOCED) {
+  } else if (f->hmf_flags & HMF_INALLOCED) {
     if (f->hmf_binsize >= len) {
       memmove((void *)f->hmf_bin, bin, len);
       f->hmf_binsize = len;
@@ -688,17 +687,16 @@ htsmsg_get_s64(htsmsg_t *msg, const char *name, int64_t *s64p)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
-  
+
   return htsmsg_field_get_s64(f, s64p);
 }
 
 int
-htsmsg_field_get_s64
-  (htsmsg_field_t *f, int64_t *s64p)
+htsmsg_field_get_s64(htsmsg_field_t *f, int64_t *s64p)
 {
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   default:
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
   case HMF_STR:
@@ -724,7 +722,7 @@ int
 bool_check(const char *str)
 {
   if (str &&
-      (!strcmp(str, "yes")  ||
+      (!strcmp(str, "yes") ||
        !strcmp(str, "true") ||
        !strcmp(str, "on") ||
        !strcmp(str, "1")))
@@ -733,10 +731,9 @@ bool_check(const char *str)
 }
 
 int
-htsmsg_field_get_bool
-  ( htsmsg_field_t *f, int *boolp )
+htsmsg_field_get_bool(htsmsg_field_t *f, int *boolp)
 {
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   default:
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
   case HMF_STR:
@@ -753,14 +750,13 @@ htsmsg_field_get_bool
 }
 
 int
-htsmsg_get_bool
-  (htsmsg_t *msg, const char *name, int *boolp)
+htsmsg_get_bool(htsmsg_t *msg, const char *name, int *boolp)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
-  
+
   return htsmsg_field_get_bool(f, boolp);
 }
 
@@ -790,12 +786,12 @@ htsmsg_get_u32(htsmsg_t *msg, const char *name, uint32_t *u32p)
   int r;
   int64_t s64;
 
-  if((r = htsmsg_get_s64(msg, name, &s64)) != 0)
+  if ((r = htsmsg_get_s64(msg, name, &s64)) != 0)
     return r;
 
-  if(s64 < 0 || s64 > 0xffffffffLL)
+  if (s64 < 0 || s64 > 0xffffffffLL)
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
-  
+
   *u32p = s64;
   return 0;
 }
@@ -805,13 +801,13 @@ htsmsg_field_get_u32(htsmsg_field_t *f, uint32_t *u32p)
 {
   int r;
   int64_t s64;
-    
+
   if ((r = htsmsg_field_get_s64(f, &s64)))
     return r;
 
   if (s64 < 0 || s64 > 0xffffffffL)
-      return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
-  
+    return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
+
   *u32p = s64;
   return 0;
 }
@@ -845,10 +841,10 @@ htsmsg_get_s32(htsmsg_t *msg, const char *name, int32_t *s32p)
   int r;
   int64_t s64;
 
-  if((r = htsmsg_get_s64(msg, name, &s64)) != 0)
+  if ((r = htsmsg_get_s64(msg, name, &s64)) != 0)
     return r;
 
-  if(s64 < -0x80000000LL || s64 > 0x7fffffffLL)
+  if (s64 < -0x80000000LL || s64 > 0x7fffffffLL)
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
 
   *s32p = s64;
@@ -864,10 +860,10 @@ htsmsg_field_get_s32(htsmsg_field_t *f, int32_t *s32p)
   int r;
   int64_t s64;
 
-  if((r = htsmsg_field_get_s64(f, &s64)) != 0)
+  if ((r = htsmsg_field_get_s64(f, &s64)) != 0)
     return r;
 
-  if(s64 < -0x80000000LL || s64 > 0x7fffffffLL)
+  if (s64 < -0x80000000LL || s64 > 0x7fffffffLL)
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
 
   *s32p = s64;
@@ -882,29 +878,28 @@ htsmsg_get_dbl(htsmsg_t *msg, const char *name, double *dblp)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
-  
+
   return htsmsg_field_get_dbl(f, dblp);
 }
 
 int
-htsmsg_field_get_dbl
-  ( htsmsg_field_t *f, double *dblp )
+htsmsg_field_get_dbl(htsmsg_field_t *f, double *dblp)
 {
   switch (f->hmf_type) {
-    case HMF_S64:
-      *dblp = (double)f->hmf_s64;
-      break;
-    case HMF_DBL:
-      *dblp = f->hmf_dbl;
-      break;
-    case HMF_STR:
-      *dblp = my_str2double(f->hmf_str, NULL);
+  case HMF_S64:
+    *dblp = (double)f->hmf_s64;
+    break;
+  case HMF_DBL:
+    *dblp = f->hmf_dbl;
+    break;
+  case HMF_STR:
+    *dblp = my_str2double(f->hmf_str, NULL);
       // TODO: better safety checks?
-      break;
-    default:
-      return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
+    break;
+  default:
+    return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
   }
   return 0;
 }
@@ -916,8 +911,8 @@ const char *
 htsmsg_field_get_string(htsmsg_field_t *f)
 {
   char buf[128];
-  
-  switch(f->hmf_type) {
+
+  switch (f->hmf_type) {
   default:
     return NULL;
   case HMF_STR:
@@ -930,7 +925,7 @@ htsmsg_field_get_string(htsmsg_field_t *f)
     htsmsg_field_set_str_force(f, f->hmf_bool ? "true" : "false");
     break;
   case HMF_S64:
-    snprintf(buf, sizeof(buf), "%"PRId64, f->hmf_s64);
+    snprintf(buf, sizeof(buf), "%" PRId64, f->hmf_s64);
     htsmsg_field_set_str_force(f, buf);
     break;
   case HMF_DBL:
@@ -949,7 +944,7 @@ htsmsg_get_str(htsmsg_t *msg, const char *name)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return NULL;
   return htsmsg_field_get_string(f);
 }
@@ -964,7 +959,7 @@ htsmsg_field_get_bin(htsmsg_field_t *f, const void **binp, size_t *lenp)
   size_t l;
   int r;
 
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   default:
     return HTSMSG_ERR_CONVERSION_IMPOSSIBLE;
   case HMF_STR:
@@ -996,12 +991,11 @@ htsmsg_field_get_bin(htsmsg_field_t *f, const void **binp, size_t *lenp)
  *
  */
 int
-htsmsg_get_bin
-  (htsmsg_t *msg, const char *name, const void **binp, size_t *lenp)
+htsmsg_get_bin(htsmsg_t *msg, const char *name, const void **binp, size_t *lenp)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
 
   return htsmsg_field_get_bin(f, binp, lenp);
@@ -1017,7 +1011,7 @@ htsmsg_field_get_uuid(htsmsg_field_t *f, tvh_uuid_t *u)
   size_t l;
   int r;
 
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   case HMF_UUID:
     memcpy(&u->bin, f->hmf_uuid, UUID_BIN_SIZE);
     break;
@@ -1041,12 +1035,11 @@ htsmsg_field_get_uuid(htsmsg_field_t *f, tvh_uuid_t *u)
  *
  */
 int
-htsmsg_get_uuid
-  (htsmsg_t *msg, const char *name, tvh_uuid_t *u)
+htsmsg_get_uuid(htsmsg_t *msg, const char *name, tvh_uuid_t *u)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return HTSMSG_ERR_FIELD_NOT_FOUND;
 
   return htsmsg_field_get_uuid(f, u);
@@ -1060,7 +1053,7 @@ htsmsg_get_map(htsmsg_t *msg, const char *name)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return NULL;
 
   return htsmsg_field_get_map(f);
@@ -1082,7 +1075,7 @@ htsmsg_get_map_multi(htsmsg_t *msg, ...)
   const char *n;
 
   va_start(ap, msg);
-  while(msg != NULL && (n = va_arg(ap, char *)) != NULL)
+  while (msg != NULL && (n = va_arg(ap, char *)) != NULL)
     msg = htsmsg_get_map(msg, n);
   va_end(ap);
 
@@ -1100,13 +1093,13 @@ htsmsg_get_str_multi(htsmsg_t *msg, ...)
   htsmsg_field_t *f;
 
   va_start(ap, msg);
-  while((n = va_arg(ap, char *)) != NULL) {
-    if((f = htsmsg_field_find(msg, n)) == NULL)
+  while ((n = va_arg(ap, char *)) != NULL) {
+    if ((f = htsmsg_field_find(msg, n)) == NULL)
       break;
-    else if(f->hmf_type == HMF_STR) {
+    else if (f->hmf_type == HMF_STR) {
       r = f->hmf_str;
       break;
-    } else if(f->hmf_type == HMF_MAP)
+    } else if (f->hmf_type == HMF_MAP)
       msg = f->hmf_msg;
     else
       break;
@@ -1126,20 +1119,20 @@ htsmsg_get_list(const htsmsg_t *msg, const char *name)
 {
   htsmsg_field_t *f;
 
-  if((f = htsmsg_field_find(msg, name)) == NULL)
+  if ((f = htsmsg_field_find(msg, name)) == NULL)
     return NULL;
 
   return htsmsg_field_get_list(f);
 }
 
 htsmsg_t *
-htsmsg_field_get_list ( htsmsg_field_t *f )
+htsmsg_field_get_list(htsmsg_field_t *f)
 {
   return htsmsg_field_get_msg(f, 1);
 }
 
 static htsmsg_t *
-htsmsg_field_get_msg ( htsmsg_field_t *f, int islist )
+htsmsg_field_get_msg(htsmsg_field_t *f, int islist)
 {
   htsmsg_t *m, *l;
 
@@ -1150,17 +1143,17 @@ htsmsg_field_get_msg ( htsmsg_field_t *f, int islist )
 #if ENABLE_SLOW_MEMORYINFO
         memoryinfo_free(&htsmsg_field_memoryinfo, strlen(f->hmf_str) + 1);
 #endif
-        free((void*)f->hmf_str);
+        free((void *)f->hmf_str);
       }
-      l = f->hmf_msg  = malloc(sizeof(htsmsg_t));
+      l = f->hmf_msg = malloc(sizeof(htsmsg_t));
       if (l == NULL) {
         htsmsg_destroy(m);
         return NULL;
       }
-      f->hmf_type     = m->hm_islist ? HMF_LIST : HMF_MAP;
-      f->hmf_flags   |= HMF_ALLOCED;
-      l->hm_islist    = m->hm_islist;
-      l->hm_data      = NULL;
+      f->hmf_type = m->hm_islist ? HMF_LIST : HMF_MAP;
+      f->hmf_flags |= HMF_ALLOCED;
+      l->hm_islist = m->hm_islist;
+      l->hm_data = NULL;
       l->hm_data_size = 0;
       TAILQ_MOVE(&l->hm_fields, &m->hm_fields, hmf_link);
       htsmsg_destroy(m);
@@ -1199,23 +1192,23 @@ htsmsg_print0(htsmsg_t *msg, int indent)
 
   TAILQ_FOREACH(f, &msg->hm_fields, hmf_link) {
 
-    for(i = 0; i < indent; i++) printf("\t");
+    for (i = 0; i < indent; i++) printf("\t");
 
     printf("%s (", htsmsg_field_name(f));
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
 
     case HMF_MAP:
       printf("MAP) = {\n");
       htsmsg_print0(f->hmf_msg, indent + 1);
-      for(i = 0; i < indent; i++) printf("\t");
+      for (i = 0; i < indent; i++) printf("\t");
       printf("}\n");
       break;
 
     case HMF_LIST:
       printf("LIST) = {\n");
       htsmsg_print0(f->hmf_msg, indent + 1);
-      for(i = 0; i < indent; i++) printf("\t");
+      for (i = 0; i < indent; i++) printf("\t");
       printf("}\n");
       break;
 
@@ -1225,8 +1218,8 @@ htsmsg_print0(htsmsg_t *msg, int indent)
 
     case HMF_BIN:
       printf("BIN) = [");
-      for(i = 0; i < f->hmf_binsize - 1; i++)
-	printf("%02x.", ((uint8_t *)f->hmf_bin)[i]);
+      for (i = 0; i < f->hmf_binsize - 1; i++)
+        printf("%02x.", ((uint8_t *)f->hmf_bin)[i]);
       printf("%02x]\n", ((uint8_t *)f->hmf_bin)[i]);
       break;
 
@@ -1243,7 +1236,7 @@ htsmsg_print0(htsmsg_t *msg, int indent)
       break;
     }
   }
-} 
+}
 
 /*
  *
@@ -1252,7 +1245,7 @@ void
 htsmsg_print(htsmsg_t *msg)
 {
   htsmsg_print0(msg, 0);
-} 
+}
 
 /**
  *
@@ -1264,12 +1257,11 @@ htsmsg_copy_f(htsmsg_t *dst, const htsmsg_field_t *f, const char *name)
 {
   htsmsg_t *sub;
 
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
 
   case HMF_MAP:
   case HMF_LIST:
-    sub = f->hmf_type == HMF_LIST ?
-      htsmsg_create_list() : htsmsg_create_map();
+    sub = f->hmf_type == HMF_LIST ? htsmsg_create_list() : htsmsg_create_map();
     htsmsg_copy_i(sub, f->hmf_msg);
     htsmsg_add_msg(dst, name, sub);
     break;
@@ -1354,14 +1346,14 @@ htsmsg_cmp(const htsmsg_t *m1, const htsmsg_t *m2)
     if (strcmp(htsmsg_field_name(f1), htsmsg_field_name(f2)))
       return 1;
 
-    switch(f1->hmf_type) {
+    switch (f1->hmf_type) {
 
     case HMF_MAP:
     case HMF_LIST:
       if (htsmsg_cmp(f1->hmf_msg, f2->hmf_msg))
         return 1;
       break;
-      
+
     case HMF_STR:
       if (strcmp(f1->hmf_str, f2->hmf_str))
         return 1;
@@ -1407,7 +1399,7 @@ htsmsg_get_map_in_list(htsmsg_t *m, int num)
   htsmsg_field_t *f;
 
   HTSMSG_FOREACH(f, m) {
-    if(!--num)
+    if (!--num)
       return htsmsg_get_map_by_field(f);
   }
   return NULL;
@@ -1420,9 +1412,9 @@ htsmsg_get_map_in_list(htsmsg_t *m, int num)
 htsmsg_t *
 htsmsg_get_map_by_field_if_name(htsmsg_field_t *f, const char *name)
 {
-  if(f->hmf_type != HMF_MAP)
+  if (f->hmf_type != HMF_MAP)
     return NULL;
-  if(strcmp(htsmsg_field_name(f), name))
+  if (strcmp(htsmsg_field_name(f), name))
     return NULL;
   return f->hmf_msg;
 }
@@ -1452,13 +1444,13 @@ htsmsg_list_2_csv(htsmsg_t *m, char delim, int human)
   const char *ssep;
   if (!m->hm_islist) return NULL;
 
-#define REALLOC(l)\
-  if ((alloc - used) < l) {\
-    alloc = MAX((l)*2, alloc*2);\
-    ret   = tvh_realloc(ret, alloc);\
-  }\
+#define REALLOC(l)                   \
+  if ((alloc - used) < l) {          \
+    alloc = MAX((l) * 2, alloc * 2); \
+    ret = tvh_realloc(ret, alloc);   \
+  }
 
-  ret  = malloc(alloc = 512);
+  ret = malloc(alloc = 512);
   if (ret == NULL)
     return NULL;
   *ret = 0;
@@ -1480,13 +1472,13 @@ htsmsg_list_2_csv(htsmsg_t *m, char delim, int human)
   HTSMSG_FOREACH(f, m) {
     if (f->hmf_type == HMF_STR) {
       REALLOC(4 + strlen(f->hmf_str));
-      used += sprintf(ret+used, "%s%s%s%s", !first ? sep : "", ssep, f->hmf_str, ssep);
+      used += sprintf(ret + used, "%s%s%s%s", !first ? sep : "", ssep, f->hmf_str, ssep);
     } else if (f->hmf_type == HMF_S64) {
       REALLOC(34); // max length is actually 20 chars + 2
-      used += sprintf(ret+used, "%s%"PRId64, !first ? sep : "", f->hmf_s64);
+      used += sprintf(ret + used, "%s%" PRId64, !first ? sep : "", f->hmf_s64);
     } else if (f->hmf_type == HMF_BOOL) {
       REALLOC(12); // max length is actually 10 chars + 2
-      used += sprintf(ret+used, "%s%d", !first ? sep : "", f->hmf_bool);
+      used += sprintf(ret + used, "%s%d", !first ? sep : "", f->hmf_bool);
     } else {
       // TODO: handle doubles
       free(ret);
@@ -1608,7 +1600,7 @@ htsmsg_add_str_ap(htsmsg_t *msg, const char *name, const char *fmt, va_list ap0)
   va_copy(ap, ap0);
   n = vsnprintf(buf, sizeof(buf), fmt, ap);
   va_end(ap);
-  if(n > -1 && n < sizeof(buf)) {
+  if (n > -1 && n < sizeof(buf)) {
     htsmsg_add_str(msg, name, buf);
     return;
   }
@@ -1618,22 +1610,22 @@ htsmsg_add_str_ap(htsmsg_t *msg, const char *name, const char *fmt, va_list ap0)
 
   p = tvh_malloc(size);
   while (1) {
-    // Try to print in the allocated space. 
+    // Try to print in the allocated space.
     va_copy(ap, ap0);
     n = vsnprintf(p, size, fmt, ap);
     va_end(ap);
-    if(n > -1 && n < size) {
+    if (n > -1 && n < size) {
       htsmsg_add_str(msg, name, p);
       // Copy taken by htsmsg_add_str.
-      free (p);
+      free(p);
       return;
     }
-    // Else try again with more space. 
+    // Else try again with more space.
     if (n > -1)   // glibc 2.1
-      size = n+1; // precisely what is needed
-    else          // glibc 2.0 
-      size *= 2;  // twice the old size 
-    if ((np = realloc (p, size)) == NULL) {
+      size = n + 1; // precisely what is needed
+    else          // glibc 2.0
+      size *= 2;  // twice the old size
+    if ((np = realloc(p, size)) == NULL) {
       free(p);
       abort();
     } else {

@@ -27,9 +27,9 @@
 #include "input.h"
 
 typedef struct bouquet_download {
-  bouquet_t  *bq;
-  download_t  download;
-  mtimer_t    timer;
+  bouquet_t *bq;
+  download_t download;
+  mtimer_t timer;
 } bouquet_download_t;
 
 bouquet_tree_t bouquets;
@@ -291,13 +291,13 @@ bouquet_map_channel(bouquet_t *bq, service_t *t)
   idnode_list_mapping_t *ilm;
   static service_mapper_conf_t sm_conf = {
     .check_availability = 0,
-    .encrypted          = 1,
-    .merge_same_name    = 0,
+    .encrypted = 1,
+    .merge_same_name = 0,
     .merge_same_name_fuzzy = 0,
-    .tidy_channel_name  = 0,
-    .type_tags          = 0,
-    .provider_tags      = 0,
-    .network_tags       = 0
+    .tidy_channel_name = 0,
+    .type_tags = 0,
+    .provider_tags = 0,
+    .network_tags = 0
   };
 
   if (!t->s_enabled)
@@ -425,7 +425,7 @@ bouquet_global_rescan_cb(void *unused)
    * have any services
    */
   if (global_bq->bq_enabled && global_bq->bq_maptoch) {
-    RB_FOREACH(bq, &bouquets, bq_link)  {
+    RB_FOREACH(bq, &bouquets, bq_link) {
       bouquet_global_rescan_single_bouquet(bq, active_svcs);
     }
   }
@@ -436,7 +436,7 @@ bouquet_global_rescan_cb(void *unused)
   for (z = 0; z < global_bq->bq_services->is_count; z++) {
     s = (service_t *)global_bq->bq_services->is_array[z];
     if (!idnode_set_exists(active_svcs, &s->s_id)) {
-        bouquet_remove_service(global_bq, s, 1);
+      bouquet_remove_service(global_bq, s, 1);
     }
   }
 
@@ -491,7 +491,7 @@ bouquet_add_service(bouquet_t *bq, service_t *s, uint64_t lcn, const char *tag)
     return;
 
   if (!idnode_set_exists(bq->bq_services, &s->s_id)) {
-    tvhtrace(LS_BOUQUET, "add service %s [%p] to %s lcn %"PRIu64"(.%"PRIu64")",
+    tvhtrace(LS_BOUQUET, "add service %s [%p] to %s lcn %" PRIu64 "(.%" PRIu64 ")",
              s->s_nicename, s, bq->bq_name ?: "<unknown>",
              lcn / CHANNEL_SPLIT, lcn % CHANNEL_SPLIT);
     idnode_set_add(bq->bq_services, &s->s_id, NULL, NULL);
@@ -635,8 +635,8 @@ bouquet_completed(bouquet_t *bq, uint32_t seen)
   }
 
   tvhtrace(LS_BOUQUET, "%s: completed: enabled=%d active=%zi old=%zi seen=%u",
-            bq->bq_name ?: "", bq->bq_enabled, bq->bq_active_services->is_count,
-            bq->bq_services->is_count, seen);
+           bq->bq_name ?: "", bq->bq_enabled, bq->bq_active_services->is_count,
+           bq->bq_services->is_count, seen);
 
   if (!bq->bq_enabled)
     goto save;
@@ -778,7 +778,7 @@ bouquet_delete(bouquet_t *bq)
  *
  */
 void
-bouquet_change_comment ( bouquet_t *bq, const char *comment, int replace )
+bouquet_change_comment(bouquet_t *bq, const char *comment, int replace)
 {
   if (!replace && bq->bq_comment && bq->bq_comment[0])
     return;
@@ -791,9 +791,9 @@ bouquet_change_comment ( bouquet_t *bq, const char *comment, int replace )
  *
  */
 void
-bouquet_scan ( bouquet_t *bq )
+bouquet_scan(bouquet_t *bq)
 {
-  void mpegts_mux_bouquet_rescan ( const char *src, const char *extra );
+  void mpegts_mux_bouquet_rescan(const char *src, const char *extra);
   char *mpegts_network_uuid = NULL;
   if (bq->bq_src) {
 #if ENABLE_IPTV
@@ -821,7 +821,7 @@ bouquet_scan ( bouquet_t *bq )
  *
  */
 void
-bouquet_detach ( channel_t *ch )
+bouquet_detach(channel_t *ch)
 {
   bouquet_t *bq = ch->ch_bouquet;
   idnode_list_mapping_t *ilm;
@@ -874,8 +874,7 @@ bouquet_class_delete(idnode_t *self)
 }
 
 static void
-bouquet_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+bouquet_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   bouquet_t *bq = (bouquet_t *)self;
 
@@ -890,14 +889,14 @@ htsmsg_t *
 bouquet_class_get_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "bouquet/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "bouquet/list");
   htsmsg_add_str(m, "event", "bouquet");
   return m;
 }
 
 static void
-bouquet_class_enabled_notify ( void *obj, const char *lang )
+bouquet_class_enabled_notify(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
 
@@ -913,7 +912,7 @@ bouquet_class_enabled_notify ( void *obj, const char *lang )
 }
 
 static void
-bouquet_class_maptoch_notify ( void *obj, const char *lang )
+bouquet_class_maptoch_notify(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
   bouquet_map_to_channels(bq);
@@ -924,7 +923,7 @@ bouquet_class_maptoch_notify ( void *obj, const char *lang )
 }
 
 static void
-bouquet_class_lcn_offset_notify ( void *obj, const char *lang )
+bouquet_class_lcn_offset_notify(void *obj, const char *lang)
 {
   if (((bouquet_t *)obj)->bq_in_load)
     return;
@@ -973,31 +972,31 @@ static idnode_slist_t bouquest_class_mapopt_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-bouquet_class_mapopt_enum ( void *obj, const char *lang )
+bouquet_class_mapopt_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, bouquest_class_mapopt_slist, lang);
 }
 
 static const void *
-bouquet_class_mapopt_get ( void *obj )
+bouquet_class_mapopt_get(void *obj)
 {
   return idnode_slist_get(obj, bouquest_class_mapopt_slist);
 }
 
 static char *
-bouquet_class_mapopt_rend ( void *obj, const char *lang )
+bouquet_class_mapopt_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, bouquest_class_mapopt_slist, lang);
 }
 
 static int
-bouquet_class_mapopt_set ( void *obj, const void *p )
+bouquet_class_mapopt_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, bouquest_class_mapopt_slist, p);
 }
 
 static void
-bouquet_class_mapopt_notify ( void *obj, const char *lang )
+bouquet_class_mapopt_notify(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
   service_t *t;
@@ -1048,31 +1047,31 @@ static idnode_slist_t bouquest_class_chtag_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-bouquet_class_chtag_enum ( void *obj, const char *lang )
+bouquet_class_chtag_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, bouquest_class_chtag_slist, lang);
 }
 
 static const void *
-bouquet_class_chtag_get ( void *obj )
+bouquet_class_chtag_get(void *obj)
 {
   return idnode_slist_get(obj, bouquest_class_chtag_slist);
 }
 
 static char *
-bouquet_class_chtag_rend ( void *obj, const char *lang )
+bouquet_class_chtag_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, bouquest_class_chtag_slist, lang);
 }
 
 static int
-bouquet_class_chtag_set ( void *obj, const void *p )
+bouquet_class_chtag_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, bouquest_class_chtag_slist, p);
 }
 
 static void
-bouquet_class_chtag_notify ( void *obj, const char *lang )
+bouquet_class_chtag_notify(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
   service_t *t;
@@ -1099,7 +1098,7 @@ bouquet_class_chtag_notify ( void *obj, const char *lang )
 }
 
 static const void *
-bouquet_class_chtag_ref_get ( void *obj )
+bouquet_class_chtag_ref_get(void *obj)
 {
   bouquet_t *bq = obj;
 
@@ -1111,7 +1110,7 @@ bouquet_class_chtag_ref_get ( void *obj )
 }
 
 static char *
-bouquet_class_chtag_ref_rend ( void *obj, const char *lang )
+bouquet_class_chtag_ref_rend(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
   if (bq->bq_chtag_ptr)
@@ -1121,7 +1120,7 @@ bouquet_class_chtag_ref_rend ( void *obj, const char *lang )
 }
 
 static int
-bouquet_class_chtag_ref_set ( void *obj, const void *p )
+bouquet_class_chtag_ref_set(void *obj, const void *p)
 {
   bouquet_t *bq = obj;
 
@@ -1133,7 +1132,7 @@ bouquet_class_chtag_ref_set ( void *obj, const void *p )
 }
 
 static const void *
-bouquet_class_services_get ( void *obj )
+bouquet_class_services_get(void *obj)
 {
   htsmsg_t *m = htsmsg_create_map(), *e;
   bouquet_t *bq = obj;
@@ -1158,7 +1157,7 @@ bouquet_class_services_get ( void *obj )
 }
 
 static char *
-bouquet_class_services_rend ( void *obj, const char *lang )
+bouquet_class_services_rend(void *obj, const char *lang)
 {
   bouquet_t *bq = obj;
   const char *sc = N_("Service count %zi");
@@ -1168,7 +1167,7 @@ bouquet_class_services_rend ( void *obj, const char *lang )
 }
 
 static int
-bouquet_class_services_set ( void *obj, const void *p )
+bouquet_class_services_set(void *obj, const void *p)
 {
   bouquet_t *bq = obj;
 
@@ -1181,7 +1180,7 @@ bouquet_class_services_set ( void *obj, const void *p )
 }
 
 static const void *
-bouquet_class_services_count_get ( void *obj )
+bouquet_class_services_count_get(void *obj)
 {
   static uint32_t u32;
   bouquet_t *bq = obj;
@@ -1191,7 +1190,7 @@ bouquet_class_services_count_get ( void *obj )
 }
 
 static void
-bouquet_class_ext_url_notify ( void *obj, const char *lang )
+bouquet_class_ext_url_notify(void *obj, const char *lang)
 {
   bouquet_download_trigger((bouquet_t *)obj);
 }
@@ -1404,25 +1403,31 @@ parse_enigma2(bouquet_t *bq, char *data)
   while (*data) {
     if (strncmp(data, "#NAME ", 6) == 0) {
       for (data += 6, p = data; *data && *data != '\r' && *data != '\n'; data++);
-      if (*data) { *data = '\0'; data++; }
+      if (*data) {
+        *data = '\0';
+        data++;
+      }
       if (bq->bq_name == NULL || bq->bq_name[0] == '\0')
         bq->bq_name = tvh_strdup(p);
     } else if (strncmp(data, "#SERVICE ", 9) == 0) {
       data += 9, p = data;
 service:
       while (*data && *data != '\r' && *data != '\n') data++;
-      if (*data) { *data = '\0'; data++; }
+      if (*data) {
+        *data = '\0';
+        data++;
+      }
       n = http_tokenize(p, argv, ARRAY_SIZE(argv), ':');
       if (n >= 10) {
         if (strtol(argv[0], NULL, 0) != 1) goto next;  /* item type */
         lv = strtol(argv[1], NULL, 16);                /* service flags? */
         if (lv != 0 && lv != 0x64) goto next;
         stype = strtoul(argv[2], NULL, 16);             /* DVB service type */
-        sid   = strtoul(argv[3], NULL, 16);             /* DVB service ID */
-        tsid  = strtoul(argv[4], NULL, 16);
-        onid  = strtoul(argv[5], NULL, 16);
-        hash  = strtoul(argv[6], NULL, 16);
-        name  = n > 10 ? argv[10] : NULL;
+        sid = strtoul(argv[3], NULL, 16);             /* DVB service ID */
+        tsid = strtoul(argv[4], NULL, 16);
+        onid = strtoul(argv[5], NULL, 16);
+        hash = strtoul(argv[6], NULL, 16);
+        name = n > 10 ? argv[10] : NULL;
         if (lv == 0) {
           service_t *s = mpegts_service_find_e2(stype, sid, tsid, onid, hash);
           if (s)
@@ -1505,7 +1510,7 @@ bouquet_service_resolve(void)
 
   lock_assert(&global_lock);
 
-  RB_FOREACH(bq, &bouquets, bq_link)  {
+  RB_FOREACH(bq, &bouquets, bq_link) {
     if (!bq->bq_services_waiting)
       continue;
     saveflag = bq->bq_saveflag;

@@ -499,9 +499,9 @@ const lang_code_t lang_codes[] = {
 };
 /* clang-format on */
 
-lang_code_lookup_t* lang_codes_code2b = NULL;
-lang_code_lookup_t* lang_codes_code1 = NULL;
-lang_code_lookup_t* lang_codes_code2t = NULL;
+lang_code_lookup_t *lang_codes_code2b = NULL;
+lang_code_lookup_t *lang_codes_code1 = NULL;
+lang_code_lookup_t *lang_codes_code2t = NULL;
 
 /* ISO 639-2 reserves qaa..qtz for local use. Broadcasters give them a
  * meaning of their own, so each one is a code of its own - folding them
@@ -511,34 +511,37 @@ static lang_code_t lang_codes_local[LANG_CODES_LOCAL];
 static char lang_codes_local_code[LANG_CODES_LOCAL][4];
 
 tvh_mutex_t lang_code_split_mutex = TVH_THREAD_MUTEX_INITIALIZER;
-RB_HEAD(,lang_code_list) lang_code_split_tree = { NULL, NULL, NULL, 0 };
+RB_HEAD(, lang_code_list) lang_code_split_tree = { NULL, NULL, NULL, 0 };
 
 /* **************************************************************************
  * Functions
  * *************************************************************************/
 
 /* Compare language codes */
-static int _lang_code2b_cmp ( void *a, void *b )
+static int
+_lang_code2b_cmp(void *a, void *b)
 {
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code2b,
-                ((lang_code_lookup_element_t*)b)->lang_code->code2b);
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code2b,
+                ((lang_code_lookup_element_t *)b)->lang_code->code2b);
 }
 
-static int _lang_code1_cmp ( void *a, void *b )
+static int
+_lang_code1_cmp(void *a, void *b)
 {
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code1,
-                ((lang_code_lookup_element_t*)b)->lang_code->code1);
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code1,
+                ((lang_code_lookup_element_t *)b)->lang_code->code1);
 }
 
-static int _lang_code2t_cmp ( void *a, void *b )
+static int
+_lang_code2t_cmp(void *a, void *b)
 {
-  return strcmp(((lang_code_lookup_element_t*)a)->lang_code->code2t,
-                ((lang_code_lookup_element_t*)b)->lang_code->code2t);
+  return strcmp(((lang_code_lookup_element_t *)a)->lang_code->code2t,
+                ((lang_code_lookup_element_t *)b)->lang_code->code2t);
 }
 
-static int _lang_code_lookup_add
-  ( lang_code_lookup_t* lookup_table, const lang_code_t *code,
-    int (*func)(void*, void*) )
+static int
+_lang_code_lookup_add(lang_code_lookup_t *lookup_table, const lang_code_t *code,
+                      int (*func)(void *, void *))
 {
   lang_code_lookup_element_t *element;
   element = (lang_code_lookup_element_t *)tvh_calloc(1, sizeof(lang_code_lookup_element_t));
@@ -547,11 +550,12 @@ static int _lang_code_lookup_add
   return 0;
 }
 
-static const lang_code_t *_lang_code_get ( const char *code, size_t len )
+static const lang_code_t *
+_lang_code_get(const char *code, size_t len)
 {
   int i;
   char tmp[4];
-  
+
   if (lang_codes_code2b == NULL) {
     const lang_code_t *c = lang_codes;
 
@@ -611,29 +615,34 @@ static const lang_code_t *_lang_code_get ( const char *code, size_t len )
   return &lang_codes[0];
 }
 
-const char *lang_code_get ( const char *code )
+const char *
+lang_code_get(const char *code)
 {
   return lang_code_get3(code)->code2b;
 }
 
-const char *lang_code_get2 ( const char *code, size_t len )
+const char *
+lang_code_get2(const char *code, size_t len)
 {
   return _lang_code_get(code, len)->code2b;
 }
 
-const lang_code_t *lang_code_get3 ( const char *code )
+const lang_code_t *
+lang_code_get3(const char *code)
 {
   return _lang_code_get(code, strlen(code ?: ""));
 }
 
-static int _split_cmp(const void *_a, const void *_b)
+static int
+_split_cmp(const void *_a, const void *_b)
 {
   const lang_code_list_t *a = _a;
   const lang_code_list_t *b = _b;
   return strcmp(a->langs, b->langs);
 }
 
-const lang_code_list_t *lang_code_split ( const char *codes )
+const lang_code_list_t *
+lang_code_split(const char *codes)
 {
   int n;
   const char *c, *p;
@@ -662,7 +671,7 @@ const lang_code_list_t *lang_code_split ( const char *codes )
     for (n = 0, p = c = codes; *c; c++)
       if (*c == ',') {
         co = lang_code_get3(p);
-        if(co)
+        if (co)
           ret->codes[n++] = co;
         p = c + 1;
       }
@@ -681,7 +690,8 @@ unlock:
   return ret;
 }
 
-static void lang_code_free( lang_code_lookup_t *l )
+static void
+lang_code_free(lang_code_lookup_t *l)
 {
   lang_code_lookup_element_t *element;
   if (l == NULL)
@@ -693,7 +703,8 @@ static void lang_code_free( lang_code_lookup_t *l )
   free(l);
 }
 
-const char *lang_code_preferred( void )
+const char *
+lang_code_preferred(void)
 {
   const char *codes = config_get_language(), *ret = "und";
   const lang_code_t *co;
@@ -707,7 +718,8 @@ const char *lang_code_preferred( void )
   return ret;
 }
 
-char *lang_code_user( const char *ucode )
+char *
+lang_code_user(const char *ucode)
 {
   const char *codes = config_get_language(), *s;
   char *ret;
@@ -733,7 +745,8 @@ char *lang_code_user( const char *ucode )
   return ret;
 }
 
-void lang_code_done( void )
+void
+lang_code_done(void)
 {
   lang_code_list_t *lcs;
   tvh_mutex_lock(&lang_code_split_mutex);

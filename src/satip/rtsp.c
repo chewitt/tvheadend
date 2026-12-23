@@ -27,9 +27,9 @@
 
 #include <ctype.h>
 
-#define RTSP_TIMEOUT 30
-#define RTP_BUFSIZE  (256*1024)
-#define RTCP_BUFSIZE (16*1024)
+#define RTSP_TIMEOUT   30
+#define RTP_BUFSIZE    (256 * 1024)
+#define RTCP_BUFSIZE   (16 * 1024)
 
 #define STATE_DESCRIBE 0
 #define STATE_SETUP    1
@@ -87,7 +87,7 @@ static int rtsp_descramble = 1;
 static int rtsp_rewrite_pmt = 0;
 static int rtsp_muxcnf = MUXCNF_AUTO;
 static void *rtsp_server = NULL;
-static TAILQ_HEAD(,session) rtsp_sessions;
+static TAILQ_HEAD(, session) rtsp_sessions;
 static tvh_mutex_t rtsp_lock;
 
 static void rtsp_close_session(session_t *rs);
@@ -96,7 +96,8 @@ static void rtsp_free_session(session_t *rs);
 /*
  *
  */
-static inline int rtsp_is_nat_active(void)
+static inline int
+rtsp_is_nat_active(void)
 {
   return rtsp_nat_ip[0] != '\0';
 }
@@ -196,18 +197,18 @@ rtsp_new_session(const char *ipstr, int delsys, uint32_t nsession, int session)
   int count_u = satip_server_conf.satip_max_user_connections;
 
   if (count_s > 0 || count_u > 0)
-  TAILQ_FOREACH(rs, &rtsp_sessions, link) {
-    if (--count_s == 0) {
-      tvhnotice(LS_SATIPS, "Max number (%i) of active RTSP sessions reached.",
-                satip_server_conf.satip_max_sessions);
-      return NULL;
+    TAILQ_FOREACH(rs, &rtsp_sessions, link) {
+      if (--count_s == 0) {
+        tvhnotice(LS_SATIPS, "Max number (%i) of active RTSP sessions reached.",
+                  satip_server_conf.satip_max_sessions);
+        return NULL;
+      }
+      if (strcmp(rs->peer_ipstr, ipstr) == 0 && --count_u == 0) {
+        tvhnotice(LS_SATIPS, "Max number (%i) of active RTSP sessions per user (IP: %s).",
+                  satip_server_conf.satip_max_user_connections, ipstr);
+        return NULL;
+      }
     }
-    if (strcmp(rs->peer_ipstr, ipstr) == 0 && --count_u == 0) {
-      tvhnotice(LS_SATIPS, "Max number (%i) of active RTSP sessions per user (IP: %s).",
-                satip_server_conf.satip_max_user_connections, ipstr);
-      return NULL;
-    }
-  }
 
   rs = calloc(1, sizeof(*rs));
   if (rs == NULL)
@@ -334,7 +335,7 @@ rtsp_parse_args(http_connection_t *hc, char *u)
     for (s = u; isdigit(*s); s++);
     if (*s == '\0')
       return atoi(u);
-    if (*s != '/' || *(s+1) != '\0')
+    if (*s != '/' || *(s + 1) != '\0')
       if (*s != '?')
         return -1;
     *s = '\0';
@@ -386,8 +387,7 @@ end:
  *
  */
 static void
-rtsp_slave_add
-  (session_t *rs, mpegts_service_t *master, mpegts_service_t *slave)
+rtsp_slave_add(session_t *rs, mpegts_service_t *master, mpegts_service_t *slave)
 {
   char buf[128];
   slave_subscription_t *sub = tvh_calloc(1, sizeof(*sub));
@@ -420,8 +420,7 @@ rtsp_slave_add
  *
  */
 static void
-rtsp_slave_remove
-  (session_t *rs, mpegts_service_t *master, mpegts_service_t *slave)
+rtsp_slave_remove(session_t *rs, mpegts_service_t *master, mpegts_service_t *slave)
 {
   slave_subscription_t *sub;
 
@@ -433,7 +432,7 @@ rtsp_slave_remove
   if (sub == NULL)
     return;
   tvhdebug(LS_SATIPS, "%i/%s/%i: slave service %s unsubscribed",
-          rs->frontend, rs->session, rs->stream, slave->s_nicename);
+           rs->frontend, rs->session, rs->stream, slave->s_nicename);
   master->s_unlink(master, slave);
   if (sub->ths)
     subscription_unsubscribe(sub->ths, UNSUBSCRIBE_FINAL);
@@ -555,8 +554,8 @@ rtsp_manage_descramble(session_t *rs)
       used++;
     } else if (!idnode_set_exists(found, &s->s_id)) {
       rtsp_slave_remove(rs, master, s);
-      if(si)
-          si--;
+      if (si)
+        si--;
     }
   }
 
@@ -570,7 +569,7 @@ rtsp_manage_descramble(session_t *rs)
     tvhwarn(LS_SATIPS, "%i/%s/%i: limit for descrambled services reached (wanted %zd allowed %d)",
             rs->frontend, rs->session, rs->stream,
             (used - si) + found->is_count, rtsp_descramble);
-  
+
 end:
   idnode_set_free(found);
 
@@ -592,9 +591,8 @@ end:
  *
  */
 static int
-rtsp_start
-  (http_connection_t *hc, session_t *rs, char *addrbuf,
-   int newmux, int cmd)
+rtsp_start(http_connection_t *hc, session_t *rs, char *addrbuf,
+           int newmux, int cmd)
 {
   mpegts_network_t *mn, *mn2;
   dvb_network_t *ln;
@@ -620,10 +618,10 @@ rtsp_start
           const dvb_mux_t *dm = (const dvb_mux_t *)mux;
           uint32_t override_freq = 0;
           switch (rs->dmc.dmc_fe_type) {
-            case DVB_TYPE_T: override_freq = dm->mm_dvb_satip_dvbt_freq; break;
-            case DVB_TYPE_C: override_freq = dm->mm_dvb_satip_dvbc_freq; break;
-            case DVB_TYPE_S: override_freq = dm->mm_dvb_satip_dvbs_freq; break;
-            default: break;
+          case DVB_TYPE_T: override_freq = dm->mm_dvb_satip_dvbt_freq; break;
+          case DVB_TYPE_C: override_freq = dm->mm_dvb_satip_dvbc_freq; break;
+          case DVB_TYPE_S: override_freq = dm->mm_dvb_satip_dvbs_freq; break;
+          default: break;
           }
           if (override_freq != 0 &&
               deltaU32(rs->dmc.dmc_fe_freq, override_freq) < 2000)
@@ -647,8 +645,8 @@ rtsp_start
           continue;
         if (!mn2) mn2 = mn;
         mux = (mpegts_mux_t *)
-              dvb_network_find_mux((dvb_network_t *)mn, &rs->dmc,
-                                   MPEGTS_ONID_NONE, MPEGTS_TSID_NONE, 1, rtsp_muxcnf == MUXCNF_REJECT_EXACT_MATCH );
+          dvb_network_find_mux((dvb_network_t *)mn, &rs->dmc,
+                               MPEGTS_ONID_NONE, MPEGTS_TSID_NONE, 1, rtsp_muxcnf == MUXCNF_REJECT_EXACT_MATCH);
         if (!mux)
           continue;
         dmc = ((dvb_mux_t *)mux)->lm_tuning;
@@ -695,7 +693,7 @@ rtsp_start
       dvb_mux_conf_str(&rs->dmc, buf, sizeof(buf));
       tvhwarn(LS_SATIPS, "%i/%s/%i: unable to create mux %s%s",
               rs->frontend, rs->session, rs->stream, buf,
-              (rtsp_muxcnf == MUXCNF_REJECT || rtsp_muxcnf == MUXCNF_REJECT_EXACT_MATCH ) ? " (configuration)" : "");
+              (rtsp_muxcnf == MUXCNF_REJECT || rtsp_muxcnf == MUXCNF_REJECT_EXACT_MATCH) ? " (configuration)" : "");
       goto endclean;
     }
     if (rs->mux == mux && rs->subs) {
@@ -715,13 +713,13 @@ rtsp_start
       goto endclean;
     rs->used_weight = weight;
     rs->subs = subscription_create_from_mux(&rs->prch, NULL,
-                                   weight,
-                                   "SAT>IP",
-                                   rs->prch.prch_flags |
-                                   SUBSCRIPTION_STREAMING,
-                                   addrbuf, http_username(hc),
-                                   http_arg_get(&hc->hc_args, "User-Agent"),
-                                   NULL);
+                                            weight,
+                                            "SAT>IP",
+                                            rs->prch.prch_flags |
+                                              SUBSCRIPTION_STREAMING,
+                                            addrbuf, http_username(hc),
+                                            http_arg_get(&hc->hc_args, "User-Agent"),
+                                            NULL);
     if (!rs->subs)
       goto endclean;
     if (!rs->pids.all && rs->pids.count == 0)
@@ -788,14 +786,14 @@ static inline int
 msys_to_tvh(http_connection_t *hc)
 {
   static struct strtab tab[] = {
-    { "dvbs",  DVB_SYS_DVBS },
+    { "dvbs", DVB_SYS_DVBS },
     { "dvbs2", DVB_SYS_DVBS2 },
-    { "dvbt",  DVB_SYS_DVBT },
+    { "dvbt", DVB_SYS_DVBT },
     { "dvbt2", DVB_SYS_DVBT2 },
-    { "dvbc",  DVB_SYS_DVBC_ANNEX_A },
+    { "dvbc", DVB_SYS_DVBC_ANNEX_A },
     { "dvbc2", DVB_SYS_DVBC_ANNEX_C },
-    { "atsc",  DVB_SYS_ATSC },
-    { "isdbt",  DVB_SYS_ISDBT },
+    { "atsc", DVB_SYS_ATSC },
+    { "isdbt", DVB_SYS_ISDBT },
     { "dvbcb", DVB_SYS_DVBC_ANNEX_B }
   };
   const char *s = http_arg_get_remove(&hc->hc_req_args, "msys");
@@ -806,10 +804,10 @@ static inline int
 pol_to_tvh(http_connection_t *hc)
 {
   static struct strtab tab[] = {
-    { "h",  DVB_POLARISATION_HORIZONTAL },
-    { "v",  DVB_POLARISATION_VERTICAL },
-    { "l",  DVB_POLARISATION_CIRCULAR_LEFT },
-    { "r",  DVB_POLARISATION_CIRCULAR_RIGHT },
+    { "h", DVB_POLARISATION_HORIZONTAL },
+    { "v", DVB_POLARISATION_VERTICAL },
+    { "l", DVB_POLARISATION_CIRCULAR_LEFT },
+    { "r", DVB_POLARISATION_CIRCULAR_RIGHT },
   };
   const char *s = http_arg_get_remove(&hc->hc_req_args, "pol");
   return s && s[0] ? str2val(s, tab) : -1;
@@ -819,28 +817,28 @@ static int
 fec_to_tvh(http_connection_t *hc)
 {
   switch (atoi(http_arg_get_remove(&hc->hc_req_args, "fec") ?: "0")) {
-  case   0: return DVB_FEC_AUTO;
-  case  12: return DVB_FEC_1_2;
-  case  13: return DVB_FEC_1_3;
-  case  15: return DVB_FEC_1_5;
-  case  23: return DVB_FEC_2_3;
-  case  25: return DVB_FEC_2_5;
-  case  29: return DVB_FEC_2_9;
-  case  34: return DVB_FEC_3_4;
-  case  35: return DVB_FEC_3_5;
-  case  45: return DVB_FEC_4_5;
+  case 0: return DVB_FEC_AUTO;
+  case 12: return DVB_FEC_1_2;
+  case 13: return DVB_FEC_1_3;
+  case 15: return DVB_FEC_1_5;
+  case 23: return DVB_FEC_2_3;
+  case 25: return DVB_FEC_2_5;
+  case 29: return DVB_FEC_2_9;
+  case 34: return DVB_FEC_3_4;
+  case 35: return DVB_FEC_3_5;
+  case 45: return DVB_FEC_4_5;
   case 415: return DVB_FEC_4_15;
-  case  56: return DVB_FEC_5_6;
-  case  59: return DVB_FEC_5_9;
-  case  67: return DVB_FEC_6_7;
-  case  78: return DVB_FEC_7_8;
-  case  79: return DVB_FEC_7_9;
+  case 56: return DVB_FEC_5_6;
+  case 59: return DVB_FEC_5_9;
+  case 67: return DVB_FEC_6_7;
+  case 78: return DVB_FEC_7_8;
+  case 79: return DVB_FEC_7_9;
   case 715: return DVB_FEC_7_15;
-  case  89: return DVB_FEC_8_9;
+  case 89: return DVB_FEC_8_9;
   case 815: return DVB_FEC_8_15;
   case 910: return DVB_FEC_9_10;
   case 920: return DVB_FEC_9_20;
-  default:  return DVB_FEC_NONE;
+  default: return DVB_FEC_NONE;
   }
 }
 
@@ -896,12 +894,12 @@ tmode_to_tvh(http_connection_t *hc)
 {
   static struct strtab tab[] = {
     { "auto", DVB_TRANSMISSION_MODE_AUTO },
-    { "1k",   DVB_TRANSMISSION_MODE_1K },
-    { "2k",   DVB_TRANSMISSION_MODE_2K },
-    { "4k",   DVB_TRANSMISSION_MODE_4K },
-    { "8k",   DVB_TRANSMISSION_MODE_8K },
-    { "16k",  DVB_TRANSMISSION_MODE_16K },
-    { "32k",  DVB_TRANSMISSION_MODE_32K },
+    { "1k", DVB_TRANSMISSION_MODE_1K },
+    { "2k", DVB_TRANSMISSION_MODE_2K },
+    { "4k", DVB_TRANSMISSION_MODE_4K },
+    { "8k", DVB_TRANSMISSION_MODE_8K },
+    { "16k", DVB_TRANSMISSION_MODE_16K },
+    { "32k", DVB_TRANSMISSION_MODE_32K },
   };
   const char *s = http_arg_get_remove(&hc->hc_req_args, "tmode");
   if (s && s[0]) {
@@ -915,17 +913,17 @@ static int
 mtype_to_tvh(http_connection_t *hc)
 {
   static struct strtab tab[] = {
-    { "auto",   DVB_MOD_AUTO },
-    { "qpsk",   DVB_MOD_QPSK },
-    { "8psk",   DVB_MOD_PSK_8 },
+    { "auto", DVB_MOD_AUTO },
+    { "qpsk", DVB_MOD_QPSK },
+    { "8psk", DVB_MOD_PSK_8 },
     { "16apsk", DVB_MOD_APSK_16 },
     { "32apsk", DVB_MOD_APSK_32 },
-    { "16qam",  DVB_MOD_QAM_16 },
-    { "32qam",  DVB_MOD_QAM_32 },
-    { "64qam",  DVB_MOD_QAM_64 },
+    { "16qam", DVB_MOD_QAM_16 },
+    { "32qam", DVB_MOD_QAM_32 },
+    { "64qam", DVB_MOD_QAM_64 },
     { "128qam", DVB_MOD_QAM_128 },
     { "256qam", DVB_MOD_QAM_256 },
-    { "8vsb",   DVB_MOD_VSB_8 },
+    { "8vsb", DVB_MOD_VSB_8 },
   };
   const char *s = http_arg_get_remove(&hc->hc_req_args, "mtype");
   if (s && s[0]) {
@@ -939,15 +937,15 @@ static int
 gi_to_tvh(http_connection_t *hc)
 {
   switch (atoi(http_arg_get_remove(&hc->hc_req_args, "gi") ?: "0")) {
-  case 0:     return DVB_GUARD_INTERVAL_AUTO;
-  case 14:    return DVB_GUARD_INTERVAL_1_4;
-  case 18:    return DVB_GUARD_INTERVAL_1_8;
-  case 116:   return DVB_GUARD_INTERVAL_1_16;
-  case 132:   return DVB_GUARD_INTERVAL_1_32;
-  case 1128:  return DVB_GUARD_INTERVAL_1_128;
+  case 0: return DVB_GUARD_INTERVAL_AUTO;
+  case 14: return DVB_GUARD_INTERVAL_1_4;
+  case 18: return DVB_GUARD_INTERVAL_1_8;
+  case 116: return DVB_GUARD_INTERVAL_1_16;
+  case 132: return DVB_GUARD_INTERVAL_1_32;
+  case 1128: return DVB_GUARD_INTERVAL_1_128;
   case 19128: return DVB_GUARD_INTERVAL_19_128;
   case 19256: return DVB_GUARD_INTERVAL_19_256;
-  default:    return DVB_GUARD_INTERVAL_NONE;
+  default: return DVB_GUARD_INTERVAL_NONE;
   }
 }
 
@@ -968,9 +966,9 @@ parse_pids(char *p, mpegts_apids_t *pids)
       if (satip_server_conf.satip_restrict_pids_all) {
         pids->all = 0;
         for (pid = 1; pid <= 2; pid++) /* CAT, TSDT */
-           mpegts_pid_add(pids, pid, MPS_WEIGHT_RAW);
+          mpegts_pid_add(pids, pid, MPS_WEIGHT_RAW);
         for (pid = 0x10; pid < 0x20; pid++) /* NIT ... SIT */
-           mpegts_pid_add(pids, pid, MPS_WEIGHT_RAW);
+          mpegts_pid_add(pids, pid, MPS_WEIGHT_RAW);
         mpegts_pid_add(pids, 0x1ffb, MPS_WEIGHT_RAW); /* ATSC */
       } else {
         pids->all = 1;
@@ -1039,9 +1037,8 @@ parse_transport(http_connection_t *hc, char *destip, size_t destip_len)
  *
  */
 static int
-rtsp_parse_cmd
-  (http_connection_t *hc, int stream, int cmd,
-   session_t **rrs, int *valid)
+rtsp_parse_cmd(http_connection_t *hc, int stream, int cmd,
+               session_t **rrs, int *valid)
 {
   session_t *rs = NULL;
   int errcode = HTTP_STATUS_BAD_REQUEST, r, findex = 1, has_args, weight = 0;
@@ -1057,9 +1054,9 @@ rtsp_parse_cmd
 
   switch (cmd) {
   case RTSP_CMD_DESCRIBE: caller = "DESCRIBE"; break;
-  case RTSP_CMD_PLAY:     caller = "PLAY";     break;
-  case RTSP_CMD_SETUP:    caller = "SETUP";    break;
-  default:                caller = NULL;       break;
+  case RTSP_CMD_PLAY: caller = "PLAY"; break;
+  case RTSP_CMD_SETUP: caller = "SETUP"; break;
+  default: caller = NULL; break;
   }
 
   *rrs = NULL;
@@ -1167,8 +1164,7 @@ rtsp_parse_cmd
   mtype = mtype_to_tvh(hc);
   if (mtype == DVB_MOD_NONE) goto end;
 
-  src = http_arg_get(&hc->hc_req_args, "src") ?
-    atoi(http_arg_get_remove(&hc->hc_req_args, "src")) : 1;
+  src = http_arg_get(&hc->hc_req_args, "src") ? atoi(http_arg_get_remove(&hc->hc_req_args, "src")) : 1;
   if (src < 1) goto end;
 
   if (msys == DVB_SYS_DVBS || msys == DVB_SYS_DVBS2) {
@@ -1187,8 +1183,8 @@ rtsp_parse_cmd
 
     TAILQ_FOREACH(arg, &hc->hc_req_args, link)
       tvhwarn(LS_SATIPS, "%i/%s/%i: extra parameter '%s'='%s'",
-        rs->frontend, rs->session, rs->stream,
-        arg->key, arg->val);
+              rs->frontend, rs->session, rs->stream,
+              arg->key, arg->val);
 
     dmc->dmc_fe_rolloff = ro;
     dmc->dmc_fe_pilot = plts;
@@ -1222,8 +1218,8 @@ rtsp_parse_cmd
 
     TAILQ_FOREACH(arg, &hc->hc_req_args, link)
       tvhwarn(LS_SATIPS, "%i/%s/%i: extra parameter '%s'='%s'",
-        rs->frontend, rs->session, rs->stream,
-        arg->key, arg->val);
+              rs->frontend, rs->session, rs->stream,
+              arg->key, arg->val);
 
     dmc->u.dmc_fe_ofdm.bandwidth = bw;
     dmc->u.dmc_fe_ofdm.code_rate_HP = fec;
@@ -1261,8 +1257,8 @@ rtsp_parse_cmd
 
     TAILQ_FOREACH(arg, &hc->hc_req_args, link)
       tvhwarn(LS_SATIPS, "%i/%s/%i: extra parameter '%s'='%s'",
-        rs->frontend, rs->session, rs->stream,
-        arg->key, arg->val);
+              rs->frontend, rs->session, rs->stream,
+              arg->key, arg->val);
 
     dmc->u.dmc_fe_qam.symbol_rate = sr;
     dmc->u.dmc_fe_qam.fec_inner = fec;
@@ -1276,13 +1272,12 @@ rtsp_parse_cmd
     if (freq < 0) goto end;
     TAILQ_FOREACH(arg, &hc->hc_req_args, link)
       tvhwarn(LS_SATIPS, "%i/%s/%i: extra parameter '%s'='%s'",
-        rs->frontend, rs->session, rs->stream,
-        arg->key, arg->val);
+              rs->frontend, rs->session, rs->stream,
+              arg->key, arg->val);
 
   } else {
 
     goto end;
-
   }
 
   dmc->dmc_fe_freq = freq;
@@ -1405,7 +1400,7 @@ rtsp_describe_header(session_t *rs, htsbuf_queue_t *q)
   tvh_mutex_lock(&global_lock);
   htsbuf_qprintf(q, "s=SatIPServer:1 %d",
                  satip_server_conf.satip_dvbs +
-                 satip_server_conf.satip_dvbs2);
+                   satip_server_conf.satip_dvbs2);
   dvbt = satip_server_conf.satip_dvbt +
          satip_server_conf.satip_dvbt2;
   dvbc = satip_server_conf.satip_dvbc +
@@ -1571,12 +1566,12 @@ rtsp_process_play(http_connection_t *hc, int cmd)
     if (udp_bind_double(&rs->udp_rtp, &rs->udp_rtcp,
                         LS_SATIPS, "rtsp", "rtcp",
                         (rtp_src_ip != NULL && rtp_src_ip[0] != '\0') ? rtp_src_ip : rtsp_ip, 0, NULL,
-                        4*1024, 4*1024,
+                        4 * 1024, 4 * 1024,
                         RTP_BUFSIZE, RTCP_BUFSIZE, 0)) {
       errcode = HTTP_STATUS_INTERNAL;
       goto error;
     }
-    if (udp_connect(rs->udp_rtp,  "RTP",  hc->hc_peer_ipstr, rs->rtp_peer_port) ||
+    if (udp_connect(rs->udp_rtp, "RTP", hc->hc_peer_ipstr, rs->rtp_peer_port) ||
         udp_connect(rs->udp_rtcp, "RTCP", hc->hc_peer_ipstr, rs->rtp_peer_port + 1)) {
       udp_close(rs->udp_rtp);
       rs->udp_rtp = NULL;
@@ -1601,7 +1596,7 @@ rtsp_process_play(http_connection_t *hc, int cmd)
     if (i == RTSP_TCP_DATA) {
       snprintf(buf, sizeof(buf), "RTP/AVP/TCP;interleaved=0-1");
     } else {
-      snprintf(buf, sizeof(buf), "RTP/AVP;unicast;client_port=%d-%d", i, i+1);
+      snprintf(buf, sizeof(buf), "RTP/AVP;unicast;client_port=%d-%d", i, i + 1);
     }
     http_arg_set(&args, "Transport", buf);
     snprintf(buf, sizeof(buf), "%d", rs->stream);
@@ -1724,7 +1719,7 @@ rtsp_flush_requests(http_connection_t *hc)
  *
  */
 static void
-rtsp_stream_status ( void *opaque, htsmsg_t *m )
+rtsp_stream_status(void *opaque, htsmsg_t *m)
 {
   http_connection_t *hc = opaque;
   char buf[128];
@@ -1756,7 +1751,7 @@ rtsp_stream_status ( void *opaque, htsmsg_t *m )
       } else {
         if (!udp) udp = htsmsg_create_list();
         htsmsg_add_s32(udp, NULL, udpport);
-        htsmsg_add_s32(udp, NULL, udpport+1);
+        htsmsg_add_s32(udp, NULL, udpport + 1);
       }
     }
   }
@@ -1793,12 +1788,12 @@ rtsp_serve(int fd, void **opaque, struct sockaddr_storage *peer,
   /* Note: global_lock held on entry */
   tvh_mutex_unlock(&global_lock);
 
-  hc.hc_subsys  = LS_SATIPS;
-  hc.hc_fd      = fd;
-  hc.hc_peer    = peer;
-  hc.hc_self    = self;
+  hc.hc_subsys = LS_SATIPS;
+  hc.hc_fd = fd;
+  hc.hc_peer = peer;
+  hc.hc_self = self;
   hc.hc_process = rtsp_process_request;
-  hc.hc_cseq    = 1;
+  hc.hc_cseq = 1;
 
   http_serve_requests(&hc);
 
@@ -1873,13 +1868,13 @@ rtsp_close_sessions(void)
 /*
  *
  */
-void satip_server_rtsp_init
-  (const char *bindaddr, int port, int descramble, int rewrite_pmt, int muxcnf,
-   const char *rtp_src, const char *nat_ip, int nat_port)
+void
+satip_server_rtsp_init(const char *bindaddr, int port, int descramble, int rewrite_pmt, int muxcnf,
+                       const char *rtp_src, const char *nat_ip, int nat_port)
 {
   static tcp_server_ops_t ops = {
-    .start  = rtsp_serve,
-    .stop   = NULL,
+    .start = rtsp_serve,
+    .stop = NULL,
     .cancel = http_cancel
   };
   int reg = 0;
@@ -1918,13 +1913,15 @@ void satip_server_rtsp_init
     tcp_server_register(rtsp_server);
 }
 
-void satip_server_rtsp_register(void)
+void
+satip_server_rtsp_register(void)
 {
   tcp_server_register(rtsp_server);
   satip_rtp_init(0);
 }
 
-void satip_server_rtsp_done(void)
+void
+satip_server_rtsp_done(void)
 {
   tvh_mutex_lock(&global_lock);
   if (rtsp_server)

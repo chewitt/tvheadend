@@ -35,9 +35,10 @@
  * ***********************************************************************/
 
 /* Compare language codes */
-static int _lang_cmp ( void *a, void *b )
+static int
+_lang_cmp(void *a, void *b)
 {
-  return strcmp(((lang_str_ele_t*)a)->lang, ((lang_str_ele_t*)b)->lang);
+  return strcmp(((lang_str_ele_t *)a)->lang, ((lang_str_ele_t *)b)->lang);
 }
 
 /* ************************************************************************
@@ -45,12 +46,14 @@ static int _lang_cmp ( void *a, void *b )
  * ***********************************************************************/
 
 /* Create new instance */
-lang_str_t *lang_str_create ( void )
+lang_str_t *
+lang_str_create(void)
 {
   return tvh_calloc(1, sizeof(lang_str_t));
 }
 
-lang_str_t *lang_str_create2 ( const char *s, const char *lang )
+lang_str_t *
+lang_str_create2(const char *s, const char *lang)
 {
   lang_str_t *ls = lang_str_create();
   if (ls)
@@ -59,8 +62,9 @@ lang_str_t *lang_str_create2 ( const char *s, const char *lang )
 }
 
 /* Destroy (free memory) */
-void lang_str_destroy ( lang_str_t *ls )
-{ 
+void
+lang_str_destroy(lang_str_t *ls)
+{
   lang_str_ele_t *e;
   if (ls == NULL)
     return;
@@ -72,7 +76,8 @@ void lang_str_destroy ( lang_str_t *ls )
 }
 
 /* Copy the lang_str instance */
-lang_str_t *lang_str_copy ( const lang_str_t *ls )
+lang_str_t *
+lang_str_copy(const lang_str_t *ls)
 {
   lang_str_t *ret;
   lang_str_ele_t *e;
@@ -85,15 +90,15 @@ lang_str_t *lang_str_copy ( const lang_str_t *ls )
 }
 
 /* Get language element, don't return first */
-lang_str_ele_t *lang_str_get2_only
-  ( const lang_str_t *ls, const char *lang )
+lang_str_ele_t *
+lang_str_get2_only(const lang_str_t *ls, const char *lang)
 {
   int i;
   const lang_code_list_t *langs;
   lang_str_ele_t skel, *e = NULL;
 
   if (!ls) return NULL;
-  
+
   /* Check config/requested langs */
   if ((langs = lang_code_split(lang)) != NULL) {
     for (i = 0; i < langs->codeslen; i++) {
@@ -108,8 +113,8 @@ lang_str_ele_t *lang_str_get2_only
 }
 
 /* Get language element */
-lang_str_ele_t *lang_str_get2
-  ( const lang_str_t *ls, const char *lang )
+lang_str_ele_t *
+lang_str_get2(const lang_str_t *ls, const char *lang)
 {
   lang_str_ele_t *e = lang_str_get2_only(ls, lang);
 
@@ -121,8 +126,8 @@ lang_str_ele_t *lang_str_get2
 }
 
 /* Internal insertion routine */
-static int _lang_str_add
-  ( lang_str_t *ls, const char *str, const char *lang, int cmd )
+static int
+_lang_str_add(lang_str_t *ls, const char *str, const char *lang, int cmd)
 {
   int save = 0;
   lang_str_ele_t *e, *ae;
@@ -174,27 +179,27 @@ static int _lang_str_add
       RB_INSERT_SORTED(ls, ae, link, _lang_cmp);
     }
   }
-  
+
   return save;
 }
 
 /* Add new string (or replace existing one) */
-int lang_str_add 
-  ( lang_str_t *ls, const char *str, const char *lang )
-{ 
+int
+lang_str_add(lang_str_t *ls, const char *str, const char *lang)
+{
   return _lang_str_add(ls, str, lang, LANG_STR_UPDATE);
 }
 
 /* Append to existing string (or add new one) */
-int lang_str_append
-  ( lang_str_t *ls, const char *str, const char *lang )
+int
+lang_str_append(lang_str_t *ls, const char *str, const char *lang)
 {
   return _lang_str_add(ls, str, lang, LANG_STR_APPEND);
 }
 
 /* Set new string with update check */
-int lang_str_set
-  ( lang_str_t **dst, const char *str, const char *lang )
+int
+lang_str_set(lang_str_t **dst, const char *str, const char *lang)
 {
   lang_str_ele_t *e;
   int found;
@@ -223,8 +228,8 @@ change1:
 }
 
 /* Set new string with update check */
-int lang_str_set_multi
-  ( lang_str_t **dst, const lang_str_t *src )
+int
+lang_str_set_multi(lang_str_t **dst, const lang_str_t *src)
 {
   int changed = 0;
   lang_str_ele_t *e;
@@ -235,8 +240,8 @@ int lang_str_set_multi
 }
 
 /* Set new strings with update check */
-int lang_str_set2
-  ( lang_str_t **dst, const lang_str_t *src )
+int
+lang_str_set2(lang_str_t **dst, const lang_str_t *src)
 {
   if (*dst) {
     if (!lang_str_compare(*dst, src))
@@ -248,7 +253,8 @@ int lang_str_set2
 }
 
 /* Serialize  map */
-htsmsg_t *lang_str_serialize_map ( lang_str_t *ls )
+htsmsg_t *
+lang_str_serialize_map(lang_str_t *ls)
 {
   lang_str_ele_t *e;
   if (!ls) return NULL;
@@ -260,15 +266,16 @@ htsmsg_t *lang_str_serialize_map ( lang_str_t *ls )
 }
 
 /* Serialize */
-void lang_str_serialize ( lang_str_t *ls, htsmsg_t *m, const char *f )
+void
+lang_str_serialize(lang_str_t *ls, htsmsg_t *m, const char *f)
 {
   if (!ls) return;
   htsmsg_add_msg(m, f, lang_str_serialize_map(ls));
 }
 
 /* Serialize one string element directly */
-void lang_str_serialize_one
-  ( htsmsg_t *m, const char *f, const char *str, const char *lang )
+void
+lang_str_serialize_one(htsmsg_t *m, const char *f, const char *str, const char *lang)
 {
   lang_str_t *l = lang_str_create();
   if (l) {
@@ -279,7 +286,8 @@ void lang_str_serialize_one
 }
 
 /* De-serialize map */
-lang_str_t *lang_str_deserialize_map ( htsmsg_t *map )
+lang_str_t *
+lang_str_deserialize_map(htsmsg_t *map)
 {
   lang_str_t *ret = lang_str_create();
   htsmsg_field_t *f;
@@ -296,11 +304,12 @@ lang_str_t *lang_str_deserialize_map ( htsmsg_t *map )
 }
 
 /* De-serialize */
-lang_str_t *lang_str_deserialize ( htsmsg_t *m, const char *n )
+lang_str_t *
+lang_str_deserialize(htsmsg_t *m, const char *n)
 {
   htsmsg_t *a;
   const char *str;
-  
+
   if ((a = htsmsg_get_map(m, n))) {
     return lang_str_deserialize_map(a);
   } else if ((str = htsmsg_get_str(m, n))) {
@@ -312,7 +321,8 @@ lang_str_t *lang_str_deserialize ( htsmsg_t *m, const char *n )
 }
 
 /* Compare */
-int lang_str_compare( const lang_str_t *ls1, const lang_str_t *ls2 )
+int
+lang_str_compare(const lang_str_t *ls1, const lang_str_t *ls2)
 {
   lang_str_ele_t *e;
   const char *s1, *s2;
@@ -352,7 +362,8 @@ int lang_str_compare( const lang_str_t *ls1, const lang_str_t *ls2 )
   return 0;
 }
 
-size_t lang_str_size(const lang_str_t *ls)
+size_t
+lang_str_size(const lang_str_t *ls)
 {
   lang_str_ele_t *e;
   size_t size;

@@ -35,8 +35,8 @@ typedef struct globalheaders {
 } globalheaders_t;
 
 /* note: there up to 2.5 sec diffs in some sources! */
-#define MAX_SCAN_TIME   5000  // in ms
-#define MAX_NOPKT_TIME  2500  // in ms
+#define MAX_SCAN_TIME  5000  // in ms
+#define MAX_NOPKT_TIME 2500  // in ms
 
 /**
  *
@@ -68,7 +68,7 @@ gh_is_audiovideo(int type)
 static void
 gh_flush(globalheaders_t *gh)
 {
-  if(gh->gh_ss != NULL) {
+  if (gh->gh_ss != NULL) {
     streaming_start_unref(gh->gh_ss);
     gh->gh_ss = NULL;
   }
@@ -83,26 +83,26 @@ gh_flush(globalheaders_t *gh)
 static void
 apply_header(streaming_start_component_t *ssc, th_pkt_t *pkt)
 {
-  if(ssc->es_frame_duration == 0 && pkt->pkt_duration != 0)
+  if (ssc->es_frame_duration == 0 && pkt->pkt_duration != 0)
     ssc->es_frame_duration = pkt->pkt_duration;
 
-  if(SCT_ISAUDIO(ssc->es_type) && !ssc->es_channels) {
+  if (SCT_ISAUDIO(ssc->es_type) && !ssc->es_channels) {
     ssc->es_channels = pkt->a.pkt_channels;
-    ssc->es_sri      = pkt->a.pkt_sri;
-    ssc->es_ext_sri  = pkt->a.pkt_ext_sri;
+    ssc->es_sri = pkt->a.pkt_sri;
+    ssc->es_ext_sri = pkt->a.pkt_ext_sri;
   }
 
-  if(SCT_ISVIDEO(ssc->es_type)) {
-    if(pkt->v.pkt_aspect_num && pkt->v.pkt_aspect_den) {
+  if (SCT_ISVIDEO(ssc->es_type)) {
+    if (pkt->v.pkt_aspect_num && pkt->v.pkt_aspect_den) {
       ssc->es_aspect_num = pkt->v.pkt_aspect_num;
       ssc->es_aspect_den = pkt->v.pkt_aspect_den;
     }
   }
 
-  if(ssc->ssc_gh != NULL)
+  if (ssc->ssc_gh != NULL)
     return;
 
-  if(pkt->pkt_meta != NULL) {
+  if (pkt->pkt_meta != NULL) {
     ssc->ssc_gh = pkt->pkt_meta;
     pktbuf_ref_inc(ssc->ssc_gh);
     return;
@@ -133,19 +133,19 @@ header_complete(streaming_start_component_t *ssc, int not_so_picky)
   int is_video = SCT_ISVIDEO(ssc->es_type);
   int is_audio = !is_video && SCT_ISAUDIO(ssc->es_type);
 
-  if((is_audio || is_video) && ssc->es_frame_duration == 0)
+  if ((is_audio || is_video) && ssc->es_frame_duration == 0)
     return 0;
 
-  if(is_video) {
-    if(!not_so_picky && (ssc->es_aspect_num == 0 || ssc->es_aspect_den == 0 ||
-                         ssc->es_width == 0 || ssc->es_height == 0))
+  if (is_video) {
+    if (!not_so_picky && (ssc->es_aspect_num == 0 || ssc->es_aspect_den == 0 ||
+                          ssc->es_width == 0 || ssc->es_height == 0))
       return 0;
   }
 
-  if(is_audio && !ssc->es_channels)
+  if (is_audio && !ssc->es_channels)
     return 0;
 
-  if(ssc->ssc_gh == NULL && gh_require_meta(ssc->es_type))
+  if (ssc->ssc_gh == NULL && gh_require_meta(ssc->es_type))
     return 0;
 
   return 1;
@@ -168,8 +168,7 @@ gh_queue_delay(globalheaders_t *gh, int index)
    */
   while (f != l) {
     if (f->pr_pkt->pkt_dts != PTS_UNSET) {
-      ssc = streaming_start_component_find_by_index
-              (gh->gh_ss, f->pr_pkt->pkt_componentindex);
+      ssc = streaming_start_component_find_by_index(gh->gh_ss, f->pr_pkt->pkt_componentindex);
       if (ssc && ssc->es_index == index)
         break;
     }
@@ -177,8 +176,7 @@ gh_queue_delay(globalheaders_t *gh, int index)
   }
   while (l != f) {
     if (l->pr_pkt->pkt_dts != PTS_UNSET) {
-      ssc = streaming_start_component_find_by_index
-              (gh->gh_ss, l->pr_pkt->pkt_componentindex);
+      ssc = streaming_start_component_find_by_index(gh->gh_ss, l->pr_pkt->pkt_componentindex);
       if (ssc && ssc->es_index == index)
         break;
     }
@@ -215,10 +213,9 @@ headers_complete(globalheaders_t *gh)
 
   assert(ss != NULL);
 
-  for(i = 0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     ssc = &ss->ss_components[i];
-    qd[i] = gh_is_audiovideo(ssc->es_type) ?
-              gh_queue_delay(gh, ssc->es_index) : 0;
+    qd[i] = gh_is_audiovideo(ssc->es_type) ? gh_queue_delay(gh, ssc->es_index) : 0;
     if (qd[i] > qd_max)
       qd_max = qd[i];
   }
@@ -228,23 +225,23 @@ headers_complete(globalheaders_t *gh)
 
   threshold = qd_max > MAX_SCAN_TIME * 90;
 
-  for(i = 0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     ssc = &ss->ss_components[i];
 
-    if(!header_complete(ssc, threshold)) {
+    if (!header_complete(ssc, threshold)) {
       /*
        * disable stream only when
        * - half timeout is reached without any packets seen
        * - maximal timeout is reached without metadata
        */
-      if(threshold || (qd[i] <= 0 && qd_max > (MAX_NOPKT_TIME * 90))) {
-	ssc->ssc_disabled = 1;
-        tvhdebug(LS_GLOBALHEADERS, "gh disable stream %d %s%s%s (PID %i) threshold %d qd %"PRId64" qd_max %"PRId64,
-             ssc->es_index, streaming_component_type2txt(ssc->es_type),
-             ssc->es_lang[0] ? " " : "", ssc->es_lang, ssc->es_pid,
-             threshold, qd[i], qd_max);
+      if (threshold || (qd[i] <= 0 && qd_max > (MAX_NOPKT_TIME * 90))) {
+        ssc->ssc_disabled = 1;
+        tvhdebug(LS_GLOBALHEADERS, "gh disable stream %d %s%s%s (PID %i) threshold %d qd %" PRId64 " qd_max %" PRId64,
+                 ssc->es_index, streaming_component_type2txt(ssc->es_type),
+                 ssc->es_lang[0] ? " " : "", ssc->es_lang, ssc->es_pid,
+                 threshold, qd[i], qd_max);
       } else {
-	return 0;
+        return 0;
       }
     } else {
       ssc->ssc_disabled = 0;
@@ -252,9 +249,9 @@ headers_complete(globalheaders_t *gh)
   }
 
   if (tvhtrace_enabled()) {
-    for(i = 0; i < ss->ss_num_components; i++) {
+    for (i = 0; i < ss->ss_num_components; i++) {
       ssc = &ss->ss_components[i];
-      tvhtrace(LS_GLOBALHEADERS, "stream %d %s%s%s (PID %i) complete time %"PRId64"%s",
+      tvhtrace(LS_GLOBALHEADERS, "stream %d %s%s%s (PID %i) complete time %" PRId64 "%s",
                ssc->es_index, streaming_component_type2txt(ssc->es_type),
                ssc->es_lang[0] ? " " : "", ssc->es_lang, ssc->es_pid,
                gh_queue_delay(gh, ssc->es_index),
@@ -286,11 +283,11 @@ gh_hold(globalheaders_t *gh, streaming_message_t *sm)
   th_pkt_t *pkt;
   streaming_start_component_t *ssc;
 
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_PACKET:
     pkt = sm->sm_data;
     ssc = streaming_start_component_find_by_index(gh->gh_ss,
-						  pkt->pkt_componentindex);
+                                                  pkt->pkt_componentindex);
     if (ssc == NULL) {
       tvherror(LS_GLOBALHEADERS, "Unable to find component %d", pkt->pkt_componentindex);
       streaming_msg_free(sm);
@@ -308,19 +305,19 @@ gh_hold(globalheaders_t *gh, streaming_message_t *sm)
 
     streaming_msg_free(sm);
 
-    if(!gh_is_audiovideo(ssc->es_type))
+    if (!gh_is_audiovideo(ssc->es_type))
       break;
 
-    if(!headers_complete(gh))
+    if (!headers_complete(gh))
       break;
 
     // Send our modified start
     sm = streaming_msg_create_data(SMT_START,
-				   streaming_start_copy(gh->gh_ss));
+                                   streaming_start_copy(gh->gh_ss));
     streaming_target_deliver2(gh->gh_output, sm);
 
     // Send all pending packets
-    while((pkt = pktref_get_first(&gh->gh_holdq)) != NULL) {
+    while ((pkt = pktref_get_first(&gh->gh_holdq)) != NULL) {
       if (pkt->pkt_payload) {
         sm = streaming_msg_create_pkt(pkt);
         streaming_target_deliver2(gh->gh_output, sm);
@@ -365,7 +362,7 @@ static void
 gh_pass(globalheaders_t *gh, streaming_message_t *sm)
 {
   th_pkt_t *pkt;
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_START:
     /* stop */
     gh->gh_passthru = 0;
@@ -410,7 +407,7 @@ globalheaders_input(void *opaque, streaming_message_t *sm)
 {
   globalheaders_t *gh = opaque;
 
-  if(gh->gh_passthru)
+  if (gh->gh_passthru)
     gh_pass(gh, sm);
   else
     gh_hold(gh, sm);
@@ -426,7 +423,7 @@ globalheaders_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t globalheaders_input_ops = {
-  .st_cb   = globalheaders_input,
+  .st_cb = globalheaders_input,
   .st_info = globalheaders_input_info
 };
 

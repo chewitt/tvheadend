@@ -36,7 +36,7 @@
 extern const idclass_t service_class;
 
 static const void *
-mpegts_service_class_get_mux ( void *ptr )
+mpegts_service_class_get_mux(void *ptr)
 {
   static char buf[512], *s = buf;
   mpegts_service_t *ms = ptr;
@@ -48,7 +48,7 @@ mpegts_service_class_get_mux ( void *ptr )
 }
 
 static const void *
-mpegts_service_class_get_mux_uuid ( void *ptr )
+mpegts_service_class_get_mux_uuid(void *ptr)
 {
   mpegts_service_t *ms = ptr;
   if (ms && ms->s_dvb_mux)
@@ -59,7 +59,7 @@ mpegts_service_class_get_mux_uuid ( void *ptr )
 }
 
 static const void *
-mpegts_service_class_get_network ( void *ptr )
+mpegts_service_class_get_network(void *ptr)
 {
   static char buf[512], *s = buf;
   mpegts_service_t *ms = ptr;
@@ -72,38 +72,38 @@ mpegts_service_class_get_network ( void *ptr )
 }
 
 static htsmsg_t *
-mpegts_service_pref_capid_lock_list ( void *o, const char *lang )
+mpegts_service_pref_capid_lock_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Off"),                    0 },
-    { N_("On"),                     1 },
-    { N_("Only preferred CA PID"),  2 },
+    { N_("Off"), 0 },
+    { N_("On"), 1 },
+    { N_("Only preferred CA PID"), 2 },
   };
-   return strtab2htsmsg(tab, 1, lang);
+  return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-mpegts_service_subtitle_procesing ( void *o, const char *lang )
+mpegts_service_subtitle_procesing(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("None"),                         SVC_PROCESS_SUBTITLE_NONE    }, //No processing.
-    { N_("Save in Description"),          SVC_PROCESS_SUBTITLE_DESC    }, //Save the sub-title in the desc if desc is empty.
-    { N_("Append to Description"),        SVC_PROCESS_SUBTITLE_APPEND  }, //Append, but if the desc is empty, just replace.
-    { N_("Prepend to Description"),       SVC_PROCESS_SUBTITLE_PREPEND }, //Prepend, but if the desc is empty, just replace.
+    { N_("None"), SVC_PROCESS_SUBTITLE_NONE }, //No processing.
+    { N_("Save in Description"), SVC_PROCESS_SUBTITLE_DESC }, //Save the sub-title in the desc if desc is empty.
+    { N_("Append to Description"), SVC_PROCESS_SUBTITLE_APPEND }, //Append, but if the desc is empty, just replace.
+    { N_("Prepend to Description"), SVC_PROCESS_SUBTITLE_PREPEND }, //Prepend, but if the desc is empty, just replace.
   };
-   return strtab2htsmsg(tab, 1, lang);
+  return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-mpegts_service_eit_processing_list ( void *o, const char *lang )
+mpegts_service_eit_processing_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Default (use global setting)"), EIT_PROCESSING_DEFAULT     },
-    { N_("None"),                         EIT_PROCESSING_NONE        }, //Ignore EIT for this service.
+    { N_("Default (use global setting)"), EIT_PROCESSING_DEFAULT },
+    { N_("None"), EIT_PROCESSING_NONE }, //Ignore EIT for this service.
     { N_("Actual transport stream only"), EIT_PROCESSING_ACTUAL_ONLY },
-    { N_("Other transport stream only"),  EIT_PROCESSING_OTHER_ONLY  },
-    { N_("Either"),                       EIT_PROCESSING_EITHER      },
-    { N_("Adaptive"),                     EIT_PROCESSING_ADAPTIVE    }, //Drop other-TS once actual-TS schedule has been seen.
+    { N_("Other transport stream only"), EIT_PROCESSING_OTHER_ONLY },
+    { N_("Either"), EIT_PROCESSING_EITHER },
+    { N_("Adaptive"), EIT_PROCESSING_ADAPTIVE }, //Drop other-TS once actual-TS schedule has been seen.
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -349,8 +349,8 @@ const idclass_t mpegts_service_class =
 static int
 mpegts_service_is_enabled(service_t *t, int flags)
 {
-  mpegts_service_t *s = (mpegts_service_t*)t;
-  mpegts_mux_t *mm    = s->s_dvb_mux;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_mux_t *mm = s->s_dvb_mux;
   if (!s->s_verified) return 0;
   return mm->mm_is_enabled(mm) ? s->s_enabled : 0;
 }
@@ -358,8 +358,8 @@ mpegts_service_is_enabled(service_t *t, int flags)
 static int
 mpegts_service_is_enabled_raw(service_t *t, int flags)
 {
-  mpegts_service_t *s = (mpegts_service_t*)t;
-  mpegts_mux_t *mm    = s->s_dvb_mux;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_mux_t *mm = s->s_dvb_mux;
   return mm->mm_is_enabled(mm) ? s->s_enabled : 0;
 }
 
@@ -367,7 +367,7 @@ mpegts_service_is_enabled_raw(service_t *t, int flags)
  * Save
  */
 static htsmsg_t *
-mpegts_service_config_save ( service_t *t, char *filename, size_t fsize )
+mpegts_service_config_save(service_t *t, char *filename, size_t fsize)
 {
   if (filename == NULL) {
     htsmsg_t *e = htsmsg_create_map();
@@ -382,14 +382,13 @@ mpegts_service_config_save ( service_t *t, char *filename, size_t fsize )
  * Service instance list
  */
 static int
-mpegts_service_enlist_raw
-  ( service_t *t, tvh_input_t *ti, struct service_instance_list *sil,
-    int flags, int weight )
+mpegts_service_enlist_raw(service_t *t, tvh_input_t *ti, struct service_instance_list *sil,
+                          int flags, int weight)
 {
   int p, w, r, added = 0, errcnt = 0;
-  mpegts_service_t      *s = (mpegts_service_t*)t;
-  mpegts_input_t        *mi;
-  mpegts_mux_t          *m = s->s_dvb_mux;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_input_t *mi;
+  mpegts_mux_t *m = s->s_dvb_mux;
   mpegts_mux_instance_t *mmi;
 
   assert(s->s_source_type == S_MPEG_TS);
@@ -410,13 +409,13 @@ mpegts_service_enlist_raw
     r = mi->mi_is_enabled(mi, mmi->mmi_mux, flags, weight);
     if (r == MI_IS_ENABLED_NEVER) {
       tvhtrace(LS_MPEGTS, "enlist: input %p not enabled for mux %p service %s weight %d flags %x",
-                          mi, mmi->mmi_mux, s->s_nicename, weight, flags);
+               mi, mmi->mmi_mux, s->s_nicename, weight, flags);
       continue;
     }
     if (r == MI_IS_ENABLED_RETRY) {
       /* temporary error - retry later */
       tvhtrace(LS_MPEGTS, "enlist: input %p postponed for mux %p service %s weight %d flags %x",
-                          mi, mmi->mmi_mux, s->s_nicename, weight, flags);
+               mi, mmi->mmi_mux, s->s_nicename, weight, flags);
       errcnt++;
       continue;
     }
@@ -444,9 +443,8 @@ mpegts_service_enlist_raw
  * Service instance list
  */
 static int
-mpegts_service_enlist
-  ( service_t *t, tvh_input_t *ti, struct service_instance_list *sil,
-    int flags, int weight )
+mpegts_service_enlist(service_t *t, tvh_input_t *ti, struct service_instance_list *sil,
+                      int flags, int weight)
 {
   const uint16_t pid = t->s_components.set_pmt_pid;
 
@@ -464,12 +462,12 @@ static int
 mpegts_service_start(service_t *t, int instance, int weight, int flags)
 {
   int r;
-  mpegts_service_t      *s = (mpegts_service_t*)t;
-  mpegts_mux_t          *m = s->s_dvb_mux;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_mux_t *m = s->s_dvb_mux;
   mpegts_mux_instance_t *mmi;
 
   /* Validate */
-  assert(s->s_status      == SERVICE_IDLE);
+  assert(s->s_status == SERVICE_IDLE);
   assert(s->s_source_type == S_MPEG_TS);
   lock_assert(&global_lock);
 
@@ -503,8 +501,8 @@ mpegts_service_start(service_t *t, int instance, int weight, int flags)
 static void
 mpegts_service_stop(service_t *t)
 {
-  mpegts_service_t *s  = (mpegts_service_t*)t;
-  mpegts_input_t   *i  = s->s_dvb_active_input;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_input_t *i = s->s_dvb_active_input;
 
   /* Validate */
   assert(s->s_source_type == S_MPEG_TS);
@@ -524,8 +522,8 @@ mpegts_service_stop(service_t *t)
 static void
 mpegts_service_refresh(service_t *t)
 {
-  mpegts_service_t *s = (mpegts_service_t*)t;
-  mpegts_input_t   *i = s->s_dvb_active_input;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_input_t *i = s->s_dvb_active_input;
 
   /* Validate */
   assert(s->s_source_type == S_MPEG_TS);
@@ -543,8 +541,8 @@ static void
 mpegts_service_setsourceinfo(service_t *t, source_info_t *si)
 {
   char buf[256];
-  mpegts_service_t      *s = (mpegts_service_t*)t;
-  mpegts_mux_t          *m = s->s_dvb_mux;
+  mpegts_service_t *s = (mpegts_service_t *)t;
+  mpegts_mux_t *m = s->s_dvb_mux;
 
   /* Validate */
   assert(s->s_source_type == S_MPEG_TS);
@@ -556,7 +554,7 @@ mpegts_service_setsourceinfo(service_t *t, source_info_t *si)
   uuid_duplicate(&si->si_network_uuid, &m->mm_network->mn_id.in_uuid);
   uuid_duplicate(&si->si_mux_uuid, &m->mm_id.in_uuid);
 
-  if(m->mm_network->mn_network_name != NULL)
+  if (m->mm_network->mn_network_name != NULL)
     si->si_network = tvh_strdup(m->mm_network->mn_network_name);
   mpegts_network_get_type_str(m->mm_network, buf, sizeof(buf));
   si->si_network_type = tvh_strdup(buf);
@@ -564,21 +562,21 @@ mpegts_service_setsourceinfo(service_t *t, source_info_t *si)
   m->mm_display_name(m, buf, sizeof(buf));
   si->si_mux = tvh_strdup(buf);
 
-  if(s->s_dvb_active_input) {
+  if (s->s_dvb_active_input) {
     mpegts_input_t *mi = s->s_dvb_active_input;
     uuid_duplicate(&si->si_adapter_uuid, &mi->ti_id.in_uuid);
     mi->mi_display_name(mi, buf, sizeof(buf));
     si->si_adapter = tvh_strdup(buf);
   }
 
-  if(s->s_dvb_provider != NULL)
+  if (s->s_dvb_provider != NULL)
     si->si_provider = tvh_strdup(s->s_dvb_provider);
 
-  if(s->s_dvb_svcname != NULL)
+  if (s->s_dvb_svcname != NULL)
     si->si_service = tvh_strdup(s->s_dvb_svcname);
 
 #if ENABLE_MPEGTS_DVB
- if(m->mm_network != NULL && m->mm_network->mn_satpos != INT_MAX) {
+  if (m->mm_network != NULL && m->mm_network->mn_satpos != INT_MAX) {
     dvb_sat_position_to_str(m->mm_network->mn_satpos, buf, sizeof(buf));
     si->si_satpos = tvh_strdup(buf);
   }
@@ -595,24 +593,24 @@ static int
 mpegts_service_grace_period(service_t *t)
 {
   int r = 0;
-  mpegts_service_t *ms = (mpegts_service_t*)t;
-  mpegts_mux_t     *mm = ms->s_dvb_mux;
-  mpegts_input_t   *mi = ms->s_dvb_active_input;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
+  mpegts_mux_t *mm = ms->s_dvb_mux;
+  mpegts_input_t *mi = ms->s_dvb_active_input;
   assert(mi != NULL);
 
   if (mi && mi->mi_get_grace)
     r = mi->mi_get_grace(mi, mm);
-  
-  return r ?: 10;  
+
+  return r ?: 10;
 }
 
 /*
  * Channel number
  */
 int64_t
-mpegts_service_channel_number ( service_t *s )
+mpegts_service_channel_number(service_t *s)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)s;
+  mpegts_service_t *ms = (mpegts_service_t *)s;
   int64_t r = 0;
 
   if (!ms->s_dvb_mux->mm_network->mn_ignore_chnum) {
@@ -626,35 +624,35 @@ mpegts_service_channel_number ( service_t *s )
 }
 
 static const char *
-mpegts_service_channel_name ( service_t *s )
+mpegts_service_channel_name(service_t *s)
 {
-  return ((mpegts_service_t*)s)->s_dvb_svcname;
+  return ((mpegts_service_t *)s)->s_dvb_svcname;
 }
 
 static const char *
-mpegts_service_source ( service_t *s )
+mpegts_service_source(service_t *s)
 {
 #if ENABLE_MPEGTS_DVB
-  mpegts_service_t *ms = (mpegts_service_t*)s;
+  mpegts_service_t *ms = (mpegts_service_t *)s;
   const idclass_t *mux_idc = ms->s_dvb_mux->mm_id.in_class;
-  if (mux_idc == &dvb_mux_dvbs_class)   return "DVB-S";
-  if (mux_idc == &dvb_mux_dvbc_class)   return "DVB-C";
-  if (mux_idc == &dvb_mux_dvbt_class)   return "DVB-T";
+  if (mux_idc == &dvb_mux_dvbs_class) return "DVB-S";
+  if (mux_idc == &dvb_mux_dvbc_class) return "DVB-C";
+  if (mux_idc == &dvb_mux_dvbt_class) return "DVB-T";
   if (mux_idc == &dvb_mux_atsc_t_class) return "ATSC-T";
   if (mux_idc == &dvb_mux_atsc_c_class) return "ATSC-C";
   if (mux_idc == &dvb_mux_isdb_t_class) return "ISDB-T";
   if (mux_idc == &dvb_mux_isdb_c_class) return "ISDB-C";
   if (mux_idc == &dvb_mux_isdb_s_class) return "ISDB-S";
-  if (mux_idc == &dvb_mux_dtmb_class)   return "DTMB";
-  if (mux_idc == &dvb_mux_dab_class)    return "DAB";
+  if (mux_idc == &dvb_mux_dtmb_class) return "DTMB";
+  if (mux_idc == &dvb_mux_dab_class) return "DAB";
 #endif
   return NULL;
 }
 
 static const char *
-mpegts_service_provider_name ( service_t *s )
+mpegts_service_provider_name(service_t *s)
 {
-  return ((mpegts_service_t*)s)->s_dvb_provider;
+  return ((mpegts_service_t *)s)->s_dvb_provider;
 }
 
 #if ENABLE_MPEGTS_DVB
@@ -662,57 +660,57 @@ static int
 mpegts_picon_mux_isvalid(dvb_mux_t *mux, int orbital_position)
 {
   switch (mux->mm_onid) {
-    case 0:
-    case 0x1111:
-      return 0;
-    case 1:
-      return orbital_position == 192;
-    case 0x00B1:
-      return mux->mm_tsid != 0x00B0;
-    case 0x0002:
-      return abs(orbital_position-282) < 6;
-    default:
-      return mux->mm_tsid < 0xFF00;
+  case 0:
+  case 0x1111:
+    return 0;
+  case 1:
+    return orbital_position == 192;
+  case 0x00B1:
+    return mux->mm_tsid != 0x00B0;
+  case 0x0002:
+    return abs(orbital_position - 282) < 6;
+  default:
+    return mux->mm_tsid < 0xFF00;
   }
 }
 #endif
 
 static const char *
-mpegts_service_channel_icon ( service_t *s )
+mpegts_service_channel_icon(service_t *s)
 {
   /* DVB? */
 #if ENABLE_MPEGTS_DVB
-  mpegts_service_t *ms = (mpegts_service_t*)s;
+  mpegts_service_t *ms = (mpegts_service_t *)s;
   extern const idclass_t dvb_mux_class;
   if (ms->s_dvb_mux &&
       idnode_is_instance(&ms->s_dvb_mux->mm_id, &dvb_mux_class)) {
     int32_t hash = 0;
-    dvb_mux_t *mmd = (dvb_mux_t*)ms->s_dvb_mux;
+    dvb_mux_t *mmd = (dvb_mux_t *)ms->s_dvb_mux;
     int pos;
 
     switch (mmd->lm_tuning.dmc_fe_type) {
-      case DVB_TYPE_S:
-        if ((pos = dvb_network_get_orbital_pos(mmd->mm_network)) == INT_MAX)
-          return NULL;
-        if (pos < -1800 || pos > 1800)
-          return NULL;
-        hash = (pos >= 0 ? pos : 3600 + pos) << 16;
-        if (!mpegts_picon_mux_isvalid(mmd, pos))
-          hash |= ((mmd->lm_tuning.dmc_fe_freq / 1000) & 0x7fff) |
-                  (mmd->lm_tuning.u.dmc_fe_qpsk.orbital_pos == DVB_POLARISATION_HORIZONTAL ? 0x8000 : 0);
-        break;
-      case DVB_TYPE_C:
-      case DVB_TYPE_ATSC_C:
-        hash = 0xFFFF0000;
-        break;
-      case DVB_TYPE_T:
-        hash = 0xEEEE0000;
-        break;
-      case DVB_TYPE_ATSC_T:
-        hash = 0xDDDD0000;
-        break;
-      default:
+    case DVB_TYPE_S:
+      if ((pos = dvb_network_get_orbital_pos(mmd->mm_network)) == INT_MAX)
         return NULL;
+      if (pos < -1800 || pos > 1800)
+        return NULL;
+      hash = (pos >= 0 ? pos : 3600 + pos) << 16;
+      if (!mpegts_picon_mux_isvalid(mmd, pos))
+        hash |= ((mmd->lm_tuning.dmc_fe_freq / 1000) & 0x7fff) |
+                (mmd->lm_tuning.u.dmc_fe_qpsk.orbital_pos == DVB_POLARISATION_HORIZONTAL ? 0x8000 : 0);
+      break;
+    case DVB_TYPE_C:
+    case DVB_TYPE_ATSC_C:
+      hash = 0xFFFF0000;
+      break;
+    case DVB_TYPE_T:
+      hash = 0xEEEE0000;
+      break;
+    case DVB_TYPE_ATSC_T:
+      hash = 0xDDDD0000;
+      break;
+    default:
+      return NULL;
     }
 
     snprintf(prop_sbuf, PROP_SBUF_LEN,
@@ -778,7 +776,7 @@ mpegts_service_find_e2(uint32_t stype, uint32_t sid, uint32_t tsid,
   case 0xFFFF0000: idc = &dvb_mux_dvbc_class; break;
   case 0xEEEE0000: idc = &dvb_mux_dvbt_class; break;
   case 0xDDDD0000: idc = &dvb_mux_atsc_t_class; break;
-  default:         idc = &dvb_mux_dvbs_class; break;
+  default: idc = &dvb_mux_dvbs_class; break;
   }
   LIST_FOREACH(mn, &mpegts_network_all, mn_global_link) {
     if (!idnode_is_instance(&mn->mn_id, &dvb_network_class)) continue;
@@ -798,15 +796,15 @@ mpegts_service_find_e2(uint32_t stype, uint32_t sid, uint32_t tsid,
 }
 
 static void
-mpegts_service_mapped ( service_t *t )
+mpegts_service_mapped(service_t *t)
 {
   epggrab_ota_queue_mux(((mpegts_service_t *)t)->s_dvb_mux);
 }
 
 void
-mpegts_service_unref ( service_t *t )
+mpegts_service_unref(service_t *t)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
 
   free(ms->s_dvb_svcname);
   free(ms->s_dvb_provider);
@@ -815,10 +813,10 @@ mpegts_service_unref ( service_t *t )
 }
 
 void
-mpegts_service_delete ( service_t *t, int delconf )
+mpegts_service_delete(service_t *t, int delconf)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t, *mms;
-  mpegts_mux_t     *mm = t->s_type == STYPE_STD ? ms->s_dvb_mux : NULL;
+  mpegts_service_t *ms = (mpegts_service_t *)t, *mms;
+  mpegts_mux_t *mm = t->s_type == STYPE_STD ? ms->s_dvb_mux : NULL;
 
   if (mm)
     idnode_changed(&mm->mm_id);
@@ -845,17 +843,17 @@ mpegts_service_delete ( service_t *t, int delconf )
 }
 
 static int
-mpegts_service_satip_source ( service_t *t )
+mpegts_service_satip_source(service_t *t)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
   mpegts_network_t *mn = ms->s_dvb_mux ? ms->s_dvb_mux->mm_network : NULL;
   return mn ? mn->mn_satip_source : -1;
 }
 
 static mpegts_apids_t *
-mpegts_service_pid_list_ ( service_t *t, void *owner )
+mpegts_service_pid_list_(service_t *t, void *owner)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
   mpegts_apids_t *pids = NULL;
   mpegts_input_t *mi = ms->s_dvb_active_input;
   mpegts_mux_t *mm;
@@ -880,15 +878,15 @@ mpegts_service_pid_list_ ( service_t *t, void *owner )
 }
 
 static mpegts_apids_t *
-mpegts_service_pid_list ( service_t *t )
+mpegts_service_pid_list(service_t *t)
 {
   return mpegts_service_pid_list_(t, t);
 }
 
 static void
-mpegts_service_memoryinfo ( service_t *t, int64_t *size )
+mpegts_service_memoryinfo(service_t *t, int64_t *size)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
   *size += sizeof(*ms);
   *size += tvh_strlen(ms->s_nicename);
   *size += tvh_strlen(ms->s_dvb_svcname);
@@ -898,9 +896,9 @@ mpegts_service_memoryinfo ( service_t *t, int64_t *size )
 }
 
 static int
-mpegts_service_unseen( service_t *t, const char *type, time_t before )
+mpegts_service_unseen(service_t *t, const char *type, time_t before)
 {
-  mpegts_service_t *ms = (mpegts_service_t*)t;
+  mpegts_service_t *ms = (mpegts_service_t *)t;
   int pat = type && strcasecmp(type, "pat") == 0;
   if (pat && ms->s_auto != SERVICE_AUTO_PAT_MISSING) return 0;
   return ms->s_dvb_last_seen < before;
@@ -914,9 +912,8 @@ mpegts_service_unseen( service_t *t, const char *type, time_t before )
  * Create service
  */
 mpegts_service_t *
-mpegts_service_create0
-  ( mpegts_service_t *s, const idclass_t *class, const char *uuid,
-    mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid, htsmsg_t *conf )
+mpegts_service_create0(mpegts_service_t *s, const idclass_t *class, const char *uuid,
+                       mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid, htsmsg_t *conf)
 {
   int r;
   mpegts_network_t *mn = mm->mm_network;
@@ -925,11 +922,11 @@ mpegts_service_create0
   /* defaults for older version */
   s->s_dvb_created = dispatch_clock;
   if (!conf) {
-    if (sid)     s->s_components.set_service_id = sid;
+    if (sid) s->s_components.set_service_id = sid;
     if (pmt_pid) s->s_components.set_pmt_pid = pmt_pid;
   }
 
-  if (service_create0((service_t*)s, STYPE_STD, class, uuid,
+  if (service_create0((service_t *)s, STYPE_STD, class, uuid,
                       S_MPEG_TS, conf) == NULL)
     return NULL;
 
@@ -939,34 +936,34 @@ mpegts_service_create0
     if (s->s_dvb_last_seen > gclk()) /* sanity check */
       s->s_dvb_last_seen = gclk();
   }
-  s->s_dvb_mux        = mm;
+  s->s_dvb_mux = mm;
   if ((r = dvb_servicetype_lookup(s->s_dvb_servicetype)) != -1)
     s->s_servicetype = r;
   LIST_INSERT_HEAD(&mm->mm_services, s, s_dvb_mux_link);
-  
-  s->s_delete         = mpegts_service_delete;
-  s->s_unref          = mpegts_service_unref;
-  s->s_is_enabled     = mpegts_service_is_enabled;
-  s->s_config_save    = mpegts_service_config_save;
-  s->s_enlist         = mpegts_service_enlist;
-  s->s_start_feed     = mpegts_service_start;
-  s->s_stop_feed      = mpegts_service_stop;
-  s->s_refresh_feed   = mpegts_service_refresh;
-  s->s_setsourceinfo  = mpegts_service_setsourceinfo;
-  s->s_grace_period   = mpegts_service_grace_period;
+
+  s->s_delete = mpegts_service_delete;
+  s->s_unref = mpegts_service_unref;
+  s->s_is_enabled = mpegts_service_is_enabled;
+  s->s_config_save = mpegts_service_config_save;
+  s->s_enlist = mpegts_service_enlist;
+  s->s_start_feed = mpegts_service_start;
+  s->s_stop_feed = mpegts_service_stop;
+  s->s_refresh_feed = mpegts_service_refresh;
+  s->s_setsourceinfo = mpegts_service_setsourceinfo;
+  s->s_grace_period = mpegts_service_grace_period;
   s->s_channel_number = mpegts_service_channel_number;
-  s->s_channel_name   = mpegts_service_channel_name;
-  s->s_source         = mpegts_service_source;
-  s->s_provider_name  = mpegts_service_provider_name;
-  s->s_channel_icon   = mpegts_service_channel_icon;
-  s->s_mapped         = mpegts_service_mapped;
-  s->s_satip_source   = mpegts_service_satip_source;
-  s->s_pid_list       = mpegts_service_pid_list;
-  s->s_memoryinfo     = mpegts_service_memoryinfo;
-  s->s_unseen         = mpegts_service_unseen;
+  s->s_channel_name = mpegts_service_channel_name;
+  s->s_source = mpegts_service_source;
+  s->s_provider_name = mpegts_service_provider_name;
+  s->s_channel_icon = mpegts_service_channel_icon;
+  s->s_mapped = mpegts_service_mapped;
+  s->s_satip_source = mpegts_service_satip_source;
+  s->s_pid_list = mpegts_service_pid_list;
+  s->s_memoryinfo = mpegts_service_memoryinfo;
+  s->s_unseen = mpegts_service_unseen;
 
   tvh_mutex_lock(&s->s_stream_mutex);
-  service_make_nicename((service_t*)s);
+  service_make_nicename((service_t *)s);
   tvh_mutex_unlock(&s->s_stream_mutex);
 
   tvhdebug(LS_MPEGTS, "%s - add service %04X %s",
@@ -990,9 +987,8 @@ mpegts_service_create0
  * Find service
  */
 mpegts_service_t *
-mpegts_service_find
-  ( mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid, 
-    int create, int *save )
+mpegts_service_find(mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid,
+                    int create, int *save)
 {
   mpegts_service_t *s;
 
@@ -1035,7 +1031,7 @@ mpegts_service_find
  * Find PID
  */
 mpegts_service_t *
-mpegts_service_find_by_pid ( mpegts_mux_t *mm, int pid )
+mpegts_service_find_by_pid(mpegts_mux_t *mm, int pid)
 {
   mpegts_service_t *s;
 
@@ -1061,7 +1057,7 @@ ok:
  * Auto-enable service
  */
 void
-mpegts_service_autoenable( mpegts_service_t *s, const char *where )
+mpegts_service_autoenable(mpegts_service_t *s, const char *where)
 {
   if (!s->s_enabled && s->s_auto == SERVICE_AUTO_PAT_MISSING) {
     tvhinfo(LS_MPEGTS, "enabling service %s [sid %04X/%d] (found in %s)",
@@ -1169,14 +1165,13 @@ mpegts_service_raw_update_pids(mpegts_service_t *t, mpegts_apids_t *pids)
 }
 
 void
-mpegts_service_update_slave_pids
-  ( mpegts_service_t *s, mpegts_service_t *master, int del )
+mpegts_service_update_slave_pids(mpegts_service_t *s, mpegts_service_t *master, int del)
 {
   mpegts_service_t *s2;
   mpegts_apids_t *pids;
   elementary_stream_t *st;
   int i;
-  const int is_ddci = dvbcam_is_ddci((service_t*)s);
+  const int is_ddci = dvbcam_is_ddci((service_t *)s);
 
   lock_assert(&s->s_stream_mutex);
 
@@ -1209,7 +1204,7 @@ mpegts_service_update_slave_pids
 }
 
 static int
-mpegts_service_link ( mpegts_service_t *master, mpegts_service_t *slave )
+mpegts_service_link(mpegts_service_t *master, mpegts_service_t *slave)
 {
   tvh_mutex_lock(&slave->s_stream_mutex);
   tvh_mutex_lock(&master->s_stream_mutex);
@@ -1225,7 +1220,7 @@ mpegts_service_link ( mpegts_service_t *master, mpegts_service_t *slave )
 }
 
 static int
-mpegts_service_unlink ( mpegts_service_t *master, mpegts_service_t *slave )
+mpegts_service_unlink(mpegts_service_t *master, mpegts_service_t *slave)
 {
   tvh_mutex_lock(&slave->s_stream_mutex);
   mpegts_service_update_slave_pids(slave, master, 1);
@@ -1242,17 +1237,17 @@ mpegts_service_unlink ( mpegts_service_t *master, mpegts_service_t *slave )
 }
 
 static mpegts_apids_t *
-mpegts_service_raw_pid_list ( service_t *t )
+mpegts_service_raw_pid_list(service_t *t)
 {
   return mpegts_service_pid_list_(t, NULL);
 }
 
 mpegts_service_t *
-mpegts_service_create_raw ( mpegts_mux_t *mm )
+mpegts_service_create_raw(mpegts_mux_t *mm)
 {
   mpegts_service_t *s = tvh_calloc(1, sizeof(*s));
 
-  if (service_create0((service_t*)s, STYPE_RAW,
+  if (service_create0((service_t *)s, STYPE_RAW,
                       &mpegts_service_raw_class, NULL,
                       S_MPEG_TS, NULL) == NULL) {
     free(s);
@@ -1261,29 +1256,29 @@ mpegts_service_create_raw ( mpegts_mux_t *mm )
 
   sbuf_init(&s->s_tsbuf);
 
-  s->s_dvb_mux        = mm;
+  s->s_dvb_mux = mm;
 
-  s->s_delete         = mpegts_service_delete;
-  s->s_is_enabled     = mpegts_service_is_enabled_raw;
-  s->s_config_save    = mpegts_service_config_save;
-  s->s_enlist         = mpegts_service_enlist_raw;
-  s->s_start_feed     = mpegts_service_start;
-  s->s_stop_feed      = mpegts_service_stop;
-  s->s_refresh_feed   = mpegts_service_refresh;
-  s->s_setsourceinfo  = mpegts_service_raw_setsourceinfo;
-  s->s_grace_period   = mpegts_service_grace_period;
+  s->s_delete = mpegts_service_delete;
+  s->s_is_enabled = mpegts_service_is_enabled_raw;
+  s->s_config_save = mpegts_service_config_save;
+  s->s_enlist = mpegts_service_enlist_raw;
+  s->s_start_feed = mpegts_service_start;
+  s->s_stop_feed = mpegts_service_stop;
+  s->s_refresh_feed = mpegts_service_refresh;
+  s->s_setsourceinfo = mpegts_service_raw_setsourceinfo;
+  s->s_grace_period = mpegts_service_grace_period;
   s->s_channel_number = mpegts_service_channel_number;
-  s->s_channel_name   = mpegts_service_channel_name;
-  s->s_source         = mpegts_service_source;
-  s->s_provider_name  = mpegts_service_provider_name;
-  s->s_channel_icon   = mpegts_service_channel_icon;
-  s->s_mapped         = mpegts_service_mapped;
-  s->s_update_pids    = mpegts_service_raw_update_pids;
-  s->s_link           = mpegts_service_link;
-  s->s_unlink         = mpegts_service_unlink;
-  s->s_satip_source   = mpegts_service_satip_source;
-  s->s_pid_list       = mpegts_service_raw_pid_list;
-  s->s_memoryinfo     = mpegts_service_memoryinfo;
+  s->s_channel_name = mpegts_service_channel_name;
+  s->s_source = mpegts_service_source;
+  s->s_provider_name = mpegts_service_provider_name;
+  s->s_channel_icon = mpegts_service_channel_icon;
+  s->s_mapped = mpegts_service_mapped;
+  s->s_update_pids = mpegts_service_raw_update_pids;
+  s->s_link = mpegts_service_link;
+  s->s_unlink = mpegts_service_unlink;
+  s->s_satip_source = mpegts_service_satip_source;
+  s->s_pid_list = mpegts_service_raw_pid_list;
+  s->s_memoryinfo = mpegts_service_memoryinfo;
 
   tvh_mutex_lock(&s->s_stream_mutex);
   free(s->s_nicename);

@@ -28,28 +28,28 @@
 
 #define TVH_INPUT_BUFFER_MAX_SIZE (INT_MAX - AV_INPUT_BUFFER_PADDING_SIZE)
 
-#define TVHPKT_CLEAR(ptr) \
-    do { \
+#define TVHPKT_CLEAR(ptr)       \
+    do {                        \
         th_pkt_t *_tmp = (ptr); \
-        if (_tmp != NULL) { \
-            (ptr) = NULL; \
-            pkt_ref_dec(_tmp); \
-        } \
+        if (_tmp != NULL) {     \
+            (ptr) = NULL;       \
+            pkt_ref_dec(_tmp);  \
+        }                       \
     } while (0)
 
 #define TVHPKT_SET(ptr, pkt) \
-    do { \
-        pkt_ref_inc((pkt)); \
+    do {                     \
+        pkt_ref_inc((pkt));  \
         TVHPKT_CLEAR((ptr)); \
-        (ptr) = (pkt); \
+        (ptr) = (pkt);       \
     } while (0)
 
-#define str_clear(str) \
-    do { \
+#define str_clear(str)       \
+    do {                     \
         if ((str) != NULL) { \
-            free((str)); \
-            (str) = NULL; \
-        } \
+            free((str));     \
+            (str) = NULL;    \
+        }                    \
     } while (0)
 
 char *

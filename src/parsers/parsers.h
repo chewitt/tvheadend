@@ -30,8 +30,7 @@ typedef struct parser parser_t;
 
 struct th_subscription;
 
-typedef void (parse_callback_t)
-  (parser_t *t, parser_es_t *st, const uint8_t *data, int len, int start);
+typedef void(parse_callback_t)(parser_t *t, parser_es_t *st, const uint8_t *data, int len, int start);
 
 /* parser elementary stream */
 /* clang-format off */
@@ -91,10 +90,10 @@ struct parser {
   uint16_t prs_pcr_pid;
 
   /* PCR clocks */
-  int64_t  prs_current_pcr;
-  int64_t  prs_candidate_pcr;
-  int64_t  prs_pcr_boundary;
-  uint8_t  prs_current_pcr_guess;
+  int64_t prs_current_pcr;
+  int64_t prs_candidate_pcr;
+  int64_t prs_pcr_boundary;
+  uint8_t prs_current_pcr_guess;
 
   /* Teletext */
   commercial_advice_t prs_tt_commercial_advice;
@@ -107,17 +106,15 @@ struct parser {
 static inline int64_t
 getpts(const uint8_t *p)
 {
-  int a =  p[0];
+  int a = p[0];
   int b = (p[1] << 8) | p[2];
   int c = (p[3] << 8) | p[4];
 
   if ((a & 1) && (b & 1) && (c & 1)) {
 
-    return
-      ((int64_t)((a >> 1) & 0x07) << 30) |
-      ((int64_t)((b >> 1)       ) << 15) |
-      ((int64_t)((c >> 1)       ))
-      ;
+    return ((int64_t)((a >> 1) & 0x07) << 30) |
+           ((int64_t)((b >> 1)) << 15) |
+           ((int64_t)((c >> 1)));
 
   } else {
     // Marker bits not present
@@ -125,11 +122,11 @@ getpts(const uint8_t *p)
   }
 }
 
-streaming_target_t * parser_create(streaming_target_t *output, struct th_subscription *ts);
+streaming_target_t *parser_create(streaming_target_t *output, struct th_subscription *ts);
 
 void parser_destroy(streaming_target_t *pad);
 
-streaming_target_t * parser_output(streaming_target_t *pad);
+streaming_target_t *parser_output(streaming_target_t *pad);
 
 void parse_mpeg_ts(parser_t *t, parser_es_t *st, const uint8_t *data,
                    int len, int start, int err);

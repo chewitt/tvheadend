@@ -29,7 +29,7 @@ struct esfilter_entry_queue esfilters[ESF_CLASS_LAST + 1];
 /*
  * Class masks
  */
-uint32_t esfilterclsmask[ESF_CLASS_LAST+1] = {
+uint32_t esfilterclsmask[ESF_CLASS_LAST + 1] = {
   0,
   ESF_MASK_VIDEO,
   ESF_MASK_AUDIO,
@@ -39,7 +39,7 @@ uint32_t esfilterclsmask[ESF_CLASS_LAST+1] = {
   ESF_MASK_OTHER
 };
 
-static const idclass_t *esfilter_classes[ESF_CLASS_LAST+1] = {
+static const idclass_t *esfilter_classes[ESF_CLASS_LAST + 1] = {
   NULL,
   &esfilter_class_video,
   &esfilter_class_audio,
@@ -141,8 +141,7 @@ esfilter_cmp(esfilter_t *a, esfilter_t *b)
 }
 
 esfilter_t *
-esfilter_create
-  (esfilter_class_t cls, const char *uuid, htsmsg_t *conf, int save)
+esfilter_create(esfilter_class_t cls, const char *uuid, htsmsg_t *conf, int save)
 {
   esfilter_t *esf = tvh_calloc(1, sizeof(*esf));
   const idclass_t *c = NULL;
@@ -264,7 +263,7 @@ esfilter_class_type_get(void *o)
 }
 
 static char *
-esfilter_class_type_rend (void *o, const char *lang)
+esfilter_class_type_rend(void *o, const char *lang)
 {
   char *str;
   htsmsg_t *l = htsmsg_create_list();
@@ -285,7 +284,7 @@ static int
 esfilter_class_type_set_(void *o, const void *v, esfilter_class_t cls)
 {
   esfilter_t *esf = o;
-  htsmsg_t *types = (htsmsg_t*)v;
+  htsmsg_t *types = (htsmsg_t *)v;
   htsmsg_field_t *f;
   uint32_t mask = 0, u32;
   uint32_t vmask = esfilterclsmask[cls];
@@ -317,19 +316,22 @@ esfilter_class_type_enum_(void *o, const char *lang, esfilter_class_t cls)
       htsmsg_t *e = htsmsg_create_map();
       htsmsg_add_u32(e, "key", i);
       htsmsg_add_str(e, "val",
-          i == SCT_UNKNOWN ? tvh_gettext_lang(lang, any) :
-                             streaming_component_type2txt(i));
+                     i == SCT_UNKNOWN ? tvh_gettext_lang(lang, any) : streaming_component_type2txt(i));
       htsmsg_add_msg(l, NULL, e);
     }
   }
   return l;
 }
 
-#define ESFILTER_CLS(func, type) \
-static int esfilter_class_type_set_##func(void *o, const void *v) \
-  { return esfilter_class_type_set_(o, v, type); } \
-static htsmsg_t * esfilter_class_type_enum_##func(void *o, const char *lang) \
-  { return esfilter_class_type_enum_(o, lang, type); }
+#define ESFILTER_CLS(func, type)                                              \
+  static int esfilter_class_type_set_##func(void *o, const void *v)           \
+  {                                                                           \
+    return esfilter_class_type_set_(o, v, type);                              \
+  }                                                                           \
+  static htsmsg_t *esfilter_class_type_enum_##func(void *o, const char *lang) \
+  {                                                                           \
+    return esfilter_class_type_enum_(o, lang, type);                          \
+  }
 
 ESFILTER_CLS(video, ESF_CLASS_VIDEO);
 ESFILTER_CLS(audio, ESF_CLASS_AUDIO);
@@ -379,7 +381,7 @@ esfilter_class_language_enum(void *o, const char *lang)
       e = htsmsg_create_key_val("", tvh_gettext_lang(lang, any));
     } else {
       snprintf(buf, sizeof(buf), "%s (%s)", lc->desc, lc->code2b);
-      buf[sizeof(buf)-1] = '\0';
+      buf[sizeof(buf) - 1] = '\0';
       e = htsmsg_create_key_val(lc->code2b, buf);
     }
     htsmsg_add_msg(l, NULL, e);
@@ -420,8 +422,8 @@ static htsmsg_t *
 esfilter_class_service_enum(void *o, const char *lang)
 {
   htsmsg_t *e, *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "service/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "service/list");
   htsmsg_add_str(m, "event", "service");
   e = htsmsg_create_map();
   htsmsg_add_bool(e, "enum", 1);
@@ -484,7 +486,6 @@ esfilter_build_ca_enum(int provider)
     htsmsg_add_msg(l, NULL, htsmsg_create_key_val(buf, provider ? buf : buf2));
   }
   return l;
-
 }
 
 static const void *

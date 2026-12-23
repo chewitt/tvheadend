@@ -135,7 +135,7 @@ pkt_copy_nodata(th_pkt_t *pkt)
 void
 pkt_ref_dec(th_pkt_t *pkt)
 {
-  if((atomic_add(&pkt->pkt_refcount, -1)) == 1)
+  if ((atomic_add(&pkt->pkt_refcount, -1)) == 1)
     pkt_destroy(pkt);
 }
 
@@ -209,7 +209,7 @@ pktref_clear_queue(struct th_pktref_queue *q)
   th_pktref_t *pr;
 
   if (q) {
-    while((pr = TAILQ_FIRST(q)) != NULL) {
+    while ((pr = TAILQ_FIRST(q)) != NULL) {
       TAILQ_REMOVE(q, pr, pr_link);
       pkt_ref_dec(pr->pr_pkt);
       free(pr);
@@ -343,7 +343,7 @@ void
 pktbuf_ref_dec(pktbuf_t *pb)
 {
   if (pb) {
-    if((atomic_add(&pb->pb_refcount, -1)) == 1) {
+    if ((atomic_add(&pb->pb_refcount, -1)) == 1) {
       memoryinfo_free(&pktbuf_memoryinfo, sizeof(*pb) + pb->pb_size);
       free(pb->pb_data);
       free(pb);
@@ -368,7 +368,7 @@ pktbuf_alloc(const uint8_t *data, size_t size)
   uint8_t *buffer;
 
   buffer = size > 0 ? malloc(size) : NULL;
-  if (buffer) {\
+  if (buffer) {
     if (data != NULL)
       memcpy(buffer, data, size);
   } else if (size > 0) {
@@ -420,10 +420,11 @@ pktbuf_append(pktbuf_t *pb, const void *data, size_t size)
  *
  */
 
-const char *pts_to_string(int64_t pts, char *buf)
+const char *
+pts_to_string(int64_t pts, char *buf)
 {
   if (pts == PTS_UNSET)
     return strcpy(buf, "<unset>");
-  snprintf(buf, 22, "%"PRId64, pts);
+  snprintf(buf, 22, "%" PRId64, pts);
   return buf;
 }

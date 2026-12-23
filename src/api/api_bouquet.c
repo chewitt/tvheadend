@@ -26,8 +26,7 @@
 #include "api.h"
 
 static int
-api_bouquet_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_bouquet_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   bouquet_t *bq;
   htsmsg_t *l;
@@ -45,18 +44,16 @@ api_bouquet_list
 }
 
 static void
-api_bouquet_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf )
+api_bouquet_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf)
 {
   bouquet_t *bq;
 
   RB_FOREACH(bq, &bouquets, bq_link)
-    idnode_set_add(ins, (idnode_t*)bq, &conf->filter, perm->aa_lang_ui);
+    idnode_set_add(ins, (idnode_t *)bq, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_bouquet_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_bouquet_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   bouquet_t *bq;
@@ -78,9 +75,8 @@ api_bouquet_create
 }
 
 static int
-bouquet_cb
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp,
-    int (*cb)(const char *uuid) )
+bouquet_cb(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp,
+           int (*cb)(const char *uuid))
 {
   htsmsg_field_t *f;
   htsmsg_t *uuids;
@@ -107,7 +103,8 @@ bouquet_cb
   return r;
 }
 
-static int bouquet_cb_scan(const char *uuid)
+static int
+bouquet_cb_scan(const char *uuid)
 {
   bouquet_t *bq = bouquet_find_by_uuid(uuid);
   if (bq) {
@@ -118,13 +115,13 @@ static int bouquet_cb_scan(const char *uuid)
 }
 
 static int
-api_bouquet_scan
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_bouquet_scan(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return bouquet_cb(perm, opaque, op, args, resp, bouquet_cb_scan);
 }
 
-static int bouquet_cb_detach(const char *uuid)
+static int
+bouquet_cb_detach(const char *uuid)
 {
   channel_t *ch = channel_find_by_uuid(uuid);
   if (ch) {
@@ -135,21 +132,21 @@ static int bouquet_cb_detach(const char *uuid)
 }
 
 static int
-api_bouquet_detach
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_bouquet_detach(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return bouquet_cb(perm, opaque, op, args, resp, bouquet_cb_detach);
 }
 
-void api_bouquet_init ( void )
+void
+api_bouquet_init(void)
 {
   static api_hook_t ah[] = {
-    { "bouquet/list",    ACCESS_ADMIN, api_bouquet_list, NULL },
-    { "bouquet/class",   ACCESS_ADMIN, api_idnode_class, (void*)&bouquet_class },
-    { "bouquet/grid",    ACCESS_ADMIN, api_idnode_grid,  api_bouquet_grid },
-    { "bouquet/create",  ACCESS_ADMIN, api_bouquet_create, NULL },
-    { "bouquet/scan",    ACCESS_ADMIN, api_bouquet_scan, NULL },
-    { "bouquet/detach",  ACCESS_ADMIN, api_bouquet_detach, NULL },
+    { "bouquet/list", ACCESS_ADMIN, api_bouquet_list, NULL },
+    { "bouquet/class", ACCESS_ADMIN, api_idnode_class, (void *)&bouquet_class },
+    { "bouquet/grid", ACCESS_ADMIN, api_idnode_grid, api_bouquet_grid },
+    { "bouquet/create", ACCESS_ADMIN, api_bouquet_create, NULL },
+    { "bouquet/scan", ACCESS_ADMIN, api_bouquet_scan, NULL },
+    { "bouquet/detach", ACCESS_ADMIN, api_bouquet_detach, NULL },
 
     { NULL },
   };

@@ -52,7 +52,7 @@ static const int dvb_servicetype_map[][2] = {
 /* clang-format on */
 
 int
-dvb_servicetype_lookup ( int t )
+dvb_servicetype_lookup(int t)
 {
   int i;
   for (i = 0; i < ARRAY_SIZE(dvb_servicetype_map); i++) {
@@ -70,35 +70,34 @@ dvb_servicetype_lookup ( int t )
  * Section assembly
  */
 static int
-mpegts_psi_section_reassemble0
-  ( mpegts_psi_table_t *mt, const char *logpref,
-    const uint8_t *data,
-    int len, int start, int crc,
-    mpegts_psi_section_callback_t cb, void *opaque)
+mpegts_psi_section_reassemble0(mpegts_psi_table_t *mt, const char *logpref,
+                               const uint8_t *data,
+                               int len, int start, int crc,
+                               mpegts_psi_section_callback_t cb, void *opaque)
 {
   uint8_t *p = mt->mt_sect.ps_data;
   int excess, tsize;
 
-  if(len <= 0)
+  if (len <= 0)
     return -1;
 
-  if(start) {
+  if (start) {
     /* Payload unit start indicator */
     mt->mt_sect.ps_offset = 0;
     mt->mt_sect.ps_lock = 1;
-    if((data[0] & mt->mt_sect.ps_mask) != mt->mt_sect.ps_table) {
-      if(len >= 3) {
+    if ((data[0] & mt->mt_sect.ps_mask) != mt->mt_sect.ps_table) {
+      if (len >= 3) {
         tsize = 3 + (((data[1] & 0xf) << 8) | data[2]);
-        if(len >= tsize)
+        if (len >= tsize)
           return tsize;
       }
     }
   }
 
-  if(!mt->mt_sect.ps_lock)
+  if (!mt->mt_sect.ps_lock)
     return -1;
 
-  if(mt->mt_sect.ps_offset + len > MPEGTS_PSI_SECTION_SIZE) {
+  if (mt->mt_sect.ps_offset + len > MPEGTS_PSI_SECTION_SIZE) {
     tvherror(mt->mt_subsys, "PSI section overflow");
     return -1;
   }
@@ -106,24 +105,24 @@ mpegts_psi_section_reassemble0
   memcpy(p + mt->mt_sect.ps_offset, data, len);
   mt->mt_sect.ps_offset += len;
 
-  if(mt->mt_sect.ps_offset < 3) {
+  if (mt->mt_sect.ps_offset < 3) {
     /* We don't know the total length yet */
     return len;
   }
 
   tsize = 3 + (((p[1] & 0xf) << 8) | p[2]);
 
-  if(mt->mt_sect.ps_offset < tsize)
+  if (mt->mt_sect.ps_offset < tsize)
     return len; // Not there yet
 
-  if(p[0] == 0x72) { /* stuffing section */
+  if (p[0] == 0x72) { /* stuffing section */
     cb = NULL;
     crc = 0;
-  } else if((p[0] & mt->mt_sect.ps_mask) != mt->mt_sect.ps_table) {
+  } else if ((p[0] & mt->mt_sect.ps_mask) != mt->mt_sect.ps_table) {
     cb = NULL;
   }
 
-  if(crc && tvh_crc32(p, tsize, 0xffffffff)) {
+  if (crc && tvh_crc32(p, tsize, 0xffffffff)) {
     if (cb && tvhlog_limit(&mt->mt_err_log, 10)) {
       tvhwarn(mt->mt_subsys, "%s: %s: invalid checksum (len %i, errors %zi)",
               mt->mt_name, logpref, tsize, mt->mt_err_log.count);
@@ -143,14 +142,13 @@ mpegts_psi_section_reassemble0
  *
  */
 void
-mpegts_psi_section_reassemble
-  (mpegts_psi_table_t *mt, const char *logprefix,
-   const uint8_t *tsb, int crc,
-   mpegts_psi_section_callback_t cb, void *opaque)
+mpegts_psi_section_reassemble(mpegts_psi_table_t *mt, const char *logprefix,
+                              const uint8_t *tsb, int crc,
+                              mpegts_psi_section_callback_t cb, void *opaque)
 {
-  int pusi   = tsb[1] & 0x40;
+  int pusi = tsb[1] & 0x40;
   uint8_t cc = tsb[3];
-  int off    = cc & 0x20 ? tsb[4] + 5 : 4;
+  int off = cc & 0x20 ? tsb[4] + 5 : 4;
   int r;
 
   if (cc & 0x10) {
@@ -163,12 +161,12 @@ mpegts_psi_section_reassemble
     mt->mt_sect.ps_cc = (cc + 1) & 0x0f;
   }
 
-  if(off >= 188) {
+  if (off >= 188) {
     mt->mt_sect.ps_lock = 0;
     return;
   }
 
-  if(pusi) {
+  if (pusi) {
     /* pointer_field: the end of the previous section comes first */
     int len2 = tsb[off++];
     int off2 = off;
@@ -184,9 +182,9 @@ mpegts_psi_section_reassemble
     }
   }
 
-  while(off < 188) {
+  while (off < 188) {
     r = mpegts_psi_section_reassemble0(mt, logprefix, tsb + off, 188 - off, pusi, crc,
-        cb, opaque);
+                                       cb, opaque);
     if (r < 0)
       goto wrong_state;
     off += r;
@@ -201,8 +199,8 @@ wrong_state:
  *
  */
 
-static int sect_cmp
-  ( mpegts_psi_table_state_t *a, mpegts_psi_table_state_t *b )
+static int
+sect_cmp(mpegts_psi_table_state_t *a, mpegts_psi_table_state_t *b)
 {
   if (a->tableid != b->tableid)
     return a->tableid - b->tableid;
@@ -214,8 +212,7 @@ static int sect_cmp
 }
 
 static void
-mpegts_table_state_reset
-  ( mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int last )
+mpegts_table_state_reset(mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int last)
 {
   int i;
   mt->mt_finished = 0;
@@ -229,8 +226,7 @@ mpegts_table_state_reset
 }
 
 static void
-mpegts_table_state_restart
-  ( mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int last, int ver )
+mpegts_table_state_restart(mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int last, int ver)
 {
   if (st->complete == 2)
     mt->mt_complete--;
@@ -241,8 +237,7 @@ mpegts_table_state_restart
 }
 
 static mpegts_psi_table_state_t *
-mpegts_table_state_find
-  ( mpegts_psi_table_t *mt, int tableid, uint64_t extraid, int last )
+mpegts_table_state_find(mpegts_psi_table_t *mt, int tableid, uint64_t extraid, int last)
 {
   mpegts_psi_table_state_t *st, *st2, st_cmp;
 
@@ -266,8 +261,7 @@ mpegts_table_state_find
  * End table
  */
 static int
-dvb_table_complete
-  (mpegts_psi_table_t *mt)
+dvb_table_complete(mpegts_psi_table_t *mt)
 {
   if (mt->mt_incomplete || !mt->mt_complete) {
     int total = 0;
@@ -286,8 +280,7 @@ dvb_table_complete
 }
 
 int
-dvb_table_end
-  (mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int sect)
+dvb_table_end(mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int sect)
 {
   int sa, sb;
   uint32_t rem;
@@ -316,11 +309,10 @@ dvb_table_end
  * Begin table
  */
 int
-dvb_table_begin
-  (mpegts_psi_table_t *mt, const uint8_t *ptr, int len,
-   int tableid, uint64_t extraid, int minlen,
-   mpegts_psi_table_state_t **ret, int *sect, int *last, int *ver,
-   time_t interval)
+dvb_table_begin(mpegts_psi_table_t *mt, const uint8_t *ptr, int len,
+                int tableid, uint64_t extraid, int minlen,
+                mpegts_psi_table_state_t **ret, int *sect, int *last, int *ver,
+                time_t interval)
 {
   mpegts_psi_table_state_t *st, *st2;
   uint32_t sa, sb;
@@ -332,7 +324,7 @@ dvb_table_begin
   }
 
   /* Ignore next */
-  if((ptr[2] & 1) == 0)
+  if ((ptr[2] & 1) == 0)
     return -1;
 
   tvhtrace(mt->mt_subsys, "%s: pid %02X tableid %02X extraid %016" PRIx64 " len %d",
@@ -342,7 +334,7 @@ dvb_table_begin
   if (sect && ret) {
     *sect = ptr[3];
     *last = ptr[4];
-    *ver  = (ptr[2] >> 1) & 0x1F;
+    *ver = (ptr[2] >> 1) & 0x1F;
     *ret = st = mpegts_table_state_find(mt, tableid, extraid, *last);
     tvhtrace(mt->mt_subsys, "%s:  section %d last %d ver %d (ver %d st %d incomp %d comp %d)",
              mt->mt_name, *sect, *last, *ver, st->version, st->complete, mt->mt_incomplete, mt->mt_complete);
@@ -359,7 +351,7 @@ dvb_table_begin
 
     /* Interval check */
     if (interval && mt->mt_last_complete &&
-      mt->mt_last_complete + interval < gclk()) {
+        mt->mt_last_complete + interval < gclk()) {
       mt->mt_last_complete = 0;
       tvhtrace(mt->mt_subsys, "%s:  time interval exceeded, complete restart", mt->mt_name);
       RB_FOREACH(st2, &mt->mt_state, link)
@@ -413,7 +405,7 @@ dvb_table_reset(mpegts_psi_table_t *mt)
 
   tvhtrace(mt->mt_subsys, "%s: pid %02X complete reset", mt->mt_name, mt->mt_pid);
   mt->mt_incomplete = 0;
-  mt->mt_complete   = 0;
+  mt->mt_complete = 0;
   mt->mt_last_complete = 0;
   while ((st = RB_FIRST(&mt->mt_state)) != NULL) {
     RB_REMOVE(&mt->mt_state, st, link);
@@ -436,9 +428,9 @@ dvb_table_release(mpegts_psi_table_t *mt)
  *
  */
 
-void dvb_table_parse_init
-  ( mpegts_psi_table_t *mt, const char *name, int subsys, int pid,
-    uint8_t table, uint8_t mask, void *opaque )
+void
+dvb_table_parse_init(mpegts_psi_table_t *mt, const char *name, int subsys, int pid,
+                     uint8_t table, uint8_t mask, void *opaque)
 {
   memset(mt, 0, sizeof(*mt));
   mt->mt_name = tvh_strdup(name);
@@ -450,8 +442,8 @@ void dvb_table_parse_init
   mt->mt_sect.ps_mask = mask;
 }
 
-void dvb_table_parse_reinit_input
-  ( mpegts_psi_table_t *mt )
+void
+dvb_table_parse_reinit_input(mpegts_psi_table_t *mt)
 {
   dvb_table_release(mt);
   mt->mt_last_complete = 0;
@@ -462,13 +454,14 @@ void dvb_table_parse_reinit_input
   mt->mt_sect.ps_lock = 0;
 }
 
-void dvb_table_parse_reinit_output
-  ( mpegts_psi_table_t *mt )
+void
+dvb_table_parse_reinit_output(mpegts_psi_table_t *mt)
 {
   mt->mt_sect.ps_cco = 0;
 }
 
-void dvb_table_parse_done( mpegts_psi_table_t *mt )
+void
+dvb_table_parse_done(mpegts_psi_table_t *mt)
 {
   dvb_table_release(mt);
   free(mt->mt_name);
@@ -482,23 +475,23 @@ struct psi_parse {
 };
 
 static void
-dvb_table_parse_cb( const uint8_t *sec, size_t len, void *opaque )
+dvb_table_parse_cb(const uint8_t *sec, size_t len, void *opaque)
 {
   struct psi_parse *parse = opaque;
 
   parse->cb(parse->mt, sec + parse->full, len - parse->full);
 }
 
-void dvb_table_parse
-  (mpegts_psi_table_t *mt, const char *logprefix,
-   const uint8_t *tsb, int len,
-   int crc, int full, mpegts_psi_parse_callback_t cb)
+void
+dvb_table_parse(mpegts_psi_table_t *mt, const char *logprefix,
+                const uint8_t *tsb, int len,
+                int crc, int full, mpegts_psi_parse_callback_t cb)
 {
   const uint8_t *end;
   struct psi_parse parse;
 
-  parse.mt   = mt;
-  parse.cb   = cb;
+  parse.mt = mt;
+  parse.cb = cb;
   parse.full = full ? 3 : 0;
 
   for (end = tsb + len; tsb < end; tsb += 188)
@@ -506,7 +499,8 @@ void dvb_table_parse
                                   dvb_table_parse_cb, &parse);
 }
 
-int dvb_table_append_crc32(uint8_t *dst, int off, int maxlen)
+int
+dvb_table_append_crc32(uint8_t *dst, int off, int maxlen)
 {
   if (off + 4 > maxlen)
     return -1;
@@ -519,8 +513,8 @@ int dvb_table_append_crc32(uint8_t *dst, int off, int maxlen)
   return off;
 }
 
-int dvb_table_remux
-  (mpegts_psi_table_t *mt, const uint8_t *buf, int len, uint8_t **out)
+int
+dvb_table_remux(mpegts_psi_table_t *mt, const uint8_t *buf, int len, uint8_t **out)
 {
   uint8_t *obuf, pusi;
   int ol = 0, l, m;
@@ -545,7 +539,7 @@ int dvb_table_remux
     memcpy(obuf + ol, buf, l);
     if (l < m)
       memset(obuf + ol + l, 0xff, m - l);
-    ol  += m;
+    ol += m;
     len -= l;
     buf += l;
   }

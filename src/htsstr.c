@@ -22,7 +22,7 @@
 #include <string.h>
 #include "tvh_string.h"
 
-#define MIN(a,b) ((a) < (b) ? (a) : (b))
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 char *
 hts_strndup(const char *src, size_t len)
@@ -33,31 +33,32 @@ hts_strndup(const char *src, size_t len)
 }
 
 char *
-htsstr_unescape(char *str) {
+htsstr_unescape(char *str)
+{
   char *s;
 
-  for(s = str; *s; s++) {
-    if(*s != '\\')
+  for (s = str; *s; s++) {
+    if (*s != '\\')
       continue;
 
-    if(*(s + 1) == 'b')
+    if (*(s + 1) == 'b')
       *s = '\b';
-    else if(*(s + 1) == 'f')
+    else if (*(s + 1) == 'f')
       *s = '\f';
-    else if(*(s + 1) == 'n')
+    else if (*(s + 1) == 'n')
       *s = '\n';
-    else if(*(s + 1) == 'r')
+    else if (*(s + 1) == 'r')
       *s = '\r';
-    else if(*(s + 1) == 't')
+    else if (*(s + 1) == 't')
       *s = '\t';
     else
       *s = *(s + 1);
 
-    if(*(s + 1)) {
+    if (*(s + 1)) {
       /* shift string left, copies terminator too */
       memmove(s + 1, s + 2, strlen(s + 2) + 1);
     }
-  } 
+  }
 
   return str;
 }
@@ -85,11 +86,16 @@ htsstr_unescape_to(const char *src, char *dst, size_t dstlen)
           *dst = '\t';
         else
           *dst = *src;
-        src++; dst++; dstlen--;
+        src++;
+        dst++;
+        dstlen--;
       }
       continue;
     } else {
-      *dst = *src; src++; dst++; dstlen--;
+      *dst = *src;
+      src++;
+      dst++;
+      dstlen--;
     }
   }
   if (dstlen == 0)
@@ -120,8 +126,7 @@ htsstr_escape_find(const char *src, size_t upto_index)
 }
 
 static void
-htsstr_argsplit_add
-  (char ***argv, int *argc, const char *start, const char *stop)
+htsstr_argsplit_add(char ***argv, int *argc, const char *start, const char *stop)
 {
   char *s = NULL;
   if (start)
@@ -131,7 +136,8 @@ htsstr_argsplit_add
 }
 
 char **
-htsstr_argsplit(const char *str) {
+htsstr_argsplit(const char *str)
+{
   int quote = 0;
   int quote_inbetween = 0; // when quote isn't start of argument
   int inarg = 0;
@@ -140,55 +146,55 @@ htsstr_argsplit(const char *str) {
   char **argv = NULL;
   int argc = 0;
 
-  for(s = str; *s; s++) {
-    if(inarg) {
-      switch(*s) {
-        case '\\':
-          s++;
-          break;
-        case '"':
-          if(quote) {
-            quote = 0;
-            if (start) {
-              htsstr_argsplit_add(&argv, &argc, start, s);
-              start = NULL;
-            }
-          } else if (quote_inbetween) {
-            quote_inbetween = 0;
-          } else {
-            quote_inbetween = 1;
-          }
-          break;
-        case ' ':
-          if(quote||quote_inbetween)
-            break;
-          inarg = 0;
+  for (s = str; *s; s++) {
+    if (inarg) {
+      switch (*s) {
+      case '\\':
+        s++;
+        break;
+      case '"':
+        if (quote) {
+          quote = 0;
           if (start) {
             htsstr_argsplit_add(&argv, &argc, start, s);
             start = NULL;
           }
+        } else if (quote_inbetween) {
+          quote_inbetween = 0;
+        } else {
+          quote_inbetween = 1;
+        }
+        break;
+      case ' ':
+        if (quote || quote_inbetween)
           break;
-        default:
-          break;
+        inarg = 0;
+        if (start) {
+          htsstr_argsplit_add(&argv, &argc, start, s);
+          start = NULL;
+        }
+        break;
+      default:
+        break;
       }
     } else {
-      switch(*s) {
-        case ' ':
-          break;
-        case '"':
-          inarg = 1;
-          quote = 1;
-          start = s + 1;
-          break;
-        default:
-          inarg = 1;
-          start = s;
-          break;
+      switch (*s) {
+      case ' ':
+        break;
+      case '"':
+        inarg = 1;
+        quote = 1;
+        start = s + 1;
+        break;
+      default:
+        inarg = 1;
+        start = s;
+        break;
       }
     }
   }
 
-  if(start)
+  if (start)
     htsstr_argsplit_add(&argv, &argc, start, str + strlen(str));
 
   htsstr_argsplit_add(&argv, &argc, NULL, NULL);
@@ -196,13 +202,14 @@ htsstr_argsplit(const char *str) {
   return argv;
 }
 
-void 
-htsstr_argsplit_free(char **argv) {
+void
+htsstr_argsplit_free(char **argv)
+{
   int i;
 
-  for(i = 0; argv[i]; i++)
+  for (i = 0; argv[i]; i++)
     free(argv[i]);
-  
+
   free(argv);
 }
 
@@ -237,15 +244,24 @@ htsstr_substitute(const char *src, char *dst, size_t dstlen,
     if (*src == '\\') {
       if (dstlen < 2)
         break;
-      *dst = '\\'; src++; dst++; dstlen--;
+      *dst = '\\';
+      src++;
+      dst++;
+      dstlen--;
       if (*src) {
-        *dst = *src; src++; dst++; dstlen--;
+        *dst = *src;
+        src++;
+        dst++;
+        dstlen--;
       }
       continue;
     }
     if (first >= 0) {
       if (*src != first) {
-        *dst = *src; src++; dst++; dstlen--;
+        *dst = *src;
+        src++;
+        dst++;
+        dstlen--;
         continue;
       }
       src++;
@@ -280,7 +296,8 @@ htsstr_substitute(const char *src, char *dst, size_t dstlen,
         *dst = *src;
         src++;
       }
-      dst++; dstlen--;
+      dst++;
+      dstlen--;
     }
   }
   if (dstlen == 0)

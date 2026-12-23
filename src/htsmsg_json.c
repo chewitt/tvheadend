@@ -35,7 +35,7 @@
  */
 static void
 htsmsg_json_write(htsmsg_t *msg, htsbuf_queue_t *hq, int isarray,
-		  int indent, int pretty)
+                  int indent, int pretty)
 {
   htsmsg_field_t *f;
   char buf[100];
@@ -46,15 +46,15 @@ htsmsg_json_write(htsmsg_t *msg, htsbuf_queue_t *hq, int isarray,
 
   TAILQ_FOREACH(f, &msg->hm_fields, hmf_link) {
 
-    if(pretty) 
+    if (pretty)
       htsbuf_append(hq, indentor, indent < 16 ? indent : 16);
 
-    if(!isarray) {
+    if (!isarray) {
       htsbuf_append_and_escape_jsonstr(hq, htsmsg_field_name(f));
       htsbuf_append(hq, ": ", pretty ? 2 : 1);
     }
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_MAP:
       htsmsg_json_write(f->hmf_msg, hq, 0, indent + 1, pretty);
       break;
@@ -95,12 +95,12 @@ htsmsg_json_write(htsmsg_t *msg, htsbuf_queue_t *hq, int isarray,
       abort();
     }
 
-    if(TAILQ_NEXT(f, hmf_link))
+    if (TAILQ_NEXT(f, hmf_link))
       htsbuf_append(hq, ",", 1);
   }
-  
-  if(pretty) 
-    htsbuf_append(hq, indentor, indent-1 < 16 ? indent-1 : 16);
+
+  if (pretty)
+    htsbuf_append(hq, indentor, indent - 1 < 16 ? indent - 1 : 16);
   htsbuf_append(hq, isarray ? "]" : "}", 1);
 }
 
@@ -111,7 +111,7 @@ void
 htsmsg_json_serialize(htsmsg_t *msg, htsbuf_queue_t *hq, int pretty)
 {
   htsmsg_json_write(msg, hq, msg->hm_islist, 2, pretty);
-  if(pretty) 
+  if (pretty)
     htsbuf_append(hq, "\n", 1);
 }
 
@@ -159,32 +159,32 @@ add_obj(void *opaque, void *parent, const char *name, void *child)
   htsmsg_add_msg(parent, name, child);
 }
 
-static void 
-add_string(void *opaque, void *parent, const char *name,  char *str)
+static void
+add_string(void *opaque, void *parent, const char *name, char *str)
 {
   htsmsg_add_str(parent, name, str);
   free(str);
 }
 
-static void 
+static void
 add_s64(void *opaque, void *parent, const char *name, int64_t v)
 {
   htsmsg_add_s64(parent, name, v);
 }
 
-static void 
+static void
 add_double(void *opaque, void *parent, const char *name, double v)
 {
   htsmsg_add_dbl(parent, name, v);
 }
 
-static void 
+static void
 add_bool(void *opaque, void *parent, const char *name, int v)
 {
   htsmsg_add_bool(parent, name, v);
 }
 
-static void 
+static void
 add_null(void *opaque, void *parent, const char *name)
 {
 }

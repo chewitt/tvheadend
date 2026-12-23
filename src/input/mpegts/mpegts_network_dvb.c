@@ -41,9 +41,9 @@
 extern const idclass_t mpegts_network_class;
 
 static void
-dvb_network_class_delete ( idnode_t *in )
+dvb_network_class_delete(idnode_t *in)
 {
-  mpegts_network_t *mn = (mpegts_network_t*)in;
+  mpegts_network_t *mn = (mpegts_network_t *)in;
   char ubuf[UUID_HEX_SIZE];
 
   /* remove config */
@@ -55,14 +55,14 @@ dvb_network_class_delete ( idnode_t *in )
 }
 
 static const void *
-dvb_network_class_scanfile_get ( void *o )
+dvb_network_class_scanfile_get(void *o)
 {
   prop_ptr = NULL;
   return &prop_ptr;
 }
 
 void
-dvb_network_scanfile_set ( dvb_network_t *ln, const char *id )
+dvb_network_scanfile_set(dvb_network_t *ln, const char *id)
 {
   dvb_mux_conf_t *dmc;
   scanfile_network_t *sfn;
@@ -107,15 +107,14 @@ dvb_network_scanfile_set ( dvb_network_t *ln, const char *id )
 }
 
 static int
-dvb_network_class_scanfile_set ( void *o, const void *s )
+dvb_network_class_scanfile_set(void *o, const void *s)
 {
   dvb_network_scanfile_set(o, s);
   return 0;
 }
 
 static htsmsg_t *
-dvb_network_class_scanfile_list0
-( const idclass_t *clazz, dvb_network_t *ln, const char *lang )
+dvb_network_class_scanfile_list0(const idclass_t *clazz, dvb_network_t *ln, const char *lang)
 {
   const char *type;
 
@@ -156,19 +155,19 @@ dvb_network_class_scanfile_list0
 }
 
 htsmsg_t *
-dvb_network_class_scanfile_list ( void *o, const char *lang )
+dvb_network_class_scanfile_list(void *o, const char *lang)
 {
   if (o == NULL)
     return NULL;
   return dvb_network_class_scanfile_list0(((mpegts_network_t *)o)->mn_id.in_class, o, lang);
 }
 
-#define SCANFILE_LIST(name) \
-static htsmsg_t * \
-dvb_network_class_scanfile_list_##name ( void *o, const char *lang ) \
-{ \
-  return dvb_network_class_scanfile_list0(&dvb_network_##name##_class, o, lang); \
-}
+#define SCANFILE_LIST(name)                                                        \
+  static htsmsg_t *                                                                \
+    dvb_network_class_scanfile_list_##name(void *o, const char *lang)              \
+  {                                                                                \
+    return dvb_network_class_scanfile_list0(&dvb_network_##name##_class, o, lang); \
+  }
 
 SCANFILE_LIST(dvbt);
 SCANFILE_LIST(dvbc);
@@ -182,7 +181,7 @@ SCANFILE_LIST(dtmb);
 SCANFILE_LIST(dab);
 
 static const void *
-dvb_network_class_orbital_pos_get ( void *o )
+dvb_network_class_orbital_pos_get(void *o)
 {
   dvb_network_t *ln = o;
   prop_sbuf[0] = '\0';
@@ -192,7 +191,7 @@ dvb_network_class_orbital_pos_get ( void *o )
 }
 
 static int
-dvb_network_class_orbital_pos_set ( void *o, const void *s )
+dvb_network_class_orbital_pos_set(void *o, const void *s)
 {
   dvb_network_t *ln = o;
   int satpos;
@@ -211,7 +210,7 @@ dvb_network_class_orbital_pos_set ( void *o, const void *s )
 }
 
 static htsmsg_t *
-dvb_network_class_orbital_pos_list ( void *o, const char *lang )
+dvb_network_class_orbital_pos_list(void *o, const char *lang)
 {
   htsmsg_t *e, *m = htsmsg_create_map();
   htsmsg_add_str(m, "type", "api");
@@ -492,7 +491,7 @@ const idclass_t dvb_network_dab_class =
  * ***************************************************************************/
 
 static int
-dvb_network_check_bandwidth( int bw1, int bw2 )
+dvb_network_check_bandwidth(int bw1, int bw2)
 {
   if (bw1 == DVB_BANDWIDTH_NONE || bw1 == DVB_BANDWIDTH_AUTO ||
       bw2 == DVB_BANDWIDTH_NONE || bw2 == DVB_BANDWIDTH_AUTO)
@@ -501,7 +500,7 @@ dvb_network_check_bandwidth( int bw1, int bw2 )
 }
 
 static int
-dvb_network_check_symbol_rate( dvb_mux_t *lm, dvb_mux_conf_t *dmc, int deltar )
+dvb_network_check_symbol_rate(dvb_mux_t *lm, dvb_mux_conf_t *dmc, int deltar)
 {
   switch (dmc->dmc_fe_type) {
   case DVB_TYPE_T:
@@ -511,10 +510,10 @@ dvb_network_check_symbol_rate( dvb_mux_t *lm, dvb_mux_conf_t *dmc, int deltar )
   case DVB_TYPE_C:
   case DVB_TYPE_ATSC_C:
     return deltaU32(lm->lm_tuning.u.dmc_fe_qam.symbol_rate,
-               dmc->u.dmc_fe_qam.symbol_rate) > deltar;
+                    dmc->u.dmc_fe_qam.symbol_rate) > deltar;
   case DVB_TYPE_S:
     return deltaU32(lm->lm_tuning.u.dmc_fe_qpsk.symbol_rate,
-               dmc->u.dmc_fe_qpsk.symbol_rate) > deltar;
+                    dmc->u.dmc_fe_qpsk.symbol_rate) > deltar;
   case DVB_TYPE_ATSC_T:
     return 0;
   default:
@@ -523,7 +522,7 @@ dvb_network_check_symbol_rate( dvb_mux_t *lm, dvb_mux_conf_t *dmc, int deltar )
 }
 
 static int
-dvb_network_check_orbital_pos ( int satpos1, int satpos2 )
+dvb_network_check_orbital_pos(int satpos1, int satpos2)
 {
   if (satpos1 != INT_MAX && satpos2 != INT_MAX) {
     /* 1W and 0.8W */
@@ -534,8 +533,7 @@ dvb_network_check_orbital_pos ( int satpos1, int satpos2 )
 }
 
 dvb_mux_t *
-dvb_network_find_mux
-  ( dvb_network_t *ln, dvb_mux_conf_t *dmc, uint32_t onid, uint32_t tsid, int check, int approx_match )
+dvb_network_find_mux(dvb_network_t *ln, dvb_mux_conf_t *dmc, uint32_t onid, uint32_t tsid, int check, int approx_match)
 {
   int deltaf, deltar;
   mpegts_mux_t *mm, *mm_alt = NULL;
@@ -546,7 +544,7 @@ dvb_network_find_mux
 
     deltaf = 2000; // 2K/MHz
     deltar = 1000;
-    dvb_mux_t *lm = (dvb_mux_t*)mm;
+    dvb_mux_t *lm = (dvb_mux_t *)mm;
 
     /* Same FE type - this REALLY should match! */
     if (lm->lm_tuning.dmc_fe_type != dmc->dmc_fe_type) continue;
@@ -616,7 +614,7 @@ dvb_network_find_mux
 }
 
 static htsmsg_t *
-dvb_network_config_save ( mpegts_network_t *mn, char *filename, size_t fsize )
+dvb_network_config_save(mpegts_network_t *mn, char *filename, size_t fsize)
 {
   htsmsg_t *c = htsmsg_create_map();
   char ubuf[UUID_HEX_SIZE];
@@ -629,8 +627,7 @@ dvb_network_config_save ( mpegts_network_t *mn, char *filename, size_t fsize )
 }
 
 const idclass_t *
-dvb_network_mux_class
-  ( mpegts_network_t *mn )
+dvb_network_mux_class(mpegts_network_t *mn)
 {
   if (idnode_is_instance(&mn->mn_id, &dvb_network_dvbt_class))
     return &dvb_mux_dvbt_class;
@@ -657,29 +654,28 @@ dvb_network_mux_class
   return NULL;
 }
 
-#define CBIT_ORBITAL_POS        (1<<0)
-#define CBIT_POLARISATION       (1<<1)
-#define CBIT_FREQ               (1<<2)
-#define CBIT_RATE               (1<<3)
-#define CBIT_RATE_HP            (1<<4)
-#define CBIT_RATE_LP            (1<<5)
-#define CBIT_MODULATION         (1<<6)
-#define CBIT_INVERSION          (1<<7)
-#define CBIT_ROLLOFF            (1<<8)
-#define CBIT_PILOT              (1<<9)
-#define CBIT_STREAM_ID          (1<<10)
-#define CBIT_BANDWIDTH          (1<<11)
-#define CBIT_TRANS_MODE         (1<<12)
-#define CBIT_GUARD              (1<<13)
-#define CBIT_HIERARCHY          (1<<14)
-#define CBIT_PLS_MODE           (1<<15)
-#define CBIT_PLS_CODE           (1<<16)
-#define CBIT_FEC_INNER          (1<<17)
+#define CBIT_ORBITAL_POS  (1 << 0)
+#define CBIT_POLARISATION (1 << 1)
+#define CBIT_FREQ         (1 << 2)
+#define CBIT_RATE         (1 << 3)
+#define CBIT_RATE_HP      (1 << 4)
+#define CBIT_RATE_LP      (1 << 5)
+#define CBIT_MODULATION   (1 << 6)
+#define CBIT_INVERSION    (1 << 7)
+#define CBIT_ROLLOFF      (1 << 8)
+#define CBIT_PILOT        (1 << 9)
+#define CBIT_STREAM_ID    (1 << 10)
+#define CBIT_BANDWIDTH    (1 << 11)
+#define CBIT_TRANS_MODE   (1 << 12)
+#define CBIT_GUARD        (1 << 13)
+#define CBIT_HIERARCHY    (1 << 14)
+#define CBIT_PLS_MODE     (1 << 15)
+#define CBIT_PLS_CODE     (1 << 16)
+#define CBIT_FEC_INNER    (1 << 17)
 
 static mpegts_mux_t *
-dvb_network_create_mux
-  ( mpegts_network_t *mn, void *origin, uint32_t onid, uint32_t tsid,
-    void *p, int force )
+dvb_network_create_mux(mpegts_network_t *mn, void *origin, uint32_t onid, uint32_t tsid,
+                       void *p, int force)
 {
   int save = 0, satpos;
   dvb_mux_t *mm;
@@ -704,7 +700,7 @@ dvb_network_create_mux
     }
   }
 
-  ln = (dvb_network_t*)mn;
+  ln = (dvb_network_t *)mn;
   mm = dvb_network_find_mux(ln, dmc, onid, tsid, 0, (ln->mn_autodiscovery == MN_DISCOVERY_CHANGE));
   if (!mm && (ln->mn_autodiscovery != MN_DISCOVERY_DISABLE || force)) {
     save |= dvb_fe_type_by_network_class(ln->mn_id.in_class) == dmc->dmc_fe_type;
@@ -727,27 +723,27 @@ dvb_network_create_mux
   } else if (mm) {
     char buf[128];
     dvb_mux_conf_t tuning_new, tuning_old;
-    dvb_mux_t *lm = (dvb_mux_t*)mm;
+    dvb_mux_t *lm = (dvb_mux_t *)mm;
     int change = (ln->mn_autodiscovery == MN_DISCOVERY_CHANGE) || force;
     /* the nit tables may be inconsistent (like rolloff ping-pong) */
     /* accept information only from one origin mux */
     if (mm->mm_dmc_origin_expire > mclk() && mm->mm_dmc_origin && mm->mm_dmc_origin != origin)
       goto noop;
-    #define COMPARE(x, cbit) ({ \
+#define COMPARE(x, cbit)   ({ \
       int xr = dmc->x != lm->lm_tuning.x; \
       if (xr) { \
         tvhtrace(LS_MPEGTS, "create mux dmc->" #x " (%li) != lm->lm_tuning." #x \
                  " (%li)", (long)dmc->x, (long)tuning_new.x); \
         tuning_new.x = dmc->x; \
       } xr ? cbit : 0; })
-    #define COMPAREN(x, cbit) ({ \
+#define COMPAREN(x, cbit)  ({ \
       int xr = dmc->x != 0 && dmc->x != 1 && dmc->x != tuning_new.x; \
       if (xr) { \
         tvhtrace(LS_MPEGTS, "create mux dmc->" #x " (%li) != lm->lm_tuning." #x \
                  " (%li)", (long)dmc->x, (long)tuning_new.x); \
         tuning_new.x = dmc->x; \
       } xr ? cbit : 0; })
-    #define COMPAREN0(x, cbit) ({ \
+#define COMPAREN0(x, cbit) ({ \
       int xr = dmc->x != 1 && dmc->x != tuning_new.x; \
       if (xr) { \
         tvhtrace(LS_MPEGTS, "create mux dmc->" #x " (%li) != lm->lm_tuning." #x \
@@ -805,8 +801,8 @@ dvb_network_create_mux
     default:
       abort();
     }
-    #undef COMPARE
-    #undef COMPAREN
+#undef COMPARE
+#undef COMPAREN
     /* ignore rolloff only changes (don't save) */
     save &= ~CBIT_ROLLOFF;
     if (save) {
@@ -826,7 +822,7 @@ dvb_network_create_mux
   }
 save:
   if (mm && save) {
-    mm->mm_dmc_origin        = origin;
+    mm->mm_dmc_origin = origin;
     mm->mm_dmc_origin_expire = mclk() + sec2mono(3600 * 24); /* one day */
     idnode_changed(&mm->mm_id);
   }
@@ -835,8 +831,7 @@ noop:
 }
 
 static mpegts_service_t *
-dvb_network_create_service
-  ( mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid )
+dvb_network_create_service(mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid)
 {
   dvb_mux_t *lm = (dvb_mux_t *)mm;
   mpegts_service_t *s;
@@ -860,10 +855,9 @@ dvb_network_create_service
 }
 
 static mpegts_mux_t *
-dvb_network_mux_create2
-  ( mpegts_network_t *mn, htsmsg_t *conf )
+dvb_network_mux_create2(mpegts_network_t *mn, htsmsg_t *conf)
 {
-  dvb_network_t *ln = (dvb_network_t*)mn;
+  dvb_network_t *ln = (dvb_network_t *)mn;
   dvb_mux_t *mm;
   mm = dvb_mux_create0(ln, MPEGTS_ONID_NONE, MPEGTS_TSID_NONE,
                        NULL, NULL, conf);
@@ -875,8 +869,7 @@ dvb_network_mux_create2
  * ***************************************************************************/
 
 dvb_network_t *
-dvb_network_create0
-  ( const char *uuid, const idclass_t *idc, htsmsg_t *conf )
+dvb_network_create0(const char *uuid, const idclass_t *idc, htsmsg_t *conf)
 {
   dvb_network_t *ln;
   dvb_mux_t *lm;
@@ -889,16 +882,16 @@ dvb_network_create0
   assert(ln->ln_type != DVB_TYPE_NONE);
 
   /* Create */
-  if (!(ln = (dvb_network_t*)mpegts_network_create0((void*)ln,
-                                     idc, uuid, NULL, conf)))
+  if (!(ln = (dvb_network_t *)mpegts_network_create0((void *)ln,
+                                                     idc, uuid, NULL, conf)))
     return NULL;
 
   /* Callbacks */
-  ln->mn_create_mux     = dvb_network_create_mux;
+  ln->mn_create_mux = dvb_network_create_mux;
   ln->mn_create_service = dvb_network_create_service;
-  ln->mn_config_save    = dvb_network_config_save;
-  ln->mn_mux_class      = dvb_network_mux_class;
-  ln->mn_mux_create2    = dvb_network_mux_create2;
+  ln->mn_config_save = dvb_network_config_save;
+  ln->mn_mux_class = dvb_network_mux_class;
+  ln->mn_mux_create2 = dvb_network_mux_create2;
 
   /* No config */
   if (!conf)
@@ -912,7 +905,7 @@ dvb_network_create0
   /* Load muxes */
   if ((c = hts_settings_load_r(1, "input/dvb/networks/%s/muxes", uuid))) {
     HTSMSG_FOREACH(f, c) {
-      if (!(e = htsmsg_get_map_by_field(f)))  continue;
+      if (!(e = htsmsg_get_map_by_field(f))) continue;
       if (!(e = htsmsg_get_map(e, "config"))) continue;
       lm = dvb_mux_create1(ln, htsmsg_field_name(f), e);
       mpegts_mux_post_create((mpegts_mux_t *)lm);
@@ -924,13 +917,12 @@ dvb_network_create0
 }
 
 static mpegts_network_t *
-dvb_network_builder
-  ( const idclass_t *idc, htsmsg_t *conf )
+dvb_network_builder(const idclass_t *idc, htsmsg_t *conf)
 {
-  return (mpegts_network_t*)dvb_network_create0(NULL, idc, conf);
+  return (mpegts_network_t *)dvb_network_create0(NULL, idc, conf);
 }
 
-static const idclass_t * dvb_network_classes[] = {
+static const idclass_t *dvb_network_classes[] = {
   &dvb_network_dvbt_class,
   &dvb_network_dvbc_class,
   &dvb_network_dvbs_class,
@@ -945,7 +937,7 @@ static const idclass_t * dvb_network_classes[] = {
 #endif
 };
 
-static const idclass_t * dvb_mux_classes[] = {
+static const idclass_t *dvb_mux_classes[] = {
   &dvb_mux_dvbt_class,
   &dvb_mux_dvbc_class,
   &dvb_mux_dvbs_class,
@@ -960,7 +952,8 @@ static const idclass_t * dvb_mux_classes[] = {
 #endif
 };
 
-void dvb_network_init ( void )
+void
+dvb_network_init(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -984,13 +977,13 @@ void dvb_network_init ( void )
     return;
 
   HTSMSG_FOREACH(f, c) {
-    if (!(e = htsmsg_get_map_by_field(f)))  continue;
+    if (!(e = htsmsg_get_map_by_field(f))) continue;
     if (!(e = htsmsg_get_map(e, "config"))) continue;
-    if (!(s = htsmsg_get_str(e, "class")))  continue;
+    if (!(s = htsmsg_get_str(e, "class"))) continue;
     for (i = 0; i < ARRAY_SIZE(dvb_network_classes); i++) {
       if (strcmp(s, "dvb_network_atsc") == 0)
         s = "dvb_network_atsc_t";
-      if(!strcmp(dvb_network_classes[i]->ic_class, s)) {
+      if (!strcmp(dvb_network_classes[i]->ic_class, s)) {
         dvb_network_create0(htsmsg_field_name(f), dvb_network_classes[i], e);
         break;
       }
@@ -999,7 +992,8 @@ void dvb_network_init ( void )
   htsmsg_destroy(c);
 }
 
-void dvb_network_done ( void )
+void
+dvb_network_done(void)
 {
   int i;
 
@@ -1019,7 +1013,8 @@ void dvb_network_done ( void )
  * Search
  * ***************************************************************************/
 
-const idclass_t *dvb_network_class_by_fe_type(dvb_fe_type_t type)
+const idclass_t *
+dvb_network_class_by_fe_type(dvb_fe_type_t type)
 {
   if (type == DVB_TYPE_T)
     return &dvb_network_dvbt_class;
@@ -1047,7 +1042,8 @@ const idclass_t *dvb_network_class_by_fe_type(dvb_fe_type_t type)
   return NULL;
 }
 
-dvb_fe_type_t dvb_fe_type_by_network_class(const idclass_t *idc)
+dvb_fe_type_t
+dvb_fe_type_by_network_class(const idclass_t *idc)
 {
   if (idc == &dvb_network_dvbt_class)
     return DVB_TYPE_T;
@@ -1075,7 +1071,8 @@ dvb_fe_type_t dvb_fe_type_by_network_class(const idclass_t *idc)
   return DVB_TYPE_NONE;
 }
 
-idnode_set_t *dvb_network_list_by_fe_type(dvb_fe_type_t type)
+idnode_set_t *
+dvb_network_list_by_fe_type(dvb_fe_type_t type)
 {
   const idclass_t *idc = dvb_network_class_by_fe_type(type);
 
@@ -1085,11 +1082,12 @@ idnode_set_t *dvb_network_list_by_fe_type(dvb_fe_type_t type)
   return idnode_find_all(idc, NULL);
 }
 
-int dvb_network_get_orbital_pos(mpegts_network_t *mn)
+int
+dvb_network_get_orbital_pos(mpegts_network_t *mn)
 {
   dvb_network_t *ln = (dvb_network_t *)mn;
-  mpegts_mux_t  *mm;
-  dvb_mux_t     *lm = NULL;
+  mpegts_mux_t *mm;
+  dvb_mux_t *lm = NULL;
 
   if (!ln)
     return INT_MAX;

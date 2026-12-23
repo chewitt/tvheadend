@@ -62,8 +62,7 @@ tvh_codec_base_get_opts(TVHCodec *self, uint32_t opts, int visible)
 {
     if (!tvh_codec_is_enabled(self)) {
         opts |= PO_RDONLY;
-    }
-    else if (visible) {
+    } else if (visible) {
         opts &= ~(PO_PHIDDEN);
     }
     return opts;
@@ -81,8 +80,7 @@ tvh_codec_get_list_profiles(TVHCodec *self)
         if (!(map = htsmsg_create_map())) {
             htsmsg_destroy(list);
             list = NULL;
-        }
-        else {
+        } else {
             ADD_ENTRY(list, map, s32, FF_AV_PROFILE_UNKNOWN, str, AUTO_STR);
             for (p = (AVProfile *)profiles; p->profile != FF_AV_PROFILE_UNKNOWN; p++) {
                 if (!(map = htsmsg_create_map())) {
@@ -129,7 +127,7 @@ codec_profile_class_save(idnode_t *idnode, char *filename, size_t fsize)
     char uuid[UUID_HEX_SIZE];
     idnode_save(idnode, map);
     if (filename)
-      snprintf(filename, fsize, "codec/%s", idnode_uuid_as_str(idnode, uuid));
+        snprintf(filename, fsize, "codec/%s", idnode_uuid_as_str(idnode, uuid));
     return map;
 }
 
@@ -155,8 +153,7 @@ codec_profile_class_name_set(void *obj, const void *val)
             strcmp(name, self->name ? self->name : "")) {
             if ((other = tvh_codec_profile_find(name)) && other != self) {
                 tvherror(LS_CODEC, "profile '%s' already exists", name);
-            }
-            else {
+            } else {
                 free(self->name);
                 self->name = tvh_strdup(name);
                 return 1;

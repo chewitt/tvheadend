@@ -68,19 +68,19 @@ char *string_list_remove_first(string_list_t *l)
 /// Conversion function from sorted string list to an htsmsg.
 /// @return NULL if empty.
 struct htsmsg *string_list_to_htsmsg(const string_list_t *l)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 string_list_t *htsmsg_to_string_list(const struct htsmsg *m)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 void string_list_serialize(const string_list_t *l, struct htsmsg *m, const char *f);
 string_list_t *string_list_deserialize(const struct htsmsg *m, const char *f)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 char *string_list_2_csv(const string_list_t *l, char delim, int human)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 int string_list_cmp(const string_list_t *m1, const string_list_t *m2)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 /// Deep clone (shares no pointers, so have to string_list_destroy both.
 string_list_t *string_list_copy(const string_list_t *src)
-    __attribute__((warn_unused_result));
+  __attribute__((warn_unused_result));
 
 /// Searching
 int string_list_contains_string(const string_list_t *src, const char *find);

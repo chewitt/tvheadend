@@ -112,7 +112,7 @@ typedef struct profile {
 
   int pro_refcount;
 
-  LIST_HEAD(,dvr_config) pro_dvr_configs;
+  LIST_HEAD(, dvr_config) pro_dvr_configs;
   idnode_list_head_t pro_accesses;
 
   int pro_sflags;
@@ -168,18 +168,21 @@ typedef struct profile_sharer {
 
 void profile_register(const idclass_t *clazz, profile_builder_t builder);
 
-profile_t *profile_create
-  (const char *uuid, htsmsg_t *conf, int save);
+profile_t *profile_create(const char *uuid, htsmsg_t *conf, int save);
 
-static inline void profile_grab( profile_t *pro )
-  { pro->pro_refcount++; }
+static inline void
+profile_grab(profile_t *pro)
+{
+  pro->pro_refcount++;
+}
 
-void profile_release_( profile_t *pro );
-static inline void profile_release( profile_t *pro )
-  {
-    assert(pro->pro_refcount > 0);
-    if (--pro->pro_refcount == 0) profile_release_(pro);
-  }
+void profile_release_(profile_t *pro);
+static inline void
+profile_release(profile_t *pro)
+{
+  assert(pro->pro_refcount > 0);
+  if (--pro->pro_refcount == 0) profile_release_(pro);
+}
 
 int profile_chain_work(profile_chain_t *prch, struct streaming_target *dst,
                        uint32_t timeshift_period);
@@ -191,18 +194,21 @@ int profile_chain_open(profile_chain_t *prch,
                        muxer_hints_t *hints,
                        int flags, size_t qsize);
 void profile_chain_init(profile_chain_t *prch, profile_t *pro, void *id, int queue);
-int  profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer);
+int profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer);
 void profile_chain_close(profile_chain_t *prch);
-int  profile_chain_weight(profile_chain_t *prch, int custom);
+int profile_chain_weight(profile_chain_t *prch, int custom);
 
-static inline profile_t *profile_find_by_uuid(const char *uuid)
-  {  return (profile_t*)idnode_find(uuid, &profile_class, NULL); }
+static inline profile_t *
+profile_find_by_uuid(const char *uuid)
+{
+  return (profile_t *)idnode_find(uuid, &profile_class, NULL);
+}
 profile_t *profile_find_by_name(const char *name, const char *alt);
 profile_t *profile_find_by_list(htsmsg_t *uuids, const char *name,
                                 const char *alt, int sflags);
 int profile_verify(profile_t *pro, int sflags);
 
-htsmsg_t * profile_class_get_list(void *o, const char *lang);
+htsmsg_t *profile_class_get_list(void *o, const char *lang);
 
 char *profile_validate_name(const char *name);
 

@@ -41,9 +41,9 @@ typedef struct tvh_codec_profile TVHCodecProfile;
 
 /* codec_profile_class ====================================================== */
 
-typedef int (*codec_profile_setup_meth) (TVHCodecProfile *, tvh_ssc_t *);
-typedef int (*codec_profile_is_copy_meth) (TVHCodecProfile *, tvh_ssc_t *);
-typedef int (*codec_profile_open_meth) (TVHCodecProfile *, AVDictionary **);
+typedef int (*codec_profile_setup_meth)(TVHCodecProfile *, tvh_ssc_t *);
+typedef int (*codec_profile_is_copy_meth)(TVHCodecProfile *, tvh_ssc_t *);
+typedef int (*codec_profile_open_meth)(TVHCodecProfile *, AVDictionary **);
 
 typedef struct {
     idclass_t idclass;

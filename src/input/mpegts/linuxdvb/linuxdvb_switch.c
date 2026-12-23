@@ -35,8 +35,7 @@
  * Class definition
  * *************************************************************************/
 
-typedef struct linuxdvb_switch
-{
+typedef struct linuxdvb_switch {
   linuxdvb_diseqc_t;
 
   /* Port settings */
@@ -50,59 +49,58 @@ typedef struct linuxdvb_switch
 } linuxdvb_switch_t;
 
 static htsmsg_t *
-linuxdvb_switch_class_committed_list ( void *o, const char *lang )
+linuxdvb_switch_class_committed_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("NONE"), -1 },
-    { N_("AA"),    0 },
-    { N_("AB"),    1 },
-    { N_("BA"),    2 },
-    { N_("BB"),    3 },
+    { N_("AA"), 0 },
+    { N_("AB"), 1 },
+    { N_("BA"), 2 },
+    { N_("BB"), 3 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-linuxdvb_switch_class_uncommitted_list ( void *o, const char *lang )
+linuxdvb_switch_class_uncommitted_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("NONE"), -1 },
-    { N_( "0"),    0 },
-    { N_( "1"),    1 },
-    { N_( "2"),    2 },
-    { N_( "3"),    3 },
-    { N_( "4"),    4 },
-    { N_( "5"),    5 },
-    { N_( "6"),    6 },
-    { N_( "7"),    7 },
-    { N_( "8"),    8 },
-    { N_( "9"),    9 },
-    { N_("10"),   10 },
-    { N_("11"),   11 },
-    { N_("12"),   12 },
-    { N_("13"),   13 },
-    { N_("14"),   14 },
-    { N_("15"),   15 },
+    { N_("0"), 0 },
+    { N_("1"), 1 },
+    { N_("2"), 2 },
+    { N_("3"), 3 },
+    { N_("4"), 4 },
+    { N_("5"), 5 },
+    { N_("6"), 6 },
+    { N_("7"), 7 },
+    { N_("8"), 8 },
+    { N_("9"), 9 },
+    { N_("10"), 10 },
+    { N_("11"), 11 },
+    { N_("12"), 12 },
+    { N_("13"), 13 },
+    { N_("14"), 14 },
+    { N_("15"), 15 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-linuxdvb_switch_class_toneburst_list ( void *o, const char *lang )
+linuxdvb_switch_class_toneburst_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("NONE"), -1 },
-    { N_("A"),    0 },
-    { N_("B"),    1 },
+    { N_("A"), 0 },
+    { N_("B"), 1 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static void
-linuxdvb_switch_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_switch_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t*)o;
+  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t *)o;
   snprintf(dst, dstsize, tvh_gettext_lang(lang, N_("Switch: %s")), ld->ld_type);
 }
 
@@ -172,18 +170,17 @@ const idclass_t linuxdvb_switch_class =
  * *************************************************************************/
 
 static int
-linuxdvb_switch_tune
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm, linuxdvb_satconf_t *lsp,
-    linuxdvb_satconf_ele_t *sc, int vol, int pol, int band, int freq )
+linuxdvb_switch_tune(linuxdvb_diseqc_t *ld, dvb_mux_t *lm, linuxdvb_satconf_t *lsp,
+                     linuxdvb_satconf_ele_t *sc, int vol, int pol, int band, int freq)
 {
   int i, com, r1 = 0, r2 = 0, slp;
   int fd = linuxdvb_satconf_fe_fd(lsp);
-  linuxdvb_switch_t *ls = (linuxdvb_switch_t*)ld;
+  linuxdvb_switch_t *ls = (linuxdvb_switch_t *)ld;
 
   if (lsp->ls_diseqc_full || lsp->ls_last_switch != sc ||
       (ls->ls_committed >= 0 &&
-        (pol + 1 != lsp->ls_last_switch_pol ||
-         band + 1 != lsp->ls_last_switch_band))) {
+       (pol + 1 != lsp->ls_last_switch_pol ||
+        band + 1 != lsp->ls_last_switch_band))) {
 
     lsp->ls_last_switch = NULL;
 
@@ -226,12 +223,12 @@ linuxdvb_switch_tune
       r1 = r2 = 1;
     }
 
-    lsp->ls_last_switch      = sc;
-    lsp->ls_last_switch_pol  = pol + 1;
+    lsp->ls_last_switch = sc;
+    lsp->ls_last_switch_pol = pol + 1;
     lsp->ls_last_switch_band = band + 1;
 
     /* port was changed, new LNB has not received toneburst yet */
-    lsp->ls_last_toneburst   = 0;
+    lsp->ls_last_toneburst = 0;
   }
 
   /* Tone burst */
@@ -259,7 +256,7 @@ linuxdvb_switch_tune
  * *************************************************************************/
 
 htsmsg_t *
-linuxdvb_switch_list ( void *o, const char *lang )
+linuxdvb_switch_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_add_msg(m, NULL, htsmsg_create_key_val("", tvh_gettext_lang(lang, N_("None"))));
@@ -268,21 +265,20 @@ linuxdvb_switch_list ( void *o, const char *lang )
 }
 
 linuxdvb_diseqc_t *
-linuxdvb_switch_create0
-  ( const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls, int c, int u )
+linuxdvb_switch_create0(const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls, int c, int u)
 {
   linuxdvb_switch_t *ld = NULL;
   if (!strcmp(name ?: "", "Generic")) {
-    ld = (linuxdvb_switch_t*)linuxdvb_diseqc_create(linuxdvb_switch, NULL, conf, "Generic", ls);
+    ld = (linuxdvb_switch_t *)linuxdvb_diseqc_create(linuxdvb_switch, NULL, conf, "Generic", ls);
     if (ld) {
       ld->ld_tune = linuxdvb_switch_tune;
       if (!conf) {
-        ld->ls_committed     = -1;
-        ld->ls_uncommitted   = -1;
-        ld->ls_toneburst     = -1;
+        ld->ls_committed = -1;
+        ld->ls_uncommitted = -1;
+        ld->ls_toneburst = -1;
         if (c >= 0) {
-          ld->ls_committed   = c;
-          ld->ls_toneburst   = c % 2;
+          ld->ls_committed = c;
+          ld->ls_toneburst = c % 2;
         }
         if (u >= 0)
           ld->ls_uncommitted = u;
@@ -294,11 +290,11 @@ linuxdvb_switch_create0
     }
   }
 
-  return (linuxdvb_diseqc_t*)ld;
+  return (linuxdvb_diseqc_t *)ld;
 }
 
 void
-linuxdvb_switch_destroy ( linuxdvb_diseqc_t *ld )
+linuxdvb_switch_destroy(linuxdvb_diseqc_t *ld)
 {
   linuxdvb_diseqc_destroy(ld);
   free(ld);

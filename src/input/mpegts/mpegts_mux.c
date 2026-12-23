@@ -31,8 +31,8 @@
 
 #include <assert.h>
 
-static void mpegts_mux_scan_timeout ( void *p );
-static void mpegts_mux_do_stop ( mpegts_mux_t *mm, int delconf );
+static void mpegts_mux_scan_timeout(void *p);
+static void mpegts_mux_do_stop(mpegts_mux_t *mm, int delconf);
 
 
 /* ****************************************************************************
@@ -50,8 +50,7 @@ const idclass_t mpegts_mux_instance_class =
 /* clang-format on */
 
 void
-mpegts_mux_instance_delete
-  ( tvh_input_instance_t *tii )
+mpegts_mux_instance_delete(tvh_input_instance_t *tii)
 {
   mpegts_mux_instance_t *mmi = (mpegts_mux_instance_t *)tii;
 
@@ -64,9 +63,8 @@ mpegts_mux_instance_delete
 }
 
 mpegts_mux_instance_t *
-mpegts_mux_instance_create0
-  ( mpegts_mux_instance_t *mmi, const idclass_t *class, const char *uuid,
-    mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_mux_instance_create0(mpegts_mux_instance_t *mmi, const idclass_t *class, const char *uuid,
+                            mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   // TODO: does this need to be an idnode?
   if (idnode_insert(&mmi->tii_id, uuid, class, 0)) {
@@ -77,9 +75,9 @@ mpegts_mux_instance_create0
   tvh_mutex_init(&mmi->tii_stats_mutex, NULL);
 
   /* Setup links */
-  mmi->mmi_mux   = mm;
+  mmi->mmi_mux = mm;
   mmi->mmi_input = mi;
-  
+
   /* Callbacks */
   mmi->tii_delete = mpegts_mux_instance_delete;
   mmi->tii_clear_stats = tvh_input_instance_clear_stats;
@@ -91,8 +89,7 @@ mpegts_mux_instance_create0
 }
 
 static void
-mpegts_mux_scan_active
-  ( mpegts_mux_t *mm, const char *buf, mpegts_input_t *mi )
+mpegts_mux_scan_active(mpegts_mux_t *mm, const char *buf, mpegts_input_t *mi)
 {
   int t;
 
@@ -103,15 +100,14 @@ mpegts_mux_scan_active
 
     /* Get timeout */
     t = mpegts_input_grace(mi, mm);
-  
+
     /* Setup timeout */
     mtimer_arm_rel(&mm->mm_scan_timeout, mpegts_mux_scan_timeout, mm, sec2mono(t));
   }
 }
 
 static int
-mpegts_mux_keep_exists
-  ( mpegts_input_t *mi )
+mpegts_mux_keep_exists(mpegts_input_t *mi)
 {
   const mpegts_mux_instance_t *mmi;
   const service_t *s;
@@ -136,8 +132,7 @@ mpegts_mux_keep_exists
 }
 
 static int
-mpegts_mux_subscribe_keep
-  ( mpegts_mux_t *mm, mpegts_input_t *mi )
+mpegts_mux_subscribe_keep(mpegts_mux_t *mm, mpegts_input_t *mi)
 {
   char *s;
   int r;
@@ -152,8 +147,7 @@ mpegts_mux_subscribe_keep
 }
 
 static void
-mpegts_mux_subscribe_linked
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_mux_subscribe_linked(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   mpegts_input_t *mi2 = mpegts_input_find(mi->mi_linked);
   mpegts_mux_instance_t *mmi2;
@@ -167,7 +161,7 @@ mpegts_mux_subscribe_linked
 
   if (!mi2)
     return;
-  
+
   if (!mpegts_mux_keep_exists(mi) && (r = mpegts_mux_subscribe_keep(mm, mi))) {
     serr = "active1";
     goto fatal;
@@ -203,14 +197,13 @@ mpegts_mux_subscribe_linked
             return;
 
 fatal:
-  mi ->mi_display_name(mi,  buf1, sizeof(buf1));
+  mi->mi_display_name(mi, buf1, sizeof(buf1));
   mi2->mi_display_name(mi2, buf2, sizeof(buf2));
   tvherror(LS_MPEGTS, "%s - %s - linked input cannot be started (%s: %i)", buf1, buf2, serr, r);
 }
 
 void
-mpegts_mux_unsubscribe_linked
-  ( mpegts_input_t *mi, service_t *t )
+mpegts_mux_unsubscribe_linked(mpegts_input_t *mi, service_t *t)
 {
   th_subscription_t *ths, *ths_next;
 
@@ -227,15 +220,14 @@ mpegts_mux_unsubscribe_linked
 }
 
 int
-mpegts_mux_instance_start
-  ( mpegts_mux_instance_t **mmiptr, service_t *t, int weight )
+mpegts_mux_instance_start(mpegts_mux_instance_t **mmiptr, service_t *t, int weight)
 {
   int r;
   char buf[256];
   mpegts_mux_instance_t *mmi = *mmiptr;
-  mpegts_mux_t          * mm = mmi->mmi_mux;
-  mpegts_input_t        * mi = mmi->mmi_input;
-  mpegts_service_t      *  s;
+  mpegts_mux_t *mm = mmi->mmi_mux;
+  mpegts_input_t *mi = mmi->mmi_input;
+  mpegts_service_t *s;
 
   /* Already active */
   if (mm->mm_active) {
@@ -290,7 +282,7 @@ mpegts_mux_instance_start
 }
 
 int
-mpegts_mux_instance_weight ( mpegts_mux_instance_t *mmi )
+mpegts_mux_instance_weight(mpegts_mux_instance_t *mmi)
 {
   int w = 0;
   const service_t *s;
@@ -311,30 +303,29 @@ mpegts_mux_instance_weight ( mpegts_mux_instance_t *mmi )
  * ***************************************************************************/
 
 static htsmsg_t *
-mpegts_mux_class_save ( idnode_t *self, char *filename, size_t fsize )
+mpegts_mux_class_save(idnode_t *self, char *filename, size_t fsize)
 {
-  mpegts_mux_t *mm = (mpegts_mux_t*)self;
+  mpegts_mux_t *mm = (mpegts_mux_t *)self;
   if (mm->mm_config_save)
     return mm->mm_config_save(mm, filename, fsize);
   return NULL;
 }
 
 static void
-mpegts_mux_class_delete ( idnode_t *self )
+mpegts_mux_class_delete(idnode_t *self)
 {
-  mpegts_mux_t *mm = (mpegts_mux_t*)self;
+  mpegts_mux_t *mm = (mpegts_mux_t *)self;
   if (mm->mm_delete) mm->mm_delete(mm, 1);
 }
 
 static void
-mpegts_mux_class_get_title
-  ( idnode_t *self, const char *lang, char *dst, size_t dstsize )
+mpegts_mux_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
-  mpegts_mux_nice_name((mpegts_mux_t*)self, dst, dstsize);
+  mpegts_mux_nice_name((mpegts_mux_t *)self, dst, dstsize);
 }
 
 static const void *
-mpegts_mux_class_get_num_svc ( void *ptr )
+mpegts_mux_class_get_num_svc(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm = ptr;
@@ -348,7 +339,7 @@ mpegts_mux_class_get_num_svc ( void *ptr )
 }
 
 static const void *
-mpegts_mux_class_get_num_chn ( void *ptr )
+mpegts_mux_class_get_num_chn(void *ptr)
 {
   static int n;
   mpegts_mux_t *mm = ptr;
@@ -364,7 +355,7 @@ mpegts_mux_class_get_num_chn ( void *ptr )
 }
 
 static const void *
-mpegts_mux_class_get_network ( void *ptr )
+mpegts_mux_class_get_network(void *ptr)
 {
   static char buf[512], *s = buf;
   mpegts_mux_t *mm = ptr;
@@ -376,7 +367,7 @@ mpegts_mux_class_get_network ( void *ptr )
 }
 
 static const void *
-mpegts_mux_class_get_network_uuid ( void *ptr )
+mpegts_mux_class_get_network_uuid(void *ptr)
 {
   mpegts_mux_t *mm = ptr;
   if (mm && mm->mm_network)
@@ -387,7 +378,7 @@ mpegts_mux_class_get_network_uuid ( void *ptr )
 }
 
 static const void *
-mpegts_mux_class_get_name ( void *ptr )
+mpegts_mux_class_get_name(void *ptr)
 {
   static char buf[512], *s = buf;
   mpegts_mux_t *mm = ptr;
@@ -420,15 +411,15 @@ scan_result_tab[] = {
 /* clang-format on */
 
 int
-mpegts_mux_class_scan_state_set ( void *o, const void *p )
+mpegts_mux_class_scan_state_set(void *o, const void *p)
 {
   mpegts_mux_t *mm = o;
-  int state = *(int*)p;
+  int state = *(int *)p;
 
   /* Ignore */
   if (!mm->mm_is_enabled(mm))
     return 0;
-  
+
   /* Start */
   if (state == MM_SCAN_STATE_PEND ||
       state == MM_SCAN_STATE_IPEND ||
@@ -456,19 +447,19 @@ mpegts_mux_class_scan_state_set ( void *o, const void *p )
 }
 
 static htsmsg_t *
-mpegts_mux_class_scan_state_enum ( void *p, const char *lang )
+mpegts_mux_class_scan_state_enum(void *p, const char *lang)
 {
   return strtab2htsmsg(scan_state_tab, 1, lang);
 }
 
 static htsmsg_t *
-mpegts_mux_class_scan_result_enum ( void *p, const char *lang )
+mpegts_mux_class_scan_result_enum(void *p, const char *lang)
 {
   return strtab2htsmsg(scan_result_tab, 1, lang);
 }
 
 static void
-mpegts_mux_class_enabled_notify ( void *p, const char *lang )
+mpegts_mux_class_enabled_notify(void *p, const char *lang)
 {
   mpegts_mux_t *mm = p;
   if (!mm->mm_is_enabled(mm)) {
@@ -482,42 +473,42 @@ mpegts_mux_class_enabled_notify ( void *p, const char *lang )
 }
 
 static htsmsg_t *
-mpegts_mux_enable_list ( void *o, const char *lang )
+mpegts_mux_enable_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Ignore"),                   MM_IGNORE },
-    { N_("Disable"),                  MM_DISABLE },
-    { N_("Enable"),                   MM_ENABLE },
+    { N_("Ignore"), MM_IGNORE },
+    { N_("Disable"), MM_DISABLE },
+    { N_("Enable"), MM_ENABLE },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-mpegts_mux_epg_list ( void *o, const char *lang )
+mpegts_mux_epg_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Disable"),                  MM_EPG_DISABLE },
-    { N_("Enable (auto)"),            MM_EPG_ENABLE },
-    { N_("Force (auto)"),             MM_EPG_FORCE },
-    { N_("Manual selection"),         MM_EPG_MANUAL },
-    { N_("Auto-Detected"),            MM_EPG_DETECTED },
+    { N_("Disable"), MM_EPG_DISABLE },
+    { N_("Enable (auto)"), MM_EPG_ENABLE },
+    { N_("Force (auto)"), MM_EPG_FORCE },
+    { N_("Manual selection"), MM_EPG_MANUAL },
+    { N_("Auto-Detected"), MM_EPG_DETECTED },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-mpegts_mux_epg_module_id_list ( void *o, const char *lang )
+mpegts_mux_epg_module_id_list(void *o, const char *lang)
 {
   return epggrab_ota_module_id_list(lang);
 }
 
 static htsmsg_t *
-mpegts_mux_ac3_list ( void *o, const char *lang )
+mpegts_mux_ac3_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Standard"),                 MM_AC3_STANDARD },
-    { N_("AC-3 = descriptor 6"),      MM_AC3_PMT_06 },
-    { N_("Ignore descriptor 5"),      MM_AC3_PMT_N05 },
+    { N_("Standard"), MM_AC3_STANDARD },
+    { N_("AC-3 = descriptor 6"), MM_AC3_PMT_06 },
+    { N_("Ignore descriptor 5"), MM_AC3_PMT_N05 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -744,14 +735,14 @@ const idclass_t mpegts_mux_class =
  * ***************************************************************************/
 
 static void
-mpegts_mux_display_name ( mpegts_mux_t *mm, char *buf, size_t len )
+mpegts_mux_display_name(mpegts_mux_t *mm, char *buf, size_t len)
 {
   snprintf(buf, len, "Multiplex [onid:%04X tsid:%04X]",
            mm->mm_onid, mm->mm_tsid);
 }
 
 static void
-mpegts_mux_do_stop ( mpegts_mux_t *mm, int delconf )
+mpegts_mux_do_stop(mpegts_mux_t *mm, int delconf)
 {
   mpegts_mux_instance_t *mmi;
   th_subscription_t *ths;
@@ -772,12 +763,12 @@ mpegts_mux_do_stop ( mpegts_mux_t *mm, int delconf )
 
   /* Delete services */
   while ((s = LIST_FIRST(&mm->mm_services))) {
-    service_destroy((service_t*)s, delconf);
+    service_destroy((service_t *)s, delconf);
   }
 }
 
 void
-mpegts_mux_free ( mpegts_mux_t *mm )
+mpegts_mux_free(mpegts_mux_t *mm)
 {
   free(mm->mm_provider_network_name);
   free(mm->mm_crid_authority);
@@ -788,7 +779,7 @@ mpegts_mux_free ( mpegts_mux_t *mm )
 }
 
 void
-mpegts_mux_delete ( mpegts_mux_t *mm, int delconf )
+mpegts_mux_delete(mpegts_mux_t *mm, int delconf)
 {
   idnode_save_check(&mm->mm_id, delconf);
 
@@ -810,25 +801,25 @@ mpegts_mux_delete ( mpegts_mux_t *mm, int delconf )
 }
 
 static htsmsg_t *
-mpegts_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )
+mpegts_mux_config_save(mpegts_mux_t *mm, char *filename, size_t fsize)
 {
   return NULL;
 }
 
 static int
-mpegts_mux_is_enabled ( mpegts_mux_t *mm )
+mpegts_mux_is_enabled(mpegts_mux_t *mm)
 {
   return mm->mm_network->mn_enabled && mm->mm_enabled == MM_ENABLE;
 }
 
 static int
-mpegts_mux_is_epg ( mpegts_mux_t *mm )
+mpegts_mux_is_epg(mpegts_mux_t *mm)
 {
   return mm->mm_epg;
 }
 
 static void
-mpegts_mux_create_instances ( mpegts_mux_t *mm )
+mpegts_mux_create_instances(mpegts_mux_t *mm)
 {
   mpegts_network_link_t *mnl;
   LIST_FOREACH(mnl, &mm->mm_network->mn_inputs, mnl_mn_link) {
@@ -839,7 +830,7 @@ mpegts_mux_create_instances ( mpegts_mux_t *mm )
 }
 
 static int
-mpegts_mux_has_subscribers ( mpegts_mux_t *mm, const char *name )
+mpegts_mux_has_subscribers(mpegts_mux_t *mm, const char *name)
 {
   mpegts_mux_instance_t *mmi = mm->mm_active;
   if (mmi) {
@@ -852,7 +843,7 @@ mpegts_mux_has_subscribers ( mpegts_mux_t *mm, const char *name )
 }
 
 static void
-mpegts_mux_stop ( mpegts_mux_t *mm, int force, int reason )
+mpegts_mux_stop(mpegts_mux_t *mm, int force, int reason)
 {
   char *s;
   mpegts_mux_instance_t *mmi = mm->mm_active, *mmi2;
@@ -929,7 +920,7 @@ mpegts_mux_stop ( mpegts_mux_t *mm, int force, int reason )
                  mm->mm_nicename,
                  mp->mp_pid, mp->mp_pid, mps->mps_type, mps->mps_owner);
         RB_REMOVE(&mp->mp_subs, mps, mps_link);
-        if (mps->mps_type & (MPS_SERVICE|MPS_ALL))
+        if (mps->mps_type & (MPS_SERVICE | MPS_ALL))
           LIST_REMOVE(mps, mps_svcraw_link);
         if (mps->mps_type & MPS_RAW)
           LIST_REMOVE(mps, mps_raw_link);
@@ -952,7 +943,7 @@ mpegts_mux_stop ( mpegts_mux_t *mm, int force, int reason )
 }
 
 static void
-mpegts_mux_update_pids_cb ( void *aux )
+mpegts_mux_update_pids_cb(void *aux)
 {
   mpegts_mux_t *mm = aux;
   mpegts_input_t *mi;
@@ -969,14 +960,14 @@ mpegts_mux_update_pids_cb ( void *aux )
 }
 
 void
-mpegts_mux_update_pids ( mpegts_mux_t *mm )
+mpegts_mux_update_pids(mpegts_mux_t *mm)
 {
   if (mm && mm->mm_active)
     mtimer_arm_rel(&mm->mm_update_pids_timer, mpegts_mux_update_pids_cb, mm, 0);
 }
 
 void
-mpegts_mux_open_table ( mpegts_mux_t *mm, mpegts_table_t *mt, int subscribe )
+mpegts_mux_open_table(mpegts_mux_t *mm, mpegts_table_t *mt, int subscribe)
 {
   mpegts_input_t *mi;
 
@@ -1016,7 +1007,7 @@ mpegts_mux_open_table ( mpegts_mux_t *mm, mpegts_table_t *mt, int subscribe )
 }
 
 void
-mpegts_mux_unsubscribe_table ( mpegts_mux_t *mm, mpegts_table_t *mt )
+mpegts_mux_unsubscribe_table(mpegts_mux_t *mm, mpegts_table_t *mt)
 {
   mpegts_input_t *mi;
 
@@ -1041,7 +1032,7 @@ mpegts_mux_unsubscribe_table ( mpegts_mux_t *mm, mpegts_table_t *mt )
 }
 
 void
-mpegts_mux_close_table ( mpegts_mux_t *mm, mpegts_table_t *mt )
+mpegts_mux_close_table(mpegts_mux_t *mm, mpegts_table_t *mt)
 {
   lock_assert(&mm->mm_tables_lock);
 
@@ -1083,7 +1074,7 @@ mpegts_mux_close_table ( mpegts_mux_t *mm, mpegts_table_t *mt )
  * *************************************************************************/
 
 static void
-mpegts_mux_scan_service_check ( mpegts_mux_t *mm )
+mpegts_mux_scan_service_check(mpegts_mux_t *mm)
 {
   mpegts_service_t *s, *snext;
   time_t last_seen;
@@ -1113,7 +1104,7 @@ mpegts_mux_scan_service_check ( mpegts_mux_t *mm )
 }
 
 void
-mpegts_mux_scan_done ( mpegts_mux_t *mm, const char *buf, int res )
+mpegts_mux_scan_done(mpegts_mux_t *mm, const char *buf, int res)
 {
   mpegts_table_t *mt;
   int total = 0, incomplete = 0;
@@ -1163,7 +1154,7 @@ mpegts_mux_scan_done ( mpegts_mux_t *mm, const char *buf, int res )
 }
 
 static void
-mpegts_mux_scan_timeout ( void *aux )
+mpegts_mux_scan_timeout(void *aux)
 {
   int c, q, w;
   mpegts_mux_t *mm = aux;
@@ -1175,7 +1166,7 @@ mpegts_mux_scan_timeout ( void *aux )
     return;
   }
   mm->mm_scan_init = 1;
-  
+
   /* Check tables */
 again:
   tvh_mutex_lock(&mm->mm_tables_lock);
@@ -1198,7 +1189,7 @@ again:
     }
   }
   tvh_mutex_unlock(&mm->mm_tables_lock);
-      
+
   /* No DATA - give up now */
   if (!c) {
     mpegts_mux_scan_done(mm, mm->mm_nicename, 0);
@@ -1220,9 +1211,8 @@ again:
  * *************************************************************************/
 
 mpegts_mux_t *
-mpegts_mux_create0
-  ( mpegts_mux_t *mm, const idclass_t *class, const char *uuid,
-    mpegts_network_t *mn, uint32_t onid, uint32_t tsid, htsmsg_t *conf )
+mpegts_mux_create0(mpegts_mux_t *mm, const idclass_t *class, const char *uuid,
+                   mpegts_network_t *mn, uint32_t onid, uint32_t tsid, htsmsg_t *conf)
 {
   if (idnode_insert(&mm->mm_id, uuid, class, 0)) {
     if (uuid)
@@ -1231,36 +1221,36 @@ mpegts_mux_create0
     return NULL;
   }
 
-  mm->mm_refcount            = 1;
+  mm->mm_refcount = 1;
 
   /* Enabled by default */
-  mm->mm_enabled             = MM_ENABLE;
-  mm->mm_epg                 = MM_EPG_ENABLE;
+  mm->mm_enabled = MM_ENABLE;
+  mm->mm_epg = MM_EPG_ENABLE;
 
   /* Identification */
-  mm->mm_onid                = onid;
-  mm->mm_tsid                = tsid;
+  mm->mm_onid = onid;
+  mm->mm_tsid = tsid;
 
   /* Add to network */
   LIST_INSERT_HEAD(&mn->mn_muxes, mm, mm_network_link);
-  mm->mm_network             = mn;
+  mm->mm_network = mn;
 
   /* Debug/Config */
-  mm->mm_delete              = mpegts_mux_delete;
-  mm->mm_free                = mpegts_mux_free;
-  mm->mm_display_name        = mpegts_mux_display_name;
-  mm->mm_config_save         = mpegts_mux_config_save;
-  mm->mm_is_enabled          = mpegts_mux_is_enabled;
-  mm->mm_is_epg              = mpegts_mux_is_epg;
+  mm->mm_delete = mpegts_mux_delete;
+  mm->mm_free = mpegts_mux_free;
+  mm->mm_display_name = mpegts_mux_display_name;
+  mm->mm_config_save = mpegts_mux_config_save;
+  mm->mm_is_enabled = mpegts_mux_is_enabled;
+  mm->mm_is_epg = mpegts_mux_is_epg;
 
   /* Start/stop */
-  mm->mm_stop                = mpegts_mux_stop;
-  mm->mm_create_instances    = mpegts_mux_create_instances;
+  mm->mm_stop = mpegts_mux_stop;
+  mm->mm_create_instances = mpegts_mux_create_instances;
 
   /* Table processing */
-  mm->mm_open_table          = mpegts_mux_open_table;
-  mm->mm_unsubscribe_table   = mpegts_mux_unsubscribe_table;
-  mm->mm_close_table         = mpegts_mux_close_table;
+  mm->mm_open_table = mpegts_mux_open_table;
+  mm->mm_unsubscribe_table = mpegts_mux_unsubscribe_table;
+  mm->mm_close_table = mpegts_mux_close_table;
   tvh_mutex_init(&mm->mm_tables_lock, NULL);
   TAILQ_INIT(&mm->mm_table_queue);
   TAILQ_INIT(&mm->mm_defer_tables);
@@ -1269,8 +1259,8 @@ mpegts_mux_create0
   TAILQ_INIT(&mm->mm_descrambler_emms);
   tvh_mutex_init(&mm->mm_descrambler_lock, NULL);
 
-  mm->mm_last_pid            = -1;
-  mm->mm_created             = gclk();
+  mm->mm_last_pid = -1;
+  mm->mm_created = gclk();
 
   /* Configuration */
   if (conf)
@@ -1280,7 +1270,7 @@ mpegts_mux_create0
 }
 
 mpegts_mux_t *
-mpegts_mux_post_create ( mpegts_mux_t *mm )
+mpegts_mux_post_create(mpegts_mux_t *mm)
 {
   mpegts_network_t *mn;
 
@@ -1306,7 +1296,7 @@ mpegts_mux_post_create ( mpegts_mux_t *mm )
 }
 
 void
-mpegts_mux_save ( mpegts_mux_t *mm, htsmsg_t *c, int refs )
+mpegts_mux_save(mpegts_mux_t *mm, htsmsg_t *c, int refs)
 {
   mpegts_service_t *ms;
   mpegts_mux_instance_t *mmi;
@@ -1334,7 +1324,7 @@ mpegts_mux_save ( mpegts_mux_t *mm, htsmsg_t *c, int refs )
 }
 
 int
-mpegts_mux_set_network_name ( mpegts_mux_t *mm, const char *name )
+mpegts_mux_set_network_name(mpegts_mux_t *mm, const char *name)
 {
   if (strcmp(mm->mm_provider_network_name ?: "", name ?: "")) {
     tvh_str_update(&mm->mm_provider_network_name, name ?: "");
@@ -1344,7 +1334,7 @@ mpegts_mux_set_network_name ( mpegts_mux_t *mm, const char *name )
 }
 
 int
-mpegts_mux_set_onid ( mpegts_mux_t *mm, uint32_t onid )
+mpegts_mux_set_onid(mpegts_mux_t *mm, uint32_t onid)
 {
   if (onid == mm->mm_onid)
     return 0;
@@ -1355,7 +1345,7 @@ mpegts_mux_set_onid ( mpegts_mux_t *mm, uint32_t onid )
 }
 
 int
-mpegts_mux_set_tsid ( mpegts_mux_t *mm, uint32_t tsid, int force )
+mpegts_mux_set_tsid(mpegts_mux_t *mm, uint32_t tsid, int force)
 {
   if (tsid == mm->mm_tsid)
     return 0;
@@ -1368,8 +1358,8 @@ mpegts_mux_set_tsid ( mpegts_mux_t *mm, uint32_t tsid, int force )
   return 1;
 }
 
-int 
-mpegts_mux_set_crid_authority ( mpegts_mux_t *mm, const char *defauth )
+int
+mpegts_mux_set_crid_authority(mpegts_mux_t *mm, const char *defauth)
 {
   if (defauth && !strcmp(defauth, mm->mm_crid_authority ?: ""))
     return 0;
@@ -1380,7 +1370,7 @@ mpegts_mux_set_crid_authority ( mpegts_mux_t *mm, const char *defauth )
 }
 
 int
-mpegts_mux_set_epg_module ( mpegts_mux_t *mm, const char *modid )
+mpegts_mux_set_epg_module(mpegts_mux_t *mm, const char *modid)
 {
   switch (mm->mm_epg) {
   case MM_EPG_ENABLE:
@@ -1399,7 +1389,7 @@ mpegts_mux_set_epg_module ( mpegts_mux_t *mm, const char *modid )
 }
 
 void
-mpegts_mux_nice_name( mpegts_mux_t *mm, char *buf, size_t len )
+mpegts_mux_nice_name(mpegts_mux_t *mm, char *buf, size_t len)
 {
   size_t len2;
 
@@ -1425,7 +1415,7 @@ mpegts_mux_nice_name( mpegts_mux_t *mm, char *buf, size_t len )
 }
 
 void
-mpegts_mux_update_nice_name( mpegts_mux_t *mm )
+mpegts_mux_update_nice_name(mpegts_mux_t *mm)
 {
   char buf[256];
 
@@ -1439,17 +1429,15 @@ mpegts_mux_update_nice_name( mpegts_mux_t *mm )
  * *************************************************************************/
 
 void
-mpegts_mux_remove_subscriber
-  ( mpegts_mux_t *mm, th_subscription_t *s, int reason )
+mpegts_mux_remove_subscriber(mpegts_mux_t *mm, th_subscription_t *s, int reason)
 {
   tvhtrace(LS_MPEGTS, "%s - remove subscriber (reason %i)", mm->mm_nicename, reason);
   mm->mm_stop(mm, 0, reason);
 }
 
 int
-mpegts_mux_subscribe
-  ( mpegts_mux_t *mm, mpegts_input_t *mi,
-    const char *name, int weight, int flags )
+mpegts_mux_subscribe(mpegts_mux_t *mm, mpegts_input_t *mi,
+                     const char *name, int weight, int flags)
 {
   profile_chain_t prch;
   th_subscription_t *s;
@@ -1464,8 +1452,7 @@ mpegts_mux_subscribe
 }
 
 void
-mpegts_mux_unsubscribe_by_name
-  ( mpegts_mux_t *mm, const char *name )
+mpegts_mux_unsubscribe_by_name(mpegts_mux_t *mm, const char *name)
 {
   const service_t *t;
   th_subscription_t *s, *n;
@@ -1481,8 +1468,7 @@ mpegts_mux_unsubscribe_by_name
 }
 
 th_subscription_t *
-mpegts_mux_find_subscription_by_name
-  ( mpegts_mux_t *mm, const char *name )
+mpegts_mux_find_subscription_by_name(mpegts_mux_t *mm, const char *name)
 {
   const service_t *t;
   th_subscription_t *s;
@@ -1496,7 +1482,7 @@ mpegts_mux_find_subscription_by_name
 }
 
 void
-mpegts_mux_tuning_error ( const char *mux_uuid, mpegts_mux_instance_t *mmi_match )
+mpegts_mux_tuning_error(const char *mux_uuid, mpegts_mux_instance_t *mmi_match)
 {
   mpegts_mux_t *mm;
   mpegts_mux_instance_t *mmi;
@@ -1517,7 +1503,7 @@ mpegts_mux_tuning_error ( const char *mux_uuid, mpegts_mux_instance_t *mmi_match
  * *************************************************************************/
 
 mpegts_service_t *
-mpegts_mux_find_service ( mpegts_mux_t *mm, uint16_t sid )
+mpegts_mux_find_service(mpegts_mux_t *mm, uint16_t sid)
 {
   mpegts_service_t *ms;
   LIST_FOREACH(ms, &mm->mm_services, s_dvb_mux_link)
@@ -1526,13 +1512,14 @@ mpegts_mux_find_service ( mpegts_mux_t *mm, uint16_t sid )
   return ms;
 }
 
-static int mp_cmp ( mpegts_pid_t *a, mpegts_pid_t *b )
+static int
+mp_cmp(mpegts_pid_t *a, mpegts_pid_t *b)
 {
   return a->mp_pid - b->mp_pid;
 }
 
 mpegts_pid_t *
-mpegts_mux_find_pid_ ( mpegts_mux_t *mm, int pid, int create )
+mpegts_mux_find_pid_(mpegts_mux_t *mm, int pid, int create)
 {
   mpegts_pid_t skel, *mp;
 
@@ -1564,7 +1551,7 @@ mpegts_mux_find_pid_ ( mpegts_mux_t *mm, int pid, int create )
  * *************************************************************************/
 
 int
-mpegts_mux_compare ( mpegts_mux_t *a, mpegts_mux_t *b )
+mpegts_mux_compare(mpegts_mux_t *a, mpegts_mux_t *b)
 {
   int r = uuid_cmp(&a->mm_network->mn_id.in_uuid,
                    &b->mm_network->mn_id.in_uuid);

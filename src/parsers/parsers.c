@@ -36,7 +36,7 @@
 #define PARSER_HEADER 4
 
 /* backlog special mask */
-#define PTS_BACKLOG (PTS_MASK + 1)
+#define PTS_BACKLOG   (PTS_MASK + 1)
 
 static inline int
 is_ssc(uint32_t sc)
@@ -56,10 +56,10 @@ pts_no_backlog(int64_t pts)
   return pts_is_backlog(pts) ? (pts & ~PTS_BACKLOG) : pts;
 }
 
-typedef int (packet_parser_t)(parser_t *t, parser_es_t *st, size_t len,
-                              uint32_t next_startcode, int sc_offset);
+typedef int(packet_parser_t)(parser_t *t, parser_es_t *st, size_t len,
+                             uint32_t next_startcode, int sc_offset);
 
-typedef void (aparser_t)(parser_t *t, parser_es_t *st, th_pkt_t *pkt);
+typedef void(aparser_t)(parser_t *t, parser_es_t *st, th_pkt_t *pkt);
 
 static void parser_deliver(parser_t *t, parser_es_t *st, th_pkt_t *pkt);
 
@@ -103,7 +103,7 @@ parser_rstlog(parser_t *t, th_pkt_t *pkt)
   streaming_message_t *sm = streaming_msg_create_pkt(pkt);
   streaming_message_t *clone = streaming_msg_clone(sm);
   streaming_msg_free(sm);
-  TAILQ_INSERT_TAIL (&t->prs_rstlog, clone, sm_link);
+  TAILQ_INSERT_TAIL(&t->prs_rstlog, clone, sm_link);
 }
 
 /**
@@ -125,12 +125,12 @@ parser_deliver(parser_t *t, parser_es_t *st, th_pkt_t *pkt)
     goto deliver;
   }
 
-  diff = st->es_type == SCT_DVBSUB ? 8*90000 : 6*90000;
+  diff = st->es_type == SCT_DVBSUB ? 8 * 90000 : 6 * 90000;
   d = pts_diff(pkt->pkt_pcr, (pkt->pkt_dts + 30000) & PTS_MASK);
 
   if (d > diff || d == PTS_UNSET) {
     if (d != PTS_UNSET && tvhlog_limit(&st->es_pcr_log, 2))
-      tvhwarn(LS_PARSER, "%s: DTS and PCR diff is very big (%"PRId64")",
+      tvhwarn(LS_PARSER, "%s: DTS and PCR diff is very big (%" PRId64 ")",
               st->es_nicename, pts_diff(pkt->pkt_pcr, pkt->pkt_pts));
     pkt_trace(LS_PARSER, pkt, "pcr drop");
     pkt_ref_dec(pkt);
@@ -147,7 +147,7 @@ deliver:
   }
 
   /* Forward packet */
-  if(atomic_get(&st->es_service->s_pending_restart) == 1) {
+  if (atomic_get(&st->es_service->s_pending_restart) == 1) {
     /* Queue pkt to prs_rstlog if pending restart */
     pkt_trace(LS_PARSER, pkt, "deliver to rstlog");
     parser_rstlog(t, pkt);
@@ -158,7 +158,6 @@ deliver:
 
   /* Decrease our own reference to the packet */
   pkt_ref_dec(pkt);
-
 }
 
 /**
@@ -288,24 +287,24 @@ parse_pes_header(parser_t *t, parser_es_t *st,
   if (len < 3)
     return -1;
 
-  hdr   = buf[0];
+  hdr = buf[0];
   flags = buf[1];
-  hlen  = buf[2];
-  buf  += 3;
-  len  -= 3;
+  hlen = buf[2];
+  buf += 3;
+  len -= 3;
 
-  if(len < hlen || (hdr & 0xc0) != 0x80)
+  if (len < hlen || (hdr & 0xc0) != 0x80)
     goto err;
 
-  if((flags & 0xc0) == 0xc0) {
-    if(hlen < 10)
+  if ((flags & 0xc0) == 0xc0) {
+    if (hlen < 10)
       goto err;
 
     pts = getpts(buf);
     dts = getpts(buf + 5);
 
     d = (pts - dts) & PTS_MASK;
-    if(d > 180000) {
+    if (d > 180000) {
       /* More than two seconds of PTS/DTS delta, probably corrupt */
       if (st->es_curpts != PTS_UNSET && st->es_frame_duration > 10) {
         /* try to do a recovery for this:
@@ -325,16 +324,16 @@ parse_pes_header(parser_t *t, parser_es_t *st,
       pts = dts = PTS_UNSET;
     }
 
-  } else if((flags & 0xc0) == 0x80) {
-    if(hlen < 5)
+  } else if ((flags & 0xc0) == 0x80) {
+    if (hlen < 5)
       goto err;
 
     dts = pts = getpts(buf);
   } else
     return hlen + 3;
 
- cont:
-  if(st->es_buf.sb_err) {
+cont:
+  if (st->es_buf.sb_err) {
     st->es_curdts = PTS_UNSET;
     st->es_curpts = PTS_UNSET;
   } else {
@@ -343,7 +342,7 @@ parse_pes_header(parser_t *t, parser_es_t *st,
   }
   return hlen + 3;
 
- err:
+err:
   st->es_curdts = PTS_UNSET;
   st->es_curpts = PTS_UNSET;
   if (tvhlog_limit(&st->es_pes_log, 10))
@@ -379,12 +378,12 @@ parse_pes(parser_t *t, parser_es_t *st, const uint8_t *data, int len,
     }
   }
 
-  if(st->es_parser_state == 0)
+  if (st->es_parser_state == 0)
     return;
 
-  for(i = 0; i < len; ) {
+  for (i = 0; i < len;) {
 
-    if(st->es_header_mode) {
+    if (st->es_header_mode) {
       r = len - i;
       off = st->es_header_offset;
       j = st->es_buf.sb_ptr - off;
@@ -398,28 +397,28 @@ parse_pes(parser_t *t, parser_es_t *st, const uint8_t *data, int len,
       if (j < 5)
         break;
 
-      plen = st->es_buf.sb_data[off] << 8 | st->es_buf.sb_data[off+1];
+      plen = st->es_buf.sb_data[off] << 8 | st->es_buf.sb_data[off + 1];
       st->es_incomplete = plen >= 0xffdf;
-      hlen = st->es_buf.sb_data[off+4];
+      hlen = st->es_buf.sb_data[off + 4];
 
-      if(j < hlen + 5) {
+      if (j < hlen + 5) {
         tmp = MIN(r, hlen);
         sbuf_append(&st->es_buf, data + i, tmp);
         j += tmp;
         r -= tmp;
         i += tmp;
       }
-      if(j < hlen + 5)
+      if (j < hlen + 5)
         break;
-      
+
       parse_pes_header(t, st, st->es_buf.sb_data + off + 2, hlen + 3);
 
       st->es_header_mode = 0;
       st->es_buf.sb_ptr = off;
-      if(off > 2)
-        sc = st->es_buf.sb_data[off-3] << 16 |
-             st->es_buf.sb_data[off-2] << 8 |
-             st->es_buf.sb_data[off-1];
+      if (off > 2)
+        sc = st->es_buf.sb_data[off - 3] << 16 |
+             st->es_buf.sb_data[off - 2] << 8 |
+             st->es_buf.sb_data[off - 1];
 
       continue;
     }
@@ -428,7 +427,7 @@ parse_pes(parser_t *t, parser_es_t *st, const uint8_t *data, int len,
     j = i;
     do {
       sc = (sc << 8) | data[i++];
-      if((sc & 0xffffff00) == 0x00000100)
+      if ((sc & 0xffffff00) == 0x00000100)
         goto found;
     } while (i < len);
     sbuf_append(&st->es_buf, data + j, len - j);
@@ -437,19 +436,19 @@ parse_pes(parser_t *t, parser_es_t *st, const uint8_t *data, int len,
 found:
     sbuf_append(&st->es_buf, data + j, i - j);
 
-    if(sc == 0x100 && (len-i)>2) {
-      if (data[0] == 0 && data[i+1] == 0x01 && data[i+2] == 0xe0)
+    if (sc == 0x100 && (len - i) > 2) {
+      if (data[0] == 0 && data[i + 1] == 0x01 && data[i + 2] == 0xe0)
         continue;
     }
 
     r = st->es_buf.sb_ptr - st->es_startcode_offset - 4;
-    if(r > 0 && st->es_startcode != 0) {
+    if (r > 0 && st->es_startcode != 0) {
       r = vp(t, st, r, sc, st->es_startcode_offset);
-      
-      if(r == PARSER_SKIP)
+
+      if (r == PARSER_SKIP)
         continue;
 
-      if(r == PARSER_HEADER) {
+      if (r == PARSER_HEADER) {
         st->es_buf.sb_ptr -= 4;
         st->es_header_mode = 1;
         st->es_header_offset = st->es_buf.sb_ptr;
@@ -459,7 +458,7 @@ found:
     } else
       r = PARSER_RESET;
 
-    if(r == PARSER_DROP) {
+    if (r == PARSER_DROP) {
 
       assert(st->es_buf.sb_data != NULL);
 
@@ -470,7 +469,7 @@ found:
 
     } else /* APPEND or RESET */ {
 
-      if(r == PARSER_RESET) {
+      if (r == PARSER_RESET) {
         /* Reset packet parser upon length error or if parser
            tells us so */
         parser_deliver_error(t, st);
@@ -480,11 +479,10 @@ found:
       assert(st->es_buf.sb_data != NULL);
       st->es_startcode = sc;
       st->es_startcode_offset = st->es_buf.sb_ptr - 4;
-
     }
   }
 
-  st->es_startcond = sc;  
+  st->es_startcond = sc;
 }
 
 /**
@@ -498,15 +496,15 @@ depacketize(parser_t *t, parser_es_t *st, size_t len,
   uint32_t sc = st->es_startcode;
   int hlen, plen;
 
-  if((sc != 0x1bd && (sc & ~0x1f) != 0x1c0) || len < 9)
+  if ((sc != 0x1bd && (sc & ~0x1f) != 0x1c0) || len < 9)
     return PARSER_RESET;
 
   plen = (buf[4] << 8) | buf[5];
 
-  if(plen + 6 > len)
+  if (plen + 6 > len)
     return PARSER_SKIP;
 
-  if(plen + 6 < len)
+  if (plen + 6 < len)
     return PARSER_RESET;
 
   buf += 6;
@@ -514,7 +512,7 @@ depacketize(parser_t *t, parser_es_t *st, size_t len,
 
   hlen = parse_pes_header(t, st, buf, len);
 
-  if(hlen < 0)
+  if (hlen < 0)
     return PARSER_RESET;
 
   buf += hlen;
@@ -554,8 +552,7 @@ makeapkt(parser_t *t, parser_es_t *st, const void *buf,
  * Parse AAC MP4A
  */
 
-static const int aac_sample_rates[16] =
-{
+static const int aac_sample_rates[16] = {
   96000,
   88200,
   64000,
@@ -583,35 +580,36 @@ mp4a_valid_frame(const uint8_t *buf)
   return (buf[0] == 0xff) && ((buf[1] & 0xf6) == 0xf0);
 }
 
-static void parse_mp4a_data(parser_t *t, parser_es_t *st,
-                            int skip_next_check)
+static void
+parse_mp4a_data(parser_t *t, parser_es_t *st,
+                int skip_next_check)
 {
   int i, len;
   const uint8_t *buf;
 
- again:
+again:
   buf = st->es_buf_a.sb_data;
   len = st->es_buf_a.sb_ptr;
 
-  for(i = 0; i < len - 6; i++) {
+  for (i = 0; i < len - 6; i++) {
     const uint8_t *p = buf + i;
 
-    if(mp4a_valid_frame(p)) {
+    if (mp4a_valid_frame(p)) {
 
-      int fsize    = ((p[3] & 0x03) << 11) | (p[4] << 3) | ((p[5] & 0xe0) >> 5);
+      int fsize = ((p[3] & 0x03) << 11) | (p[4] << 3) | ((p[5] & 0xe0) >> 5);
       int sr_index = (p[2] & 0x3c) >> 2;
-      int sr       = aac_sample_rates[sr_index];
+      int sr = aac_sample_rates[sr_index];
 
-      if(sr && fsize) {
+      if (sr && fsize) {
         int duration = 90000 * 1024 / sr;
         int64_t dts = st->es_curdts;
         int sri = rate_to_sri(sr);
 
-        if(dts == PTS_UNSET)
+        if (dts == PTS_UNSET)
           dts = st->es_nextdts;
 
-        if(dts != PTS_UNSET && len >= i + fsize + (skip_next_check ? 0 : 6) &&
-           (skip_next_check || mp4a_valid_frame(p + fsize))) {
+        if (dts != PTS_UNSET && len >= i + fsize + (skip_next_check ? 0 : 6) &&
+            (skip_next_check || mp4a_valid_frame(p + fsize))) {
 
           int channels = ((p[2] & 0x01) << 2) | ((p[3] & 0xc0) >> 6);
 
@@ -635,7 +633,7 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
   th_pkt_t *pkt;
   int64_t olddts = PTS_UNSET, oldpts = PTS_UNSET;
 
-  if(st->es_parser_state == 0) {
+  if (st->es_parser_state == 0) {
     if (start) {
       /* Payload unit start */
       st->es_parser_state = 1;
@@ -646,14 +644,14 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
     }
   }
 
-  if(start) {
+  if (start) {
     int hlen;
 
-    if(len < 9)
+    if (len < 9)
       return;
 
-    if((data[0] != 0 && data[1] != 0 && data[2] != 1) ||
-       (data[3] != 0xbd && (data[3] & ~0x1f) != 0xc0)) { /* startcode */
+    if ((data[0] != 0 && data[1] != 0 && data[2] != 1) ||
+        (data[3] != 0xbd && (data[3] & ~0x1f) != 0xc0)) { /* startcode */
       sbuf_reset(&st->es_buf, 4000);
       return;
     }
@@ -666,11 +664,11 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
       st->es_curpts = oldpts;
     }
 
-    if(hlen < 0)
+    if (hlen < 0)
       return;
 
     data += 6 + hlen;
-    len  -= 6 + hlen;
+    len -= 6 + hlen;
   }
 
   sbuf_append(&st->es_buf, data, len);
@@ -678,22 +676,22 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
   p = 0;
   latm = -1;
 
-  while((l = st->es_buf.sb_ptr - p) > 3) {
+  while ((l = st->es_buf.sb_ptr - p) > 3) {
     const uint8_t *d = st->es_buf.sb_data + p;
     /* Startcode check */
-    if(d[0] == 0 && d[1] == 0 && d[2] == 1) {
+    if (d[0] == 0 && d[1] == 0 && d[2] == 1) {
       p += 4;
     /* LATM */
-    } else if(latm != 0 && d[0] == 0x56 && (d[1] & 0xe0) == 0xe0) {
+    } else if (latm != 0 && d[0] == 0x56 && (d[1] & 0xe0) == 0xe0) {
       muxlen = (d[1] & 0x1f) << 8 | d[2];
 
-      if(l < muxlen + 3)
+      if (l < muxlen + 3)
         break;
 
       latm = 1;
       pkt = parse_latm_audio_mux_element(t, st, d + 3, muxlen);
 
-      if(pkt != NULL) {
+      if (pkt != NULL) {
         pkt->pkt_err = st->es_buf.sb_err;
         parser_deliver(t, st, pkt);
         st->es_buf.sb_err = 0;
@@ -701,7 +699,7 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
 
       p += muxlen + 3;
     /* ADTS */
-    } else if(latm <= 0 && d[0] == 0xff && (d[1] & 0xf0) == 0xf0) {
+    } else if (latm <= 0 && d[0] == 0xff && (d[1] & 0xf0) == 0xf0) {
 
       if (l < 7)
         break;
@@ -752,16 +750,16 @@ static const int mpa_br[2][3][16] = {
 };
 /* clang-format on */
 
-static const int mpa_sr[4]  = {44100, 48000, 32000, 0};
-static const int mpa_sri[4] = {4,     3,     5,     0};
+static const int mpa_sr[4] = { 44100, 48000, 32000, 0 };
+static const int mpa_sri[4] = { 4, 3, 5, 0 };
 
 static inline int
 mpa_valid_frame(uint32_t h)
 {
   if ((h & 0xffe00000) != 0xffe00000) return 0; /* start bits */
-  if ((h & (3<<17)) == 0) return 0;             /* unknown MPEG audio layer */
-  if ((h & (15<<12)) == (15<<12)) return 0;     /* invalid bitrate */
-  if ((h & (3<<10)) == (3<<10)) return 0;       /* invalid frequency */
+  if ((h & (3 << 17)) == 0) return 0;             /* unknown MPEG audio layer */
+  if ((h & (15 << 12)) == (15 << 12)) return 0;     /* invalid bitrate */
+  if ((h & (3 << 10)) == (3 << 10)) return 0;       /* invalid frequency */
   return 1;
 }
 
@@ -786,7 +784,7 @@ parse_mpa123(parser_t *t, parser_es_t *st)
     layer = 4 - ((h >> 17) & 3);
     lsf = mpeg25 = 1;
     pad = (h >> 9) & 1;
-    if (h & (1<<20)) {
+    if (h & (1 << 20)) {
       lsf = ((h >> 19) & 1) ^ 1;
       mpeg25 = 0;
     }
@@ -799,9 +797,9 @@ parse_mpa123(parser_t *t, parser_es_t *st)
     if (br == 0) continue;
 
     switch (layer) {
-    case 1:  fsize = (((br * 12000) / sr) + pad) * 4; break;
-    case 2:  fsize = ((br * 144000) / sr) + pad; break;
-    case 3:  fsize = ((br * 144000) / (sr << lsf)) + pad; break;
+    case 1: fsize = (((br * 12000) / sr) + pad) * 4; break;
+    case 2: fsize = ((br * 144000) / sr) + pad; break;
+    case 3: fsize = ((br * 144000) / (sr << lsf)) + pad; break;
     default: fsize = 0;
     }
 
@@ -810,7 +808,7 @@ parse_mpa123(parser_t *t, parser_es_t *st)
     dts = st->es_curdts;
     if (dts == PTS_UNSET) {
       dts = st->es_nextdts;
-      if(dts == PTS_UNSET) continue;
+      if (dts == PTS_UNSET) continue;
     }
 
     if (len < i + fsize + 4) {
@@ -828,7 +826,7 @@ ok:
         service_update_elementary_stream(st->es_service, (elementary_stream_t *)st);
       }
       makeapkt(t, st, buf + i, fsize, dts, duration,
-               channels, mpa_sri[(buf[i+2] >> 2) & 3]);
+               channels, mpa_sri[(buf[i + 2] >> 2) & 3]);
       i += fsize - 1;
       fsize2 = fsize;
     }
@@ -842,19 +840,20 @@ ok:
 /**
  *
  */
-static int 
+static int
 parse_mpa(parser_t *t, parser_es_t *st, size_t ilen,
           uint32_t next_startcode, int sc_offset)
 {
   int r;
-  
-  if((r = depacketize(t, st, ilen, next_startcode, sc_offset)) != PARSER_APPEND)
+
+  if ((r = depacketize(t, st, ilen, next_startcode, sc_offset)) != PARSER_APPEND)
     return r;
   return parse_mpa123(t, st);
 }
 
-static void parse_pes_mpa(parser_t *t, parser_es_t *st,
-                          const uint8_t *data, int len, int start)
+static void
+parse_pes_mpa(parser_t *t, parser_es_t *st,
+              const uint8_t *data, int len, int start)
 {
   return parse_pes(t, st, data, len, start, parse_mpa);
 }
@@ -863,7 +862,7 @@ static void parse_pes_mpa(parser_t *t, parser_es_t *st,
 /**
  * (E)AC3 audio parser
  */
-static const int ac3_freq_tab[4] = {48000, 44100, 32000, 0};
+static const int ac3_freq_tab[4] = { 48000, 44100, 32000, 0 };
 
 /* clang-format off */
 static const uint16_t ac3_frame_size_tab[38][3] = {
@@ -927,9 +926,9 @@ ac3_valid_frame(const uint8_t *buf)
   }
 }
 
-static const char acmodtab[8] = {2,1,2,3,3,4,4,5};
+static const char acmodtab[8] = { 2, 1, 2, 3, 3, 4, 4, 5 };
 
-static int 
+static int
 parse_ac3(parser_t *t, parser_es_t *st, size_t ilen,
           uint32_t next_startcode, int sc_offset)
 {
@@ -956,10 +955,10 @@ again:
     versions[ver - 1]++;
 
     if (ver == 1) {
-      bsid      = p[5] >> 3;
-      fscod     = p[4] >> 6;
+      bsid = p[5] >> 3;
+      fscod = p[4] >> 6;
       frmsizcod = p[4] & 0x3f;
-      fsize     = ac3_frame_size_tab[frmsizcod][fscod] * 2;
+      fsize = ac3_frame_size_tab[frmsizcod][fscod] * 2;
 
       bsid -= 8;
       if (bsid < 0) bsid = 0;
@@ -985,7 +984,7 @@ again:
     dts = st->es_curdts;
     if (dts == PTS_UNSET) {
       dts = st->es_nextdts;
-      if(dts == PTS_UNSET) continue;
+      if (dts == PTS_UNSET) continue;
     }
 
     if (len < i + fsize + 6) {
@@ -1004,11 +1003,11 @@ ok:
           read_bits(&bs, 3); // bsmod
           acmod = read_bits(&bs, 3);
 
-          if((acmod & 0x1) && (acmod != 0x1))
+          if ((acmod & 0x1) && (acmod != 0x1))
             read_bits(&bs, 2); // cmixlen
-          if(acmod & 0x4)
+          if (acmod & 0x4)
             read_bits(&bs, 2); // surmixlev
-          if(acmod == 0x2)
+          if (acmod == 0x2)
             read_bits(&bs, 2); // dsurmod
 
           lfeon = read_bits(&bs, 1);
@@ -1042,8 +1041,9 @@ ok:
   return PARSER_RESET;
 }
 
-static void parse_pes_ac3(parser_t *t, parser_es_t *st,
-                          const uint8_t *data, int len, int start)
+static void
+parse_pes_ac3(parser_t *t, parser_es_t *st,
+              const uint8_t *data, int len, int start)
 {
   return parse_pes(t, st, data, len, start, parse_ac3);
 }
@@ -1079,13 +1079,13 @@ parse_mpeg2video_pic_start(parser_t *t, parser_es_t *st, int *frametype,
 {
   int pct;
 
-  if(bs->len < 29)
+  if (bs->len < 29)
     return PARSER_RESET;
 
   skip_bits(bs, 10); /* temporal reference */
 
   pct = read_bits(bs, 3);
-  if(pct < PKT_I_FRAME || pct > PKT_B_FRAME)
+  if (pct < PKT_I_FRAME || pct > PKT_B_FRAME)
     return PARSER_RESET; /* Illegal picture_coding_type */
 
   *frametype = pct;
@@ -1112,22 +1112,22 @@ parser_set_stream_vparam(parser_es_t *st, int width, int height,
   tvhtrace(LS_PARSER, "vparam %02d: w=%d h=%d d=%d (old w=%d h=%d d=%d meta=%d)",
            st->es_index, width, height, duration, st->es_width, st->es_height,
            st->es_frame_duration, st->es_meta_change);
-  if(st->es_width == 0 && st->es_height == 0 && st->es_frame_duration < 2) {
+  if (st->es_width == 0 && st->es_height == 0 && st->es_frame_duration < 2) {
     need_save = 1;
     st->es_meta_change = 0;
 
-  } else if(st->es_width != width || st->es_height != height ||
-            st->es_frame_duration != duration) {
+  } else if (st->es_width != width || st->es_height != height ||
+             st->es_frame_duration != duration) {
 
     st->es_meta_change++;
-    if(st->es_meta_change == 2)
+    if (st->es_meta_change == 2)
       need_save = 1;
 
   } else {
     st->es_meta_change = 0;
   }
 
-  if(need_save) {
+  if (need_save) {
     st->es_width = width;
     st->es_height = height;
     st->es_frame_duration = duration;
@@ -1167,9 +1167,9 @@ parse_mpeg2video_seq_start(parser_t *t, parser_es_t *st,
 {
   int width, height, aspect, duration;
 
-  if(bs->len < 61)
+  if (bs->len < 61)
     return PARSER_RESET;
-  
+
   width = read_bits(bs, 12);
   height = read_bits(bs, 12);
   aspect = read_bits(bs, 4);
@@ -1181,7 +1181,7 @@ parse_mpeg2video_seq_start(parser_t *t, parser_es_t *st,
 
   skip_bits(bs, 18);
   skip_bits(bs, 1);
-  
+
 #if 0
   int v = read_bits(bs, 10) * 16 * 1024 / 8;
   st->es_vbv_size = v;
@@ -1198,7 +1198,7 @@ parse_mpeg2video_seq_start(parser_t *t, parser_es_t *st,
 static int
 drop_trailing_zeroes(const uint8_t *buf, size_t len)
 {
-  while(len > 3 && (buf[len - 3] | buf[len - 2] | buf[len - 1]) == 0)
+  while (len > 3 && (buf[len - 3] | buf[len - 2] | buf[len - 1]) == 0)
     len--;
   return len;
 }
@@ -1244,15 +1244,15 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
   int frametype;
   th_pkt_t *pkt;
 
-  if(next_startcode == 0x1e0)
+  if (next_startcode == 0x1e0)
     return PARSER_HEADER;
 
   init_rbits(&bs, buf + 4, (len - 4) * 8);
 
-  switch(st->es_startcode & 0xff) {
+  switch (st->es_startcode & 0xff) {
   case 0xe0 ... 0xef:
     /* System start codes for video */
-    if(len < 9)
+    if (len < 9)
       return PARSER_RESET;
 
     parse_pes_header(t, st, buf + 6, len - 6);
@@ -1260,13 +1260,13 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
 
   case 0x00:
     /* Picture start code */
-    if(st->es_frame_duration == 0)
+    if (st->es_frame_duration == 0)
       return PARSER_RESET;
 
-    if(parse_mpeg2video_pic_start(t, st, &frametype, &bs) != PARSER_APPEND)
+    if (parse_mpeg2video_pic_start(t, st, &frametype, &bs) != PARSER_APPEND)
       return PARSER_RESET;
 
-    if(st->es_curpkt != NULL)
+    if (st->es_curpkt != NULL)
       pkt_ref_dec(st->es_curpkt);
 
     pkt = pkt_alloc(st->es_type, NULL, 0, st->es_curpts, st->es_curdts, t->prs_current_pcr);
@@ -1277,18 +1277,18 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
     st->es_curpkt = pkt;
 
     /* If we know the frame duration, increase DTS accordingly */
-    if(st->es_curdts != PTS_UNSET)
+    if (st->es_curdts != PTS_UNSET)
       st->es_curdts += st->es_frame_duration;
 
     /* PTS cannot be extrapolated (it's not linear) */
-    st->es_curpts = PTS_UNSET; 
+    st->es_curpts = PTS_UNSET;
 
     break;
 
   case 0xb3:
     /* Sequence start code */
-    if(!st->es_buf.sb_err) {
-      if(parse_mpeg2video_seq_start(t, st, &bs) != PARSER_APPEND)
+    if (!st->es_buf.sb_err) {
+      if (parse_mpeg2video_seq_start(t, st, &bs) != PARSER_APPEND)
         return PARSER_RESET;
       parser_global_data_move(st, buf, len, 0);
       if (!st->es_priv)
@@ -1297,17 +1297,17 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
     return PARSER_DROP;
 
   case 0xb5:
-    if(len < 5)
+    if (len < 5)
       return PARSER_RESET;
-    switch(buf[4] >> 4) {
+    switch (buf[4] >> 4) {
     case 0x1:
       // Sequence Extension
-      if(!st->es_buf.sb_err)
+      if (!st->es_buf.sb_err)
         parser_global_data_move(st, buf, len, 0);
       return PARSER_DROP;
     case 0x2:
       // Sequence Display Extension
-      if(!st->es_buf.sb_err)
+      if (!st->es_buf.sb_err)
         parser_global_data_move(st, buf, len, 0);
       return PARSER_DROP;
     }
@@ -1316,16 +1316,16 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
   case 0x01 ... 0xaf:
     /* Slices */
 
-    if(next_startcode == 0x100 || next_startcode > 0x1af) {
+    if (next_startcode == 0x100 || next_startcode > 0x1af) {
       /* Last picture slice (because next not a slice) */
       th_pkt_t *pkt = st->es_curpkt;
       size_t metalen = 0;
-      if(pkt == NULL) {
+      if (pkt == NULL) {
         /* no packet, may've been discarded by sanity checks here */
         return PARSER_RESET;
       }
 
-      if(st->es_global_data) {
+      if (st->es_global_data) {
         pkt->pkt_meta = pktbuf_make(st->es_global_data,
                                     metalen = st->es_global_data_len);
         st->es_global_data = NULL;
@@ -1364,7 +1364,7 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
 
   case 0xb8:
     // GOP header
-    if(!st->es_buf.sb_err)
+    if (!st->es_buf.sb_err)
       parser_global_data_move(st, buf, len, 0);
     return PARSER_DROP;
 
@@ -1379,8 +1379,9 @@ parse_mpeg2video(parser_t *t, parser_es_t *st, size_t len,
   return PARSER_APPEND;
 }
 
-static void parse_pes_mpeg2video(parser_t *t, parser_es_t *st,
-                                 const uint8_t *data, int len, int start)
+static void
+parse_pes_mpeg2video(parser_t *t, parser_es_t *st,
+                     const uint8_t *data, int len, int start)
 {
   return parse_pes(t, st, data, len, start, parse_mpeg2video);
 }
@@ -1416,7 +1417,7 @@ parse_h264_backlog(parser_t *t, parser_es_t *st, th_pkt_t *pkt)
       if (nal_type == H264_NAL_IDR_SLICE || nal_type == H264_NAL_SLICE) {
         l2 = len - 1 > 64 ? 64 : len - 1;
         f = h264_nal_deescape(&bs, nal_start + 1, l2);
-        if(h264_decode_slice_header(st, &bs, &pkttype, &isfield))
+        if (h264_decode_slice_header(st, &bs, &pkttype, &isfield))
           pkttype = isfield = 0;
         free(f);
         if (pkttype > 0)
@@ -1442,9 +1443,9 @@ deliver:
         return;
       }
     } else if (pkt->v.pkt_frametype > 0 &&
-         (st->es_curdts != PTS_UNSET && (st->es_curdts & PTS_BACKLOG) == 0) &&
-         (st->es_curpts != PTS_UNSET && (st->es_curpts & PTS_BACKLOG) == 0) &&
-         st->es_frame_duration > 1) {
+               (st->es_curdts != PTS_UNSET && (st->es_curdts & PTS_BACKLOG) == 0) &&
+               (st->es_curpts != PTS_UNSET && (st->es_curpts & PTS_BACKLOG) == 0) &&
+               st->es_frame_duration > 1) {
       parser_do_backlog(t, st, parse_h264_backlog, pkt ? pkt->pkt_meta : NULL);
       goto deliver;
     }
@@ -1487,9 +1488,9 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
     }
   }
 
-  if(is_ssc(sc)) {
+  if (is_ssc(sc)) {
     /* System start codes for video */
-    if(len >= 9) {
+    if (len >= 9) {
       uint16_t plen = buf[4] << 8 | buf[5];
       pkt = st->es_curpkt;
       if (plen >= 0xffe9) st->es_incomplete = 1;
@@ -1519,8 +1520,8 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
     st->es_prevdts = st->es_curdts;
     return PARSER_RESET;
   }
-  
-  if(sc == 0x10c) {
+
+  if (sc == 0x10c) {
     // Padding
 
     st->es_buf.sb_ptr -= len;
@@ -1528,10 +1529,10 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
 
   } else {
 
-    switch(sc & 0x1f) {
+    switch (sc & 0x1f) {
 
     case H264_NAL_SPS:
-      if(!st->es_buf.sb_err) {
+      if (!st->es_buf.sb_err) {
         void *f = h264_nal_deescape(&bs, buf + 4, len - 4);
         int r = h264_decode_seq_parameter_set(st, &bs);
         free(f);
@@ -1541,7 +1542,7 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
       break;
 
     case H264_NAL_PPS:
-      if(!st->es_buf.sb_err) {
+      if (!st->es_buf.sb_err) {
         void *f = h264_nal_deescape(&bs, buf + 4, len - 4);
         int r = h264_decode_pic_parameter_set(st, &bs);
         free(f);
@@ -1558,7 +1559,7 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
       /* we just want the first stuff */
       l2 = len - 4 > 64 ? 64 : len - 4;
       void *f = h264_nal_deescape(&bs, buf + 4, l2);
-      if(h264_decode_slice_header(st, &bs, &pkttype, &isfield))
+      if (h264_decode_slice_header(st, &bs, &pkttype, &isfield))
         pkttype = isfield = 0;
       free(f);
 
@@ -1578,15 +1579,15 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
     }
   }
 
-  if(is_ssc(next_startcode) || (next_startcode & 0x1f) == H264_NAL_AUD) {
+  if (is_ssc(next_startcode) || (next_startcode & 0x1f) == H264_NAL_AUD) {
     /* Complete frame - new start code or delimiter */
     if (st->es_incomplete)
       return PARSER_HEADER;
     pkt = st->es_curpkt;
     size_t metalen = 0;
 
-    if(pkt != NULL && pkt->pkt_payload == NULL) {
-      if(st->es_global_data) {
+    if (pkt != NULL && pkt->pkt_payload == NULL) {
+      if (st->es_global_data) {
         pkt->pkt_meta = pktbuf_make(st->es_global_data,
                                     metalen = st->es_global_data_len);
         st->es_global_data = NULL;
@@ -1613,8 +1614,9 @@ parse_h264(parser_t *t, parser_es_t *st, size_t len,
   return ret;
 }
 
-static void parse_pes_h264(parser_t *t, parser_es_t *st,
-                           const uint8_t *data, int len, int start)
+static void
+parse_pes_h264(parser_t *t, parser_es_t *st,
+               const uint8_t *data, int len, int start)
 {
   return parse_pes(t, st, data, len, start, parse_h264);
 }
@@ -1636,9 +1638,9 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
   bitstream_t bs;
   int ret = PARSER_APPEND;
 
-  if(is_ssc(sc)) {
+  if (is_ssc(sc)) {
     /* System start codes for video */
-    if(len >= 9) {
+    if (len >= 9) {
       uint16_t plen = buf[4] << 8 | buf[5];
       th_pkt_t *pkt = st->es_curpkt;
       if (plen >= 0xffe9) st->es_incomplete = 1;
@@ -1705,7 +1707,7 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
     break;
 
   case HEVC_NAL_VPS:
-    if(!st->es_buf.sb_err) {
+    if (!st->es_buf.sb_err) {
       void *f = h264_nal_deescape(&bs, buf + 3, len - 3);
       int r = hevc_decode_vps(st, &bs);
       free(f);
@@ -1715,7 +1717,7 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
     break;
 
   case HEVC_NAL_SPS:
-    if(!st->es_buf.sb_err) {
+    if (!st->es_buf.sb_err) {
       void *f = h264_nal_deescape(&bs, buf + 3, len - 3);
       int r = hevc_decode_sps(st, &bs);
       free(f);
@@ -1725,7 +1727,7 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
     break;
 
   case HEVC_NAL_PPS:
-    if(!st->es_buf.sb_err) {
+    if (!st->es_buf.sb_err) {
       void *f = h264_nal_deescape(&bs, buf + 3, len - 3);
       int r = hevc_decode_pps(st, &bs);
       free(f);
@@ -1749,16 +1751,16 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
     break;
   }
 
-  if(is_ssc(next_startcode) ||
-     ((next_startcode >> 1) & 0x3f) == HEVC_NAL_AUD) {
+  if (is_ssc(next_startcode) ||
+      ((next_startcode >> 1) & 0x3f) == HEVC_NAL_AUD) {
     /* Complete frame - new start code or delimiter */
     if (st->es_incomplete)
       return PARSER_HEADER;
     th_pkt_t *pkt = st->es_curpkt;
     size_t metalen = 0;
 
-    if(pkt != NULL && pkt->pkt_payload == NULL) {
-      if(st->es_global_data) {
+    if (pkt != NULL && pkt->pkt_payload == NULL) {
+      if (st->es_global_data) {
         pkt->pkt_meta = pktbuf_make(st->es_global_data,
                                     metalen = st->es_global_data_len);
         st->es_global_data = NULL;
@@ -1785,8 +1787,9 @@ parse_hevc(parser_t *t, parser_es_t *st, size_t len,
   return ret;
 }
 
-static void parse_pes_hevc(parser_t *t, parser_es_t *st,
-                           const uint8_t *data, int len, int start)
+static void
+parse_pes_hevc(parser_t *t, parser_es_t *st,
+               const uint8_t *data, int len, int start)
 {
   return parse_pes(t, st, data, len, start, parse_hevc);
 }
@@ -1804,51 +1807,51 @@ parse_subtitles(parser_t *t, parser_es_t *st, const uint8_t *data,
   const uint8_t *buf;
   const uint8_t *d;
 
-  if(start) {
+  if (start) {
     /* Payload unit start */
     st->es_parser_state = 1;
     sbuf_reset(&st->es_buf, 4000);
   }
 
-  if(st->es_parser_state == 0)
+  if (st->es_parser_state == 0)
     return;
 
   sbuf_append(&st->es_buf, data, len);
 
-  if(st->es_buf.sb_ptr < 6)
+  if (st->es_buf.sb_ptr < 6)
     return;
   d = st->es_buf.sb_data;
   uint32_t startcode = (d[0] << 24) | (d[1] << 16) | (d[2] << 8) | d[3];
 
-  if(startcode == 0x1be) {
+  if (startcode == 0x1be) {
     st->es_parser_state = 0;
     return;
   }
 
   psize = d[4] << 8 | d[5];
 
-  if(st->es_buf.sb_ptr != psize + 6)
+  if (st->es_buf.sb_ptr != psize + 6)
     return;
 
   st->es_parser_state = 0;
 
   hlen = parse_pes_header(t, st, d + 6, st->es_buf.sb_ptr - 6);
-  if(hlen < 0)
+  if (hlen < 0)
     return;
 
   psize -= hlen;
   buf = d + 6 + hlen;
-  
-  if(psize < 2 || buf[0] != 0x20 || buf[1] != 0x00)
+
+  if (psize < 2 || buf[0] != 0x20 || buf[1] != 0x00)
     return;
 
   psize -= 2;
   buf += 2;
 
-  if(psize >= 6) {
+  if (psize >= 6) {
 
     // end_of_PES_data_field_marker
-    if(buf[psize - 1] == 0xff) {
+    if (buf[psize - 1] == 0xff) {
       pkt = pkt_alloc(st->es_type, buf, psize - 1, st->es_curpts, st->es_curdts, t->prs_current_pcr);
       pkt->pkt_commercial = t->prs_tt_commercial_advice;
       pkt->pkt_err = st->es_buf.sb_err;
@@ -1870,36 +1873,36 @@ parse_teletext(parser_t *t, parser_es_t *st, const uint8_t *data,
   const uint8_t *buf;
   const uint8_t *d;
 
-  if(start) {
+  if (start) {
     st->es_parser_state = 1;
     st->es_parser_ptr = 0;
     sbuf_reset(&st->es_buf, 4000);
   }
 
-  if(st->es_parser_state == 0)
+  if (st->es_parser_state == 0)
     return;
 
   sbuf_append(&st->es_buf, data, len);
 
-  if(st->es_buf.sb_ptr < 6)
+  if (st->es_buf.sb_ptr < 6)
     return;
   d = st->es_buf.sb_data;
 
   psize = d[4] << 8 | d[5];
 
-  if(st->es_buf.sb_ptr != psize + 6)
+  if (st->es_buf.sb_ptr != psize + 6)
     return;
 
   st->es_parser_state = 0;
 
   hlen = parse_pes_header(t, st, d + 6, st->es_buf.sb_ptr - 6);
-  if(hlen < 0)
+  if (hlen < 0)
     return;
 
   psize -= hlen;
   buf = d + 6 + hlen;
-  
-  if(psize >= 46 && t->prs_current_pcr != PTS_UNSET) {
+
+  if (psize >= 46 && t->prs_current_pcr != PTS_UNSET) {
     teletext_input(t, st, buf, psize);
     pkt = pkt_alloc(st->es_type, buf, psize,
                     t->prs_current_pcr, t->prs_current_pcr, t->prs_current_pcr);
@@ -1935,39 +1938,39 @@ parse_rds(parser_t *t, parser_es_t *st, const uint8_t *data,
   const uint8_t *buf;
   const uint8_t *d;
 
-  if(start) {
+  if (start) {
     /* Payload unit start */
     st->es_parser_state = 1;
     sbuf_reset(&st->es_buf, 4000);
   }
 
-  if(st->es_parser_state == 0)
+  if (st->es_parser_state == 0)
     return;
 
   sbuf_append(&st->es_buf, data, len);
 
-  if(st->es_buf.sb_ptr < 6)
+  if (st->es_buf.sb_ptr < 6)
     return;
   d = st->es_buf.sb_data;
 
   psize = d[4] << 8 | d[5];
 
-  if(st->es_buf.sb_ptr != psize + 6)
+  if (st->es_buf.sb_ptr != psize + 6)
     return;
 
   st->es_parser_state = 0;
 
   hlen = parse_pes_header(t, st, d + 6, st->es_buf.sb_ptr - 6);
-  if(hlen < 0)
+  if (hlen < 0)
     return;
 
   psize -= hlen;
   buf = d + 6 + hlen;
 
-  if(psize < 2 || buf[0] != 0xfe || buf[psize-1] != 0xff)
+  if (psize < 2 || buf[0] != 0xfe || buf[psize - 1] != 0xff)
     return;
 
-  if(psize > 2) {
+  if (psize > 2) {
     pkt = pkt_alloc(st->es_type, buf, psize,
                     t->prs_current_pcr, t->prs_current_pcr, t->prs_current_pcr);
     pkt->pkt_err = st->es_buf.sb_err;
@@ -1998,7 +2001,11 @@ static int data_noise(const uint8_t *data, int len)
   return 0;
 }
 #else
-static inline int data_noise(const uint8_t *data, int len) { return 0; }
+static inline int
+data_noise(const uint8_t *data, int len)
+{
+  return 0;
+}
 #endif
 
 static void
@@ -2028,7 +2035,7 @@ parse_mpeg_ts(parser_t *t, parser_es_t *st, const uint8_t *data,
     return;
   }
 
-  switch(st->es_type) {
+  switch (st->es_type) {
   case SCT_MPEG2VIDEO:
     st->es_parse_callback = parse_pes_mpeg2video;
     break;

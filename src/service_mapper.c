@@ -35,18 +35,18 @@ typedef struct service_mapper_item {
   service_mapper_conf_t conf;
 } service_mapper_item_t;
 
-static service_mapper_status_t service_mapper_stat; 
-static tvh_cond_t              service_mapper_cond;
+static service_mapper_status_t service_mapper_stat;
+static tvh_cond_t service_mapper_cond;
 static TAILQ_HEAD(, service_mapper_item) service_mapper_queue;
-service_mapper_t               service_mapper_conf;
+service_mapper_t service_mapper_conf;
 
-static void *service_mapper_thread ( void *p );
+static void *service_mapper_thread(void *p);
 
 /*
  * Get status
  */
 service_mapper_status_t
-service_mapper_status ( void )
+service_mapper_status(void)
 {
   return service_mapper_stat;
 }
@@ -55,7 +55,7 @@ service_mapper_status ( void )
  * Start a new mapping
  */
 void
-service_mapper_start ( const service_mapper_conf_t *conf, htsmsg_t *uuids )
+service_mapper_start(const service_mapper_conf_t *conf, htsmsg_t *uuids)
 {
   int e, tr, qd = 0;
   service_mapper_item_t *smi;
@@ -94,7 +94,7 @@ service_mapper_start ( const service_mapper_conf_t *conf, htsmsg_t *uuids )
 
     /* Get service info */
     tvh_mutex_lock(&s->s_stream_mutex);
-    e  = service_is_encrypted(s);
+    e = service_is_encrypted(s);
     tr = service_is_tv(s) || service_is_radio(s);
     tvh_mutex_unlock(&s->s_stream_mutex);
 
@@ -105,7 +105,7 @@ service_mapper_start ( const service_mapper_conf_t *conf, htsmsg_t *uuids )
     /* Skip encrypted */
     if (!conf->encrypted && e) continue;
     service_mapper_stat.ignore--;
-    
+
     /* Queue */
     if (conf->check_availability) {
       tvhtrace(LS_SERVICE_MAPPER, "  queue for checking");
@@ -115,14 +115,14 @@ service_mapper_start ( const service_mapper_conf_t *conf, htsmsg_t *uuids )
       smi->conf = *conf;
       TAILQ_INSERT_TAIL(&service_mapper_queue, smi, link);
       s->s_sm_onqueue = 1;
-    
+
     /* Process */
     } else {
       tvhtrace(LS_SERVICE_MAPPER, "  process");
       service_mapper_process(conf, s, NULL);
     }
   }
-  
+
   /* Notify */
   api_service_mapper_notify();
 
@@ -134,7 +134,7 @@ service_mapper_start ( const service_mapper_conf_t *conf, htsmsg_t *uuids )
  * Stop everything
  */
 void
-service_mapper_stop ( void )
+service_mapper_stop(void)
 {
   service_mapper_item_t *smi;
   while ((smi = TAILQ_FIRST(&service_mapper_queue))) {
@@ -151,7 +151,7 @@ service_mapper_stop ( void )
  * Remove service
  */
 void
-service_mapper_remove ( service_t *s )
+service_mapper_remove(service_t *s)
 {
   service_mapper_item_t *smi;
 
@@ -172,7 +172,7 @@ service_mapper_remove ( service_t *s )
  * Link service and channel
  */
 int
-service_mapper_link ( service_t *s, channel_t *c, void *origin )
+service_mapper_link(service_t *s, channel_t *c, void *origin)
 {
   idnode_list_mapping_t *ilm;
 
@@ -187,7 +187,7 @@ service_mapper_link ( service_t *s, channel_t *c, void *origin )
 }
 
 int
-service_mapper_create ( idnode_t *s, idnode_t *c, void *origin )
+service_mapper_create(idnode_t *s, idnode_t *c, void *origin)
 {
   return service_mapper_link((service_t *)s, (channel_t *)c, origin);
 }
@@ -196,8 +196,7 @@ service_mapper_create ( idnode_t *s, idnode_t *c, void *origin )
  * Process a service 
  */
 channel_t *
-service_mapper_process
-  ( const service_mapper_conf_t *conf, service_t *s, bouquet_t *bq )
+service_mapper_process(const service_mapper_conf_t *conf, service_t *s, bouquet_t *bq)
 {
   channel_t *chn = NULL;
   const char *name, *tagname;
@@ -230,19 +229,19 @@ service_mapper_process
       // 5 HD\0  len=4,  HD at pos 2 (4-2)
       // 4HD\0   len=3,  HD at pos 1 (3-2)
       // 4\0     len=1
-      if (name[len-2] == 'H' && name[len-1] == 'D') {
+      if (name[len - 2] == 'H' && name[len - 1] == 'D') {
         /* Ends in HD but does it end in UHD/FHD? */
         tidy_name = tvh_strdupa(name);
-        if (len > 3 && (name[len-3] == 'U' || name[len-3] == 'F'))
-          tidy_name[len-3] = 0;
+        if (len > 3 && (name[len - 3] == 'U' || name[len - 3] == 'F'))
+          tidy_name[len - 3] = 0;
         else
-          tidy_name[len-2] = 0;
+          tidy_name[len - 2] = 0;
         len = strlen(tidy_name);
         /* Strip any trailing space such as '5 HD' should become
          * '5'  not '5 '.
          */
-        if (len && isspace(tidy_name[len-1]))
-          tidy_name[len-1] = 0;
+        if (len && isspace(tidy_name[len - 1]))
+          tidy_name[len - 1] = 0;
 
         tvhdebug(bq ? LS_BOUQUET : LS_SERVICE_MAPPER,
                  "%s: generated tidy_name [%s] from [%s]",
@@ -284,7 +283,7 @@ service_mapper_process
     }
 #endif
   }
-    
+
   /* Map */
   if (chn) {
     const char *prov;
@@ -364,7 +363,7 @@ exit:
  *
  */
 static void *
-service_mapper_thread ( void *aux )
+service_mapper_thread(void *aux)
 {
   service_t *s;
   service_mapper_item_t *smi;
@@ -383,7 +382,7 @@ service_mapper_thread ( void *aux )
   tvh_mutex_lock(&global_lock);
 
   while (tvheadend_is_running()) {
-    
+
     /* Wait for work */
     while (!(smi = TAILQ_FIRST(&service_mapper_queue))) {
       if (working) {
@@ -429,7 +428,7 @@ service_mapper_thread ( void *aux )
     run = 1;
     timeout = mclk() + sec2mono(30);
     timeout_other = mclk() + sec2mono(5);
-    while(tvheadend_is_running() && run) {
+    while (tvheadend_is_running() && run) {
 
       if (timeout < mclk()) {
         run = 0;
@@ -450,7 +449,7 @@ service_mapper_thread ( void *aux )
 
       /* Wait for message */
       tvh_mutex_lock(&sq->sq_mutex);
-      while((sm = TAILQ_FIRST(&sq->sq_queue)) == NULL) {
+      while ((sm = TAILQ_FIRST(&sq->sq_queue)) == NULL) {
         tvh_cond_wait(&sq->sq_cond, &sq->sq_mutex);
         if (!tvheadend_is_running())
           break;
@@ -471,7 +470,7 @@ service_mapper_thread ( void *aux )
         err = NULL;
         break;
       case SMT_SERVICE_STATUS:
-        if(sm->sm_code & TSS_ERRORS) {
+        if (sm->sm_code & TSS_ERRORS) {
           run = 0;
           err = service_tss2text(sm->sm_code);
         }
@@ -492,11 +491,11 @@ service_mapper_thread ( void *aux )
     tvh_mutex_lock(&sq->sq_mutex);
     streaming_queue_clear(&sq->sq_queue);
     tvh_mutex_unlock(&sq->sq_mutex);
- 
+
     tvh_mutex_lock(&global_lock);
     subscription_unsubscribe(sub, UNSUBSCRIBE_FINAL);
 
-    if(err) {
+    if (err) {
       tvhinfo(LS_SERVICE_MAPPER, "%s: failed [reason: %s]", s->s_nicename, err);
       service_mapper_stat.fail++;
     } else
@@ -513,12 +512,12 @@ service_mapper_thread ( void *aux )
 }
 
 void
-service_mapper_reset_stats (void)
+service_mapper_reset_stats(void)
 {
-  service_mapper_stat.total  = 0;
-  service_mapper_stat.ok     = 0;
+  service_mapper_stat.total = 0;
+  service_mapper_stat.ok = 0;
   service_mapper_stat.ignore = 0;
-  service_mapper_stat.fail   = 0;
+  service_mapper_stat.fail = 0;
   service_mapper_stat.active = NULL;
 }
 
@@ -526,7 +525,7 @@ service_mapper_reset_stats (void)
  * Save settings
  */
 static htsmsg_t *
-service_mapper_conf_class_save ( idnode_t *self, char *filename, size_t fsize )
+service_mapper_conf_class_save(idnode_t *self, char *filename, size_t fsize)
 {
   htsmsg_t *m;
 
@@ -548,19 +547,19 @@ service_mapper_conf_class_save ( idnode_t *self, char *filename, size_t fsize )
  */
 
 static const void *
-service_mapper_services_get ( void *obj )
+service_mapper_services_get(void *obj)
 {
   return NULL;
 }
 
 static char *
-service_mapper_services_rend ( void *obj, const char *lang )
+service_mapper_services_rend(void *obj, const char *lang)
 {
   return tvh_strdup("");
 }
 
 static int
-service_mapper_services_set ( void *obj, const void *p )
+service_mapper_services_set(void *obj, const void *p)
 {
   service_mapper_t *sm = obj;
   htsmsg_destroy(sm->services);
@@ -569,11 +568,11 @@ service_mapper_services_set ( void *obj, const void *p )
 }
 
 static htsmsg_t *
-service_mapper_services_enum ( void *obj, const char *lang )
+service_mapper_services_enum(void *obj, const char *lang)
 {
   htsmsg_t *e, *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "service/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "service/list");
   htsmsg_add_str(m, "event", "service");
   e = htsmsg_create_map();
   htsmsg_add_bool(e, "enum", 1);
@@ -689,7 +688,8 @@ static const idclass_t service_mapper_conf_class = {
 
 pthread_t service_mapper_tid;
 
-void service_mapper_init ( void )
+void
+service_mapper_init(void)
 {
   htsmsg_t *m;
 
@@ -712,7 +712,8 @@ void service_mapper_init ( void )
 }
 
 
-void service_mapper_done ( void )
+void
+service_mapper_done(void)
 {
   tvh_cond_signal(&service_mapper_cond, 0);
   pthread_join(service_mapper_tid, NULL);

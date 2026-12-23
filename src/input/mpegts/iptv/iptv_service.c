@@ -24,7 +24,7 @@
 extern const idclass_t mpegts_service_class;
 
 static htsmsg_t *
-iptv_service_config_save ( service_t *s, char *filename, size_t fsize )
+iptv_service_config_save(service_t *s, char *filename, size_t fsize)
 {
   if (filename == NULL) {
     htsmsg_t *e = htsmsg_create_map();
@@ -36,7 +36,7 @@ iptv_service_config_save ( service_t *s, char *filename, size_t fsize )
 }
 
 static void
-iptv_service_delete ( service_t *s, int delconf )
+iptv_service_delete(service_t *s, int delconf)
 {
   mpegts_mux_t *mm = ((mpegts_service_t *)s)->s_dvb_mux;
   idnode_changed(&mm->mm_id);
@@ -45,33 +45,33 @@ iptv_service_delete ( service_t *s, int delconf )
 }
 
 static const char *
-iptv_service_channel_name ( service_t *s )
+iptv_service_channel_name(service_t *s)
 {
-  iptv_service_t   *is = (iptv_service_t *)s;
-  iptv_mux_t       *im = (iptv_mux_t *)is->s_dvb_mux;
+  iptv_service_t *is = (iptv_service_t *)s;
+  iptv_mux_t *im = (iptv_mux_t *)is->s_dvb_mux;
   if (im->mm_iptv_svcname && im->mm_iptv_svcname[0])
     return im->mm_iptv_svcname;
   return is->s_dvb_svcname;
 }
 
 static int64_t
-iptv_service_channel_number ( service_t *s )
+iptv_service_channel_number(service_t *s)
 {
-  iptv_service_t   *is = (iptv_service_t *)s;
-  iptv_mux_t       *im = (iptv_mux_t *)is->s_dvb_mux;
+  iptv_service_t *is = (iptv_service_t *)s;
+  iptv_mux_t *im = (iptv_mux_t *)is->s_dvb_mux;
   if (im->mm_iptv_chnum)
     return im->mm_iptv_chnum;
   return mpegts_service_channel_number(s);
 }
 
 static const char *
-iptv_service_channel_icon ( service_t *s )
+iptv_service_channel_icon(service_t *s)
 {
-  iptv_service_t   *is = (iptv_service_t *)s;
-  iptv_mux_t       *im = (iptv_mux_t *)is->s_dvb_mux;
-  iptv_network_t   *in = (iptv_network_t *)im->mm_network;
-  const char       *ic = im->mm_iptv_icon;
-  const char       *dir = NULL;
+  iptv_service_t *is = (iptv_service_t *)s;
+  iptv_mux_t *im = (iptv_mux_t *)is->s_dvb_mux;
+  iptv_network_t *in = (iptv_network_t *)im->mm_network;
+  const char *ic = im->mm_iptv_icon;
+  const char *dir = NULL;
   if (ic && ic[0]) {
     if (strncmp(ic, "http://", 7) == 0 ||
         strncmp(ic, "https://", 8) == 0 ||
@@ -99,27 +99,30 @@ iptv_service_channel_icon ( service_t *s )
 }
 
 static const char *
-iptv_service_channel_epgid ( service_t *s )
+iptv_service_channel_epgid(service_t *s)
 {
-  iptv_service_t   *is = (iptv_service_t *)s;
-  iptv_mux_t       *im = (iptv_mux_t *)is->s_dvb_mux;
+  iptv_service_t *is = (iptv_service_t *)s;
+  iptv_mux_t *im = (iptv_mux_t *)is->s_dvb_mux;
   return im->mm_iptv_epgid;
 }
 
 static htsmsg_t *
-iptv_service_channel_tags ( service_t *s )
+iptv_service_channel_tags(service_t *s)
 {
-  iptv_service_t   *is = (iptv_service_t *)s;
-  iptv_mux_t       *im = (iptv_mux_t *)is->s_dvb_mux;
-  char             *p = im->mm_iptv_tags, *x;
-  htsmsg_t         *r = NULL;
+  iptv_service_t *is = (iptv_service_t *)s;
+  iptv_mux_t *im = (iptv_mux_t *)is->s_dvb_mux;
+  char *p = im->mm_iptv_tags, *x;
+  htsmsg_t *r = NULL;
   if (p) {
     r = htsmsg_create_list();
     while (*p) {
       while (*p && *p <= ' ') p++;
       x = p;
       while (*p && *p >= ' ') p++;
-      if (*p) { *p = '\0'; p++; }
+      if (*p) {
+        *p = '\0';
+        p++;
+      }
       if (*x)
         htsmsg_add_str(r, NULL, x);
     }
@@ -131,22 +134,21 @@ iptv_service_channel_tags ( service_t *s )
  * Create
  */
 iptv_service_t *
-iptv_service_create0
-  ( iptv_mux_t *im, uint16_t sid, uint16_t pmt,
-    const char *uuid, htsmsg_t *conf )
+iptv_service_create0(iptv_mux_t *im, uint16_t sid, uint16_t pmt,
+                     const char *uuid, htsmsg_t *conf)
 {
-  iptv_service_t *is = (iptv_service_t*)
+  iptv_service_t *is = (iptv_service_t *)
     mpegts_service_create0(tvh_calloc(1, sizeof(iptv_service_t)),
                            &mpegts_service_class, uuid,
-                           (mpegts_mux_t*)im, sid, pmt, conf);
-  
-  is->s_config_save    = iptv_service_config_save;
-  is->s_delete         = iptv_service_delete;
-  is->s_channel_name   = iptv_service_channel_name;
+                           (mpegts_mux_t *)im, sid, pmt, conf);
+
+  is->s_config_save = iptv_service_config_save;
+  is->s_delete = iptv_service_delete;
+  is->s_channel_name = iptv_service_channel_name;
   is->s_channel_number = iptv_service_channel_number;
-  is->s_channel_icon   = iptv_service_channel_icon;
-  is->s_channel_epgid  = iptv_service_channel_epgid;
-  is->s_channel_tags   = iptv_service_channel_tags;
+  is->s_channel_icon = iptv_service_channel_icon;
+  is->s_channel_epgid = iptv_service_channel_epgid;
+  is->s_channel_tags = iptv_service_channel_tags;
 
   /* Set default service name */
   if (!is->s_dvb_svcname || !*is->s_dvb_svcname)

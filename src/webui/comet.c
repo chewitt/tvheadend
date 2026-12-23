@@ -84,7 +84,7 @@ cmb_destroy(comet_mailbox_t *cmb)
 {
   mbdebug("mailbox[%s]: destroyed\n", cmb->cmb_boxid);
 
-  if(cmb->cmb_messages != NULL)
+  if (cmb->cmb_messages != NULL)
     htsmsg_destroy(cmb->cmb_messages);
 
   LIST_REMOVE(cmb, cmb_link);
@@ -109,11 +109,11 @@ comet_flush(void)
 
   tvh_mutex_lock(&comet_mutex);
 
-  for(cmb = LIST_FIRST(&mailboxes); cmb != NULL; cmb = next) {
+  for (cmb = LIST_FIRST(&mailboxes); cmb != NULL; cmb = next) {
     next = LIST_NEXT(cmb, cmb_link);
 
-    if(cmb->cmb_refcount == 1 &&
-       cmb->cmb_last_used && cmb->cmb_last_used + sec2mono(60) < mclk())
+    if (cmb->cmb_refcount == 1 &&
+        cmb->cmb_last_used && cmb->cmb_last_used + sec2mono(60) < mclk())
       cmb_destroy(cmb);
   }
   tvh_mutex_unlock(&comet_mutex);
@@ -140,7 +140,7 @@ comet_mailbox_create(const char *lang)
   SHA1_Update(&sha1, (void *)&mailbox_tally, sizeof(uint32_t));
   SHA1_Final(sum, &sha1);
 
-  for(i = 0; i < sizeof(sum); i++) {
+  for (i = 0; i < sizeof(sum); i++) {
     id[i * 2 + 0] = "0123456789abcdef"[sum[i] >> 4];
     id[i * 2 + 1] = "0123456789abcdef"[sum[i] & 15];
   }
@@ -156,8 +156,8 @@ comet_mailbox_create(const char *lang)
   LIST_INSERT_HEAD(&mailboxes, cmb, cmb_link);
 
   memoryinfo_alloc(&comet_memoryinfo, sizeof(*cmb) +
-                                      (strlen(id) + 1) +
-                                      (lang ? strlen(lang) + 1 : 0));
+                                        (strlen(id) + 1) +
+                                        (lang ? strlen(lang) + 1 : 0));
   return cmb;
 }
 
@@ -185,10 +185,10 @@ comet_access_info_build(struct access *aa, const char *peer_ipstr)
     username = aa->aa_username ?: "";
 
     switch (aa->aa_uilevel) {
-    case UILEVEL_BASIC:    s = "basic";    break;
+    case UILEVEL_BASIC: s = "basic"; break;
     case UILEVEL_ADVANCED: s = "advanced"; break;
-    case UILEVEL_EXPERT:   s = "expert";   break;
-    default:               s = NULL;       break;
+    case UILEVEL_EXPERT: s = "expert"; break;
+    default: s = NULL; break;
     }
     if (s) {
       htsmsg_add_str(m, "uilevel", s);
@@ -196,11 +196,9 @@ comet_access_info_build(struct access *aa, const char *peer_ipstr)
         htsmsg_add_u32(m, "uilevel_nochange", config.uilevel_nochange);
     }
 
-    if(aa->aa_default_tab != CONFIG_DEFAULT_TAB_SYSTEM)
-    {
+    if (aa->aa_default_tab != CONFIG_DEFAULT_TAB_SYSTEM) {
       default_tab = aa->aa_default_tab;
     }
-
   }
   htsmsg_add_str(m, "theme", access_get_theme(aa));
   htsmsg_add_str(m, "server_name", config_get_server_name());
@@ -216,10 +214,10 @@ comet_access_info_build(struct access *aa, const char *peer_ipstr)
     htsmsg_add_str(m, "username", username);
   if (peer_ipstr)
     htsmsg_add_str(m, "address", peer_ipstr);
-  htsmsg_add_u32(m, "dvr",      dvr);
-  htsmsg_add_u32(m, "admin",    admin);
+  htsmsg_add_u32(m, "dvr", dvr);
+  htsmsg_add_u32(m, "admin", admin);
 
-  htsmsg_add_s64(m, "time",     time(NULL));
+  htsmsg_add_s64(m, "time", time(NULL));
 
   if (config.cookie_expires)
     htsmsg_add_u32(m, "cookie_expires", config.cookie_expires);
@@ -252,7 +250,7 @@ comet_access_update(http_connection_t *hc, comet_mailbox_t *cmb)
 
   htsmsg_add_str(m, "notificationClass", "accessUpdate");
 
-  if(cmb->cmb_messages == NULL)
+  if (cmb->cmb_messages == NULL)
     cmb->cmb_messages = htsmsg_create_list();
   htsmsg_add_msg(cmb->cmb_messages, NULL, m);
 }
@@ -268,10 +266,10 @@ comet_serverIpPort(http_connection_t *hc, comet_mailbox_t *cmb)
 
   tcp_get_str_from_ip(hc->hc_self, buf, 50);
 
-  if(hc->hc_self->ss_family == AF_INET)
-    port = ((struct sockaddr_in*)hc->hc_self)->sin_port;
-  else if(hc->hc_self->ss_family == AF_INET6)
-    port = ((struct sockaddr_in6*)hc->hc_self)->sin6_port;
+  if (hc->hc_self->ss_family == AF_INET)
+    port = ((struct sockaddr_in *)hc->hc_self)->sin_port;
+  else if (hc->hc_self->ss_family == AF_INET6)
+    port = ((struct sockaddr_in6 *)hc->hc_self)->sin6_port;
   else
     port = 0;
 
@@ -282,7 +280,7 @@ comet_serverIpPort(http_connection_t *hc, comet_mailbox_t *cmb)
   htsmsg_add_str(m, "ip", buf);
   htsmsg_add_u32(m, "port", ntohs(port));
 
-  if(cmb->cmb_messages == NULL)
+  if (cmb->cmb_messages == NULL)
     cmb->cmb_messages = htsmsg_create_list();
   htsmsg_add_msg(cmb->cmb_messages, NULL, m);
 }
@@ -320,12 +318,12 @@ comet_find_mailbox(http_connection_t *hc, const char *cometid, const char *lang,
 
   if (cometid != NULL)
     LIST_FOREACH(cmb, &mailboxes, cmb_link)
-      if(!strcmp(cmb->cmb_boxid, cometid))
-	break;
+      if (!strcmp(cmb->cmb_boxid, cometid))
+        break;
 
   if (!create)
     return cmb;
-    
+
   if (cmb == NULL) {
     cmb = comet_mailbox_create(lang);
     comet_access_update(hc, cmb);
@@ -358,7 +356,7 @@ comet_mailbox_poll(http_connection_t *hc, const char *remain, void *opaque)
   int64_t mono;
   htsmsg_t *m;
 
-  if(!im)
+  if (!im)
     tvh_safe_usleep(100000); /* Always sleep 0.1 sec to avoid comet storms */
 
   tvh_mutex_lock(&comet_mutex);
@@ -368,7 +366,7 @@ comet_mailbox_poll(http_connection_t *hc, const char *remain, void *opaque)
     return HTTP_STATUS_BAD_REQUEST;
   }
 
-  if(!im && cmb->cmb_messages == NULL) {
+  if (!im && cmb->cmb_messages == NULL) {
     mono = mclk() + sec2mono(10);
     atomic_add(&comet_waiting, 1);
     do {
@@ -398,13 +396,13 @@ comet_mailbox_poll(http_connection_t *hc, const char *remain, void *opaque)
 static int
 comet_mailbox_dbg(http_connection_t *hc, const char *remain, void *opaque)
 {
-  comet_mailbox_t *cmb = NULL; 
+  comet_mailbox_t *cmb = NULL;
   const char *cometid = http_arg_get(&hc->hc_req_args, "boxid");
   const char *lang = hc->hc_access->aa_lang_ui;
   const char *s;
   char buf[64];
 
-  if(cometid == NULL)
+  if (cometid == NULL)
     return HTTP_STATUS_BAD_REQUEST;
 
   tvh_mutex_lock(&comet_mutex);
@@ -416,12 +414,12 @@ comet_mailbox_dbg(http_connection_t *hc, const char *remain, void *opaque)
 
   cmb->cmb_debug = !cmb->cmb_debug;
 
-  if(cmb->cmb_messages == NULL)
+  if (cmb->cmb_messages == NULL)
     cmb->cmb_messages = htsmsg_create_list();
 
-  if(cmb->cmb_restricted || http_access_verify(hc, ACCESS_ADMIN))
+  if (cmb->cmb_restricted || http_access_verify(hc, ACCESS_ADMIN))
     s = N_("Only admin can watch the realtime log.");
-  else if(cmb->cmb_debug)
+  else if (cmb->cmb_debug)
     s = N_("Loglevel debug: enabled");
   else
     s = N_("Loglevel debug: disabled");
@@ -528,8 +526,8 @@ comet_init(void)
   tvh_mutex_unlock(&comet_mutex);
   hp = http_path_add("/comet/ws", NULL, comet_mailbox_ws, ACCESS_WEB_INTERFACE);
   hp->hp_flags = HTTP_PATH_WEBSOCKET;
-  http_path_add("/comet/poll",  NULL, comet_mailbox_poll, ACCESS_WEB_INTERFACE);
-  http_path_add("/comet/debug", NULL, comet_mailbox_dbg,  ACCESS_WEB_INTERFACE);
+  http_path_add("/comet/poll", NULL, comet_mailbox_poll, ACCESS_WEB_INTERFACE);
+  http_path_add("/comet/debug", NULL, comet_mailbox_dbg, ACCESS_WEB_INTERFACE);
 }
 
 void
@@ -614,16 +612,16 @@ comet_mailbox_add_message(htsmsg_t *m, int isdebug, int isrestricted, int rewrit
   if (atomic_get(&comet_running)) {
     LIST_FOREACH(cmb, &mailboxes, cmb_link) {
 
-      if(isrestricted && cmb->cmb_restricted)
+      if (isrestricted && cmb->cmb_restricted)
         continue;
 
-      if(isdebug && !cmb->cmb_debug)
+      if (isdebug && !cmb->cmb_debug)
         continue;
 
       /* the client has not collected anything for a long time: drop what
          has piled up, it is stale and the UI only wants current state */
-      if(cmb->cmb_messages != NULL &&
-         cmb->cmb_last_taken + sec2mono(MAILBOX_STALE_TIMEOUT) < mclk()) {
+      if (cmb->cmb_messages != NULL &&
+          cmb->cmb_last_taken + sec2mono(MAILBOX_STALE_TIMEOUT) < mclk()) {
         htsmsg_field_t *cf;
         int cnt = 0;
         HTSMSG_FOREACH(cf, cmb->cmb_messages)
@@ -638,7 +636,7 @@ comet_mailbox_add_message(htsmsg_t *m, int isdebug, int isrestricted, int rewrit
         cmb->cmb_last_taken = mclk();
       }
 
-      if(cmb->cmb_messages == NULL)
+      if (cmb->cmb_messages == NULL)
         cmb->cmb_messages = htsmsg_create_list();
       e = htsmsg_copy(m);
       if (cmb->cmb_lang && rewrite)

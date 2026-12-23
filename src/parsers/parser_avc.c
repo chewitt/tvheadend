@@ -35,21 +35,21 @@ avc_find_startcode_internal(const uint8_t *p, const uint8_t *end)
   }
 
   for (end -= 3; p < end; p += 4) {
-    uint32_t x = *(const uint32_t*)p;
+    uint32_t x = *(const uint32_t *)p;
 //  if ((x - 0x01000100) & (~x) & 0x80008000) // little endian
 //  if ((x - 0x00010001) & (~x) & 0x00800080) // big endian
     if ((x - 0x01010101) & (~x) & 0x80808080) { // generic
       if (p[1] == 0) {
-	if (p[0] == 0 && p[2] == 1)
-	  return p;
-	if (p[2] == 0 && p[3] == 1)
-	  return p+1;
+        if (p[0] == 0 && p[2] == 1)
+          return p;
+        if (p[2] == 0 && p[3] == 1)
+          return p + 1;
       }
       if (p[3] == 0) {
-	if (p[2] == 0 && p[4] == 1)
-	  return p+2;
-	if (p[4] == 0 && p[5] == 1)
-	  return p+3;
+        if (p[2] == 0 && p[4] == 1)
+          return p + 2;
+        if (p[4] == 0 && p[5] == 1)
+          return p + 3;
       }
     }
   }
@@ -65,12 +65,13 @@ avc_find_startcode_internal(const uint8_t *p, const uint8_t *end)
 const uint8_t *
 avc_find_startcode(const uint8_t *p, const uint8_t *end)
 {
-    const uint8_t *out= avc_find_startcode_internal(p, end);
-    while(p<out && out<end && !out[-1]) out--;
-    return out;
+  const uint8_t *out = avc_find_startcode_internal(p, end);
+  while (p < out && out < end && !out[-1]) out--;
+  return out;
 }
 
-int avc_parse_nal_units(sbuf_t *sb, const uint8_t *buf_in, int size)
+int
+avc_parse_nal_units(sbuf_t *sb, const uint8_t *buf_in, int size)
 {
   const uint8_t *p = buf_in;
   const uint8_t *end = p + size;
@@ -82,7 +83,7 @@ int avc_parse_nal_units(sbuf_t *sb, const uint8_t *buf_in, int size)
     while (nal_start < end && !*(nal_start++));
     if (nal_start == end)
       break;
-    
+
     nal_end = avc_find_startcode(nal_start, end);
 
     int l = nal_end - nal_start;
@@ -135,14 +136,14 @@ isom_write_avcc(sbuf_t *sb, const uint8_t *data, int len)
     nal_type = buf[0] & 0x1f;
 
     if ((nal_type == H264_NAL_SPS) && (size >= 4) && (size <= UINT16_MAX)) {
-      sps_array = tvh_realloc(sps_array,sizeof(uint8_t*)*(sps_count+1));
-      sps_size_array = tvh_realloc(sps_size_array,sizeof(uint32_t)*(sps_count+1));
+      sps_array = tvh_realloc(sps_array, sizeof(uint8_t *) * (sps_count + 1));
+      sps_size_array = tvh_realloc(sps_size_array, sizeof(uint32_t) * (sps_count + 1));
       sps_array[sps_count] = buf;
       sps_size_array[sps_count] = size;
       sps_count++;
     } else if ((nal_type == H264_NAL_PPS) && (size <= UINT16_MAX)) {
-      pps_size_array = tvh_realloc(pps_size_array,sizeof(uint32_t)*(pps_count+1));
-      pps_array = tvh_realloc(pps_array,sizeof (uint8_t*)*(pps_count+1));
+      pps_size_array = tvh_realloc(pps_size_array, sizeof(uint32_t) * (pps_count + 1));
+      pps_array = tvh_realloc(pps_array, sizeof(uint8_t *) * (pps_count + 1));
       pps_array[pps_count] = buf;
       pps_size_array[pps_count] = size;
       pps_count++;
@@ -150,7 +151,7 @@ isom_write_avcc(sbuf_t *sb, const uint8_t *data, int len)
     buf += size;
   }
 
-  if(!sps_count || !pps_count) {
+  if (!sps_count || !pps_count) {
     ret = -1;
     goto end;
   }
@@ -160,14 +161,14 @@ isom_write_avcc(sbuf_t *sb, const uint8_t *data, int len)
   sbuf_put_byte(sb, sps_array[0][2]); /* profile compat */
   sbuf_put_byte(sb, sps_array[0][3]); /* level */
   sbuf_put_byte(sb, 0xff); /* 6 bits reserved (111111) + 2 bits nal size length - 1 (11) */
-  sbuf_put_byte(sb, 0xe0+sps_count); /* 3 bits reserved (111) + 5 bits number of sps (00001) */
-  for (i=0;i<sps_count;i++) {
+  sbuf_put_byte(sb, 0xe0 + sps_count); /* 3 bits reserved (111) + 5 bits number of sps (00001) */
+  for (i = 0; i < sps_count; i++) {
     sbuf_put_be16(sb, sps_size_array[i]);
     sbuf_append(sb, sps_array[i], sps_size_array[i]);
   }
 
   sbuf_put_byte(sb, pps_count); /* number of pps */
-  for (i=0;i<pps_count;i++) {
+  for (i = 0; i < pps_count; i++) {
     sbuf_put_be16(sb, pps_size_array[i]);
     sbuf_append(sb, pps_array[i], pps_size_array[i]);
   }
@@ -195,8 +196,8 @@ avc_convert_pkt(th_pkt_t *src)
   sbuf_init(&payload);
 
   avc_parse_nal_units(&payload, pktbuf_ptr(src->pkt_payload),
-		                pktbuf_len(src->pkt_payload));
-  
+                      pktbuf_len(src->pkt_payload));
+
   pkt->pkt_payload = pktbuf_make(payload.sb_data, payload.sb_ptr);
   return pkt;
 }

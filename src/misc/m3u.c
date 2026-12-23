@@ -24,12 +24,14 @@
 /*
  *
  */
-static char *get_m3u_str(char *data, char **res, int *last)
+static char *
+get_m3u_str(char *data, char **res, int *last)
 {
   char *p = data, first = *data;
 
   if (first == '"' || first == '\'') {
-    data++; p++;
+    data++;
+    p++;
     while (*data && *data != first && *data != '\n' && *data != '\r')
       data++;
     if (*data == first) {
@@ -52,7 +54,8 @@ static char *get_m3u_str(char *data, char **res, int *last)
 /*
  *
  */
-static void get_m3u_str_post(char **data, int delim)
+static void
+get_m3u_str_post(char **data, int delim)
 {
   if (delim == '\n' || delim == '\r') {
     (*data)--;
@@ -63,10 +66,14 @@ static void get_m3u_str_post(char **data, int delim)
 /*
  *
  */
-static char *until_eol(char *d)
+static char *
+until_eol(char *d)
 {
   while (*d && *d != '\r' && *d != '\n') d++;
-  if (*d) { *d = '\0'; d++; }
+  if (*d) {
+    *d = '\0';
+    d++;
+  }
   while (*d && (*d == '\r' || *d == '\n')) d++;
   return d;
 }
@@ -74,7 +81,8 @@ static char *until_eol(char *d)
 /*
  *
  */
-static int is_full_url(const char *url)
+static int
+is_full_url(const char *url)
 {
   if (strncmp(url, "file://", 7) == 0) return 7;
   if (strncmp(url, "pipe://", 7) == 0) return 7;
@@ -90,8 +98,8 @@ static int is_full_url(const char *url)
 /*
  *
  */
-static const char *get_url
-  (char *buf, size_t buflen, const char *rel, const char *url)
+static const char *
+get_url(char *buf, size_t buflen, const char *rel, const char *url)
 {
   char *url2, *p;
   int l;
@@ -120,8 +128,8 @@ static const char *get_url
 /*
  * Note: text in data pointer is not preserved (must be read/write)
  */
-htsmsg_t *parse_m3u
-  (char *data, const char *charset, const char *url)
+htsmsg_t *
+parse_m3u(char *data, const char *charset, const char *url)
 {
   char *p, *x, *y;
   char *charset_id = intlconv_charset_id(charset, 0, 1);
@@ -160,7 +168,7 @@ htsmsg_t *parse_m3u
           *data = '\0';
           x = get_m3u_str(data + 1, &data, &delim);
           if (*p && *x) {
-            y = intlconv_to_utf8safestr(charset_id, x, strlen(x)*2);
+            y = intlconv_to_utf8safestr(charset_id, x, strlen(x) * 2);
             htsmsg_add_str(item, p, y ?: ".invalid.charset.");
             free(y);
           }
@@ -179,7 +187,7 @@ htsmsg_t *parse_m3u
       }
       data = until_eol(data);
       if (p && *p) {
-        y = intlconv_to_utf8safestr(charset_id, p, strlen(p)*2);
+        y = intlconv_to_utf8safestr(charset_id, p, strlen(p) * 2);
         htsmsg_add_str(item, "m3u-name", y ?: ".invalid.charset.");
         free(y);
       }
@@ -261,13 +269,20 @@ multi:
         delim = 0;
         x = p;
         while (*x && *x != ' ' && *x != '|') x++;
-        if (*x) { delim = *x; *x = '\0'; x++; }
+        if (*x) {
+          delim = *x;
+          *x = '\0';
+          x++;
+        }
         t = NULL;
         while (*x) {
           while (*x && *x <= ' ') x++;
           y = x;
           while (*x && *x != delim && *x != '&') x++;
-          if (*x) { *x = '\0'; x++; }
+          if (*x) {
+            *x = '\0';
+            x++;
+          }
           if (*y) {
             if (t == NULL)
               t = htsmsg_create_list();

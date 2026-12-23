@@ -71,7 +71,7 @@ hts_settings_done(void)
  *
  */
 int
-hts_settings_makedirs ( const char *inpath )
+hts_settings_makedirs(const char *inpath)
 {
   size_t x = strlen(inpath) - 1;
   char *path = alloca(x + 2);
@@ -93,8 +93,7 @@ hts_settings_makedirs ( const char *inpath )
  *
  */
 static void
-_hts_settings_buildpath
-  (char *dst, size_t dstsize, const char *fmt, va_list ap, const char *prefix)
+_hts_settings_buildpath(char *dst, size_t dstsize, const char *fmt, va_list ap, const char *prefix)
 {
   char tmp[PATH_MAX];
   char *n = dst;
@@ -105,16 +104,15 @@ _hts_settings_buildpath
   else
     strlcpy(dst, tmp, dstsize);
 
-  while(*n) {
-    if(*n == ':' || *n == '?' || *n == '*' || *n > 127 || *n < 32)
+  while (*n) {
+    if (*n == ':' || *n == '?' || *n == '*' || *n > 127 || *n < 32)
       *n = '_';
     n++;
   }
 }
 
 int
-hts_settings_buildpath
-  (char *dst, size_t dstsize, const char *fmt, ...)
+hts_settings_buildpath(char *dst, size_t dstsize, const char *fmt, ...)
 {
   va_list va;
   if (!settingspath)
@@ -139,7 +137,7 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
   htsbuf_data_t *hd;
   int ok, r, pack;
 
-  if(settingspath == NULL)
+  if (settingspath == NULL)
     return;
 
   /* Clean the path */
@@ -154,9 +152,9 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
 
   /* Create tmp file */
   snprintf(tmppath, sizeof(tmppath), "%s.tmp", path);
-  if((fd = tvh_open(tmppath, O_CREAT | O_TRUNC | O_RDWR, S_IRUSR | S_IWUSR)) < 0) {
+  if ((fd = tvh_open(tmppath, O_CREAT | O_TRUNC | O_RDWR, S_IRUSR | S_IWUSR)) < 0) {
     tvhalert(LS_SETTINGS, "Unable to create \"%s\" - %s",
-	     tmppath, strerror(errno));
+             tmppath, strerror(errno));
     return;
   }
 
@@ -174,7 +172,7 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
     htsbuf_queue_init(&hq, 0);
     htsmsg_json_serialize(record, &hq, 1);
     TAILQ_FOREACH(hd, &hq.hq_q, hd_link)
-      if(tvh_write(fd, hd->hd_data + hd->hd_data_off, hd->hd_data_len)) {
+      if (tvh_write(fd, hd->hd_data + hd->hd_data_off, hd->hd_data_len)) {
         tvhalert(LS_SETTINGS, "Failed to write file \"%s\" - %s",
                  tmppath, strerror(errno));
         ok = 0;
@@ -185,7 +183,7 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
 #if ENABLE_ZLIB
     void *msgdata = NULL;
     size_t msglen;
-    r = htsmsg_binary2_serialize0(record, &msgdata, &msglen, 2*1024*1024);
+    r = htsmsg_binary2_serialize0(record, &msgdata, &msglen, 2 * 1024 * 1024);
     if (!r && msglen >= 4) {
       r = tvh_gzip_deflate_fd_header(fd, msgdata, msglen, NULL, 3, "01");
       if (r)
@@ -199,7 +197,7 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
   close(fd);
 
   /* Move */
-  if(ok) {
+  if (ok) {
     r = rename(tmppath, path);
     if (r && errno == EISDIR) {
       rmtree(path);
@@ -207,8 +205,8 @@ hts_settings_save(htsmsg_t *record, const char *pathfmt, ...)
     }
     if (r)
       tvhalert(LS_SETTINGS, "Unable to rename file \"%s\" to \"%s\" - %s",
-	       tmppath, path, strerror(errno));
-  
+               tmppath, path, strerror(errno));
+
   /* Delete tmp */
   } else
     unlink(tmppath);
@@ -230,17 +228,17 @@ hts_settings_load_one(const char *filename)
   size = fb_size(fp);
 
   /* Load data */
-  mem    = tvh_malloc(size+1);
-  n      = fb_read(fp, mem, size);
+  mem = tvh_malloc(size + 1);
+  n = fb_read(fp, mem, size);
   if (n >= 0) mem[n] = 0;
 
   /* Decode */
-  if(n == size) {
+  if (n == size) {
     if (size > 12 && memcmp(mem, "\xff\xffGZIP0", 7) == 0 &&
         (mem[7] == '0' || mem[7] == '1')) {
 #if ENABLE_ZLIB
       uint32_t orig = (mem[8] << 24) | (mem[9] << 16) | (mem[10] << 8) | mem[11];
-      if (orig > 10*1024*1024U) {
+      if (orig > 10 * 1024 * 1024U) {
         tvhalert(LS_SETTINGS, "too big gzip for %s", filename);
         r = NULL;
       } else if (orig > 0) {
@@ -287,25 +285,24 @@ hts_settings_load_path(const char *fullpath, int depth)
   if (st.is_dir) {
 
     /* Get file list */
-    if((n = fb_scandir(fullpath, &namelist)) < 0)
+    if ((n = fb_scandir(fullpath, &namelist)) < 0)
       return NULL;
 
     /* Read files */
     r = htsmsg_create_map();
-    for(i = 0; i < n; i++) {
+    for (i = 0; i < n; i++) {
       d = namelist[i];
       name = d->name;
-      if(name[0] != '.' && name[0] && name[strlen(name)-1] != '~') {
+      if (name[0] != '.' && name[0] && name[strlen(name) - 1] != '~') {
 
         snprintf(child, sizeof(child), "%s/%s", fullpath, d->name);
-        if(d->type == FB_DIR && depth > 0) {
+        if (d->type == FB_DIR && depth > 0) {
           c = hts_settings_load_path(child, depth - 1);
         } else {
           c = hts_settings_load_one(child);
         }
-        if(c != NULL)
+        if (c != NULL)
           htsmsg_add_msg(r, d->name, c);
-
       }
       free(d);
     }
@@ -331,7 +328,7 @@ hts_settings_vload(const char *pathfmt, va_list ap, int depth)
   va_copy(ap2, ap);
 
   /* Try normal path */
-  _hts_settings_buildpath(fullpath, sizeof(fullpath), 
+  _hts_settings_buildpath(fullpath, sizeof(fullpath),
                           pathfmt, ap, settingspath);
   ret = hts_settings_load_path(fullpath, depth);
 
@@ -426,7 +423,7 @@ hts_settings_open_file(int flags, const char *pathfmt, ...)
  * Check if a path exists
  */
 int
-hts_settings_exists ( const char *pathfmt, ... )
+hts_settings_exists(const char *pathfmt, ...)
 {
   va_list ap;
   char path[PATH_MAX];
@@ -444,13 +441,13 @@ hts_settings_exists ( const char *pathfmt, ... )
  * XDG user directory support
  */
 char *
-hts_settings_get_xdg_dir_lookup (const char *name)
+hts_settings_get_xdg_dir_lookup(const char *name)
 {
-  return xdg_user_dir_lookup (name);
+  return xdg_user_dir_lookup(name);
 }
 
 char *
-hts_settings_get_xdg_dir_with_fallback (const char *name, const char *fallback)
+hts_settings_get_xdg_dir_with_fallback(const char *name, const char *fallback)
 {
-  return xdg_user_dir_lookup_with_fallback (name, fallback);
+  return xdg_user_dir_lookup_with_fallback(name, fallback);
 }

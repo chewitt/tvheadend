@@ -32,35 +32,35 @@ static struct TVHContextHelpers tvh_decoder_helpers;
 static struct TVHContextHelpers tvh_encoder_helpers;
 
 
-#define tvh_context_helper_register(list, helper, kind) \
-    do { \
-        if ((helper)->type <= AVMEDIA_TYPE_UNKNOWN || \
-            (helper)->type >= AVMEDIA_TYPE_NB) { \
-            tvherror(LS_TRANSCODE, \
-                     "incomplete/wrong definition for " #helper " helper"); \
-            return; \
-        } \
-        SLIST_INSERT_HEAD((list), (helper), link); \
+#define tvh_context_helper_register(list, helper, kind)                      \
+    do {                                                                     \
+        if ((helper)->type <= AVMEDIA_TYPE_UNKNOWN ||                        \
+            (helper)->type >= AVMEDIA_TYPE_NB) {                             \
+            tvherror(LS_TRANSCODE,                                           \
+                     "incomplete/wrong definition for " #helper " helper");  \
+            return;                                                          \
+        }                                                                    \
+        SLIST_INSERT_HEAD((list), (helper), link);                           \
         tvhinfo(LS_TRANSCODE, "'" #helper "' %s helper registered", (kind)); \
     } while (0)
 
-#define tvh_decoder_helper_register(helper) \
-    do { \
-        if (!(helper)->open) { \
-            tvherror(LS_TRANSCODE, \
-                     "incomplete/wrong definition for " #helper " helper"); \
-            return; \
-        } \
+#define tvh_decoder_helper_register(helper)                                   \
+    do {                                                                      \
+        if (!(helper)->open) {                                                \
+            tvherror(LS_TRANSCODE,                                            \
+                     "incomplete/wrong definition for " #helper " helper");   \
+            return;                                                           \
+        }                                                                     \
         tvh_context_helper_register(&tvh_decoder_helpers, helper, "decoder"); \
     } while (0)
 
-#define tvh_encoder_helper_register(helper) \
-    do { \
-        if (!((helper)->open || (helper)->pack || (helper)->meta)) { \
-            tvherror(LS_TRANSCODE, \
-                     "incomplete/wrong definition for " #helper " helper"); \
-            return; \
-        } \
+#define tvh_encoder_helper_register(helper)                                   \
+    do {                                                                      \
+        if (!((helper)->open || (helper)->pack || (helper)->meta)) {          \
+            tvherror(LS_TRANSCODE,                                            \
+                     "incomplete/wrong definition for " #helper " helper");   \
+            return;                                                           \
+        }                                                                     \
         tvh_context_helper_register(&tvh_encoder_helpers, helper, "encoder"); \
     } while (0)
 
@@ -113,14 +113,14 @@ tvh_extradata_open(TVHContext *self, AVDictionary **opts)
 /* H264 */
 static TVHContextHelper TVHH264Decoder = {
     .type = AVMEDIA_TYPE_VIDEO,
-    .id   = AV_CODEC_ID_H264,
+    .id = AV_CODEC_ID_H264,
     .open = tvh_extradata_open,
 };
 
 /* THEORA */
 static TVHContextHelper TVHTHEORADecoder = {
     .type = AVMEDIA_TYPE_VIDEO,
-    .id   = AV_CODEC_ID_THEORA,
+    .id = AV_CODEC_ID_THEORA,
     .open = tvh_extradata_open,
 };
 
@@ -128,7 +128,7 @@ static TVHContextHelper TVHTHEORADecoder = {
 /* AAC */
 static TVHContextHelper TVHAACDecoder = {
     .type = AVMEDIA_TYPE_AUDIO,
-    .id   = AV_CODEC_ID_AAC,
+    .id = AV_CODEC_ID_AAC,
     .open = tvh_extradata_open,
 };
 
@@ -136,7 +136,7 @@ static TVHContextHelper TVHAACDecoder = {
 /* VORBIS */
 static TVHContextHelper TVHVORBISDecoder = {
     .type = AVMEDIA_TYPE_AUDIO,
-    .id   = AV_CODEC_ID_VORBIS,
+    .id = AV_CODEC_ID_VORBIS,
     .open = tvh_extradata_open,
 };
 
@@ -144,7 +144,7 @@ static TVHContextHelper TVHVORBISDecoder = {
 /* OPUS */
 static TVHContextHelper TVHOPUSDecoder = {
     .type = AVMEDIA_TYPE_AUDIO,
-    .id   = AV_CODEC_ID_OPUS,
+    .id = AV_CODEC_ID_OPUS,
     .open = tvh_extradata_open,
 };
 
@@ -176,23 +176,23 @@ tvh_mpeg2video_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
         // sequence header
         if (avpkt->size < size || RB32(data) != 0x000001b3) { // SEQ_START_CODE
             tvh_context_log(self, LOG_ERR,
-                "MPEG2 header: missing sequence header");
+                            "MPEG2 header: missing sequence header");
             return -1;
         }
         // load intra quantiser matrix
-        if (data[size-1] & 0x02) {
+        if (data[size - 1] & 0x02) {
             if (avpkt->size < size + 64) {
                 tvh_context_log(self, LOG_ERR,
-                    "MPEG2 header: missing load intra quantiser matrix");
+                                "MPEG2 header: missing load intra quantiser matrix");
                 return -1;
             }
             size += 64;
         }
         // load non-intra quantiser matrix
-        if (data[size-1] & 0x01) {
+        if (data[size - 1] & 0x01) {
             if (avpkt->size < size + 64) {
                 tvh_context_log(self, LOG_ERR,
-                    "MPEG2 header: missing load non-intra quantiser matrix");
+                                "MPEG2 header: missing load non-intra quantiser matrix");
                 return -1;
             }
             size += 64;
@@ -200,7 +200,7 @@ tvh_mpeg2video_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
         // sequence extension
         if (avpkt->size < size + 10 || RB32(data + size) != 0x000001b5) { // EXT_START_CODE
             tvh_context_log(self, LOG_ERR,
-                "MPEG2 header: missing sequence extension");
+                            "MPEG2 header: missing sequence extension");
             return -1;
         }
         size += 10;
@@ -208,7 +208,7 @@ tvh_mpeg2video_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
         if (RB32(data + size) == 0x000001b5) { // EXT_START_CODE
             if (avpkt->size < size + 12) {
                 tvh_context_log(self, LOG_ERR,
-                    "MPEG2 header: missing sequence display extension");
+                                "MPEG2 header: missing sequence display extension");
                 return -1;
             }
             size += 12;
@@ -216,7 +216,7 @@ tvh_mpeg2video_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
         // group of pictures
         if (avpkt->size < size + 8 || RB32(data + size) != 0x000001b8) { // GOP_START_CODE
             tvh_context_log(self, LOG_ERR,
-                "MPEG2 header: missing group of pictures");
+                            "MPEG2 header: missing group of pictures");
             return -1;
         }
         size += 8;
@@ -279,7 +279,7 @@ tvh_h264_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
 
 static TVHContextHelper TVHH264Encoder = {
     .type = AVMEDIA_TYPE_VIDEO,
-    .id   = AV_CODEC_ID_H264,
+    .id = AV_CODEC_ID_H264,
     .meta = tvh_h264_meta,
 };
 
@@ -306,16 +306,16 @@ tvh_hevc_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
             nal_end = avc_find_startcode(nal_start, end);
             uint8_t nal_type = ((nal_start[0] >> 1) & 0x3f);
             switch (nal_type) {
-                case HEVC_NAL_VPS:
-                case HEVC_NAL_SPS:
-                case HEVC_NAL_PPS:
-                case HEVC_NAL_SEI_PREFIX:
-                case HEVC_NAL_SEI_SUFFIX:
-                    size = nal_end - p;
-                    nal_start = nal_end;
-                    continue;
-                default:
-                    break;
+            case HEVC_NAL_VPS:
+            case HEVC_NAL_SPS:
+            case HEVC_NAL_PPS:
+            case HEVC_NAL_SEI_PREFIX:
+            case HEVC_NAL_SEI_SUFFIX:
+                size = nal_end - p;
+                nal_start = nal_end;
+                continue;
+            default:
+                break;
             }
             break;
         }
@@ -331,7 +331,7 @@ tvh_hevc_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
 
 static TVHContextHelper TVHHEVCEncoder = {
     .type = AVMEDIA_TYPE_VIDEO,
-    .id   = AV_CODEC_ID_HEVC,
+    .id = AV_CODEC_ID_HEVC,
     .meta = tvh_hevc_meta,
 };
 
@@ -381,29 +381,27 @@ tvh_aac_pack(TVHContext *self, AVPacket *avpkt)
 #if LIBAVCODEC_VERSION_MAJOR > 59
     if (avpkt->size > (768 * self->oavctx->ch_layout.nb_channels)) {
         tvh_context_log(self, LOG_WARNING,
-            "packet size (%d) > aac max frame size (%d for %d channels)",
-            avpkt->size, (768 * self->oavctx->ch_layout.nb_channels),
-            self->oavctx->ch_layout.nb_channels);
+                        "packet size (%d) > aac max frame size (%d for %d channels)",
+                        avpkt->size, (768 * self->oavctx->ch_layout.nb_channels),
+                        self->oavctx->ch_layout.nb_channels);
     }
 #else
     if (avpkt->size > (768 * self->oavctx->channels)) {
         tvh_context_log(self, LOG_WARNING,
-            "packet size (%d) > aac max frame size (%d for %d channels)",
-            avpkt->size, (768 * self->oavctx->channels),
-            self->oavctx->channels);
+                        "packet size (%d) > aac max frame size (%d for %d channels)",
+                        avpkt->size, (768 * self->oavctx->channels),
+                        self->oavctx->channels);
     }
 #endif
     if ((pkt_size = avpkt->size + header_size) > max_size) {
         tvh_context_log(self, LOG_ERR, "aac frame data too big");
-    }
-    else if (avpkt->data[0] != 0xff || (avpkt->data[1] & 0xf0) != 0xf0) {
+    } else if (avpkt->data[0] != 0xff || (avpkt->data[1] & 0xf0) != 0xf0) {
         if ((pkt = pkt_alloc(self->stream->type, NULL, pkt_size, avpkt->pts, avpkt->dts, 0))) {
             tvh_aac_pack_adts_header(self, pkt->pkt_payload);
             memcpy(pktbuf_ptr(pkt->pkt_payload) + header_size,
                    avpkt->data, avpkt->size);
         }
-    }
-    else {
+    } else {
         pkt = pkt_alloc(self->stream->type, avpkt->data, avpkt->size, avpkt->pts, avpkt->dts, 0);
     }
     return pkt;
@@ -411,7 +409,7 @@ tvh_aac_pack(TVHContext *self, AVPacket *avpkt)
 
 static TVHContextHelper TVHAACEncoder = {
     .type = AVMEDIA_TYPE_AUDIO,
-    .id   = AV_CODEC_ID_AAC,
+    .id = AV_CODEC_ID_AAC,
     .pack = tvh_aac_pack,
 };
 

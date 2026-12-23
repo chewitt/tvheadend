@@ -31,13 +31,13 @@
 #define COMPAT_IPTOS
 #include "compat.h"
 
-#define RTP_PACKETS 128
-#define RTP_PAYLOAD (7*188+12)
-#define RTP_TCP_MIN_PAYLOAD (7*188+12+4)   /* fit ethernet packet */
-#define RTP_TCP_MAX_PAYLOAD (348*188+12+4) /* cca 64kB */
-#define RTCP_PAYLOAD (1420)
+#define RTP_PACKETS         128
+#define RTP_PAYLOAD         (7 * 188 + 12)
+#define RTP_TCP_MIN_PAYLOAD (7 * 188 + 12 + 4)   /* fit ethernet packet */
+#define RTP_TCP_MAX_PAYLOAD (348 * 188 + 12 + 4) /* cca 64kB */
+#define RTCP_PAYLOAD        (1420)
 
-#define RTP_TCP_BUFFER_SIZE (64*1024*1024)
+#define RTP_TCP_BUFFER_SIZE (64 * 1024 * 1024)
 #define RTP_TCP_BUFFER_ROOM (2048)
 
 typedef struct satip_rtp_table {
@@ -107,17 +107,17 @@ satip_rtp_pmt_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
 
   memcpy(out + ol, buf, 9);
 
-  ol  += 9;     /* skip common descriptors */
+  ol += 9;     /* skip common descriptors */
   buf += 9 + l;
   len -= 9 + l;
 
   /* no common descriptors */
-  out[7+3] &= 0xf0;
-  out[8+3] = 0;
+  out[7 + 3] &= 0xf0;
+  out[8 + 3] = 0;
 
   while (len >= 5) {
     //pid = (buf[1] & 0x1f) << 8 | buf[2];
-    l   = (buf[3] & 0xf) << 8 | buf[4];
+    l = (buf[3] & 0xf) << 8 | buf[4];
 
     if (l > len - 5)
       return;
@@ -155,14 +155,14 @@ satip_rtp_header(satip_rtp_session_t *rtp, struct iovec *v, uint32_t off)
   rtp->seq++;
 
   v->iov_len = off + 12;
-  data[off+0] = 0x80;
-  data[off+1] = 33;
-  data[off+2] = (rtp->seq >> 8) & 0xff;
-  data[off+3] = rtp->seq & 0xff;
-  data[off+4] = (tstamp >> 24) & 0xff;
-  data[off+5] = (tstamp >> 16) & 0xff;
-  data[off+6] = (tstamp >> 8) & 0xff;
-  data[off+7] = tstamp & 0xff;
+  data[off + 0] = 0x80;
+  data[off + 1] = 33;
+  data[off + 2] = (rtp->seq >> 8) & 0xff;
+  data[off + 3] = rtp->seq & 0xff;
+  data[off + 4] = (tstamp >> 24) & 0xff;
+  data[off + 5] = (tstamp >> 16) & 0xff;
+  data[off + 6] = (tstamp >> 8) & 0xff;
+  data[off + 7] = tstamp & 0xff;
   memset(data + off + 8, 0xa5, 4);
 }
 
@@ -243,7 +243,7 @@ satip_rtp_loop(satip_rtp_session_t *rtp, uint8_t *data, int len)
   satip_rtp_table_t *tbl;
 
   assert((len % 188) == 0);
-  for ( ; len >= 188 ; data += 188, len -= 188) {
+  for (; len >= 188; data += 188, len -= 188) {
     pid = ((data[1] & 0x1f) << 8) | data[2];
     if (pid != last_pid && !rtp->pids.all) {
       for (i = 0; i < rtp->pids.count; i++) {
@@ -262,7 +262,7 @@ found:
               if (r)
                 break;
             }
-            sbuf_reset(&rtp->table_data, 10*188);
+            sbuf_reset(&rtp->table_data, 10 * 188);
             if (r)
               return r;
           }
@@ -332,7 +332,7 @@ satip_rtp_tcp_loop(satip_rtp_session_t *rtp, uint8_t *data, int len)
   satip_rtp_table_t *tbl;
 
   assert((len % 188) == 0);
-  for ( ; len >= 188 ; data += 188, len -= 188) {
+  for (; len >= 188; data += 188, len -= 188) {
     pid = ((data[1] & 0x1f) << 8) | data[2];
     if (pid != last_pid && !rtp->pids.all) {
       for (i = 0; i < rtp->pids.count; i++) {
@@ -347,7 +347,7 @@ found:
           dvb_table_parse(&tbl->tbl, "-", data, 188, 1, 0, satip_rtp_pmt_cb);
           if (rtp->table_data.sb_ptr) {
             r = satip_rtp_append_tcp_data(rtp, rtp->table_data.sb_data, rtp->table_data.sb_ptr);
-            sbuf_reset(&rtp->table_data, 10*188);
+            sbuf_reset(&rtp->table_data, 10 * 188);
             if (r)
               return -1;
           }
@@ -464,15 +464,16 @@ satip_rtp_thread(void *aux)
 /*
  *
  */
-void *satip_rtp_queue(th_subscription_t *subs,
-                      streaming_queue_t *sq,
-                      http_connection_t *hc,
-                      struct sockaddr_storage *peer, int port,
-                      int fd_rtp, int fd_rtcp,
-                      int frontend, int source, dvb_mux_conf_t *dmc,
-                      mpegts_apids_t *pids, int allow_data, int perm_lock,
-                      void (*no_data_cb)(void *opaque),
-                      void *no_data_opaque)
+void *
+satip_rtp_queue(th_subscription_t *subs,
+                streaming_queue_t *sq,
+                http_connection_t *hc,
+                struct sockaddr_storage *peer, int port,
+                int fd_rtp, int fd_rtcp,
+                int frontend, int source, dvb_mux_conf_t *dmc,
+                mpegts_apids_t *pids, int allow_data, int perm_lock,
+                void (*no_data_cb)(void *opaque),
+                void *no_data_opaque)
 {
   satip_rtp_session_t *rtp = calloc(1, sizeof(*rtp));
   size_t len;
@@ -494,7 +495,7 @@ void *satip_rtp_queue(th_subscription_t *subs,
   rtp->hc = hc;
   payload = satip_server_conf.satip_rtptcpsize * 188 + 12 + 4;
   rtp->tcp_payload = MINMAX(payload, RTP_TCP_MIN_PAYLOAD, RTP_TCP_MAX_PAYLOAD);
-  rtp->tcp_buffer_size = 16*1024*1024;
+  rtp->tcp_buffer_size = 16 * 1024 * 1024;
   rtp->no_data_cb = no_data_cb;
   rtp->no_data_opaque = no_data_opaque;
   atomic_set(&rtp->allow_data, allow_data);
@@ -548,7 +549,8 @@ void *satip_rtp_queue(th_subscription_t *subs,
   return rtp;
 }
 
-void satip_rtp_allow_data(void *_rtp)
+void
+satip_rtp_allow_data(void *_rtp)
 {
   satip_rtp_session_t *rtp = _rtp;
 
@@ -559,7 +561,8 @@ void satip_rtp_allow_data(void *_rtp)
   tvh_mutex_unlock(&satip_rtp_lock);
 }
 
-void satip_rtp_update_pids(void *_rtp, mpegts_apids_t *pids)
+void
+satip_rtp_update_pids(void *_rtp, mpegts_apids_t *pids)
 {
   satip_rtp_session_t *rtp = _rtp;
 
@@ -572,7 +575,8 @@ void satip_rtp_update_pids(void *_rtp, mpegts_apids_t *pids)
   tvh_mutex_unlock(&satip_rtp_lock);
 }
 
-void satip_rtp_update_pmt_pids(void *_rtp, mpegts_apids_t *pmt_pids)
+void
+satip_rtp_update_pmt_pids(void *_rtp, mpegts_apids_t *pmt_pids)
 {
   satip_rtp_session_t *rtp = _rtp;
   satip_rtp_table_t *tbl, *tbl_next;
@@ -598,7 +602,7 @@ void satip_rtp_update_pmt_pids(void *_rtp, mpegts_apids_t *pmt_pids)
       TAILQ_INSERT_TAIL(&rtp->pmt_tables, tbl, link);
     }
   }
-  for (tbl = TAILQ_FIRST(&rtp->pmt_tables); tbl; tbl = tbl_next){
+  for (tbl = TAILQ_FIRST(&rtp->pmt_tables); tbl; tbl = tbl_next) {
     tbl_next = TAILQ_NEXT(tbl, link);
     if (tbl->remove_mark) {
       TAILQ_REMOVE(&rtp->pmt_tables, tbl, link);
@@ -609,7 +613,8 @@ void satip_rtp_update_pmt_pids(void *_rtp, mpegts_apids_t *pmt_pids)
   tvh_mutex_unlock(&satip_rtp_lock);
 }
 
-void satip_rtp_close(void *_rtp)
+void
+satip_rtp_close(void *_rtp)
 {
   satip_rtp_session_t *rtp = _rtp;
   satip_rtp_table_t *tbl;
@@ -683,7 +688,7 @@ satip_rtcp_fec(int fec)
   strlcpy(buf, s, sizeof(buf));
   p = strchr(buf, '/');
   while (p && *p) {
-    *p = *(p+1);
+    *p = *(p + 1);
     p++;
   }
   return buf;
@@ -736,71 +741,71 @@ satip_status_build(satip_rtp_session_t *rtp, char *buf, int len)
   case DVB_SYS_DVBS2:
     delsys = rtp->dmc.dmc_fe_delsys == DVB_SYS_DVBS ? "dvbs" : "dvbs2";
     switch (rtp->dmc.dmc_fe_modulation) {
-    case DVB_MOD_QPSK:  msys = "qpsk"; break;
+    case DVB_MOD_QPSK: msys = "qpsk"; break;
     case DVB_MOD_PSK_8: msys = "8psk"; break;
-    default:            msys = ""; break;
+    default: msys = ""; break;
     }
     switch (rtp->dmc.dmc_fe_pilot) {
-    case DVB_PILOT_ON:  pilot = "on"; break;
+    case DVB_PILOT_ON: pilot = "on"; break;
     case DVB_PILOT_OFF: pilot = "off"; break;
-    default:            pilot = ""; break;
+    default: pilot = ""; break;
     }
     switch (rtp->dmc.dmc_fe_rolloff) {
     case DVB_ROLLOFF_20: rolloff = "20"; break;
     case DVB_ROLLOFF_25: rolloff = "25"; break;
     case DVB_ROLLOFF_35: rolloff = "35"; break;
-    default:             rolloff = ""; break;
+    default: rolloff = ""; break;
     }
     /* ver=<major>.<minor>;src=<srcID>;tuner=<feID>,<level>,<lock>,<quality>,<frequency>,<polarisation>,\
      * <system>,<type>,<pilots>,<roll_off>,<symbol_rate>,<fec_inner>;pids=<pid0>,...,<pidn>
      */
     r = snprintf(buf, len,
-      "ver=1.0;src=%d;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%s,%s,%.f,%s;pids=%s",
-      rtp->source, rtp->frontend, level, lock, quality,
-      (float)rtp->dmc.dmc_fe_freq / 1000.0,
-      satip_rtcp_pol(rtp->dmc.u.dmc_fe_qpsk.polarisation),
-      delsys, msys, pilot, rolloff,
-      (float)rtp->dmc.u.dmc_fe_qpsk.symbol_rate / 1000.0,
-      satip_rtcp_fec(rtp->dmc.u.dmc_fe_qpsk.fec_inner),
-      pids);
+                 "ver=1.0;src=%d;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%s,%s,%.f,%s;pids=%s",
+                 rtp->source, rtp->frontend, level, lock, quality,
+                 (float)rtp->dmc.dmc_fe_freq / 1000.0,
+                 satip_rtcp_pol(rtp->dmc.u.dmc_fe_qpsk.polarisation),
+                 delsys, msys, pilot, rolloff,
+                 (float)rtp->dmc.u.dmc_fe_qpsk.symbol_rate / 1000.0,
+                 satip_rtcp_fec(rtp->dmc.u.dmc_fe_qpsk.fec_inner),
+                 pids);
     break;
   case DVB_SYS_DVBT:
   case DVB_SYS_DVBT2:
     delsys = rtp->dmc.dmc_fe_delsys == DVB_SYS_DVBT ? "dvbt" : "dvbt2";
     switch (rtp->dmc.u.dmc_fe_ofdm.bandwidth) {
-    case DVB_BANDWIDTH_1_712_MHZ:  bw = "1.712"; break;
-    case DVB_BANDWIDTH_5_MHZ:      bw = "5"; break;
-    case DVB_BANDWIDTH_6_MHZ:      bw = "6"; break;
-    case DVB_BANDWIDTH_7_MHZ:      bw = "7"; break;
-    case DVB_BANDWIDTH_8_MHZ:      bw = "8"; break;
-    case DVB_BANDWIDTH_10_MHZ:     bw = "10"; break;
-    default:                       bw = ""; break;
+    case DVB_BANDWIDTH_1_712_MHZ: bw = "1.712"; break;
+    case DVB_BANDWIDTH_5_MHZ: bw = "5"; break;
+    case DVB_BANDWIDTH_6_MHZ: bw = "6"; break;
+    case DVB_BANDWIDTH_7_MHZ: bw = "7"; break;
+    case DVB_BANDWIDTH_8_MHZ: bw = "8"; break;
+    case DVB_BANDWIDTH_10_MHZ: bw = "10"; break;
+    default: bw = ""; break;
     }
     switch (rtp->dmc.u.dmc_fe_ofdm.transmission_mode) {
-    case DVB_TRANSMISSION_MODE_1K:  tmode = "1k"; break;
-    case DVB_TRANSMISSION_MODE_2K:  tmode = "2k"; break;
-    case DVB_TRANSMISSION_MODE_4K:  tmode = "4k"; break;
-    case DVB_TRANSMISSION_MODE_8K:  tmode = "8k"; break;
+    case DVB_TRANSMISSION_MODE_1K: tmode = "1k"; break;
+    case DVB_TRANSMISSION_MODE_2K: tmode = "2k"; break;
+    case DVB_TRANSMISSION_MODE_4K: tmode = "4k"; break;
+    case DVB_TRANSMISSION_MODE_8K: tmode = "8k"; break;
     case DVB_TRANSMISSION_MODE_16K: tmode = "16k"; break;
     case DVB_TRANSMISSION_MODE_32K: tmode = "32k"; break;
-    default:                        tmode = ""; break;
+    default: tmode = ""; break;
     }
     switch (rtp->dmc.dmc_fe_modulation) {
-    case DVB_MOD_QAM_16:  msys = "qam16"; break;
-    case DVB_MOD_QAM_32:  msys = "qam32"; break;
-    case DVB_MOD_QAM_64:  msys = "qam64"; break;
+    case DVB_MOD_QAM_16: msys = "qam16"; break;
+    case DVB_MOD_QAM_32: msys = "qam32"; break;
+    case DVB_MOD_QAM_64: msys = "qam64"; break;
     case DVB_MOD_QAM_128: msys = "qam128"; break;
-    default:              msys = ""; break;
+    default: msys = ""; break;
     }
     switch (rtp->dmc.u.dmc_fe_ofdm.guard_interval) {
-    case DVB_GUARD_INTERVAL_1_4:    gi = "14"; break;
-    case DVB_GUARD_INTERVAL_1_8:    gi = "18"; break;
-    case DVB_GUARD_INTERVAL_1_16:   gi = "116"; break;
-    case DVB_GUARD_INTERVAL_1_32:   gi = "132"; break;
-    case DVB_GUARD_INTERVAL_1_128:  gi = "1128"; break;
+    case DVB_GUARD_INTERVAL_1_4: gi = "14"; break;
+    case DVB_GUARD_INTERVAL_1_8: gi = "18"; break;
+    case DVB_GUARD_INTERVAL_1_16: gi = "116"; break;
+    case DVB_GUARD_INTERVAL_1_32: gi = "132"; break;
+    case DVB_GUARD_INTERVAL_1_128: gi = "1128"; break;
     case DVB_GUARD_INTERVAL_19_128: gi = "19128"; break;
     case DVB_GUARD_INTERVAL_19_256: gi = "19256"; break;
-    default:                        gi = ""; break;
+    default: gi = ""; break;
     }
     plp = "";
     t2id = "";
@@ -809,23 +814,23 @@ satip_status_build(satip_rtp_session_t *rtp, char *buf, int len)
      * <fec>,<plp>,<t2id>,<sm>;pids=<pid0>,...,<pidn>
      */
     r = snprintf(buf, len,
-      "ver=1.1;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%s,%s,%s,%s,%s,%s;pids=%s",
-      rtp->frontend, level, lock, quality,
-      (float)rtp->dmc.dmc_fe_freq / 1000000.0,
-      bw, delsys, tmode, msys, gi,
-      satip_rtcp_fec(rtp->dmc.u.dmc_fe_ofdm.code_rate_HP),
-      plp, t2id, sm, pids);
+                 "ver=1.1;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%s,%s,%s,%s,%s,%s;pids=%s",
+                 rtp->frontend, level, lock, quality,
+                 (float)rtp->dmc.dmc_fe_freq / 1000000.0,
+                 bw, delsys, tmode, msys, gi,
+                 satip_rtcp_fec(rtp->dmc.u.dmc_fe_ofdm.code_rate_HP),
+                 plp, t2id, sm, pids);
     break;
   case DVB_SYS_DVBC_ANNEX_A:
   case DVB_SYS_DVBC_ANNEX_C:
     delsys = rtp->dmc.dmc_fe_delsys == DVB_SYS_DVBC_ANNEX_A ? "dvbc" : "dvbc2";
     bw = "";
     switch (rtp->dmc.dmc_fe_modulation) {
-    case DVB_MOD_QAM_16:  msys = "qam16"; break;
-    case DVB_MOD_QAM_32:  msys = "qam32"; break;
-    case DVB_MOD_QAM_64:  msys = "qam64"; break;
+    case DVB_MOD_QAM_16: msys = "qam16"; break;
+    case DVB_MOD_QAM_32: msys = "qam32"; break;
+    case DVB_MOD_QAM_64: msys = "qam64"; break;
     case DVB_MOD_QAM_128: msys = "qam128"; break;
-    default:              msys = ""; break;
+    default: msys = ""; break;
     }
     c2tft = "";
     ds = "";
@@ -835,12 +840,12 @@ satip_status_build(satip_rtp_session_t *rtp, char *buf, int len)
      * <specinv>;pids=<pid0>,...,<pidn>
      */
     r = snprintf(buf, len,
-      "ver=1.1;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%.f,%s,%s,%s,%s;pids=%s",
-      rtp->frontend, level, lock, quality,
-      (float)rtp->dmc.dmc_fe_freq / 1000000.0,
-      bw, delsys, msys,
-      (float)rtp->dmc.u.dmc_fe_qam.symbol_rate / 1000.0,
-      c2tft, ds, plp, specinv, pids);
+                 "ver=1.1;tuner=%d,%d,%d,%d,%.f,%s,%s,%s,%.f,%s,%s,%s,%s;pids=%s",
+                 rtp->frontend, level, lock, quality,
+                 (float)rtp->dmc.dmc_fe_freq / 1000000.0,
+                 bw, delsys, msys,
+                 (float)rtp->dmc.u.dmc_fe_qam.symbol_rate / 1000.0,
+                 c2tft, ds, plp, specinv, pids);
     break;
   default:
     r = snprintf(buf, len, "ver=1.0;src=%d;tuner=%d,%d,%d,%d,,,,,,,,;pids=%s",
@@ -854,7 +859,8 @@ satip_status_build(satip_rtp_session_t *rtp, char *buf, int len)
 /*
  *
  */
-int satip_rtp_status(void *_rtp, char *buf, int len)
+int
+satip_rtp_status(void *_rtp, char *buf, int len)
 {
   satip_rtp_session_t *rtp = _rtp;
   int r = 0;
@@ -919,7 +925,7 @@ satip_rtcp_thread(void *aux)
 {
   satip_rtp_session_t *rtp;
   int64_t us;
-  uint8_t msg[RTCP_PAYLOAD+1], *msg1;
+  uint8_t msg[RTCP_PAYLOAD + 1], *msg1;
   char addrbuf[50];
   int r, len, err;
 
@@ -955,9 +961,8 @@ satip_rtcp_thread(void *aux)
         }
       } else {
         r = sendto(rtp->fd_rtcp, msg, len, 0,
-                   (struct sockaddr*)&rtp->peer2,
-                   rtp->peer2.ss_family == AF_INET6 ?
-                     sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in));
+                   (struct sockaddr *)&rtp->peer2,
+                   rtp->peer2.ss_family == AF_INET6 ? sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in));
         err = errno;
       }
       if (r < 0) {
@@ -979,7 +984,8 @@ end:
 /*
  *
  */
-void satip_rtp_init(int boot)
+void
+satip_rtp_init(int boot)
 {
   TAILQ_INIT(&satip_rtp_sessions);
   tvh_mutex_init(&satip_rtp_lock, NULL);
@@ -996,7 +1002,8 @@ void satip_rtp_init(int boot)
 /*
  *
  */
-void satip_rtp_done(void)
+void
+satip_rtp_done(void)
 {
   assert(TAILQ_EMPTY(&satip_rtp_sessions));
   if (atomic_get(&satip_rtcp_run)) {

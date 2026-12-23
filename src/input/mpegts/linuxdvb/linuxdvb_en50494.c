@@ -65,23 +65,21 @@
 static tvh_mutex_t linuxdvb_en50494_lock;
 
 static void
-linuxdvb_en50494_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_en50494_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
   const char *title = N_("Unicable I (EN50494)");
   snprintf(dst, dstsize, "%s", tvh_gettext_lang(lang, title));
 }
 
 static void
-linuxdvb_en50607_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_en50607_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
   const char *title = N_("Unicable II (EN50607)");
   snprintf(dst, dstsize, "%s", tvh_gettext_lang(lang, title));
 }
 
 static htsmsg_t *
-linuxdvb_en50494_position_list ( void *o, const char *lang )
+linuxdvb_en50494_position_list(void *o, const char *lang)
 {
   uint32_t i;
   htsmsg_t *m = htsmsg_create_list();
@@ -92,7 +90,7 @@ linuxdvb_en50494_position_list ( void *o, const char *lang )
 }
 
 htsmsg_t *
-linuxdvb_en50494_id_list ( void *o, const char *lang )
+linuxdvb_en50494_id_list(void *o, const char *lang)
 {
   uint32_t i;
   htsmsg_t *m = htsmsg_create_list();
@@ -103,7 +101,7 @@ linuxdvb_en50494_id_list ( void *o, const char *lang )
 }
 
 htsmsg_t *
-linuxdvb_en50607_id_list ( void *o, const char *lang )
+linuxdvb_en50607_id_list(void *o, const char *lang)
 {
   uint32_t i;
   htsmsg_t *m = htsmsg_create_list();
@@ -114,7 +112,7 @@ linuxdvb_en50607_id_list ( void *o, const char *lang )
 }
 
 htsmsg_t *
-linuxdvb_en50494_pin_list ( void *o, const char *lang )
+linuxdvb_en50494_pin_list(void *o, const char *lang)
 {
   int32_t i;
 
@@ -260,8 +258,7 @@ const idclass_t linuxdvb_en50607_class =
  * *************************************************************************/
 
 static int
-linuxdvb_en50494_freq0
-  ( linuxdvb_en50494_t *le, int freq, int *rfreq, uint16_t *t )
+linuxdvb_en50494_freq0(linuxdvb_en50494_t *le, int freq, int *rfreq, uint16_t *t)
 {
   /* transponder value - t */
   *t = round((((freq / 1000) + 2 + le->le_frequency) / 4) - 350);
@@ -276,8 +273,7 @@ linuxdvb_en50494_freq0
 }
 
 static int
-linuxdvb_en50607_freq0
-  ( linuxdvb_en50494_t *le, int freq, int *rfreq, uint16_t *t )
+linuxdvb_en50607_freq0(linuxdvb_en50494_t *le, int freq, int *rfreq, uint16_t *t)
 {
   /* transponder value - t */
   *t = round((double)freq / 1000) - 100;
@@ -292,10 +288,9 @@ linuxdvb_en50607_freq0
 }
 
 static int
-linuxdvb_en50494_freq
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm, int freq )
+linuxdvb_en50494_freq(linuxdvb_diseqc_t *ld, dvb_mux_t *lm, int freq)
 {
-  linuxdvb_en50494_t *le = (linuxdvb_en50494_t*) ld;
+  linuxdvb_en50494_t *le = (linuxdvb_en50494_t *)ld;
   int rfreq;
   uint16_t t;
 
@@ -305,21 +300,19 @@ linuxdvb_en50494_freq
 }
 
 static int
-linuxdvb_en50494_match
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm1, dvb_mux_t *lm2 )
+linuxdvb_en50494_match(linuxdvb_diseqc_t *ld, dvb_mux_t *lm1, dvb_mux_t *lm2)
 {
   return lm1 == lm2;
 }
 
 static int
-linuxdvb_en50494_tune
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *sc,
-    int vol, int pol, int band, int freq )
+linuxdvb_en50494_tune(linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
+                      linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *sc,
+                      int vol, int pol, int band, int freq)
 {
   int ret = 0, i, fd = linuxdvb_satconf_fe_fd(lsp), rfreq;
   int ver2 = linuxdvb_unicable_is_en50607(ld->ld_type);
-  linuxdvb_en50494_t *le = (linuxdvb_en50494_t*) ld;
+  linuxdvb_en50494_t *le = (linuxdvb_en50494_t *)ld;
   uint8_t data1, data2, data3;
   uint16_t t;
 
@@ -330,23 +323,23 @@ linuxdvb_en50494_tune
       return -1;
     le->le_tune_freq = rfreq;
     /* 2 data fields (16bit) */
-    data1  = (le->le_id & 7) << 5;        /* 3bit user-band */
+    data1 = (le->le_id & 7) << 5;        /* 3bit user-band */
     data1 |= (le->le_position & 1) << 4;  /* 1bit position (satellite A(0)/B(1)) */
     data1 |= (pol & 1) << 3;              /* 1bit polarization v(0)/h(1) */
     data1 |= (band & 1) << 2;             /* 1bit band lower(0)/upper(1) */
     data1 |= (t >> 8) & 3;                /* 2bit transponder value bit 1-2 */
-    data2  = t & 0xff;                    /* 8bit transponder value bit 3-10 */
-    data3  = 0;
+    data2 = t & 0xff;                    /* 8bit transponder value bit 3-10 */
+    data3 = 0;
   } else {
     /* tune frequency for the frontend */
     if (linuxdvb_en50607_freq0(le, freq, &rfreq, &t))
       return -1;
     le->le_tune_freq = rfreq;
     /* 3 data fields (24bit) */
-    data1  = (le->le_id & 0x1f) << 3;     /* 5bit user-band */
+    data1 = (le->le_id & 0x1f) << 3;     /* 5bit user-band */
     data1 |= (t >> 8) & 7;                /* 3bit transponder value bit 1-3 */
-    data2  = t & 0xff;                    /* 8bit transponder value bit 4-11 */
-    data3  = (le->le_position & 0x3f) << 2; /* 6bit position */
+    data2 = t & 0xff;                    /* 8bit transponder value bit 4-11 */
+    data3 = (le->le_position & 0x3f) << 2; /* 6bit position */
     data3 |= (pol & 1) << 1;              /* 1bit polarization v(0)/h(1) */
     data3 |= band & 1;                    /* 1bit band lower(0)/upper(1) */
   }
@@ -356,7 +349,7 @@ linuxdvb_en50494_tune
    */
   if (tvh_mutex_trylock(&linuxdvb_en50494_lock) != 0) {
     if (tvh_mutex_lock(&linuxdvb_en50494_lock) != 0) {
-      tvherror(LS_EN50494,"failed to lock for tuning");
+      tvherror(LS_EN50494, "failed to lock for tuning");
       return -1;
     }
     tvh_safe_usleep(20000);
@@ -369,8 +362,8 @@ linuxdvb_en50494_tune
     if (i != 0) {
       uint8_t rnd;
       uuid_random(&rnd, 1);
-      int ms = ((int)rnd)%50 + 68;
-      tvh_safe_usleep(ms*1000);
+      int ms = ((int)rnd) % 50 + 68;
+      tvh_safe_usleep(ms * 1000);
     }
 
     /* use 18V */
@@ -440,7 +433,7 @@ linuxdvb_en50494_tune
  * *************************************************************************/
 
 void
-linuxdvb_en50494_init (void)
+linuxdvb_en50494_init(void)
 {
   if (tvh_mutex_init(&linuxdvb_en50494_lock, NULL) != 0) {
     tvherror(LS_EN50494, "failed to init lock mutex");
@@ -448,7 +441,7 @@ linuxdvb_en50494_init (void)
 }
 
 htsmsg_t *
-linuxdvb_en50494_list ( void *o, const char *lang )
+linuxdvb_en50494_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_add_msg(m, NULL, htsmsg_create_key_val("", tvh_gettext_lang(lang, N_("None"))));
@@ -458,8 +451,7 @@ linuxdvb_en50494_list ( void *o, const char *lang )
 }
 
 linuxdvb_diseqc_t *
-linuxdvb_en50494_create0
-  ( const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls, int port )
+linuxdvb_en50494_create0(const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls, int port)
 {
   linuxdvb_diseqc_t *ld;
   linuxdvb_en50494_t *le;
@@ -482,22 +474,20 @@ linuxdvb_en50494_create0
   le = calloc(1, sizeof(linuxdvb_en50494_t));
   if (le == NULL)
     return NULL;
-  le->le_position  = port;
-  le->le_id        = 0;
+  le->le_position = port;
+  le->le_id = 0;
   le->le_frequency = 0;
-  le->le_pin       = LINUXDVB_EN50494_NOPIN;
-  le->ld_freq      = linuxdvb_en50494_freq;
-  le->ld_match     = linuxdvb_en50494_match;
+  le->le_pin = LINUXDVB_EN50494_NOPIN;
+  le->ld_freq = linuxdvb_en50494_freq;
+  le->ld_match = linuxdvb_en50494_match;
   if (le->le_powerup_time == 0)
-      le->le_powerup_time = 15;
+    le->le_powerup_time = 15;
   if (le->le_cmd_time == 0)
-      le->le_cmd_time = 50;
+    le->le_cmd_time = 50;
 
   ld = linuxdvb_diseqc_create0((linuxdvb_diseqc_t *)le,
                                NULL,
-                               linuxdvb_unicable_is_en50607(name) ?
-                                 &linuxdvb_en50607_class :
-                                 &linuxdvb_en50494_class,
+                               linuxdvb_unicable_is_en50607(name) ? &linuxdvb_en50607_class : &linuxdvb_en50494_class,
                                conf, name, ls);
   if (ld) {
     ld->ld_tune = linuxdvb_en50494_tune;
@@ -508,7 +498,7 @@ linuxdvb_en50494_create0
 }
 
 void
-linuxdvb_en50494_destroy ( linuxdvb_diseqc_t *le )
+linuxdvb_en50494_destroy(linuxdvb_diseqc_t *le)
 {
   linuxdvb_diseqc_destroy(le);
   free(le);

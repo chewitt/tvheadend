@@ -36,34 +36,33 @@
 #include "tcp.h"
 #include "webui/webui.h"
 
-int                      tvhlog_run;
-int                      tvhlog_level;
-int                      tvhlog_options;
-char                    *tvhlog_path;
+int tvhlog_run;
+int tvhlog_level;
+int tvhlog_options;
+char *tvhlog_path;
 //TVHLOG_BITARRAY is defined in bitops.h
-bitops_ulong_t           tvhlog_debug[TVHLOG_BITARRAY];
-bitops_ulong_t           tvhlog_trace[TVHLOG_BITARRAY];
-pthread_t                tvhlog_tid;
-tvh_mutex_t              tvhlog_mutex;
-tvh_cond_t               tvhlog_cond;
-TAILQ_HEAD(,tvhlog_msg)  tvhlog_queue;
-int                      tvhlog_queue_size;
-int                      tvhlog_queue_full;
+bitops_ulong_t tvhlog_debug[TVHLOG_BITARRAY];
+bitops_ulong_t tvhlog_trace[TVHLOG_BITARRAY];
+pthread_t tvhlog_tid;
+tvh_mutex_t tvhlog_mutex;
+tvh_cond_t tvhlog_cond;
+TAILQ_HEAD(, tvhlog_msg) tvhlog_queue;
+int tvhlog_queue_size;
+int tvhlog_queue_full;
 #if ENABLE_TRACE
-int                      tvhlog_rtfd = STDOUT_FILENO;
-struct sockaddr_storage  tvhlog_rtss;
+int tvhlog_rtfd = STDOUT_FILENO;
+struct sockaddr_storage tvhlog_rtss;
 #endif
 
 #define TVHLOG_QUEUE_MAXSIZE 10000
-#define TVHLOG_THREAD 1
+#define TVHLOG_THREAD        1
 
-typedef struct tvhlog_msg
-{
-  TAILQ_ENTRY(tvhlog_msg)  link;
-  char                    *msg;
-  int                      severity;
-  int                      notify;
-  struct timeval           time;
+typedef struct tvhlog_msg {
+  TAILQ_ENTRY(tvhlog_msg) link;
+  char *msg;
+  int severity;
+  int notify;
+  struct timeval time;
 } tvhlog_msg_t;
 
 /* clang-format off */
@@ -192,7 +191,7 @@ tvhlog_subsys_t tvhlog_subsystems[] = {
 /*
  * logging transcoding
  */
-#define SUB_SYSTEM_TRANSCODE_NAME_LENGHT_MAX 64
+#define SUB_SYSTEM_TRANSCODE_NAME_LENGHT_MAX  64
 // name (2nd parameter) has max 64 chars
 /* clang-format off */
 tvhlog_subsys_t tvhlog_transcode_subsystems[] = {
@@ -222,7 +221,7 @@ tvhlog_subsys_t tvhlog_transcode_subsystems[] = {
 #define SUB_SYSTEM_TRANSCODE_DELIMITER_LENGTH 2
 
 void
-tvh_concatenate_subsystem_with_logsv(char* buf, int subsys, const char *fmt, va_list *args)
+tvh_concatenate_subsystem_with_logsv(char *buf, int subsys, const char *fmt, va_list *args)
 {
   // to store the subsystem codec name
   char subsystem[SUB_SYSTEM_TRANSCODE_NAME_LENGHT_MAX];
@@ -237,8 +236,8 @@ tvh_concatenate_subsystem_with_logsv(char* buf, int subsys, const char *fmt, va_
   snprintf(buf, SUB_SYSTEM_TRANSCODE_LOG_LENGTH_MAX, "%s: %s", subsystem, log);
 }
 
-void 
-tvh_concatenate_subsystem_with_logs(char* buf, int subsys, const char *fmt, ... )
+void
+tvh_concatenate_subsystem_with_logs(char *buf, int subsys, const char *fmt, ...)
 {
   va_list args;
   va_start(args, fmt);
@@ -247,7 +246,7 @@ tvh_concatenate_subsystem_with_logs(char* buf, int subsys, const char *fmt, ... 
 }
 
 static void
-tvhlog_get_subsys ( bitops_ulong_t *ss, char *subsys, size_t len )
+tvhlog_get_subsys(bitops_ulong_t *ss, char *subsys, size_t len)
 {
   size_t c = 0;
   uint_fast32_t first = 1, i;
@@ -269,7 +268,7 @@ tvhlog_get_subsys ( bitops_ulong_t *ss, char *subsys, size_t len )
 
 /* Set subsys */
 static void
-tvhlog_set_subsys ( bitops_ulong_t *c, const char *subsys )
+tvhlog_set_subsys(bitops_ulong_t *c, const char *subsys)
 {
   uint_fast32_t a, i;
   char *s, *t, *r = NULL;
@@ -281,9 +280,9 @@ tvhlog_set_subsys ( bitops_ulong_t *c, const char *subsys )
 
   s = tvh_strdup(subsys);
   t = strtok_r(s, ",", &r);
-  while ( t ) {
+  while (t) {
     subsys = NULL;
-    a      = 1;
+    a = 1;
     while (*t && (*t == '+' || *t == '-' || *t <= ' ')) {
       if (*t > ' ')
         a = *t == '+';
@@ -295,7 +294,8 @@ tvhlog_set_subsys ( bitops_ulong_t *c, const char *subsys )
     } else {
       for (i = 0; i < LS_LAST; i++)
         if (!strcmp(tvhlog_subsystems[i].name, t)) {
-          if (a) set_bit(i, c); else clear_bit(i, c);
+          if (a) set_bit(i, c);
+          else clear_bit(i, c);
           break;
         }
       if (i >= LS_LAST)
@@ -308,32 +308,31 @@ next:
 }
 
 void
-tvhlog_set_debug ( const char *subsys )
+tvhlog_set_debug(const char *subsys)
 {
   tvhlog_set_subsys(tvhlog_debug, subsys);
 }
 
 void
-tvhlog_set_trace ( const char *subsys )
+tvhlog_set_trace(const char *subsys)
 {
   tvhlog_set_subsys(tvhlog_trace, subsys);
 }
 
 void
-tvhlog_get_debug ( char *subsys, size_t len )
+tvhlog_get_debug(char *subsys, size_t len)
 {
   tvhlog_get_subsys(tvhlog_debug, subsys, len);
 }
 
 void
-tvhlog_get_trace ( char *subsys, size_t len )
+tvhlog_get_trace(char *subsys, size_t len)
 {
   tvhlog_get_subsys(tvhlog_trace, subsys, len);
 }
 
 static void
-tvhlog_process
-  ( tvhlog_msg_t *msg, int options, FILE **fp, const char *path )
+tvhlog_process(tvhlog_msg_t *msg, int options, FILE **fp, const char *path)
 {
   int s;
   size_t l;
@@ -366,13 +365,13 @@ tvhlog_process
   if (options & TVHLOG_OPT_STDERR) {
     if (options & TVHLOG_OPT_DBG_STDERR || msg->severity < LOG_DEBUG) {
       const char *ltxt = logtxtmeta[msg->severity][0];
-      const char *sgr  = logtxtmeta[msg->severity][1];
+      const char *sgr = logtxtmeta[msg->severity][1];
       const char *sgroff;
 
       if (options & TVHLOG_OPT_DECORATE)
         sgroff = "\033[0m";
       else {
-        sgr    = "";
+        sgr = "";
         sgroff = "";
       }
       fprintf(stderr, "%s%s [%7s] %s%s\n", sgr, t, ltxt, msg->msg, sgroff);
@@ -396,7 +395,7 @@ tvhlog_process
 
 /* Log */
 static void *
-tvhlog_thread ( void *p )
+tvhlog_thread(void *p)
 {
   int options;
   char *path = NULL, buf[512];
@@ -430,7 +429,7 @@ tvhlog_thread ( void *p )
         path = NULL;
       }
     }
-    options  = tvhlog_options;
+    options = tvhlog_options;
     tvh_mutex_unlock(&tvhlog_mutex);
     tvhlog_process(msg, options, &fp, path);
     tvh_mutex_lock(&tvhlog_mutex);
@@ -441,8 +440,9 @@ tvhlog_thread ( void *p )
   return NULL;
 }
 
-void tvhlogv ( const char *file, int line, int severity,
-               int subsys, const char *fmt, va_list *args )
+void
+tvhlogv(const char *file, int line, int severity,
+        int subsys, const char *fmt, va_list *args)
 {
   int ok, options, notify;
   size_t l;
@@ -477,8 +477,8 @@ void tvhlogv ( const char *file, int line, int severity,
   /* FULL */
   if (tvhlog_queue_size == TVHLOG_QUEUE_MAXSIZE) {
     tvhlog_queue_full = 1;
-    fmt      = "log buffer full";
-    args     = NULL;
+    fmt = "log buffer full";
+    args = NULL;
     severity = LOG_ERR;
   }
 
@@ -499,9 +499,9 @@ void tvhlogv ( const char *file, int line, int severity,
   /* Store */
   tvhlog_msg_t *msg = tvh_calloc(1, sizeof(tvhlog_msg_t));
   gettimeofday(&msg->time, NULL);
-  msg->msg      = tvh_strdup(buf);
+  msg->msg = tvh_strdup(buf);
   msg->severity = severity;
-  msg->notify   = notify;
+  msg->notify = notify;
 #if TVHLOG_THREAD
   if (tvhlog_run) {
     TAILQ_INSERT_TAIL(&tvhlog_queue, msg, link);
@@ -522,8 +522,9 @@ void tvhlogv ( const char *file, int line, int severity,
 /*
  * Map args
  */
-void _tvhlog ( const char *file, int line, int severity,
-               int subsys, const char *fmt, ... )
+void
+_tvhlog(const char *file, int line, int severity,
+        int subsys, const char *fmt, ...)
 {
   va_list args;
   va_start(args, fmt);
@@ -537,7 +538,7 @@ void _tvhlog ( const char *file, int line, int severity,
 #define HEXDUMP_WIDTH 16
 void
 _tvhlog_hexdump(const char *file, int line, int severity,
-                int subsys, const uint8_t *data, ssize_t len )
+                int subsys, const uint8_t *data, ssize_t len)
 {
   int i, c;
   char str[1024];
@@ -565,7 +566,7 @@ _tvhlog_hexdump(const char *file, int line, int severity,
     }
     str[c] = '\0';
     tvhlogv(file, line, severity, subsys, str, NULL);
-    len  -= HEXDUMP_WIDTH;
+    len -= HEXDUMP_WIDTH;
     data += HEXDUMP_WIDTH;
   }
 }
@@ -595,7 +596,8 @@ tvhlog_backtrace_printf(const char *fmt, ...)
  *
  */
 #if ENABLE_TRACE
-static void tvhdbgv(int subsys, const char *fmt, va_list *args)
+static void
+tvhdbgv(int subsys, const char *fmt, va_list *args)
 {
   char buf[2048];
   size_t l = 0;
@@ -613,7 +615,8 @@ static void tvhdbgv(int subsys, const char *fmt, va_list *args)
  *
  */
 #if ENABLE_TRACE
-void tvhdbg(int subsys, const char *fmt, ...)
+void
+tvhdbg(int subsys, const char *fmt, ...)
 {
   va_list args;
   va_start(args, fmt);
@@ -626,14 +629,14 @@ void tvhdbg(int subsys, const char *fmt, ...)
  * Initialise
  */
 void
-tvhlog_init ( int level, int options, const char *path )
+tvhlog_init(int level, int options, const char *path)
 {
   atomic_set(&tvhlog_level, level);
   tvhlog_options = options;
-  tvhlog_path    = path ? tvh_strdup(path) : NULL;
+  tvhlog_path = path ? tvh_strdup(path) : NULL;
   memset(tvhlog_trace, 0, sizeof(tvhlog_trace));
   memset(tvhlog_debug, 0, sizeof(tvhlog_debug));
-  tvhlog_run     = 1;
+  tvhlog_run = 1;
   openlog("tvheadend", LOG_PID, LOG_DAEMON);
   tvh_mutex_init(&tvhlog_mutex, NULL);
   tvh_cond_init(&tvhlog_cond, 1);
@@ -652,14 +655,14 @@ tvhlog_init ( int level, int options, const char *path )
 }
 
 void
-tvhlog_start ( void )
+tvhlog_start(void)
 {
   idclass_register(&tvhlog_conf_class);
   tvh_thread_create(&tvhlog_tid, NULL, tvhlog_thread, NULL, "log");
 }
 
 void
-tvhlog_end ( void )
+tvhlog_end(void)
 {
   FILE *fp = NULL;
   tvhlog_msg_t *msg;
@@ -692,13 +695,13 @@ tvhlog_end ( void )
  */
 
 static const void *
-tvhlog_class_path_get ( void *o )
+tvhlog_class_path_get(void *o)
 {
   return &tvhlog_path;
 }
 
 static int
-tvhlog_class_path_set ( void *o, const void *v )
+tvhlog_class_path_set(void *o, const void *v)
 {
   const char *s = v;
   if (strcmp(s ?: "", tvhlog_path ?: "")) {
@@ -716,7 +719,7 @@ tvhlog_class_path_set ( void *o, const void *v )
 }
 
 static const void *
-tvhlog_class_debugsubs_get ( void *o )
+tvhlog_class_debugsubs_get(void *o)
 {
   static char *p = prop_sbuf;
   tvhlog_get_debug(prop_sbuf, PROP_SBUF_LEN);
@@ -724,14 +727,14 @@ tvhlog_class_debugsubs_get ( void *o )
 }
 
 static int
-tvhlog_class_debugsubs_set ( void *o, const void *v )
+tvhlog_class_debugsubs_set(void *o, const void *v)
 {
   tvhlog_set_debug((const char *)v);
   return 1;
 }
 
 static const void *
-tvhlog_class_tracesubs_get ( void *o )
+tvhlog_class_tracesubs_get(void *o)
 {
   static char *p = prop_sbuf;
   tvhlog_get_trace(prop_sbuf, PROP_SBUF_LEN);
@@ -739,14 +742,14 @@ tvhlog_class_tracesubs_get ( void *o )
 }
 
 static int
-tvhlog_class_tracesubs_set ( void *o, const void *v )
+tvhlog_class_tracesubs_set(void *o, const void *v)
 {
   tvhlog_set_trace((const char *)v);
   return 1;
 }
 
 static const void *
-tvhlog_class_enable_syslog_get ( void *o )
+tvhlog_class_enable_syslog_get(void *o)
 {
   static int si;
   si = (tvhlog_options & TVHLOG_OPT_SYSLOG) ? 1 : 0;
@@ -754,7 +757,7 @@ tvhlog_class_enable_syslog_get ( void *o )
 }
 
 static int
-tvhlog_class_enable_syslog_set ( void *o, const void *v )
+tvhlog_class_enable_syslog_set(void *o, const void *v)
 {
   tvh_mutex_lock(&tvhlog_mutex);
   if (*(int *)v)
@@ -766,7 +769,7 @@ tvhlog_class_enable_syslog_set ( void *o, const void *v )
 }
 
 static const void *
-tvhlog_class_debug_syslog_get ( void *o )
+tvhlog_class_debug_syslog_get(void *o)
 {
   static int si;
   si = (tvhlog_options & TVHLOG_OPT_DBG_SYSLOG) ? 1 : 0;
@@ -774,7 +777,7 @@ tvhlog_class_debug_syslog_get ( void *o )
 }
 
 static int
-tvhlog_class_debug_syslog_set ( void *o, const void *v )
+tvhlog_class_debug_syslog_set(void *o, const void *v)
 {
   tvh_mutex_lock(&tvhlog_mutex);
   if (*(int *)v)
@@ -786,7 +789,7 @@ tvhlog_class_debug_syslog_set ( void *o, const void *v )
 }
 
 static const void *
-tvhlog_class_trace_get ( void *o )
+tvhlog_class_trace_get(void *o)
 {
   static int si;
   si = atomic_get(&tvhlog_level) >= LOG_TRACE;
@@ -794,14 +797,14 @@ tvhlog_class_trace_get ( void *o )
 }
 
 static int
-tvhlog_class_trace_set ( void *o, const void *v )
+tvhlog_class_trace_set(void *o, const void *v)
 {
   atomic_set(&tvhlog_level, *(int *)v ? LOG_TRACE : LOG_DEBUG);
   return 1;
 }
 
 static const void *
-tvhlog_class_libav_get ( void *o )
+tvhlog_class_libav_get(void *o)
 {
   static int si;
   si = (tvhlog_options & TVHLOG_OPT_LIBAV) ? 1 : 0;
@@ -809,7 +812,7 @@ tvhlog_class_libav_get ( void *o )
 }
 
 static int
-tvhlog_class_libav_set ( void *o, const void *v )
+tvhlog_class_libav_set(void *o, const void *v)
 {
   tvh_mutex_lock(&tvhlog_mutex);
   if (*(int *)v)
@@ -822,7 +825,7 @@ tvhlog_class_libav_set ( void *o, const void *v )
 }
 
 idnode_t tvhlog_conf = {
-  .in_class      = &tvhlog_conf_class
+  .in_class = &tvhlog_conf_class
 };
 
 CLASS_DOC(debugging)

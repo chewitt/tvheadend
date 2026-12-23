@@ -32,14 +32,13 @@
  * *************************************************************************/
 
 /* File bundle dir handle */
-struct filebundle_dir
-{
-  fb_type   type;
+struct filebundle_dir {
+  fb_type type;
   fb_dirent dirent;
   union {
     struct {
       char *root;
-      DIR  *cur;
+      DIR *cur;
     } d;
     struct {
       const filebundle_entry_t *root;
@@ -49,19 +48,18 @@ struct filebundle_dir
 };
 
 /* File bundle file handle */
-struct filebundle_file
-{
+struct filebundle_file {
   fb_type type;
-  size_t  size;
-  int     gzip;
+  size_t size;
+  int gzip;
   uint8_t *buf;
-  size_t  pos;
+  size_t pos;
   union {
     struct {
-      FILE  *cur;
+      FILE *cur;
     } d;
     struct {
-      const  filebundle_entry_t *root;
+      const filebundle_entry_t *root;
     } b;
   };
 };
@@ -72,7 +70,8 @@ struct filebundle_file
 
 /* Get path stats */
 // TODO: this could do with being more efficient
-int fb_stat ( const char *path, struct filebundle_stat *st )
+int
+fb_stat(const char *path, struct filebundle_stat *st)
 {
   int ret = 1;
   fb_dir *dir;
@@ -81,21 +80,21 @@ int fb_stat ( const char *path, struct filebundle_stat *st )
   if (*path == '/') {
     struct stat _st;
     if (!lstat(path, &_st)) {
-      st->type   = FB_DIRECT;
+      st->type = FB_DIRECT;
       st->is_dir = S_ISDIR(_st.st_mode) ? 1 : 0;
-      st->size   = _st.st_size;
-      ret        = 0;
+      st->size = _st.st_size;
+      ret = 0;
     }
   } else if ((dir = fb_opendir(path))) {
-    st->type   = dir->type;
+    st->type = dir->type;
     st->is_dir = 1;
-    st->size   = 0;
+    st->size = 0;
     ret = 0;
     fb_closedir(dir);
   } else if ((fp = fb_open(path, 0, 0))) {
-    st->type   = fp->type;
+    st->type = fp->type;
     st->is_dir = 0;
-    st->size   = fp->size;
+    st->size = fp->size;
     ret = 0;
     fb_close(fp);
   }
@@ -107,7 +106,8 @@ int fb_stat ( const char *path, struct filebundle_stat *st )
  * *************************************************************************/
 
 /* Open directory (directly) */
-static fb_dir *_fb_opendir ( const char *root, const char *path )
+static fb_dir *
+_fb_opendir(const char *root, const char *path)
 {
   DIR *dir;
   char buf[512];
@@ -121,16 +121,17 @@ static fb_dir *_fb_opendir ( const char *root, const char *path )
 
   /* Open */
   if ((dir = opendir(path))) {
-    ret         = tvh_calloc(1, sizeof(fb_dir));
-    ret->type   = FB_DIRECT;
+    ret = tvh_calloc(1, sizeof(fb_dir));
+    ret->type = FB_DIRECT;
     ret->d.root = tvh_strdup(path);
-    ret->d.cur  = dir;
+    ret->d.cur = dir;
   }
   return ret;
 }
 
 /* Open directory */
-fb_dir *fb_opendir ( const char *path )
+fb_dir *
+fb_opendir(const char *path)
 {
   fb_dir *ret = NULL;
 
@@ -156,9 +157,9 @@ fb_dir *fb_opendir ( const char *path )
     /* Found */
     if (fb) {
       ret = tvh_calloc(1, sizeof(fb_dir));
-      ret->type   = FB_BUNDLE;
+      ret->type = FB_BUNDLE;
       ret->b.root = fb;
-      ret->b.cur  = fb->d.child;
+      ret->b.cur = fb->d.child;
     }
 #endif
 
@@ -177,7 +178,8 @@ fb_dir *fb_opendir ( const char *path )
 }
 
 /* Close directory */
-void fb_closedir ( fb_dir *dir )
+void
+fb_closedir(fb_dir *dir)
 {
   if (dir->type == FB_DIRECT) {
     closedir(dir->d.cur);
@@ -187,17 +189,18 @@ void fb_closedir ( fb_dir *dir )
 }
 
 /* Iterate through entries */
-fb_dirent *fb_readdir ( fb_dir *dir )
+fb_dirent *
+fb_readdir(fb_dir *dir)
 {
   fb_dirent *ret = NULL;
   if (dir->type == FB_BUNDLE) {
     if (dir->b.cur) {
       strlcpy(dir->dirent.name, dir->b.cur->name, sizeof(dir->dirent.name));
       dir->dirent.type = dir->b.cur->type;
-      dir->b.cur       = dir->b.cur->next;
-      ret              = &dir->dirent;
+      dir->b.cur = dir->b.cur->next;
+      ret = &dir->dirent;
     }
-    
+
   } else {
     struct dirent *de = readdir(dir->d.cur);
     if (de) {
@@ -208,14 +211,15 @@ fb_dirent *fb_readdir ( fb_dir *dir )
       dir->dirent.type = FB_UNKNOWN;
       if (!lstat(buf, &st))
         dir->dirent.type = S_ISDIR(st.st_mode) ? FB_DIR : FB_FILE;
-      ret              = &dir->dirent;
+      ret = &dir->dirent;
     }
   }
   return ret;
 }
 
 /* Get entry list */
-int fb_scandir ( const char *path, fb_dirent ***list )
+int
+fb_scandir(const char *path, fb_dirent ***list)
 {
   int i, ret = -1;
   struct dirent **de;
@@ -226,25 +230,25 @@ int fb_scandir ( const char *path, fb_dirent ***list )
   /* Direct */
   if (dir->type == FB_DIRECT) {
     if ((ret = scandir(dir->d.root, &de, NULL, NULL)) > 0) {
-      *list = tvh_malloc(sizeof(fb_dirent*)*ret);
+      *list = tvh_malloc(sizeof(fb_dirent *) * ret);
       for (i = 0; i < ret; i++) {
         (*list)[i] = tvh_calloc(1, sizeof(fb_dirent));
         strcpy((*list)[i]->name, de[i]->d_name);
-        switch(de[i]->d_type) {
-          case DT_DIR: 
-            (*list)[i]->type = FB_DIR;
-            break;
-          case DT_REG:
-            (*list)[i]->type = FB_FILE;
-            break;
-          default: {
-            struct stat st;
-            char buf[512];
-            snprintf(buf, sizeof(buf), "%s/%s", dir->d.root, de[i]->d_name);
-            if (!lstat(buf, &st))
-              (*list)[i]->type = S_ISDIR(st.st_mode) ? FB_DIR : FB_FILE;
-            break;
-          }
+        switch (de[i]->d_type) {
+        case DT_DIR:
+          (*list)[i]->type = FB_DIR;
+          break;
+        case DT_REG:
+          (*list)[i]->type = FB_FILE;
+          break;
+        default: {
+          struct stat st;
+          char buf[512];
+          snprintf(buf, sizeof(buf), "%s/%s", dir->d.root, de[i]->d_name);
+          if (!lstat(buf, &st))
+            (*list)[i]->type = S_ISDIR(st.st_mode) ? FB_DIR : FB_FILE;
+          break;
+        }
         }
         free(de[i]);
       }
@@ -255,8 +259,8 @@ int fb_scandir ( const char *path, fb_dirent ***list )
   } else {
     const filebundle_entry_t *fb;
     ret = dir->b.root->d.count;
-    fb  = dir->b.root->d.child;
-    *list = tvh_malloc(ret * sizeof(fb_dirent*));
+    fb = dir->b.root->d.child;
+    *list = tvh_malloc(ret * sizeof(fb_dirent *));
     i = 0;
     while (fb) {
       (*list)[i] = tvh_calloc(1, sizeof(fb_dirent));
@@ -282,8 +286,8 @@ int fb_scandir ( const char *path, fb_dirent ***list )
 //       be passed in though and will be ignored if this is not the case
 // Note: compress will work on EITHER type (but will be ignored for already
 //       compressed bundles)
-fb_file *fb_open2 
-  ( const fb_dir *dir, const char *name, int decompress, int compress )
+fb_file *
+fb_open2(const fb_dir *dir, const char *name, int decompress, int compress)
 {
   assert(!decompress || !compress);
   fb_file *ret = NULL;
@@ -296,18 +300,18 @@ fb_file *fb_open2
       fb = fb->next;
     }
     if (fb) {
-      ret               = tvh_calloc(1, sizeof(fb_file));
-      ret->type         = FB_BUNDLE;
-      ret->size         = fb->f.size;
-      ret->gzip         = fb->f.orig != -1;
-      ret->b.root       = fb;
+      ret = tvh_calloc(1, sizeof(fb_file));
+      ret->type = FB_BUNDLE;
+      ret->size = fb->f.size;
+      ret->gzip = fb->f.orig != -1;
+      ret->b.root = fb;
 
       /* Inflate the file */
       if (fb->f.orig != -1 && decompress) {
 #if (ENABLE_ZLIB && ENABLE_BUNDLE)
         ret->gzip = 0;
         ret->size = fb->f.orig;
-        ret->buf  = tvh_gzip_inflate(fb->f.data, fb->f.size, fb->f.orig);
+        ret->buf = tvh_gzip_inflate(fb->f.data, fb->f.size, fb->f.orig);
         if (!ret->buf) {
           free(ret);
           ret = NULL;
@@ -327,11 +331,11 @@ fb_file *fb_open2
     if (fp) {
       struct stat st;
       if (!stat(path, &st)) {
-        ret         = tvh_calloc(1, sizeof(fb_file));
-        ret->type   = FB_DIRECT;
-        ret->size   = st.st_size;
-        ret->gzip   = 0;
-        ret->d.cur  = fp;
+        ret = tvh_calloc(1, sizeof(fb_file));
+        ret->type = FB_DIRECT;
+        ret->size = st.st_size;
+        ret->gzip = 0;
+        ret->d.cur = fp;
       } else {
         fclose(fp);
       }
@@ -342,11 +346,11 @@ fb_file *fb_open2
 #if ENABLE_ZLIB
   if (ret && !ret->gzip && compress) {
     ret->gzip = 1;
-      
+
     /* Get data */
     if (ret->type == FB_BUNDLE) {
       const uint8_t *data;
-      data     = ret->b.root->f.data;
+      data = ret->b.root->f.data;
       ret->buf = tvh_gzip_deflate(data, ret->size, &ret->size);
     } else {
       uint8_t *data = tvh_malloc(ret->size);
@@ -357,11 +361,11 @@ fb_file *fb_open2
       ret->d.cur = NULL;
       free(data);
     }
-  
+
     /* Cleanup */
     if (!ret->buf) {
       free(ret);
-      ret = NULL; 
+      ret = NULL;
     }
   }
 #endif
@@ -370,7 +374,8 @@ fb_file *fb_open2
 }
 
 /* Open file */
-fb_file *fb_open ( const char *path, int decompress, int compress )
+fb_file *
+fb_open(const char *path, int decompress, int compress)
 {
   fb_file *ret = NULL;
   fb_dir *dir = NULL;
@@ -380,24 +385,25 @@ fb_file *fb_open ( const char *path, int decompress, int compress )
     free(tmp);
     return NULL;
   }
-    
+
   /* Find directory */
   *pos = '\0';
-  dir  = fb_opendir(tmp);
+  dir = fb_opendir(tmp);
   if (!dir) {
     free(tmp);
     return NULL;
   }
 
   /* Open */
-  ret = fb_open2(dir, pos+1, decompress, compress);
+  ret = fb_open2(dir, pos + 1, decompress, compress);
   fb_closedir(dir);
   free(tmp);
   return ret;
 }
 
 /* Close file */
-void fb_close ( fb_file *fp )
+void
+fb_close(fb_file *fp)
 {
   if (fp->type == FB_DIRECT && fp->d.cur) {
     fclose(fp->d.cur);
@@ -408,25 +414,29 @@ void fb_close ( fb_file *fp )
 }
 
 /* Get the files size */
-size_t fb_size ( fb_file *fp )
+size_t
+fb_size(fb_file *fp)
 {
   return fp->size;
 }
 
 /* Check if compressed */
-int fb_gzipped ( fb_file *fp )
+int
+fb_gzipped(fb_file *fp)
 {
   return fp->gzip;
 }
 
 /* Check for EOF */
-int fb_eof ( fb_file *fp )
+int
+fb_eof(fb_file *fp)
 {
   return fp->pos >= fp->size;
 }
 
 /* Read some data */
-ssize_t fb_read ( fb_file *fp, void *buf, size_t count )
+ssize_t
+fb_read(fb_file *fp, void *buf, size_t count)
 {
   if (fb_eof(fp)) {
     return -1;
@@ -448,15 +458,16 @@ ssize_t fb_read ( fb_file *fp, void *buf, size_t count )
 }
 
 /* Read a line */
-char *fb_gets ( fb_file *fp, void *buf, size_t count )
+char *
+fb_gets(fb_file *fp, void *buf, size_t count)
 {
   ssize_t c = 0, err;
-  while ((err = fb_read(fp, buf+c, 1)) > 0 && c < (count-1)) {
-    char b = ((char*)buf)[c];
+  while ((err = fb_read(fp, buf + c, 1)) > 0 && c < (count - 1)) {
+    char b = ((char *)buf)[c];
     c++;
     if (b == '\n' || b == '\0') break;
   }
   if (err < 0) return NULL;
-  ((char*)buf)[c] = '\0';
+  ((char *)buf)[c] = '\0';
   return buf;
 }

@@ -29,7 +29,8 @@ static tvh_mutex_t qprofile_mutex;
 static LIST_HEAD(, tprofile) tprofile_all;
 static LIST_HEAD(, qprofile) qprofile_all;
 
-void tprofile_init1(tprofile_t *tprof, const char *name)
+void
+tprofile_init1(tprofile_t *tprof, const char *name)
 {
   memset(tprof, 0, sizeof(*tprof));
   tprof->name = tvh_strdup(name);
@@ -38,16 +39,19 @@ void tprofile_init1(tprofile_t *tprof, const char *name)
   tvh_mutex_unlock(&tprofile_mutex);
 }
 
-static void tprofile_time_done(tprofile_time_t *tpt)
+static void
+tprofile_time_done(tprofile_time_t *tpt)
 {
   free(tpt->id);
 }
 
-static void tprofile_avg_done(tprofile_avg_t *tpa)
+static void
+tprofile_avg_done(tprofile_avg_t *tpa)
 {
 }
 
-static void tprofile_destroy(tprofile_t *tprof)
+static void
+tprofile_destroy(tprofile_t *tprof)
 {
   free(tprof->name);
   free(tprof->start_id);
@@ -55,7 +59,8 @@ static void tprofile_destroy(tprofile_t *tprof)
   tprofile_avg_done(&tprof->tavg);
 }
 
-void tprofile_done1(tprofile_t *tprof)
+void
+tprofile_done1(tprofile_t *tprof)
 {
   tprofile_t *fin = malloc(sizeof(*fin));
   tvh_mutex_lock(&tprofile_mutex);
@@ -69,7 +74,8 @@ void tprofile_done1(tprofile_t *tprof)
   if (!fin) tprofile_destroy(tprof);
 }
 
-void tprofile_start1(tprofile_t *tprof, const char *id)
+void
+tprofile_start1(tprofile_t *tprof, const char *id)
 {
   tvh_mutex_lock(&tprofile_mutex);
   assert(tprof->start == 0);
@@ -99,7 +105,8 @@ tprofile_avg_update(tprofile_avg_t *tpa, uint64_t val)
   tpa->count++;
 }
 
-void tprofile_finish1(tprofile_t *tprof)
+void
+tprofile_finish1(tprofile_t *tprof)
 {
   if (tprof->start) {
     uint64_t mono, diff;
@@ -117,7 +124,8 @@ void tprofile_finish1(tprofile_t *tprof)
   }
 }
 
-void tprofile_queue_init1(qprofile_t *qprof, const char *name)
+void
+tprofile_queue_init1(qprofile_t *qprof, const char *name)
 {
   memset(qprof, 0, sizeof(*qprof));
   qprof->name = tvh_strdup(name);
@@ -126,23 +134,27 @@ void tprofile_queue_init1(qprofile_t *qprof, const char *name)
   tvh_mutex_unlock(&qprofile_mutex);
 }
 
-static void qprofile_time_done(qprofile_time_t *qpt)
+static void
+qprofile_time_done(qprofile_time_t *qpt)
 {
   free(qpt->id);
 }
 
-static void qprofile_avg_done(tprofile_avg_t *tpa)
+static void
+qprofile_avg_done(tprofile_avg_t *tpa)
 {
 }
 
-static void qprofile_destroy(qprofile_t *qprof)
+static void
+qprofile_destroy(qprofile_t *qprof)
 {
   free(qprof->name);
   qprofile_time_done(&qprof->qmax);
   qprofile_avg_done(&qprof->qavg);
 }
 
-void tprofile_queue_done1(qprofile_t *qprof)
+void
+tprofile_queue_done1(qprofile_t *qprof)
 {
   qprofile_t *fin = malloc(sizeof(*fin));
   tvh_mutex_lock(&qprofile_mutex);
@@ -173,7 +185,8 @@ qprofile_avg_update(qprofile_avg_t *tpa, uint64_t val)
 
 #include <stdio.h>
 
-void tprofile_queue_set1(qprofile_t *qprof, const char *id, uint64_t pos)
+void
+tprofile_queue_set1(qprofile_t *qprof, const char *id, uint64_t pos)
 {
   uint64_t mono;
   tvh_mutex_lock(&qprofile_mutex);
@@ -185,14 +198,16 @@ void tprofile_queue_set1(qprofile_t *qprof, const char *id, uint64_t pos)
   tvh_mutex_unlock(&qprofile_mutex);
 }
 
-void tprofile_queue_add1(qprofile_t *qprof, const char *id, uint64_t count)
+void
+tprofile_queue_add1(qprofile_t *qprof, const char *id, uint64_t count)
 {
   tvh_mutex_lock(&qprofile_mutex);
   qprof->qsum += count;
   tvh_mutex_unlock(&qprofile_mutex);
 }
 
-void tprofile_queue_drop1(qprofile_t *qprof, const char *id, uint64_t count)
+void
+tprofile_queue_drop1(qprofile_t *qprof, const char *id, uint64_t count)
 {
   tvh_mutex_lock(&qprofile_mutex);
   qprof->qdrop += count;
@@ -200,7 +215,8 @@ void tprofile_queue_drop1(qprofile_t *qprof, const char *id, uint64_t count)
   tvh_mutex_unlock(&qprofile_mutex);
 }
 
-static void tprofile_log_tstats(void)
+static void
+tprofile_log_tstats(void)
 {
   tprofile_t *tprof, *tprof_next;
 
@@ -208,7 +224,7 @@ static void tprofile_log_tstats(void)
   for (tprof = LIST_FIRST(&tprofile_all); tprof; tprof = tprof_next) {
     tprof_next = LIST_NEXT(tprof, link);
     if (tprof->changed == 0) continue;
-    tvhtrace(LS_TPROF, "%s: max/avg/cnt=%"PRIu64"ms/%"PRIu64"ms/%"PRIu64" (max=%s)%s",
+    tvhtrace(LS_TPROF, "%s: max/avg/cnt=%" PRIu64 "ms/%" PRIu64 "ms/%" PRIu64 " (max=%s)%s",
              tprof->name,
              mono2ms(tprof->tmax.t),
              mono2ms(tprof->tavg.avg), tprof->tavg.count,
@@ -225,7 +241,8 @@ static void tprofile_log_tstats(void)
   tvh_mutex_unlock(&tprofile_mutex);
 }
 
-static void qprofile_log_qstats(void)
+static void
+qprofile_log_qstats(void)
 {
   qprofile_t *qprof, *qprof_next;
   uint64_t mono, diff;
@@ -237,9 +254,7 @@ static void qprofile_log_qstats(void)
     if (qprof->changed == 0) continue;
     diff = qprof->tstamp ? mono - qprof->tstamp : 1;
     if (diff == 0) diff = 1;
-    tvhtrace(LS_QPROF, "%s: max/avg/cnt/drop/dropcnt=%"
-                       PRIu64"/%"PRIu64"/%"PRIu64"/%"PRIu64"/%"PRIu64
-                       " (max=%s -%"PRId64"sec) BW=%"PRId64"%s",
+    tvhtrace(LS_QPROF, "%s: max/avg/cnt/drop/dropcnt=%" PRIu64 "/%" PRIu64 "/%" PRIu64 "/%" PRIu64 "/%" PRIu64 " (max=%s -%" PRId64 "sec) BW=%" PRId64 "%s",
              qprof->name,
              qprof->qmax.pos,
              qprof->qavg.avg, qprof->qavg.count,
@@ -260,25 +275,29 @@ static void qprofile_log_qstats(void)
   tvh_mutex_unlock(&qprofile_mutex);
 }
 
-void tprofile_log_stats1(void)
+void
+tprofile_log_stats1(void)
 {
   tprofile_log_tstats();
   qprofile_log_qstats();
 }
 
-char *tprofile_get_json_stats(void)
+char *
+tprofile_get_json_stats(void)
 {
   return NULL;
 }
 
-void tprofile_module_init(int enable)
+void
+tprofile_module_init(int enable)
 {
   tprofile_running = enable;
   tvh_mutex_init(&tprofile_mutex, NULL);
   tvh_mutex_init(&qprofile_mutex, NULL);
 }
 
-void tprofile_module_done(void)
+void
+tprofile_module_done(void)
 {
   tprofile_log_stats1(); /* destroy all items in the finish state */
   assert(LIST_FIRST(&tprofile_all) == NULL);

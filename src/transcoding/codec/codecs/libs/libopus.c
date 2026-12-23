@@ -49,9 +49,9 @@ static htsmsg_t *
 codec_profile_libopus_class_vbr_list(void *obj, const char *lang)
 {
     static const struct strtab tab[] = {
-        {N_("off: Use constant bit rate"),       0},
-        {N_("on: Use variable bit rate"),        1},
-        {N_("constrained: Use constrained VBR"), 2}
+        { N_("off: Use constant bit rate"), 0 },
+        { N_("on: Use variable bit rate"), 1 },
+        { N_("constrained: Use constrained VBR"), 2 }
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -61,9 +61,9 @@ static htsmsg_t *
 codec_profile_libopus_class_application_list(void *obj, const char *lang)
 {
     static const struct strtab tab[] = {
-        {N_("voip: Favor improved speech intelligibility"),       OPUS_APPLICATION_VOIP},
-        {N_("audio: Favor faithfulness to the input"),            OPUS_APPLICATION_AUDIO},
-        {N_("lowdelay: Restrict to only the lowest delay modes"), OPUS_APPLICATION_RESTRICTED_LOWDELAY}
+        { N_("voip: Favor improved speech intelligibility"), OPUS_APPLICATION_VOIP },
+        { N_("audio: Favor faithfulness to the input"), OPUS_APPLICATION_AUDIO },
+        { N_("lowdelay: Restrict to only the lowest delay modes"), OPUS_APPLICATION_RESTRICTED_LOWDELAY }
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -132,8 +132,8 @@ static const codec_profile_class_t codec_profile_libopus_class = {
 
 
 TVHAudioCodec tvh_codec_libopus = {
-    .name    = "libopus",
-    .size    = sizeof(tvh_codec_profile_libopus_t),
+    .name = "libopus",
+    .size = sizeof(tvh_codec_profile_libopus_t),
     .idclass = &codec_profile_libopus_class,
     .profile_init = tvh_codec_profile_audio_init,
     .profile_destroy = tvh_codec_profile_audio_destroy,

@@ -69,13 +69,13 @@ typedef enum {
 static const char *
 ca_slot_state2str(ca_slot_state_t v)
 {
-  switch(v) {
-    case CA_SLOT_STATE_DISABLED:         return N_("slot disabled");
-    case CA_SLOT_STATE_EMPTY:            return N_("slot empty");
-    case CA_SLOT_STATE_MODULE_PRESENT:   return N_("module present");
-    case CA_SLOT_STATE_MODULE_INIT:      return N_("module init");
-    case CA_SLOT_STATE_MODULE_CONNECTED: return N_("module connected");
-    case CA_SLOT_STATE_MODULE_READY:     return N_("module ready");
+  switch (v) {
+  case CA_SLOT_STATE_DISABLED: return N_("slot disabled");
+  case CA_SLOT_STATE_EMPTY: return N_("slot empty");
+  case CA_SLOT_STATE_MODULE_PRESENT: return N_("module present");
+  case CA_SLOT_STATE_MODULE_INIT: return N_("module init");
+  case CA_SLOT_STATE_MODULE_CONNECTED: return N_("module connected");
+  case CA_SLOT_STATE_MODULE_READY: return N_("module ready");
   };
   return "???";
 }
@@ -89,9 +89,9 @@ typedef enum {
 
 struct linuxdvb_ca_write {
   TAILQ_ENTRY(linuxdvb_ca_write) lcw_link;
-  int      cmd;
-  int      len;
-  uint8_t  data[0];
+  int cmd;
+  int len;
+  uint8_t data[0];
 };
 
 /*
@@ -99,12 +99,12 @@ struct linuxdvb_ca_write {
  */
 
 static int
-linuxdvb_ca_slot_change_state ( linuxdvb_ca_t *lca, int state )
+linuxdvb_ca_slot_change_state(linuxdvb_ca_t *lca, int state)
 {
   if (lca->lca_state != state) {
     tvhnotice(LS_LINUXDVB, "%s: CAM slot %u status changed to %s",
-                           lca->lca_name, lca->lca_slotnum,
-                           ca_slot_state2str(state));
+              lca->lca_name, lca->lca_slotnum,
+              ca_slot_state2str(state));
     idnode_lnotify_title_changed(&lca->lca_id);
     lca->lca_state = state;
     return 1;
@@ -113,7 +113,7 @@ linuxdvb_ca_slot_change_state ( linuxdvb_ca_t *lca, int state )
 }
 
 static int
-linuxdvb_ca_slot_info( int fd, linuxdvb_transport_t *lcat, linuxdvb_ca_t *lca )
+linuxdvb_ca_slot_info(int fd, linuxdvb_transport_t *lcat, linuxdvb_ca_t *lca)
 {
   ca_slot_info_t csi;
   en50221_slot_t *slot;
@@ -124,7 +124,7 @@ linuxdvb_ca_slot_info( int fd, linuxdvb_transport_t *lcat, linuxdvb_ca_t *lca )
 
   if ((ioctl(fd, CA_GET_SLOT_INFO, &csi)) != 0) {
     tvherror(LS_LINUXDVB, "%s: failed to get CAM slot %u info [e=%s]",
-                          lca->lca_name, csi.num, strerror(errno));
+             lca->lca_name, csi.num, strerror(errno));
     return -EIO;
   }
   if (csi.type & CA_CI_PHYS) {
@@ -133,7 +133,7 @@ linuxdvb_ca_slot_info( int fd, linuxdvb_transport_t *lcat, linuxdvb_ca_t *lca )
     lca->lca_phys_layer = 0;
   } else {
     tvherror(LS_LINUXDVB, "%s: unable to communicated with slot type %08x",
-                          lca->lca_name, csi.type);
+             lca->lca_name, csi.type);
     return -EIO;
   }
   if (csi.flags & CA_CI_MODULE_READY) {
@@ -160,7 +160,7 @@ linuxdvb_ca_slot_info( int fd, linuxdvb_transport_t *lcat, linuxdvb_ca_t *lca )
 }
 
 static int
-linuxdvb_ca_open_fd( linuxdvb_transport_t *lcat )
+linuxdvb_ca_open_fd(linuxdvb_transport_t *lcat)
 {
   linuxdvb_ca_t *lca;
   int fd, r;
@@ -202,7 +202,7 @@ linuxdvb_ca_open_fd( linuxdvb_transport_t *lcat )
  * here it cannot be added back, before or after the close.
  */
 static void
-linuxdvb_ca_close_fd( linuxdvb_transport_t *lcat, int reset )
+linuxdvb_ca_close_fd(linuxdvb_transport_t *lcat, int reset)
 {
   const int fd = lcat->lcat_ca_fd;
   linuxdvb_ca_t *lca;
@@ -247,8 +247,7 @@ linuxdvb_ca_close_fd( linuxdvb_transport_t *lcat, int reset )
 }
 
 static int
-linuxdvb_ca_process_cmd
-  ( linuxdvb_ca_t *lca, linuxdvb_ca_write_t *lcw, en50221_slot_t *slot )
+linuxdvb_ca_process_cmd(linuxdvb_ca_t *lca, linuxdvb_ca_write_t *lcw, en50221_slot_t *slot)
 {
   int r = 0;
   int interval = lca->lca_capmt_interval;
@@ -286,7 +285,7 @@ linuxdvb_ca_process_cmd
 }
 
 static void *
-linuxdvb_ca_thread ( void *aux )
+linuxdvb_ca_thread(void *aux)
 {
   tvhpoll_t *poll;
   tvhpoll_event_t *ev, *evn, *evp;
@@ -299,7 +298,7 @@ linuxdvb_ca_thread ( void *aux )
   int r, monitor, quit = 0, cquit, waitms, busy;
   linuxdvb_ca_write_t *lcw;
   en50221_slot_t *slot;
-  
+
   tvhtrace(LS_EN50221, "ca thread start");
   ev = tvh_malloc(sizeof(*ev) * evsize);
   poll = tvhpoll_create(evsize + 1);
@@ -476,7 +475,8 @@ linuxdvb_ca_thread ( void *aux )
   return NULL;
 }
 
-static void linuxdvb_ca_thread_create(void)
+static void
+linuxdvb_ca_thread_create(void)
 {
   if (linuxdvb_ca_threadid)
     return;
@@ -489,7 +489,8 @@ static void linuxdvb_ca_thread_create(void)
   }
 }
 
-static void linuxdvb_ca_thread_join(void)
+static void
+linuxdvb_ca_thread_join(void)
 {
   if (linuxdvb_ca_threadid == 0)
     return;
@@ -499,13 +500,14 @@ static void linuxdvb_ca_thread_join(void)
   tvh_pipe_close(&linuxdvb_ca_pipe);
 }
 
-static void linuxdvb_ca_thread_join_cb(void *aux)
+static void
+linuxdvb_ca_thread_join_cb(void *aux)
 {
   linuxdvb_ca_thread_join();
 }
 
-static int linuxdvb_ca_write_cmd
-  (linuxdvb_ca_t *lca, int cmd, const uint8_t *data, size_t datalen)
+static int
+linuxdvb_ca_write_cmd(linuxdvb_ca_t *lca, int cmd, const uint8_t *data, size_t datalen)
 {
   linuxdvb_ca_write_t *lcw;
   int trigger;
@@ -532,16 +534,16 @@ static int linuxdvb_ca_write_cmd
  */
 
 static void
-linuxdvb_ca_class_changed ( idnode_t *in )
+linuxdvb_ca_class_changed(idnode_t *in)
 {
-  linuxdvb_adapter_t *la = ((linuxdvb_ca_t*)in)->lca_transport->lcat_adapter;
+  linuxdvb_adapter_t *la = ((linuxdvb_ca_t *)in)->lca_transport->lcat_adapter;
   linuxdvb_adapter_changed(la);
 }
 
 static void
-linuxdvb_ca_class_enabled_notify ( void *p, const char *lang )
+linuxdvb_ca_class_enabled_notify(void *p, const char *lang)
 {
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t *) p;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)p;
   int notify_title = linuxdvb_transport_refresh(lca->lca_transport);
   int notify = 0;
   if (!lca->lca_enabled) {
@@ -556,9 +558,9 @@ linuxdvb_ca_class_enabled_notify ( void *p, const char *lang )
 }
 
 static void
-linuxdvb_ca_class_high_bitrate_notify ( void *p, const char *lang )
+linuxdvb_ca_class_high_bitrate_notify(void *p, const char *lang)
 {
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t *) p;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)p;
   uint8_t b;
 
   if (lca->lca_enabled) {
@@ -568,10 +570,9 @@ linuxdvb_ca_class_high_bitrate_notify ( void *p, const char *lang )
 }
 
 static void
-linuxdvb_ca_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+linuxdvb_ca_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t *) in;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)in;
   const int anum = lca->lca_transport->lcat_number;
   const int snum = lca->lca_slotnum;
   int state = atomic_get(&lca->lca_state);
@@ -588,25 +589,25 @@ linuxdvb_ca_class_get_title
 }
 
 static const void *
-linuxdvb_ca_class_active_get ( void *obj )
+linuxdvb_ca_class_active_get(void *obj)
 {
   static int active;
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t*)obj;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)obj;
   active = !!lca->lca_enabled;
   return &active;
 }
 
 static const void *
-linuxdvb_ca_class_ca_path_get ( void *obj )
+linuxdvb_ca_class_ca_path_get(void *obj)
 {
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t*)obj;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)obj;
   return &lca->lca_transport->lcat_ca_path;
 }
 
 static const void *
-linuxdvb_ca_class_state_get ( void *obj )
+linuxdvb_ca_class_state_get(void *obj)
 {
-  linuxdvb_ca_t *lca = (linuxdvb_ca_t*)obj;
+  linuxdvb_ca_t *lca = (linuxdvb_ca_t *)obj;
   static const char *s;
   s = ca_slot_state2str(lca->lca_state);
   return &s;
@@ -730,8 +731,7 @@ const idclass_t linuxdvb_ca_class =
  */
 
 linuxdvb_ca_t *
-linuxdvb_ca_create
-  ( htsmsg_t *conf, linuxdvb_transport_t *lcat, int slotnum )
+linuxdvb_ca_create(htsmsg_t *conf, linuxdvb_transport_t *lcat, int slotnum)
 {
   linuxdvb_ca_t *lca;
   char id[32], buf[32];
@@ -776,7 +776,8 @@ linuxdvb_ca_create
   return lca;
 }
 
-static void linuxdvb_ca_destroy( linuxdvb_ca_t *lca )
+static void
+linuxdvb_ca_destroy(linuxdvb_ca_t *lca)
 {
   linuxdvb_ca_write_t *lcw;
 
@@ -799,7 +800,8 @@ static void linuxdvb_ca_destroy( linuxdvb_ca_t *lca )
   free(lca);
 }
 
-static void linuxdvb_ca_save( linuxdvb_ca_t *lca, htsmsg_t *msg )
+static void
+linuxdvb_ca_save(linuxdvb_ca_t *lca, htsmsg_t *msg)
 {
   char id[32];
   htsmsg_t *m = htsmsg_create_map();
@@ -820,8 +822,8 @@ static void linuxdvb_ca_save( linuxdvb_ca_t *lca, htsmsg_t *msg )
  *
  */
 
-static linuxdvb_ca_t *linuxdvb_ca_find_slot
-  ( linuxdvb_transport_t *lcat, en50221_slot_t *slot )
+static linuxdvb_ca_t *
+linuxdvb_ca_find_slot(linuxdvb_transport_t *lcat, en50221_slot_t *slot)
 {
   linuxdvb_ca_t *lca;
   LIST_FOREACH(lca, &lcat->lcat_slots, lca_link)
@@ -830,15 +832,16 @@ static linuxdvb_ca_t *linuxdvb_ca_find_slot
   return NULL;
 }
 
-static int linuxdvb_ca_ops_reset( void *aux )
+static int
+linuxdvb_ca_ops_reset(void *aux)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_close_fd(lcat, 0);
   return 0;
 }
 
-static int linuxdvb_ca_ops_cam_is_ready
-  ( void *aux, en50221_slot_t *slot )
+static int
+linuxdvb_ca_ops_cam_is_ready(void *aux, en50221_slot_t *slot)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -860,9 +863,9 @@ static int linuxdvb_ca_ops_cam_is_ready
   return r;
 }
 
-static int linuxdvb_ca_ops_pdu_write
-  ( void *aux, en50221_slot_t *slot, uint8_t tcnum,
-    const uint8_t *data, size_t datalen )
+static int
+linuxdvb_ca_ops_pdu_write(void *aux, en50221_slot_t *slot, uint8_t tcnum,
+                          const uint8_t *data, size_t datalen)
 {
   linuxdvb_transport_t *lcat = aux;
   uint8_t *buf;
@@ -895,8 +898,8 @@ static int linuxdvb_ca_ops_pdu_write
   }
 }
 
-static int linuxdvb_ca_ops_apdu_write
-  ( void *aux, en50221_slot_t *slot, const uint8_t *data, size_t datalen )
+static int
+linuxdvb_ca_ops_apdu_write(void *aux, en50221_slot_t *slot, const uint8_t *data, size_t datalen)
 {
   linuxdvb_transport_t *lcat = aux;
   ca_msg_t ca_msg;
@@ -925,8 +928,8 @@ static int linuxdvb_ca_ops_apdu_write
   return 0;
 }
 
-static int linuxdvb_ca_ops_pcmcia_data_rate
-  ( void *aux, en50221_slot_t *slot, uint8_t *rate )
+static int
+linuxdvb_ca_ops_pcmcia_data_rate(void *aux, en50221_slot_t *slot, uint8_t *rate)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -935,9 +938,9 @@ static int linuxdvb_ca_ops_pcmcia_data_rate
   return 0;
 }
 
-static int linuxdvb_ca_ops_appinfo
-  (void *aux, en50221_slot_t *slot, uint8_t ver,
-   char *name, uint8_t type, uint16_t manufacturer, uint16_t code)
+static int
+linuxdvb_ca_ops_appinfo(void *aux, en50221_slot_t *slot, uint8_t ver,
+                        char *name, uint8_t type, uint16_t manufacturer, uint16_t code)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -946,8 +949,8 @@ static int linuxdvb_ca_ops_appinfo
   return 0;
 }
 
-static int linuxdvb_ca_ops_caids
-  ( void *aux, en50221_slot_t *slot, uint16_t *list, int listsize )
+static int
+linuxdvb_ca_ops_caids(void *aux, en50221_slot_t *slot, uint16_t *list, int listsize)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -956,8 +959,8 @@ static int linuxdvb_ca_ops_caids
   return 0;
 }
 
-static int linuxdvb_ca_ops_ca_close
-  ( void *aux, en50221_slot_t *slot )
+static int
+linuxdvb_ca_ops_ca_close(void *aux, en50221_slot_t *slot)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -966,8 +969,8 @@ static int linuxdvb_ca_ops_ca_close
   return 0;
 }
 
-static int linuxdvb_ca_ops_menu
-  ( void *aux, en50221_slot_t *slot, htsmsg_t *menu )
+static int
+linuxdvb_ca_ops_menu(void *aux, en50221_slot_t *slot, htsmsg_t *menu)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -978,8 +981,8 @@ static int linuxdvb_ca_ops_menu
   return 0;
 }
 
-static int linuxdvb_ca_ops_enquiry
-  ( void *aux, en50221_slot_t *slot, htsmsg_t *enq )
+static int
+linuxdvb_ca_ops_enquiry(void *aux, en50221_slot_t *slot, htsmsg_t *enq)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -996,7 +999,7 @@ static int linuxdvb_ca_ops_enquiry
 
   if (text && lca->lca_pin_reply && lca->lca_pin_str && lca->lca_pin_match_str &&
       (strlen(lca->lca_pin_str) == explen) &&
-       strstr(text, lca->lca_pin_match_str)) {
+      strstr(text, lca->lca_pin_match_str)) {
     tvhtrace(LS_EN50221, "%s: answering to PIN enquiry", lca->lca_name);
     en50221_mmi_answer(slot, (uint8_t *)lca->lca_pin_str, explen);
   }
@@ -1005,8 +1008,8 @@ static int linuxdvb_ca_ops_enquiry
   return 0;
 }
 
-static int linuxdvb_ca_ops_close
-  ( void *aux, en50221_slot_t *slot, int delay )
+static int
+linuxdvb_ca_ops_close(void *aux, en50221_slot_t *slot, int delay)
 {
   linuxdvb_transport_t *lcat = aux;
   linuxdvb_ca_t *lca = linuxdvb_ca_find_slot(lcat, slot);
@@ -1028,9 +1031,9 @@ static en50221_ops_t linuxdvb_ca_ops = {
   .cisw_close = linuxdvb_ca_ops_close,
 };
 
-linuxdvb_transport_t *linuxdvb_transport_create
-  ( linuxdvb_adapter_t *la, int number, int slots,
-    const char *ca_path, const char *ci_path )
+linuxdvb_transport_t *
+linuxdvb_transport_create(linuxdvb_adapter_t *la, int number, int slots,
+                          const char *ca_path, const char *ci_path)
 {
   linuxdvb_transport_t *lcat;
   char buf[32];
@@ -1040,7 +1043,7 @@ linuxdvb_transport_t *linuxdvb_transport_create
 
   lcat->lcat_adapter = la;
   lcat->lcat_number = number;
-  lcat->lcat_ca_path  = tvh_strdup(ca_path);
+  lcat->lcat_ca_path = tvh_strdup(ca_path);
   lcat->lcat_ca_fd = -1;
 
   snprintf(buf, sizeof(buf), "dvbca%d", la->la_dvb_number);
@@ -1065,7 +1068,8 @@ linuxdvb_transport_t *linuxdvb_transport_create
   return lcat;
 }
 
-void linuxdvb_transport_destroy ( linuxdvb_transport_t *lcat )
+void
+linuxdvb_transport_destroy(linuxdvb_transport_t *lcat)
 {
   linuxdvb_ca_t *ca;
 
@@ -1089,15 +1093,16 @@ void linuxdvb_transport_destroy ( linuxdvb_transport_t *lcat )
   free(lcat);
 }
 
-void linuxdvb_transport_save
-  ( linuxdvb_transport_t *lcat, htsmsg_t *msg )
+void
+linuxdvb_transport_save(linuxdvb_transport_t *lcat, htsmsg_t *msg)
 {
   linuxdvb_ca_t *lca;
   LIST_FOREACH(lca, &lcat->lcat_slots, lca_link)
     linuxdvb_ca_save(lca, msg);
 }
 
-static int linuxdvb_transport_refresh(linuxdvb_transport_t *lcat)
+static int
+linuxdvb_transport_refresh(linuxdvb_transport_t *lcat)
 {
   linuxdvb_transport_t *lcat2;
   linuxdvb_ca_t *lca;
@@ -1136,11 +1141,13 @@ static int linuxdvb_transport_refresh(linuxdvb_transport_t *lcat)
   return r;
 }
 
-void linuxdvb_ca_init ( void )
+void
+linuxdvb_ca_init(void)
 {
 }
 
-void linuxdvb_ca_done ( void )
+void
+linuxdvb_ca_done(void)
 {
   linuxdvb_ca_thread_join();
 }
@@ -1150,8 +1157,7 @@ void linuxdvb_ca_done ( void )
  */
 
 void
-linuxdvb_ca_enqueue_capmt
-  ( linuxdvb_ca_t *lca, const uint8_t *capmt, size_t capmtlen, int descramble )
+linuxdvb_ca_enqueue_capmt(linuxdvb_ca_t *lca, const uint8_t *capmt, size_t capmtlen, int descramble)
 {
   uint8_t *capmt2;
   size_t capmtlen2;

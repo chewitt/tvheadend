@@ -90,7 +90,7 @@ static uint32_t crc_tab[256] = {
 uint32_t
 tvh_crc32(const uint8_t *data, size_t datalen, uint32_t crc)
 {
-  while(datalen--)
+  while (datalen--)
     crc = (crc << 8) ^ crc_tab[((crc >> 24) ^ *data++) & 0xff];
 
   return crc;
@@ -126,8 +126,8 @@ int
 rate_to_sri(int rate)
 {
   int i;
-  for(i = 0; i < 16; i++)
-    if(sample_rates[i] == rate)
+  for (i = 0; i < 16; i++)
+    if (sample_rates[i] == rate)
       return i;
   return -1;
 }
@@ -140,9 +140,9 @@ rate_to_sri(int rate)
 void
 hexdump(const char *pfx, const uint8_t *data, int len)
 {
-  int i, j=0, l;
-  char str[HEXDUMP_WIDTH+1];
-  l = ((len+(HEXDUMP_WIDTH-1))/HEXDUMP_WIDTH)*HEXDUMP_WIDTH;
+  int i, j = 0, l;
+  char str[HEXDUMP_WIDTH + 1];
+  l = ((len + (HEXDUMP_WIDTH - 1)) / HEXDUMP_WIDTH) * HEXDUMP_WIDTH;
   str[0] = 0;
   for (i = 0; i < l; i++) {
     if (!j) printf("%s: ", pfx);
@@ -188,7 +188,7 @@ static const uint8_t map2[] =
 };
 /* clang-format on */
 
-int 
+int
 base64_decode(uint8_t *out, const char *in, int out_size)
 {
   int i, v;
@@ -216,10 +216,11 @@ base64_decode(uint8_t *out, const char *in, int out_size)
  * Simplified by Michael.
  * Fixed edge cases and made it work from data (vs. strings) by Ryan.
  */
-char *base64_encode(char *out, int out_size, const uint8_t *in, int in_size)
+char *
+base64_encode(char *out, int out_size, const uint8_t *in, int in_size)
 {
   static const char b64[] =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   char *dst;
   unsigned i_bits = 0;
   int i_shift = 0;
@@ -227,7 +228,7 @@ char *base64_encode(char *out, int out_size, const uint8_t *in, int in_size)
 
   if (in_size >= UINT_MAX / 4 ||
       out_size < BASE64_SIZE(in_size))
-      return NULL;
+    return NULL;
   dst = out;
   while (bytes_remaining) {
     i_bits = (i_bits << 8) + *in++;
@@ -251,41 +252,41 @@ char *base64_encode(char *out, int out_size, const uint8_t *in, int in_size)
 int
 put_utf8(char *out, int c)
 {
-  if(c == 0xfffe || c == 0xffff || (c >= 0xD800 && c < 0xE000))
+  if (c == 0xfffe || c == 0xffff || (c >= 0xD800 && c < 0xE000))
     return 0;
-  
+
   if (c < 0x80) {
     *out = c;
     return 1;
   }
 
-  if(c < 0x800) {
-    *out++ = 0xc0 | (0x1f & (c >>  6));
-    *out   = 0x80 | (0x3f &  c);
+  if (c < 0x800) {
+    *out++ = 0xc0 | (0x1f & (c >> 6));
+    *out = 0x80 | (0x3f & c);
     return 2;
   }
 
-  if(c < 0x10000) {
+  if (c < 0x10000) {
     *out++ = 0xe0 | (0x0f & (c >> 12));
     *out++ = 0x80 | (0x3f & (c >> 6));
-    *out   = 0x80 | (0x3f &  c);
+    *out = 0x80 | (0x3f & c);
     return 3;
   }
 
-  if(c < 0x200000) {
+  if (c < 0x200000) {
     *out++ = 0xf0 | (0x07 & (c >> 18));
     *out++ = 0x80 | (0x3f & (c >> 12));
     *out++ = 0x80 | (0x3f & (c >> 6));
-    *out   = 0x80 | (0x3f &  c);
+    *out = 0x80 | (0x3f & c);
     return 4;
   }
-  
-  if(c < 0x4000000) {
+
+  if (c < 0x4000000) {
     *out++ = 0xf8 | (0x03 & (c >> 24));
     *out++ = 0x80 | (0x3f & (c >> 18));
     *out++ = 0x80 | (0x3f & (c >> 12));
-    *out++ = 0x80 | (0x3f & (c >>  6));
-    *out++ = 0x80 | (0x3f &  c);
+    *out++ = 0x80 | (0x3f & (c >> 6));
+    *out++ = 0x80 | (0x3f & c);
     return 5;
   }
 
@@ -293,17 +294,18 @@ put_utf8(char *out, int c)
   *out++ = 0x80 | (0x3f & (c >> 24));
   *out++ = 0x80 | (0x3f & (c >> 18));
   *out++ = 0x80 | (0x3f & (c >> 12));
-  *out++ = 0x80 | (0x3f & (c >>  6));
-  *out++ = 0x80 | (0x3f &  c);
+  *out++ = 0x80 | (0x3f & (c >> 6));
+  *out++ = 0x80 | (0x3f & c);
   return 6;
 }
 
-char *utf8_lowercase_inplace(char *s)
+char *
+utf8_lowercase_inplace(char *s)
 {
   char *r = s;
   uint8_t c;
 
-  for ( ; *s; s++) {
+  for (; *s; s++) {
     /* FIXME: this is really wrong version of lowercase for utf-8 */
     /* but it's a deep issue with the different locale handling */
     c = (uint8_t)*s;
@@ -326,7 +328,8 @@ char *utf8_lowercase_inplace(char *s)
   return r;
 }
 
-static int utf8_len(char first)
+static int
+utf8_len(char first)
 {
   if ((first & 0xe0) == 0xc0) return 2;
   if ((first & 0xf0) == 0xe0) return 3;
@@ -340,20 +343,21 @@ static int utf8_len(char first)
 /*
  * Remove the partial utf8 character at the end of the string
  */
-char *utf8_validate_inplace(char *s)
+char *
+utf8_validate_inplace(char *s)
 {
   if (s == NULL) return NULL;
   size_t i, l = strlen(s);
   if (l < 1) return s;
   for (i = l; i > 0; i--) {
-    char c = s[i-1];
+    char c = s[i - 1];
     if ((c & 0x80) == 0) {
       if (l != i) s[i] = '\0';
       break;
     }
     if ((c & 0xc0) == 0xc0) {
       if (1 + l - i != utf8_len(c))
-        s[i-1] = '\0';
+        s[i - 1] = '\0';
       break;
     }
   }
@@ -418,7 +422,7 @@ sbuf_reset_and_alloc(sbuf_t *sb, int len)
 void
 sbuf_alloc_(sbuf_t *sb, int len)
 {
-  if(sb->sb_data == NULL) {
+  if (sb->sb_data == NULL) {
     sb->sb_size = len * 4 > 4000 ? len * 4 : 4000;
     sb->sb_data = tvh_malloc(sb->sb_size);
     return;
@@ -427,7 +431,7 @@ sbuf_alloc_(sbuf_t *sb, int len)
     sb->sb_data = realloc(sb->sb_data, sb->sb_size);
   }
 
-  if(sb->sb_data == NULL)
+  if (sb->sb_data == NULL)
     sbuf_alloc_fail(sb->sb_size);
 }
 
@@ -501,7 +505,8 @@ sbuf_put_byte(sbuf_t *sb, uint8_t u8)
   sbuf_append(sb, &u8, 1);
 }
 
-uint16_t sbuf_peek_u16(sbuf_t *sb, int off)
+uint16_t
+sbuf_peek_u16(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   if (ENDIAN_SWAP_COND(sb->sb_bswap))
@@ -510,19 +515,22 @@ uint16_t sbuf_peek_u16(sbuf_t *sb, int off)
     return (((uint16_t)p[0]) << 8) | p[1];
 }
 
-uint16_t sbuf_peek_u16le(sbuf_t *sb, int off)
+uint16_t
+sbuf_peek_u16le(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   return p[0] | (((uint16_t)p[1]) << 8);
 }
 
-uint16_t sbuf_peek_u16be(sbuf_t *sb, int off)
+uint16_t
+sbuf_peek_u16be(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   return (((uint16_t)p[0]) << 8) | p[1];
 }
 
-uint32_t sbuf_peek_u32(sbuf_t *sb, int off)
+uint32_t
+sbuf_peek_u32(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   if (ENDIAN_SWAP_COND(sb->sb_bswap))
@@ -530,24 +538,26 @@ uint32_t sbuf_peek_u32(sbuf_t *sb, int off)
            (((uint32_t)p[2]) << 16) | (((uint32_t)p[3]) << 24);
   else
     return (((uint16_t)p[0]) << 24) | (((uint16_t)p[1]) << 16) |
-            (((uint16_t)p[2]) << 8) | p[3];
+           (((uint16_t)p[2]) << 8) | p[3];
 }
 
-uint32_t sbuf_peek_u32le(sbuf_t *sb, int off)
+uint32_t
+sbuf_peek_u32le(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   return p[0] | (((uint32_t)p[1]) << 8) |
          (((uint32_t)p[2]) << 16) | (((uint32_t)p[3]) << 24);
 }
 
-uint32_t sbuf_peek_u32be(sbuf_t *sb, int off)
+uint32_t
+sbuf_peek_u32be(sbuf_t *sb, int off)
 {
   uint8_t *p = sb->sb_data + off;
   return (((uint16_t)p[0]) << 24) | (((uint16_t)p[1]) << 16) |
          (((uint16_t)p[2]) << 8) | p[3];
 }
 
-void 
+void
 sbuf_cut(sbuf_t *sb, int off)
 {
   assert(off <= sb->sb_ptr);
@@ -569,7 +579,7 @@ sbuf_read(sbuf_t *sb, int fd)
  */
 
 static uint8_t *
-openssl_hash ( uint8_t *hash, const uint8_t *msg, size_t msglen, const EVP_MD *md )
+openssl_hash(uint8_t *hash, const uint8_t *msg, size_t msglen, const EVP_MD *md)
 {
   EVP_MD_CTX *mdctx;
 
@@ -589,7 +599,7 @@ __error:
 }
 
 static char *
-openssl_hash_hexstr ( const char *str, int lowercase, const EVP_MD *md, int len )
+openssl_hash_hexstr(const char *str, int lowercase, const EVP_MD *md, int len)
 {
   int i;
   uint8_t hash[len];
@@ -601,25 +611,25 @@ openssl_hash_hexstr ( const char *str, int lowercase, const EVP_MD *md, int len 
     return NULL;
   }
   for (i = 0; i < len; i++)
-    sprintf(ret + i*2, fmt, hash[i]);
-  ret[len*2] = '\0';
+    sprintf(ret + i * 2, fmt, hash[i]);
+  ret[len * 2] = '\0';
   return ret;
 }
 
 char *
-md5sum ( const char *str, int lowercase )
+md5sum(const char *str, int lowercase)
 {
   return openssl_hash_hexstr(str, lowercase, EVP_md5(), 16);
 }
 
 char *
-sha256sum ( const char *str, int lowercase )
+sha256sum(const char *str, int lowercase)
 {
   return openssl_hash_hexstr(str, lowercase, EVP_sha256(), 32);
 }
 
 char *
-sha512sum256 ( const char *str, int lowercase )
+sha512sum256(const char *str, int lowercase)
 {
 #if OPENSSL_VERSION_NUMBER >= 0x1010101fL && !defined(LIBRESSL_VERSION_NUMBER)
   return openssl_hash_hexstr(str, lowercase, EVP_sha512_256(), 32);
@@ -629,7 +639,7 @@ sha512sum256 ( const char *str, int lowercase )
 }
 
 char *
-sha256sum_base64 ( const char *str )
+sha256sum_base64(const char *str)
 {
   uint8_t hash[32];
   char *out = malloc(64);
@@ -641,11 +651,11 @@ sha256sum_base64 ( const char *str )
   return base64_encode(out, 64, hash, 32);
 }
 
-#define FILE_MODE_BITS(x) (x&(S_IRWXU|S_IRWXG|S_IRWXO))
+#define FILE_MODE_BITS(x) (x & (S_IRWXU | S_IRWXG | S_IRWXO))
 
 int
-makedirs ( int subsys, const char *inpath, int mode,
-           int mstrict, gid_t gid, uid_t uid )
+makedirs(int subsys, const char *inpath, int mode,
+         int mstrict, gid_t gid, uid_t uid)
 {
   int err, ok, fd;
   size_t x;
@@ -654,11 +664,11 @@ makedirs ( int subsys, const char *inpath, int mode,
 
   if (!inpath || !*inpath) return -1;
 
-  x  = 1;
+  x = 1;
   ok = 1;
   path = alloca(strlen(inpath) + 1);
   strcpy(path, inpath);
-  while(ok) {
+  while (ok) {
     ok = path[x];
     if (path[x] == '/' || !path[x]) {
       path[x] = 0;
@@ -678,16 +688,17 @@ makedirs ( int subsys, const char *inpath, int mode,
             err = 0;
             tvhwarn(subsys, "Unable to change directory permissions "
                             "to \"%o\" for \"%s\" (keeping \"%o\")",
-                            mode, path, FILE_MODE_BITS(st.st_mode));
+                    mode, path, FILE_MODE_BITS(st.st_mode));
             mode = FILE_MODE_BITS(st.st_mode);
           }
         }
         if (fd >= 0)
           close(fd);
         tvhtrace(subsys, "Creating directory \"%s\" with octal permissions "
-                         "\"%o\" gid %d uid %d", path, mode, gid, uid);
+                         "\"%o\" gid %d uid %d",
+                 path, mode, gid, uid);
       } else {
-        err   = S_ISDIR(st.st_mode) ? 0 : 1;
+        err = S_ISDIR(st.st_mode) ? 0 : 1;
         errno = ENOTDIR;
       }
       if (err) {
@@ -704,7 +715,7 @@ makedirs ( int subsys, const char *inpath, int mode,
 
 /* Empty the directory open on fd, which is closed on return */
 static int
-rmtree_fd ( int fd )
+rmtree_fd(int fd)
 {
   int err = 0, sub;
   struct dirent *de;
@@ -735,7 +746,7 @@ rmtree_fd ( int fd )
 }
 
 int
-rmtree ( const char *path )
+rmtree(const char *path)
 {
   int fd = open(path, O_RDONLY | O_DIRECTORY);
   if (fd < 0 || rmtree_fd(fd))
@@ -744,7 +755,7 @@ rmtree ( const char *path )
 }
 
 char *
-regexp_escape(const char* str)
+regexp_escape(const char *str)
 {
   const char *a;
   char *tmp, *b;
@@ -754,20 +765,20 @@ regexp_escape(const char* str)
   b = tmp = tvh_malloc(strlen(str) * 2);
   while (*a) {
     switch (*a) {
-      case '?':
-      case '+':
-      case '.':
-      case '(':
-      case ')':
-      case '[':
-      case ']':
-      case '*':
-      case '^':
-        *b = '\\';
-        b++;
+    case '?':
+    case '+':
+    case '.':
+    case '(':
+    case ')':
+    case '[':
+    case ']':
+    case '*':
+    case '^':
+      *b = '\\';
+      b++;
         /* -fallthrough */
-      default:
-        break;
+    default:
+      break;
     }
     *b = *a;
     b++;
@@ -779,7 +790,9 @@ regexp_escape(const char* str)
 
 /* Converts an integer value to its hex character
    http://www.geekhideout.com/urlcode.shtml */
-char to_hex(char code) {
+char
+to_hex(char code)
+{
   static char hex[] = "0123456789abcdef";
   return hex[code & 15];
 }
@@ -787,7 +800,8 @@ char to_hex(char code) {
 /* Returns a url-encoded version of str
    IMPORTANT: be sure to free() the returned string after use
    http://www.geekhideout.com/urlcode.shtml */
-char *url_encode(const char *str)
+char *
+url_encode(const char *str)
 {
   char *buf = tvh_malloc(strlen(str) * 3 + 1), *pbuf = buf;
   while (*str) {
@@ -795,7 +809,7 @@ char *url_encode(const char *str)
       *pbuf++ = *str;
     /*else if (*str == ' ')
       *pbuf++ = '+';*/
-    else 
+    else
       *pbuf++ = '%', *pbuf++ = to_hex(*str >> 4), *pbuf++ = to_hex(*str & 15);
     str++;
   }
@@ -811,40 +825,40 @@ http_deescape(char *s)
 {
   char v, *d = s;
 
-  while(*s) {
-    if(*s == '+') {
+  while (*s) {
+    if (*s == '+') {
       *d++ = ' ';
       s++;
-    } else if(*s == '%') {
+    } else if (*s == '%') {
       s++;
-      switch(*s) {
+      switch (*s) {
       case '0' ... '9':
-	v = (*s - '0') << 4;
-	break;
+        v = (*s - '0') << 4;
+        break;
       case 'a' ... 'f':
-	v = (*s - 'a' + 10) << 4;
-	break;
+        v = (*s - 'a' + 10) << 4;
+        break;
       case 'A' ... 'F':
-	v = (*s - 'A' + 10) << 4;
-	break;
+        v = (*s - 'A' + 10) << 4;
+        break;
       default:
-	*d = 0;
-	return;
+        *d = 0;
+        return;
       }
       s++;
-      switch(*s) {
+      switch (*s) {
       case '0' ... '9':
-	v |= (*s - '0');
-	break;
+        v |= (*s - '0');
+        break;
       case 'a' ... 'f':
-	v |= (*s - 'a' + 10);
-	break;
+        v |= (*s - 'a' + 10);
+        break;
       case 'A' ... 'F':
-	v |= (*s - 'A' + 10);
-	break;
+        v |= (*s - 'A' + 10);
+        break;
       default:
-	*d = 0;
-	return;
+        *d = 0;
+        return;
       }
       s++;
 
@@ -860,14 +874,15 @@ http_deescape(char *s)
  *
  */
 
-static inline uint32_t mpegts_word32( const uint8_t *tsb )
+static inline uint32_t
+mpegts_word32(const uint8_t *tsb)
 {
   //assert(((intptr_t)tsb & 3) == 0);
   return *(uint32_t *)tsb;
 }
 
 int
-mpegts_word_count ( const uint8_t *tsb, int len, uint32_t mask )
+mpegts_word_count(const uint8_t *tsb, int len, uint32_t mask)
 {
   uint32_t val;
   int r = 0;
@@ -876,19 +891,19 @@ mpegts_word_count ( const uint8_t *tsb, int len, uint32_t mask )
   mask = bswap_32(mask);
 #endif
 
-  val  = mpegts_word32(tsb) & mask;
+  val = mpegts_word32(tsb) & mask;
 
   while (len >= 188) {
-    if (len >= 4*188 &&
-        (mpegts_word32(tsb+0*188) & mask) == val &&
-        (mpegts_word32(tsb+1*188) & mask) == val &&
-        (mpegts_word32(tsb+2*188) & mask) == val &&
-        (mpegts_word32(tsb+3*188) & mask) == val) {
-      r   += 4*188;
-      len -= 4*188;
-      tsb += 4*188;
+    if (len >= 4 * 188 &&
+        (mpegts_word32(tsb + 0 * 188) & mask) == val &&
+        (mpegts_word32(tsb + 1 * 188) & mask) == val &&
+        (mpegts_word32(tsb + 2 * 188) & mask) == val &&
+        (mpegts_word32(tsb + 3 * 188) & mask) == val) {
+      r += 4 * 188;
+      len -= 4 * 188;
+      tsb += 4 * 188;
     } else if ((mpegts_word32(tsb) & mask) == val) {
-      r   += 188;
+      r += 188;
       len -= 188;
       tsb += 188;
     } else {
@@ -927,12 +942,12 @@ deferred_unlink_dir_cb(void *s, int dearmed)
   l = strlen(du->filename) - 1;
   p = du->filename;
 
-  for(; l >= 0; l--) {
-    if(p[l] == '/') {
+  for (; l >= 0; l--) {
+    if (p[l] == '/') {
       p[l] = 0;
-      if(strncmp(p, du->rootdir, l) == 0)
+      if (strncmp(p, du->rootdir, l) == 0)
         break;
-      if(rmdir(p) == -1)
+      if (rmdir(p) == -1)
         break;
     }
   }
@@ -973,11 +988,10 @@ deferred_unlink(const char *filename, const char *rootdir)
     free(s);
     return r;
   }
-  if (rootdir == NULL){
-    dvr_cutpoint_delete_files (filename);
+  if (rootdir == NULL) {
+    dvr_cutpoint_delete_files(filename);
     tasklet_arm_alloc(deferred_unlink_cb, s);
-  }
-  else {
+  } else {
     du = calloc(1, sizeof(*du));
     if (du == NULL) {
       free(s);
@@ -985,7 +999,7 @@ deferred_unlink(const char *filename, const char *rootdir)
     }
     du->filename = s;
     du->rootdir = tvh_strdup(rootdir);
-    dvr_cutpoint_delete_files (filename);
+    dvr_cutpoint_delete_files(filename);
     tasklet_arm_alloc(deferred_unlink_dir_cb, du);
   }
   return 0;
@@ -1011,13 +1025,13 @@ gcdU32(uint32_t a, uint32_t b)
 {
   uint32_t r;
   if (a < b) {
-    while((r = b % a) != 0) {
+    while ((r = b % a) != 0) {
       b = a;
       a = r;
     }
     return a;
   } else {
-    while((r = a % b) != 0) {
+    while ((r = a % b) != 0) {
       a = b;
       b = r;
     }
@@ -1025,7 +1039,8 @@ gcdU32(uint32_t a, uint32_t b)
   }
 }
 
-htsmsg_t *network_interfaces_enum(void *obj, const char *lang)
+htsmsg_t *
+network_interfaces_enum(void *obj, const char *lang)
 {
 #if ENABLE_IFNAMES
   htsmsg_t *list = htsmsg_create_list();
@@ -1058,8 +1073,8 @@ tvh_kill_to_sig(int tvh_kill)
 {
   switch (tvh_kill) {
   case TVH_KILL_TERM: return SIGTERM;
-  case TVH_KILL_INT:  return SIGINT;
-  case TVH_KILL_HUP:  return SIGHUP;
+  case TVH_KILL_INT: return SIGINT;
+  case TVH_KILL_HUP: return SIGHUP;
   case TVH_KILL_USR1: return SIGUSR1;
   case TVH_KILL_USR2: return SIGUSR2;
   }

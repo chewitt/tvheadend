@@ -241,25 +241,25 @@ tvh_usleep_abs(int64_t us)
  * qsort
  */
 
-#if ! ENABLE_QSORT_R
+#if !ENABLE_QSORT_R
 /*
  * qsort_r wrapper for pre GLIBC 2.8
  */
 
 static __thread struct {
-  int (*cmp) ( const void *a, const void *b, void *p );
+  int (*cmp)(const void *a, const void *b, void *p);
   void *aux;
 } qsort_r_data;
 
 static int
-qsort_r_wrap ( const void *a, const void *b )
+qsort_r_wrap(const void *a, const void *b)
 {
   return qsort_r_data.cmp(a, b, qsort_r_data.aux);
 }
 
 void
 qsort_r(void *base, size_t nmemb, size_t size,
-       int (*cmp)(const void *, const void *, void *), void *aux)
+        int (*cmp)(const void *, const void *, void *), void *aux)
 {
   qsort_r_data.cmp = cmp;
   qsort_r_data.aux = aux;
@@ -270,16 +270,16 @@ qsort_r(void *base, size_t nmemb, size_t size,
 
 #if defined(PLATFORM_FREEBSD) || defined(PLATFORM_DARWIN)
 struct tvh_qsort_data {
-    void *arg;
-    int (*compar)(const void *, const void *, void *);
+  void *arg;
+  int (*compar)(const void *, const void *, void *);
 };
 
 
 static int
 tvh_qsort_swap(void *arg, const void *a, const void *b)
 {
-    struct tvh_qsort_data *data = arg;
-    return data->compar(a, b, data->arg);
+  struct tvh_qsort_data *data = arg;
+  return data->compar(a, b, data->arg);
 }
 #endif /* PLATFORM_FREEBSD || PLATFORM_DARWIN */
 
@@ -288,17 +288,18 @@ void
 tvh_qsort_r(void *base, size_t nmemb, size_t size, int (*compar)(const void *, const void *, void *), void *arg)
 {
 #if defined(PLATFORM_FREEBSD) || defined(PLATFORM_DARWIN)
-    struct tvh_qsort_data swap_arg = {arg, compar};
-    qsort_r(base, nmemb, size, &swap_arg, tvh_qsort_swap);
+  struct tvh_qsort_data swap_arg = { arg, compar };
+  qsort_r(base, nmemb, size, &swap_arg, tvh_qsort_swap);
 #else
-    qsort_r(base, nmemb, size, compar, arg);
+  qsort_r(base, nmemb, size, compar, arg);
 #endif
 }
 
 /*
  * Regex stuff
  */
-void regex_free(tvh_regex_t *regex)
+void
+regex_free(tvh_regex_t *regex)
 {
 #if ENABLE_PCRE || ENABLE_PCRE2
   if (regex->is_posix) {
@@ -337,7 +338,8 @@ void regex_free(tvh_regex_t *regex)
 #endif
 }
 
-int regex_compile(tvh_regex_t *regex, const char *re_str, int flags, int subsys)
+int
+regex_compile(tvh_regex_t *regex, const char *re_str, int flags, int subsys)
 {
 #if ENABLE_PCRE || ENABLE_PCRE2
   regex->is_posix = 0;
@@ -373,7 +375,7 @@ int regex_compile(tvh_regex_t *regex, const char *re_str, int flags, int subsys)
         tvherror(subsys, "Unable to study PCRE '%s': %s", re_str, estr);
       else {
 #if PCRE_STUDY_JIT_COMPILE
-        regex->re_jit_stack = pcre_jit_stack_alloc(32*1024, 512*1024);
+        regex->re_jit_stack = pcre_jit_stack_alloc(32 * 1024, 512 * 1024);
         if (regex->re_jit_stack)
           pcre_assign_jit_stack(regex->re_extra, NULL, regex->re_jit_stack);
 #endif
@@ -417,7 +419,8 @@ int regex_compile(tvh_regex_t *regex, const char *re_str, int flags, int subsys)
 #endif
 }
 
-int regex_match(tvh_regex_t *regex, const char *str)
+int
+regex_match(tvh_regex_t *regex, const char *str)
 {
 #if ENABLE_PCRE || ENABLE_PCRE2
   if (regex->is_posix) {
@@ -440,7 +443,8 @@ int regex_match(tvh_regex_t *regex, const char *str)
 #endif
 }
 
-int regex_match_substring(tvh_regex_t *regex, unsigned number, char *buf, size_t size_buf)
+int
+regex_match_substring(tvh_regex_t *regex, unsigned number, char *buf, size_t size_buf)
 {
   assert(buf);
   if (number >= TVHREGEX_MAX_MATCHES)
@@ -460,18 +464,19 @@ int regex_match_substring(tvh_regex_t *regex, unsigned number, char *buf, size_t
 #if ENABLE_PCRE
     return pcre_copy_substring(regex->re_text, regex->re_match,
                                (regex->re_matches == 0)
-                               ? TVHREGEX_MAX_MATCHES
-                               : regex->re_matches,
+                                 ? TVHREGEX_MAX_MATCHES
+                                 : regex->re_matches,
                                number, buf, size_buf) < 0;
 #elif ENABLE_PCRE2
     PCRE2_SIZE psiz = size_buf;
-    return pcre2_substring_copy_bynumber(regex->re_match, number, (PCRE2_UCHAR8*)buf, &psiz);
+    return pcre2_substring_copy_bynumber(regex->re_match, number, (PCRE2_UCHAR8 *)buf, &psiz);
 #endif
   }
 #endif
 }
 
-int regex_match_substring_length(tvh_regex_t *regex, unsigned number)
+int
+regex_match_substring_length(tvh_regex_t *regex, unsigned number)
 {
   if (number >= TVHREGEX_MAX_MATCHES)
     return -2;
@@ -484,15 +489,15 @@ int regex_match_substring_length(tvh_regex_t *regex, unsigned number)
 #if ENABLE_PCRE || ENABLE_PCRE2
   } else {
 #if ENABLE_PCRE
-  if (number >= regex->re_matches)
-    return -1;
-  if (regex->re_match[number * 2] == -1)
-    return -1;
-  return regex->re_match[number * 2 + 1] - regex->re_match[number * 2];
+    if (number >= regex->re_matches)
+      return -1;
+    if (regex->re_match[number * 2] == -1)
+      return -1;
+    return regex->re_match[number * 2 + 1] - regex->re_match[number * 2];
 #elif ENABLE_PCRE2
-  PCRE2_SIZE len;
-  int rc = pcre2_substring_length_bynumber(regex->re_match, number, &len);
-  return (!rc) ? len : -1;
+    PCRE2_SIZE len;
+    int rc = pcre2_substring_length_bynumber(regex->re_match, number, &len);
+    return (!rc) ? len : -1;
 #endif
   }
 #endif
@@ -502,7 +507,7 @@ int regex_match_substring_length(tvh_regex_t *regex, unsigned number)
  * Sanitizer helpers to avoid false positives
  */
 #if ENABLE_CCLANG_THREADSAN
-void __attribute__((no_sanitize_thread)) *blacklisted_memcpy(void *dest, const void *src, size_t n) 
+void __attribute__((no_sanitize_thread)) * blacklisted_memcpy(void *dest, const void *src, size_t n)
 {
   uint8_t *d = dest;
   const uint8_t *s = src;
@@ -512,7 +517,8 @@ void __attribute__((no_sanitize_thread)) *blacklisted_memcpy(void *dest, const v
 
 void *dlsym(void *handle, const char *symbol);
 
-int __attribute__((no_sanitize_thread)) blacklisted_close(int fd)
+int __attribute__((no_sanitize_thread))
+blacklisted_close(int fd)
 {
   // close(fd); // sanitizer reports errors in close()
   return 0;

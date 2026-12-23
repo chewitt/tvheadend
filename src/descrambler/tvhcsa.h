@@ -67,28 +67,32 @@ typedef struct tvhcsa
 
 #if ENABLE_TVHCSA
 
-int  tvhcsa_set_type( tvhcsa_t *csa, struct mpegts_service *s, int type );
+int tvhcsa_set_type(tvhcsa_t *csa, struct mpegts_service *s, int type);
 
-void tvhcsa_set_key_even( tvhcsa_t *csa, const uint8_t *even );
-void tvhcsa_set_key_odd ( tvhcsa_t *csa, const uint8_t *odd );
+void tvhcsa_set_key_even(tvhcsa_t *csa, const uint8_t *even);
+void tvhcsa_set_key_odd(tvhcsa_t *csa, const uint8_t *odd);
 
-void tvhcsa_init    ( tvhcsa_t *csa );
-void tvhcsa_destroy ( tvhcsa_t *csa );
+void tvhcsa_init(tvhcsa_t *csa);
+void tvhcsa_destroy(tvhcsa_t *csa);
 
 #else
 
-static inline int tvhcsa_set_type( tvhcsa_t *csa, struct mpegts_service *s, int type ) { return -1; }
+static inline int
+tvhcsa_set_type(tvhcsa_t *csa, struct mpegts_service *s, int type)
+{
+  return -1;
+}
 
-static inline void tvhcsa_set_key_even( tvhcsa_t *csa, const uint8_t *even ) { };
-static inline void tvhcsa_set_key_odd ( tvhcsa_t *csa, const uint8_t *odd ) { };
+static inline void tvhcsa_set_key_even(tvhcsa_t *csa, const uint8_t *even) {};
+static inline void tvhcsa_set_key_odd(tvhcsa_t *csa, const uint8_t *odd) {};
 
-static inline void tvhcsa_init ( tvhcsa_t *csa ) { };
-static inline void tvhcsa_destroy ( tvhcsa_t *csa ) { };
+static inline void tvhcsa_init(tvhcsa_t *csa) {};
+static inline void tvhcsa_destroy(tvhcsa_t *csa) {};
 
 #endif
 
 #if ENABLE_DVBCSA
-typedef void* (*dvbcsa_dl_bs_key_set_type)(const unsigned char ecm, const dvbcsa_cw_t cw, struct dvbcsa_bs_key_s *key);
+typedef void *(*dvbcsa_dl_bs_key_set_type)(const unsigned char ecm, const dvbcsa_cw_t cw, struct dvbcsa_bs_key_s *key);
 void dvbcsa_bs_key_set_wrap(const unsigned char ecm, const dvbcsa_cw_t cw, struct dvbcsa_bs_key_s *key);
 #endif
 

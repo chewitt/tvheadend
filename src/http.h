@@ -33,7 +33,7 @@ typedef LIST_HEAD(, http_path) http_path_list_t;
 
 typedef TAILQ_HEAD(http_arg_list, http_arg) http_arg_list_t;
 
-typedef RB_HEAD(,http_arg) http_arg_tree_t;
+typedef RB_HEAD(, http_arg) http_arg_tree_t;
 
 typedef struct http_arg {
   RB_ENTRY(http_arg) rb_link;
@@ -211,7 +211,8 @@ int http_str2cmd(const char *str);
 const char *http_ver2str(int val);
 int http_str2ver(const char *str);
 
-static inline void http_arg_init(http_arg_list_t *list)
+static inline void
+http_arg_init(http_arg_list_t *list)
 {
   TAILQ_INIT(list);
 }
@@ -226,11 +227,15 @@ void http_arg_set(http_arg_list_t *list, const char *key, const char *val);
 
 char *http_arg_get_query(http_arg_list_t *list);
 
-static inline int http_args_empty(const http_arg_list_t *list) { return TAILQ_EMPTY(list); }
+static inline int
+http_args_empty(const http_arg_list_t *list)
+{
+  return TAILQ_EMPTY(list);
+}
 
 int http_tokenize(char *buf, char **vec, int vecsize, int delimiter);
 
-const char * http_username(http_connection_t *hc);
+const char *http_username(http_connection_t *hc);
 
 int http_noaccess_code(http_connection_t *hc);
 
@@ -266,24 +271,26 @@ int http_extra_send(http_connection_t *hc, const void *data,
 int http_extra_send_prealloc(http_connection_t *hc, const void *data,
                              size_t data_len, int may_discard);
 
-static inline void http_send_begin(http_connection_t *hc)
+static inline void
+http_send_begin(http_connection_t *hc)
 {
   atomic_add(&hc->hc_extra_insend, 1);
   if (atomic_get(&hc->hc_extra_chunks) > 0)
     http_extra_flush_partial(hc);
 }
 
-static inline void http_send_end(http_connection_t *hc)
+static inline void
+http_send_end(http_connection_t *hc)
 {
   atomic_dec(&hc->hc_extra_insend, 1);
   if (atomic_get(&hc->hc_extra_chunks) > 0)
     http_extra_flush(hc);
 }
 
-void http_send_header(http_connection_t *hc, int rc, const char *content, 
-		      int64_t contentlen, const char *encoding,
-		      const char *location, int maxage, const char *range,
-		      const char *disposition, http_arg_list_t *args);
+void http_send_header(http_connection_t *hc, int rc, const char *content,
+                      int64_t contentlen, const char *encoding,
+                      const char *location, int maxage, const char *range,
+                      const char *disposition, http_arg_list_t *args);
 
 int http_send_header_websocket(http_connection_t *hc, const char *protocol);
 
@@ -299,14 +306,14 @@ void http_cancel(void *opaque);
 
 int http_check_local_ip(http_connection_t *hc);
 
-typedef int (http_callback_t)(http_connection_t *hc, 
-			      const char *remain, void *opaque);
+typedef int(http_callback_t)(http_connection_t *hc,
+                             const char *remain, void *opaque);
 
-typedef char * (http_path_modify_t)(http_connection_t *hc,
-                                    const char * path, int *cut);
-                                 
-#define HTTP_PATH_NO_VERIFICATION    (1 << 0)
-#define HTTP_PATH_WEBSOCKET          (1 << 1)
+typedef char *(http_path_modify_t)(http_connection_t *hc,
+                                   const char *path, int *cut);
+
+#define HTTP_PATH_NO_VERIFICATION (1 << 0)
+#define HTTP_PATH_WEBSOCKET       (1 << 1)
 
 typedef struct http_path {
   LIST_ENTRY(http_path) hp_link;
@@ -324,7 +331,7 @@ http_path_t *http_path_add_modify(const char *path, void *opaque,
                                   uint32_t accessmask,
                                   http_path_modify_t path_modify);
 http_path_t *http_path_add(const char *path, void *opaque,
-			   http_callback_t *callback, uint32_t accessmask);
+                           http_callback_t *callback, uint32_t accessmask);
 
 void http_server_init(const char *bindaddr);
 void http_server_register(void);
@@ -349,11 +356,11 @@ typedef struct http_client_wcmd {
   TAILQ_ENTRY(http_client_wcmd) link;
 
   enum http_cmd wcmd;
-  int           wcseq;
+  int wcseq;
 
-  void         *wbuf;
-  size_t        wpos;
-  size_t        wsize;
+  void *wbuf;
+  size_t wpos;
+  size_t wsize;
 } http_client_wcmd_t;
 
 /* clang-format off */
@@ -460,86 +467,93 @@ struct http_client {
 };
 /* clang-format on */
 
-void http_client_init ( void );
-void http_client_done ( void );
+void http_client_init(void);
+void http_client_done(void);
 
-const char * http_client_con2str(http_state_t state);
+const char *http_client_con2str(http_state_t state);
 
-http_client_t*
-http_client_connect ( void *aux, http_ver_t ver, const char *scheme,
-                      const char *host, int port, const char *bindaddr );
-void http_client_register ( http_client_t *hc );
-void http_client_close ( http_client_t *hc );
+http_client_t *
+http_client_connect(void *aux, http_ver_t ver, const char *scheme,
+                    const char *host, int port, const char *bindaddr);
+void http_client_register(http_client_t *hc);
+void http_client_close(http_client_t *hc);
 
-int http_client_send( http_client_t *hc, http_cmd_t cmd,
-                      const char *path, const char *query,
-                      http_arg_list_t *header, void *body, size_t body_size );
-void http_client_basic_auth( http_client_t *hc, http_arg_list_t *h,
-                             const char *user, const char *pass );
-void http_client_basic_args ( http_client_t *hc, http_arg_list_t *h,
-                              const url_t *url, int keepalive );
-void http_client_add_args ( http_client_t *hc, http_arg_list_t *h,
-                            const char *args );
-int http_client_simple_reconnect ( http_client_t *hc, const url_t *u, http_ver_t ver );
-int http_client_simple( http_client_t *hc, const url_t *url);
-int http_client_clear_state( http_client_t *hc );
-int http_client_run( http_client_t *hc );
-void http_client_ssl_peer_verify( http_client_t *hc, int verify );
-void http_client_unpause( http_client_t *hc );
+int http_client_send(http_client_t *hc, http_cmd_t cmd,
+                     const char *path, const char *query,
+                     http_arg_list_t *header, void *body, size_t body_size);
+void http_client_basic_auth(http_client_t *hc, http_arg_list_t *h,
+                            const char *user, const char *pass);
+void http_client_basic_args(http_client_t *hc, http_arg_list_t *h,
+                            const url_t *url, int keepalive);
+void http_client_add_args(http_client_t *hc, http_arg_list_t *h,
+                          const char *args);
+int http_client_simple_reconnect(http_client_t *hc, const url_t *u, http_ver_t ver);
+int http_client_simple(http_client_t *hc, const url_t *url);
+int http_client_clear_state(http_client_t *hc);
+int http_client_run(http_client_t *hc);
+void http_client_ssl_peer_verify(http_client_t *hc, int verify);
+void http_client_unpause(http_client_t *hc);
 
 /*
  * RTSP helpers
  */
 
-int rtsp_send_ext( http_client_t *hc, http_cmd_t cmd, const char *path,
-               const char *query, http_arg_list_t *hdr, const char *body, size_t size );
+int rtsp_send_ext(http_client_t *hc, http_cmd_t cmd, const char *path,
+                  const char *query, http_arg_list_t *hdr, const char *body, size_t size);
 
 static inline int
-rtsp_send( http_client_t *hc, http_cmd_t cmd, const char *path,
-               const char *query, http_arg_list_t *hdr ) {
-  return rtsp_send_ext( hc, cmd, path, query, hdr, NULL, 0 );
+rtsp_send(http_client_t *hc, http_cmd_t cmd, const char *path,
+          const char *query, http_arg_list_t *hdr)
+{
+  return rtsp_send_ext(hc, cmd, path, query, hdr, NULL, 0);
 }
-                      
-void rtsp_clear_session( http_client_t *hc );
 
-static inline int rtsp_options( http_client_t *hc ) {
+void rtsp_clear_session(http_client_t *hc);
+
+static inline int
+rtsp_options(http_client_t *hc)
+{
   return rtsp_send(hc, RTSP_CMD_OPTIONS, NULL, NULL, NULL);
 }
 
 static inline int
-rtsp_describe( http_client_t *hc, const char *path, const char *query ) {
+rtsp_describe(http_client_t *hc, const char *path, const char *query)
+{
   return rtsp_send(hc, RTSP_CMD_DESCRIBE, path, query, NULL);
 }
 
-int rtsp_setup( http_client_t *hc, const char *path, const char *query,
-                const char *multicast_addr, int rtp_port, int rtcp_port );
+int rtsp_setup(http_client_t *hc, const char *path, const char *query,
+               const char *multicast_addr, int rtp_port, int rtcp_port);
 
 static inline int
-rtsp_play( http_client_t *hc, const char *path, const char *query ) {
+rtsp_play(http_client_t *hc, const char *path, const char *query)
+{
   return rtsp_send(hc, RTSP_CMD_PLAY, path, query, NULL);
 }
 
 static inline int
-rtsp_pause( http_client_t *hc, const char *path, const char *query ) {
+rtsp_pause(http_client_t *hc, const char *path, const char *query)
+{
   return rtsp_send(hc, RTSP_CMD_PAUSE, path, query, NULL);
 }
 
 static inline int
-rtsp_teardown( http_client_t *hc, const char *path, const char *query ) {
+rtsp_teardown(http_client_t *hc, const char *path, const char *query)
+{
   return rtsp_send(hc, RTSP_CMD_TEARDOWN, path, query, NULL);
 }
 
-int rtsp_get_parameter( http_client_t *hc, const char *parameter );
+int rtsp_get_parameter(http_client_t *hc, const char *parameter);
 
-int rtsp_set_speed( http_client_t *hc, double speed );
+int rtsp_set_speed(http_client_t *hc, double speed);
 
-int rtsp_set_position( http_client_t *hc, time_t position );
+int rtsp_set_position(http_client_t *hc, time_t position);
 
-int rtsp_describe_decode( http_client_t *hc, const char *buf, size_t len );
+int rtsp_describe_decode(http_client_t *hc, const char *buf, size_t len);
 
-int rtsp_setup_decode( http_client_t *hc, int satip );
+int rtsp_setup_decode(http_client_t *hc, int satip);
 
-int rtsp_options_decode( http_client_t *hc );
+int rtsp_options_decode(http_client_t *hc);
 
-int rtsp_play_decode( http_client_t *hc );
+int rtsp_play_decode(http_client_t *hc);
 #endif /* HTTP_H_ */

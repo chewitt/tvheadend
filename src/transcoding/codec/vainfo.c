@@ -28,12 +28,12 @@
 #include <va/va_str.h>
 #endif
 
-#define CODEC_IS_AVAILABLE      1
-#define CODEC_IS_NOT_AVAILABLE  0
-#define MIN_B_FRAMES            0
-#define MAX_B_FRAMES            7
-#define MIN_QUALITY             0
-#define MAX_QUALITY             15
+#define CODEC_IS_AVAILABLE     1
+#define CODEC_IS_NOT_AVAILABLE 0
+#define MIN_B_FRAMES           0
+#define MAX_B_FRAMES           7
+#define MIN_QUALITY            0
+#define MAX_QUALITY            15
 
 /* external =================================================================== */
 #if ENABLE_VAAPI
@@ -122,7 +122,7 @@ va_close_display_drm(VADisplay va_dpy)
 }
 
 
-static int 
+static int
 get_config_attributes(VADisplay va_dpy, VAProfile profile, VAEntrypoint entrypoint, int show_log, int codec)
 {
 
@@ -146,8 +146,8 @@ get_config_attributes(VADisplay va_dpy, VAProfile profile, VAEntrypoint entrypoi
     if (attrib_list[VAConfigAttribEncMaxRefFrames].value & (~VA_ATTRIB_NOT_SUPPORTED)) {
         if (show_log) {
             tvhinfo_transcode(LST_VAINFO, "            %-35s: l0=%d, l1=%d", vaConfigAttribTypeStr(attrib_list[VAConfigAttribEncMaxRefFrames].type),
-                attrib_list[VAConfigAttribEncMaxRefFrames].value & 0xffff, 
-                (attrib_list[VAConfigAttribEncMaxRefFrames].value >> 16) & 0xffff);
+                              attrib_list[VAConfigAttribEncMaxRefFrames].value & 0xffff,
+                              (attrib_list[VAConfigAttribEncMaxRefFrames].value >> 16) & 0xffff);
         }
         temp = (attrib_list[VAConfigAttribEncMaxRefFrames].value >> 16) & 0xffff;
         if (temp)
@@ -159,40 +159,40 @@ get_config_attributes(VADisplay va_dpy, VAProfile profile, VAEntrypoint entrypoi
             temp = MAX_B_FRAMES;
         }
         switch (codec) {
-            case VAINFO_H264:
-                encoder_h264_maxBfreames = temp;
-                break;
-            case VAINFO_H264_LOW_POWER:
-                encoder_h264lp_maxBfreames = temp;
-                break;
-            case VAINFO_HEVC:
-                encoder_hevc_maxBfreames = temp;
-                break;
-            case VAINFO_HEVC_LOW_POWER:
-                encoder_hevclp_maxBfreames = temp;
-                break;
-            case VAINFO_VP8:
-                encoder_vp8_maxBfreames = temp;
-                break;
-            case VAINFO_VP8_LOW_POWER:
-                encoder_vp8lp_maxBfreames = temp;
-                break;
-            case VAINFO_VP9:
-                encoder_vp9_maxBfreames = temp;
-                break;
-            case VAINFO_VP9_LOW_POWER:
-                encoder_vp9lp_maxBfreames = temp;
-                break;
-            default:
-                tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
-                break;
+        case VAINFO_H264:
+            encoder_h264_maxBfreames = temp;
+            break;
+        case VAINFO_H264_LOW_POWER:
+            encoder_h264lp_maxBfreames = temp;
+            break;
+        case VAINFO_HEVC:
+            encoder_hevc_maxBfreames = temp;
+            break;
+        case VAINFO_HEVC_LOW_POWER:
+            encoder_hevclp_maxBfreames = temp;
+            break;
+        case VAINFO_VP8:
+            encoder_vp8_maxBfreames = temp;
+            break;
+        case VAINFO_VP8_LOW_POWER:
+            encoder_vp8lp_maxBfreames = temp;
+            break;
+        case VAINFO_VP9:
+            encoder_vp9_maxBfreames = temp;
+            break;
+        case VAINFO_VP9_LOW_POWER:
+            encoder_vp9lp_maxBfreames = temp;
+            break;
+        default:
+            tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
+            break;
         }
     }
 
     if (attrib_list[VAConfigAttribEncQualityRange].value != VA_ATTRIB_NOT_SUPPORTED) {
         if (show_log) {
             tvhinfo_transcode(LST_VAINFO, "            %-35s: number of supported quality levels is %d", vaConfigAttribTypeStr(attrib_list[VAConfigAttribEncQualityRange].type),
-                attrib_list[VAConfigAttribEncQualityRange].value <= 1 ? 1 : attrib_list[VAConfigAttribEncQualityRange].value);
+                              attrib_list[VAConfigAttribEncQualityRange].value <= 1 ? 1 : attrib_list[VAConfigAttribEncQualityRange].value);
         }
         temp = attrib_list[VAConfigAttribEncQualityRange].value <= 1 ? 1 : attrib_list[VAConfigAttribEncQualityRange].value;
         // limit to max space available in ui
@@ -201,39 +201,40 @@ get_config_attributes(VADisplay va_dpy, VAProfile profile, VAEntrypoint entrypoi
             temp = MAX_QUALITY;
         }
         switch (codec) {
-            case VAINFO_H264:
-                encoder_h264_maxQuality = temp;
-                break;
-            case VAINFO_H264_LOW_POWER:
-                encoder_h264lp_maxQuality = temp;
-                break;
-            case VAINFO_HEVC:
-                encoder_hevc_maxQuality = temp;
-                break;
-            case VAINFO_HEVC_LOW_POWER:
-                encoder_hevclp_maxQuality = temp;
-                break;
-            case VAINFO_VP8:
-                encoder_vp8_maxQuality = temp;
-                break;
-            case VAINFO_VP8_LOW_POWER:
-                encoder_vp8lp_maxQuality = temp;
-                break;
-            case VAINFO_VP9:
-                encoder_vp9_maxQuality = temp;
-                break;
-            case VAINFO_VP9_LOW_POWER:
-                encoder_vp9lp_maxQuality = temp;
-                break;
-            default:
-                tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
-                break;
+        case VAINFO_H264:
+            encoder_h264_maxQuality = temp;
+            break;
+        case VAINFO_H264_LOW_POWER:
+            encoder_h264lp_maxQuality = temp;
+            break;
+        case VAINFO_HEVC:
+            encoder_hevc_maxQuality = temp;
+            break;
+        case VAINFO_HEVC_LOW_POWER:
+            encoder_hevclp_maxQuality = temp;
+            break;
+        case VAINFO_VP8:
+            encoder_vp8_maxQuality = temp;
+            break;
+        case VAINFO_VP8_LOW_POWER:
+            encoder_vp8lp_maxQuality = temp;
+            break;
+        case VAINFO_VP9:
+            encoder_vp9_maxQuality = temp;
+            break;
+        case VAINFO_VP9_LOW_POWER:
+            encoder_vp9lp_maxQuality = temp;
+            break;
+        default:
+            tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
+            break;
         }
     }
     return 0;
 }
 
-int init(int show_log)
+int
+init(int show_log)
 {
     VADisplay va_dpy;
     VAStatus va_status;
@@ -248,12 +249,12 @@ int init(int show_log)
     va_dpy = va_open_display_drm();
     if (NULL == va_dpy) {
         tvherror_transcode(LST_VAINFO, "vaGetDisplay() failed");
-        ret_val = 2;                                                      \
+        ret_val = 2;
         goto error_open_display;
     }
 
     va_status = vaInitialize(va_dpy, &major_version, &minor_version);
-    if (va_status != VA_STATUS_SUCCESS) { 
+    if (va_status != VA_STATUS_SUCCESS) {
         tvherror_transcode(LST_VAINFO, "vaInitialize failed with error code %d (%s)", va_status, vaErrorStr(va_status));
         ret_val = 3;
         goto error_Initialize;
@@ -283,7 +284,7 @@ int init(int show_log)
     }
 
     va_status = vaQueryConfigProfiles(va_dpy, profile_list, &num_profiles);
-    if (va_status != VA_STATUS_SUCCESS) { 
+    if (va_status != VA_STATUS_SUCCESS) {
         tvherror_transcode(LST_VAINFO, "vaQueryConfigProfiles failed with error code %d (%s)", va_status, vaErrorStr(va_status));
         ret_val = 6;
         goto error_QueryConfigProfiles;
@@ -292,11 +293,11 @@ int init(int show_log)
     for (i = 0; i < num_profiles; i++) {
         profile = profile_list[i];
         va_status = vaQueryConfigEntrypoints(va_dpy, profile, entrypoints,
-                                                &num_entrypoint);
+                                             &num_entrypoint);
         if (va_status == VA_STATUS_ERROR_UNSUPPORTED_PROFILE)
             continue;
 
-        if (va_status != VA_STATUS_SUCCESS) { 
+        if (va_status != VA_STATUS_SUCCESS) {
             tvherror_transcode(LST_VAINFO, "vaQueryConfigEntrypoints failed with error code %d (%s)", va_status, vaErrorStr(va_status));
             ret_val = 4;
             goto error_QueryConfigProfiles;
@@ -421,7 +422,8 @@ error_open_display:
  * 0 = no logs generated
  * 
  */
-int vainfo_init(int show_log)
+int
+vainfo_init(int show_log)
 {
 #if ENABLE_VAAPI
     int ret = init(show_log);
@@ -444,35 +446,35 @@ int vainfo_init(int show_log)
  * 1 - if encoder is available
  * 
  */
-int vainfo_encoder_isavailable(int codec)
+int
+vainfo_encoder_isavailable(int codec)
 {
 #if ENABLE_VAAPI
     if (vainfo_probe_enabled) {
         if (!init_done)
             tvherror_transcode(LST_VAINFO, "vainfo_init() was not run or generated errors");
         switch (codec) {
-            case VAINFO_H264:
-                return encoder_h264_isavailable;
-            case VAINFO_H264_LOW_POWER:
-                return encoder_h264lp_isavailable;
-            case VAINFO_HEVC:
-                return encoder_hevc_isavailable;
-            case VAINFO_HEVC_LOW_POWER:
-                return encoder_hevclp_isavailable;
-            case VAINFO_VP8:
-                return encoder_vp8_isavailable;
-            case VAINFO_VP8_LOW_POWER:
-                return encoder_vp8lp_isavailable;
-            case VAINFO_VP9:
-                return encoder_vp9_isavailable;
-            case VAINFO_VP9_LOW_POWER:
-                return encoder_vp9lp_isavailable;
-            default:
-                tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
-                return CODEC_IS_NOT_AVAILABLE;
+        case VAINFO_H264:
+            return encoder_h264_isavailable;
+        case VAINFO_H264_LOW_POWER:
+            return encoder_h264lp_isavailable;
+        case VAINFO_HEVC:
+            return encoder_hevc_isavailable;
+        case VAINFO_HEVC_LOW_POWER:
+            return encoder_hevclp_isavailable;
+        case VAINFO_VP8:
+            return encoder_vp8_isavailable;
+        case VAINFO_VP8_LOW_POWER:
+            return encoder_vp8lp_isavailable;
+        case VAINFO_VP9:
+            return encoder_vp9_isavailable;
+        case VAINFO_VP9_LOW_POWER:
+            return encoder_vp9lp_isavailable;
+        default:
+            tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
+            return CODEC_IS_NOT_AVAILABLE;
         }
-    }
-    else
+    } else
 #endif
         return CODEC_IS_AVAILABLE;
 }
@@ -487,35 +489,35 @@ int vainfo_encoder_isavailable(int codec)
  * > 0 - if encoder is supporting B frames and how many (MAX = 7)
  * 
  */
-int vainfo_encoder_maxBfreames(int codec)
+int
+vainfo_encoder_maxBfreames(int codec)
 {
 #if ENABLE_VAAPI
     if (vainfo_probe_enabled) {
         if (!init_done)
             tvherror_transcode(LST_VAINFO, "vainfo_init() was not run or generated errors");
         switch (codec) {
-            case VAINFO_H264:
-                return encoder_h264_maxBfreames;
-            case VAINFO_H264_LOW_POWER:
-                return encoder_h264lp_maxBfreames;
-            case VAINFO_HEVC:
-                return encoder_hevc_maxBfreames;
-            case VAINFO_HEVC_LOW_POWER:
-                return encoder_hevclp_maxBfreames;
-            case VAINFO_VP8:
-                return encoder_vp8_maxBfreames;
-            case VAINFO_VP8_LOW_POWER:
-                return encoder_vp8lp_maxBfreames;
-            case VAINFO_VP9:
-                return encoder_vp9_maxBfreames;
-            case VAINFO_VP9_LOW_POWER:
-                return encoder_vp9lp_maxBfreames;
-            default:
-                tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
-                return MIN_B_FRAMES;
+        case VAINFO_H264:
+            return encoder_h264_maxBfreames;
+        case VAINFO_H264_LOW_POWER:
+            return encoder_h264lp_maxBfreames;
+        case VAINFO_HEVC:
+            return encoder_hevc_maxBfreames;
+        case VAINFO_HEVC_LOW_POWER:
+            return encoder_hevclp_maxBfreames;
+        case VAINFO_VP8:
+            return encoder_vp8_maxBfreames;
+        case VAINFO_VP8_LOW_POWER:
+            return encoder_vp8lp_maxBfreames;
+        case VAINFO_VP9:
+            return encoder_vp9_maxBfreames;
+        case VAINFO_VP9_LOW_POWER:
+            return encoder_vp9lp_maxBfreames;
+        default:
+            tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
+            return MIN_B_FRAMES;
         }
-    }
-    else
+    } else
 #endif
         return MAX_B_FRAMES;
 }
@@ -530,35 +532,35 @@ int vainfo_encoder_maxBfreames(int codec)
  * 1 - if encoder is supporting Quality and how much (MAX = 15)
  * 
  */
-int vainfo_encoder_maxQuality(int codec)
+int
+vainfo_encoder_maxQuality(int codec)
 {
 #if ENABLE_VAAPI
     if (vainfo_probe_enabled) {
         if (!init_done)
             tvherror_transcode(LST_VAINFO, "vainfo_init() was not run or generated errors");
         switch (codec) {
-            case VAINFO_H264:
-                return encoder_h264_maxQuality;
-            case VAINFO_H264_LOW_POWER:
-                return encoder_h264lp_maxQuality;
-            case VAINFO_HEVC:
-                return encoder_hevc_maxQuality;
-            case VAINFO_HEVC_LOW_POWER:
-                return encoder_hevclp_maxQuality;
-            case VAINFO_VP8:
-                return encoder_vp8_maxQuality;
-            case VAINFO_VP8_LOW_POWER:
-                return encoder_vp8lp_maxQuality;
-            case VAINFO_VP9:
-                return encoder_vp9_maxQuality;
-            case VAINFO_VP9_LOW_POWER:
-                return encoder_vp9lp_maxQuality;
-            default:
-                tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
-                return MIN_QUALITY;
+        case VAINFO_H264:
+            return encoder_h264_maxQuality;
+        case VAINFO_H264_LOW_POWER:
+            return encoder_h264lp_maxQuality;
+        case VAINFO_HEVC:
+            return encoder_hevc_maxQuality;
+        case VAINFO_HEVC_LOW_POWER:
+            return encoder_hevclp_maxQuality;
+        case VAINFO_VP8:
+            return encoder_vp8_maxQuality;
+        case VAINFO_VP8_LOW_POWER:
+            return encoder_vp8lp_maxQuality;
+        case VAINFO_VP9:
+            return encoder_vp9_maxQuality;
+        case VAINFO_VP9_LOW_POWER:
+            return encoder_vp9lp_maxQuality;
+        default:
+            tvherror_transcode(LST_VAINFO, "codec not available: codec=%d", codec);
+            return MIN_QUALITY;
         }
-    }
-    else
+    } else
 #endif
         return MAX_QUALITY;
 }
@@ -571,7 +573,8 @@ int vainfo_encoder_maxQuality(int codec)
  * Return all variables to default state
  * 
  */
-void vainfo_deinit()
+void
+vainfo_deinit()
 {
     // this function should not be called
 }

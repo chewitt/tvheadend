@@ -34,8 +34,7 @@ api_channel_is_all(access_t *perm, htsmsg_t *args)
 }
 
 static int
-api_channel_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   channel_t *ch, **chlist;
   htsmsg_t *l;
@@ -70,30 +69,28 @@ api_channel_list
   free(chlist);
   *resp = htsmsg_create_map();
   htsmsg_add_msg(*resp, "entries", l);
-  
+
   return 0;
 }
 
 static void
-api_channel_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_channel_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   channel_t *ch;
   int cfg = api_channel_is_all(perm, args);
 
   CHANNEL_FOREACH(ch)
     if (cfg || channel_access(ch, perm, 0))
-      idnode_set_add(ins, (idnode_t*)ch, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)ch, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_channel_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   channel_t *ch;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   tvh_mutex_lock(&global_lock);
@@ -106,8 +103,7 @@ api_channel_create
 }
 
 static int
-api_channel_rename
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_rename(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   const char *from, *to;
   if (!(from = htsmsg_get_str(args, "from")))
@@ -123,8 +119,7 @@ api_channel_rename
 }
 
 static int
-api_channel_tag_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_tag_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   channel_tag_t *ct;
   htsmsg_t *l;
@@ -150,25 +145,23 @@ api_channel_tag_list
 }
 
 static void
-api_channel_tag_grid
-  ( access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args )
+api_channel_tag_grid(access_t *perm, idnode_set_t *ins, api_idnode_grid_conf_t *conf, htsmsg_t *args)
 {
   channel_tag_t *ct;
   int cfg = api_channel_is_all(perm, args);
 
   TAILQ_FOREACH(ct, &channel_tags, ct_link)
     if (cfg || channel_tag_access(ct, perm, 0))
-      idnode_set_add(ins, (idnode_t*)ct, &conf->filter, perm->aa_lang_ui);
+      idnode_set_add(ins, (idnode_t *)ct, &conf->filter, perm->aa_lang_ui);
 }
 
 static int
-api_channel_tag_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_tag_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   htsmsg_t *conf;
   channel_tag_t *ct;
 
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
 
   tvh_mutex_lock(&global_lock);
@@ -181,8 +174,7 @@ api_channel_tag_create
 }
 
 static int
-api_channel_cat_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_channel_cat_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   channel_t *ch;
   int cfg = api_channel_is_all(perm, args);
@@ -225,21 +217,22 @@ api_channel_cat_list
 }
 
 
-void api_channel_init ( void )
+void
+api_channel_init(void)
 {
   static api_hook_t ah[] = {
-    { "channel/class",   ACCESS_ANONYMOUS, api_idnode_class, (void*)&channel_class },
-    { "channel/grid",    ACCESS_ANONYMOUS, api_idnode_grid,  api_channel_grid },
-    { "channel/list",    ACCESS_ANONYMOUS, api_channel_list, NULL },
-    { "channel/create",  ACCESS_ADMIN,     api_channel_create, NULL },
-    { "channel/rename",  ACCESS_ADMIN,     api_channel_rename, NULL }, /* User convenience function */
+    { "channel/class", ACCESS_ANONYMOUS, api_idnode_class, (void *)&channel_class },
+    { "channel/grid", ACCESS_ANONYMOUS, api_idnode_grid, api_channel_grid },
+    { "channel/list", ACCESS_ANONYMOUS, api_channel_list, NULL },
+    { "channel/create", ACCESS_ADMIN, api_channel_create, NULL },
+    { "channel/rename", ACCESS_ADMIN, api_channel_rename, NULL }, /* User convenience function */
 
-    { "channeltag/class",ACCESS_ANONYMOUS, api_idnode_class, (void*)&channel_tag_class },
-    { "channeltag/grid", ACCESS_ANONYMOUS, api_idnode_grid,  api_channel_tag_grid },
+    { "channeltag/class", ACCESS_ANONYMOUS, api_idnode_class, (void *)&channel_tag_class },
+    { "channeltag/grid", ACCESS_ANONYMOUS, api_idnode_grid, api_channel_tag_grid },
     { "channeltag/list", ACCESS_ANONYMOUS, api_channel_tag_list, NULL },
-    { "channeltag/create",  ACCESS_ADMIN,  api_channel_tag_create, NULL },
+    { "channeltag/create", ACCESS_ADMIN, api_channel_tag_create, NULL },
 
-    { "channelcategory/list",  ACCESS_ANONYMOUS, api_channel_cat_list, NULL },
+    { "channelcategory/list", ACCESS_ANONYMOUS, api_channel_cat_list, NULL },
     { NULL },
   };
 

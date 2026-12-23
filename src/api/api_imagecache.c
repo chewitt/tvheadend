@@ -25,8 +25,7 @@
 #include "epg.h"
 
 static int
-api_imagecache_clean
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_imagecache_clean(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int b;
   if (htsmsg_get_bool(args, "clean", &b))
@@ -42,8 +41,7 @@ api_imagecache_clean
 }
 
 static int
-api_imagecache_trigger
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_imagecache_trigger(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int b;
   if (htsmsg_get_bool(args, "trigger", &b))
@@ -54,12 +52,12 @@ api_imagecache_trigger
 }
 
 void
-api_imagecache_init ( void )
+api_imagecache_init(void)
 {
   static api_hook_t ah[] = {
-    { "imagecache/config/load",    ACCESS_ADMIN, api_idnode_load_simple, &imagecache_conf },
-    { "imagecache/config/save",    ACCESS_ADMIN, api_idnode_save_simple, &imagecache_conf },
-    { "imagecache/config/clean"  , ACCESS_ADMIN, api_imagecache_clean, NULL },
+    { "imagecache/config/load", ACCESS_ADMIN, api_idnode_load_simple, &imagecache_conf },
+    { "imagecache/config/save", ACCESS_ADMIN, api_idnode_save_simple, &imagecache_conf },
+    { "imagecache/config/clean", ACCESS_ADMIN, api_imagecache_clean, NULL },
     { "imagecache/config/trigger", ACCESS_ADMIN, api_imagecache_trigger, NULL },
     { NULL },
   };

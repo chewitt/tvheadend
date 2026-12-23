@@ -54,8 +54,8 @@ static void dvr_timer_start_recording(void *aux);
 static void dvr_timer_stop_recording(void *aux);
 static int dvr_entry_rerecord(dvr_entry_t *de);
 static time_t dvr_entry_get_segment_stop_extra(dvr_entry_t *de);
-static void dvr_entry_watched_timer_arm(dvr_entry_t* de);
-static void dvr_entry_watched_timer_disarm(dvr_entry_t* de);
+static void dvr_entry_watched_timer_arm(dvr_entry_t *de);
+static void dvr_entry_watched_timer_disarm(dvr_entry_t *de);
 
 static dvr_entry_t *_dvr_duplicate_event(dvr_entry_t *de);
 
@@ -106,8 +106,8 @@ dvr_entry_trace_(const char *file, int line, dvr_entry_t *de, const char *fmt, .
   va_list args;
   va_start(args, fmt);
   snprintf(buf, sizeof(buf), "entry %s - %s",
-                             idnode_uuid_as_str(&de->de_id, ubuf),
-                             fmt);
+           idnode_uuid_as_str(&de->de_id, ubuf),
+           fmt);
   tvhlogv(file, line, LOG_TRACE, LS_DVR, buf, &args);
   va_end(args);
 }
@@ -123,27 +123,29 @@ dvr_entry_trace_time2_(const char *file, int line,
   va_list args;
   va_start(args, fmt);
   snprintf(buf, sizeof(buf), "entry %s%s%s%s%s%s%s%s%s - %s",
-                             idnode_uuid_as_str(&de->de_id, ubuf),
-                             t1name ? " " : "",
-                             t1name ? t1name : "",
-                             t1name ? " " : "",
-                             t1name ? gmtime2local(t1, t1buf, sizeof(t1buf)) : "",
-                             t2name ? " " : "",
-                             t2name ? t2name : "",
-                             t2name ? " " : "",
-                             t2name ? gmtime2local(t2, t2buf, sizeof(t2buf)) : "",
-                             fmt);
+           idnode_uuid_as_str(&de->de_id, ubuf),
+           t1name ? " " : "",
+           t1name ? t1name : "",
+           t1name ? " " : "",
+           t1name ? gmtime2local(t1, t1buf, sizeof(t1buf)) : "",
+           t2name ? " " : "",
+           t2name ? t2name : "",
+           t2name ? " " : "",
+           t2name ? gmtime2local(t2, t2buf, sizeof(t2buf)) : "",
+           fmt);
   tvhlogv(file, line, LOG_TRACE, LS_DVR, buf, &args);
   va_end(args);
 }
 
-int dvr_entry_is_upcoming(dvr_entry_t *entry)
+int
+dvr_entry_is_upcoming(dvr_entry_t *entry)
 {
   dvr_entry_sched_state_t state = entry->de_sched_state;
   return state == DVR_RECORDING || state == DVR_SCHEDULED || state == DVR_NOSTATE;
 }
 
-int dvr_entry_is_upcoming_nodup(dvr_entry_t *entry)
+int
+dvr_entry_is_upcoming_nodup(dvr_entry_t *entry)
 {
   dvr_entry_sched_state_t state = entry->de_sched_state;
   if (_dvr_duplicate_event(entry))
@@ -151,7 +153,8 @@ int dvr_entry_is_upcoming_nodup(dvr_entry_t *entry)
   return state == DVR_RECORDING || state == DVR_SCHEDULED || state == DVR_NOSTATE;
 }
 
-int dvr_entry_is_finished(dvr_entry_t *entry, int flags)
+int
+dvr_entry_is_finished(dvr_entry_t *entry, int flags)
 {
   if (dvr_entry_is_upcoming(entry))
     return 0;
@@ -160,7 +163,7 @@ int dvr_entry_is_finished(dvr_entry_t *entry, int flags)
 
   int removed = entry->de_file_removed ||                       /* Removed by tvheadend */
                 (entry->de_sched_state != DVR_MISSED_TIME &&
-                 dvr_get_filesize(entry, 0) < 0);		/* Removed externally? */
+                 dvr_get_filesize(entry, 0) < 0);  /* Removed externally? */
   int success = entry->de_sched_state == DVR_COMPLETED;
 
   if (success) {
@@ -253,13 +256,13 @@ dvr_entry_assign_broadcast(dvr_entry_t *de, epg_broadcast_t *bcast)
       snprintf(id, sizeof(id), "%u", de->de_bcast->id);
       dvr_entry_trace(de, "unassign broadcast %s", id);
       LIST_REMOVE(de, de_bcast_link);
-      de->de_bcast->ops->putref((epg_object_t*)de->de_bcast);
+      de->de_bcast->ops->putref((epg_object_t *)de->de_bcast);
       notify_delayed(id, "epg", "dvr_delete");
       de->de_bcast = NULL;
       de->de_dvb_eid = 0;
     }
     if (bcast) {
-      bcast->ops->getref((epg_object_t*)bcast);
+      bcast->ops->getref((epg_object_t *)bcast);
       de->de_bcast = bcast;
       LIST_INSERT_HEAD(&bcast->dvr_entries, de, de_bcast_link);
       snprintf(id, sizeof(id), "%u", bcast->id);
@@ -345,19 +348,20 @@ dvr_entry_change_parent_child(dvr_entry_t *parent, dvr_entry_t *child, void *ori
 /*
  * Start / stop time calculators
  */
-static inline int extra_valid(time_t extra)
+static inline int
+extra_valid(time_t extra)
 {
   return extra != 0 && extra != (time_t)-1;
 }
 
 static uint32_t
-dvr_entry_warm_time( dvr_entry_t *de )
+dvr_entry_warm_time(dvr_entry_t *de)
 {
   return MIN(de->de_config->dvr_warm_time, 600);
 }
 
 time_t
-dvr_entry_get_start_time( dvr_entry_t *de, int warm )
+dvr_entry_get_start_time(dvr_entry_t *de, int warm)
 {
   int64_t b = (dvr_entry_get_extra_time_pre(de)) +
               (warm ? dvr_entry_warm_time(de) : 0);
@@ -367,13 +371,13 @@ dvr_entry_get_start_time( dvr_entry_t *de, int warm )
 }
 
 time_t
-dvr_entry_get_stop_time( dvr_entry_t *de )
+dvr_entry_get_stop_time(dvr_entry_t *de)
 {
   return time_t_out_of_range((int64_t)de->de_stop + dvr_entry_get_segment_stop_extra(de) + dvr_entry_get_extra_time_post(de));
 }
 
 time_t
-dvr_entry_get_extra_time_pre( dvr_entry_t *de )
+dvr_entry_get_extra_time_pre(dvr_entry_t *de)
 {
   time_t extra = de->de_start_extra;
 
@@ -385,11 +389,11 @@ dvr_entry_get_extra_time_pre( dvr_entry_t *de )
     if (!extra_valid(extra))
       extra = de->de_config->dvr_extra_time_pre;
   }
-  return MINMAX(extra, 0, 24*60) * 60;
+  return MINMAX(extra, 0, 24 * 60) * 60;
 }
 
 time_t
-dvr_entry_get_extra_time_post( dvr_entry_t *de )
+dvr_entry_get_extra_time_post(dvr_entry_t *de)
 {
   time_t extra = de->de_stop_extra;
 
@@ -401,11 +405,11 @@ dvr_entry_get_extra_time_post( dvr_entry_t *de )
     if (!extra_valid(extra))
       extra = de->de_config->dvr_extra_time_post;
   }
-  return MINMAX(extra, 0, 24*60) * 60;
+  return MINMAX(extra, 0, 24 * 60) * 60;
 }
 
 char *
-dvr_entry_get_retention_string ( dvr_entry_t *de )
+dvr_entry_get_retention_string(dvr_entry_t *de)
 {
   char buf[24];
   uint32_t retention = dvr_entry_get_retention_days(de);
@@ -421,7 +425,7 @@ dvr_entry_get_retention_string ( dvr_entry_t *de )
 }
 
 char *
-dvr_entry_get_removal_string ( dvr_entry_t *de )
+dvr_entry_get_removal_string(dvr_entry_t *de)
 {
   char buf[24];
   uint32_t removal = dvr_entry_get_removal_days(de);
@@ -437,7 +441,7 @@ dvr_entry_get_removal_string ( dvr_entry_t *de )
 }
 
 uint32_t
-dvr_entry_get_retention_days( dvr_entry_t *de )
+dvr_entry_get_retention_days(dvr_entry_t *de)
 {
   if (de->de_retention > 0) {
     if (de->de_retention > DVR_RET_REM_FOREVER)
@@ -449,7 +453,7 @@ dvr_entry_get_retention_days( dvr_entry_t *de )
 }
 
 uint32_t
-dvr_entry_get_removal_days ( dvr_entry_t *de )
+dvr_entry_get_removal_days(dvr_entry_t *de)
 {
   if (de->de_removal > 0) {
     if (de->de_removal > DVR_RET_REM_FOREVER)
@@ -461,13 +465,13 @@ dvr_entry_get_removal_days ( dvr_entry_t *de )
 }
 
 uint32_t
-dvr_entry_get_rerecord_errors( dvr_entry_t *de )
+dvr_entry_get_rerecord_errors(dvr_entry_t *de)
 {
   return de->de_config->dvr_rerecord_errors;
 }
 
 int
-dvr_entry_get_epg_running( dvr_entry_t *de )
+dvr_entry_get_epg_running(dvr_entry_t *de)
 {
   channel_t *ch;
 
@@ -485,7 +489,7 @@ dvr_entry_get_epg_running( dvr_entry_t *de )
  */
 #if ENABLE_DBUS_1
 static void
-dvr_dbus_timer_cb( void *aux )
+dvr_dbus_timer_cb(void *aux)
 {
   dvr_entry_t *de;
   time_t result, start, max = 0;
@@ -587,10 +591,9 @@ dvr_entry_retention_timer(dvr_entry_t *de)
       (dvr_get_filesize(de, 0) < 0 || removal == DVR_RET_REM_FOREVER)) { // we need the database entry for later file removal
     stop = time_t_out_of_range((int64_t)de->de_stop + retention * (int64_t)86400);
     dvr_entry_retention_arm(de, dvr_timer_expire, stop);
-  }
-  else {
+  } else {
     dvr_entry_retention_arm(de, dvr_timer_disarm,
-        dvr_entry_get_rerecord_errors(de) ? INT_MAX : 0); // extend disarm to keep the rerecord logic running
+                            dvr_entry_get_rerecord_errors(de) ? INT_MAX : 0); // extend disarm to keep the rerecord logic running
   }
 }
 
@@ -643,13 +646,13 @@ dvr_entry_completed(dvr_entry_t *de, int error_code)
 const char *
 dvr_entry_status(dvr_entry_t *de)
 {
-  switch(de->de_sched_state) {
+  switch (de->de_sched_state) {
   case DVR_SCHEDULED:
     return N_("Scheduled for recording");
 
   case DVR_RECORDING:
 
-    switch(de->de_rec_state) {
+    switch (de->de_rec_state) {
     case DVR_RS_PENDING:
       return N_("Waiting for stream");
     case DVR_RS_WAIT_PROGRAM_START:
@@ -669,23 +672,23 @@ dvr_entry_status(dvr_entry_t *de)
     }
 
   case DVR_COMPLETED:
-    switch(de->de_last_error) {
-      case SM_CODE_INVALID_TARGET:
-        return N_("File not created");
-      case SM_CODE_USER_ACCESS:
-      case SM_CODE_USER_LIMIT:
-      case SM_CODE_NO_SPACE:
-      case SM_CODE_PREVIOUSLY_RECORDED:
-        return streaming_code2txt(de->de_last_error);
-      default:
-        break;
+    switch (de->de_last_error) {
+    case SM_CODE_INVALID_TARGET:
+      return N_("File not created");
+    case SM_CODE_USER_ACCESS:
+    case SM_CODE_USER_LIMIT:
+    case SM_CODE_NO_SPACE:
+    case SM_CODE_PREVIOUSLY_RECORDED:
+      return streaming_code2txt(de->de_last_error);
+    default:
+      break;
     }
     if (dvr_get_filesize(de, 0) < 0 && !de->de_file_removed)
       return N_("File missing");
-    if(de->de_last_error != SM_CODE_FORCE_OK &&
-       dvr_entry_data_error_limit_reached(de))
+    if (de->de_last_error != SM_CODE_FORCE_OK &&
+        dvr_entry_data_error_limit_reached(de))
       return N_("Too many data errors");
-    if(de->de_last_error)
+    if (de->de_last_error)
       return streaming_code2txt(de->de_last_error);
     else
       return N_("Completed OK");
@@ -710,7 +713,7 @@ dvr_entry_schedstatus(dvr_entry_t *de)
   const char *s;
   uint32_t rerecord;
 
-  switch(de->de_sched_state) {
+  switch (de->de_sched_state) {
   case DVR_SCHEDULED:
     s = "scheduled";
     break;
@@ -719,11 +722,11 @@ dvr_entry_schedstatus(dvr_entry_t *de)
     break;
   case DVR_COMPLETED:
     s = "completed";
-    if(!dvr_entry_is_completed_ok(de) ||
-       (dvr_get_filesize(de, 0) < 0 && !de->de_file_removed))
+    if (!dvr_entry_is_completed_ok(de) ||
+        (dvr_get_filesize(de, 0) < 0 && !de->de_file_removed))
       s = "completedError";
     rerecord = de->de_dont_rerecord ? 0 : dvr_entry_get_rerecord_errors(de);
-    if(rerecord && (de->de_errors || de->de_data_errors > rerecord))
+    if (rerecord && (de->de_errors || de->de_data_errors > rerecord))
       s = "completedRerecord";
     break;
   case DVR_MISSED_TIME:
@@ -731,7 +734,7 @@ dvr_entry_schedstatus(dvr_entry_t *de)
     if (de->de_last_error == SM_CODE_SVC_NOT_ENABLED)
       s = "completedWarning";
     rerecord = de->de_dont_rerecord ? 0 : dvr_entry_get_rerecord_errors(de);
-    if(rerecord)
+    if (rerecord)
       s = "completedRerecord";
     break;
   default:
@@ -859,14 +862,14 @@ dvr_entry_set_timer(dvr_entry_t *de)
     return;
 
   start = dvr_entry_get_start_time(de, 1);
-  stop  = dvr_entry_get_stop_time(de);
+  stop = dvr_entry_get_stop_time(de);
 
   dvr_entry_trace_time2(de, "start", start, "stop", stop, "set timer");
 
   if (now >= stop || de->de_dont_reschedule) {
 
     /* EPG thinks that the program is running */
-    if(de->de_running_start > de->de_running_stop && !de->de_dont_reschedule) {
+    if (de->de_running_start > de->de_running_stop && !de->de_dont_reschedule) {
       stop = now + 10;
       if (de->de_sched_state == DVR_RECORDING) {
         dvr_entry_trace_time1(de, "stop", stop, "set timer - running+");
@@ -880,15 +883,15 @@ dvr_entry_set_timer(dvr_entry_t *de)
     }
 
     /* Files are missing and job was completed */
-    if(htsmsg_is_empty(de->de_files) && !de->de_dont_reschedule)
+    if (htsmsg_is_empty(de->de_files) && !de->de_dont_reschedule)
       dvr_entry_missed_time(de, de->de_last_error);
     else
       dvr_entry_completed(de, de->de_last_error);
 
-    if(dvr_entry_rerecord(de))
+    if (dvr_entry_rerecord(de))
       return;
 
-  } else if (de->de_sched_state == DVR_RECORDING)  {
+  } else if (de->de_sched_state == DVR_RECORDING) {
     if (!de->de_enabled) {
       dvr_stop_recording(de, SM_CODE_ABORTED, 1, 0);
       return;
@@ -913,7 +916,6 @@ recording:
 
     dvr_entry_trace(de, "set timer - nostate");
     dvr_entry_nostate(de, de->de_last_error);
-
   }
 }
 
@@ -982,7 +984,8 @@ dvr_entry_fuzzy_match(dvr_entry_t *de, epg_broadcast_t *e, uint16_t eid, int64_t
  * or "Season A.Episode Y"
  * or some combination.
  */
-static int extract_season_episode(epg_episode_num_t *epnum, const char *text)
+static int
+extract_season_episode(epg_episode_num_t *epnum, const char *text)
 {
   uint32_t s = 0, sc = 0, e = 0, ec = 0;
   const char *ch = text;
@@ -1075,7 +1078,7 @@ dvr_entry_create(const char *uuid, htsmsg_t *conf, int clone)
 
   /* Time the node was created. */
   if (!htsmsg_get_s64(conf, "create", &create)) {
-      de->de_create = create;
+    de->de_create = create;
   } else {
       /* Old dvr entry without a create time, so fake one.  For
        * entries that are older than a day, assume these are old
@@ -1084,12 +1087,12 @@ dvr_entry_create(const char *uuid, htsmsg_t *conf, int clone)
        * and get something reasonable. For all new records however, we
        * use now since they will be written to disk.
        */
-      now = gclk();
-      if (now > start && start < now - 86400)
-          create = start;
-      else
-          create = now;
-      de->de_create = create;
+    now = gclk();
+    if (now > start && start < now - 86400)
+      create = start;
+    else
+      create = now;
+    de->de_create = create;
   }
   if (!htsmsg_get_s64(conf, "watched", &watched)) {
     de->de_watched = watched;
@@ -1128,29 +1131,29 @@ dvr_entry_create(const char *uuid, htsmsg_t *conf, int clone)
    * otherwise the destroy will abort.
    */
   if (_dvr_duplicate_event(de)) {
-      tvhtrace(LS_DVR, "Entry was duplicate for %s \"%s\" on \"%s\" start time %"PRId64", "
-          "scheduled for recording by \"%s\"",
-          idnode_uuid_as_str(&de->de_id, ubuf),
-          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
-          (int64_t)de->de_start, de->de_creator ?: "");
-      dvr_entry_destroy(de, 1);
-      return NULL;
+    tvhtrace(LS_DVR, "Entry was duplicate for %s \"%s\" on \"%s\" start time %" PRId64 ", "
+                     "scheduled for recording by \"%s\"",
+             idnode_uuid_as_str(&de->de_id, ubuf),
+             lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
+             (int64_t)de->de_start, de->de_creator ?: "");
+    dvr_entry_destroy(de, 1);
+    return NULL;
   }
 
   if (de->de_channel && !de->de_dont_reschedule && !clone) {
     LIST_FOREACH(de2, &de->de_channel->ch_dvrs, de_channel_link)
-      if(de2 != de &&
-         de2->de_config == de->de_config &&
-         de2->de_start == de->de_start &&
-         de2->de_sched_state != DVR_COMPLETED &&
-         de2->de_sched_state != DVR_MISSED_TIME &&
-         strcmp(de2->de_owner ?: "", de->de_owner ?: "") == 0) {
-        tvhinfo(LS_DVR, "delete entry %s \"%s\" on \"%s\" start time %"PRId64", "
-           "scheduled for recording by \"%s\" (duplicate with %s)",
-          idnode_uuid_as_str(&de->de_id, ubuf),
-          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
-          (int64_t)de2->de_start, de->de_creator ?: "",
-          idnode_uuid_as_str(&de2->de_id, ubuf2));
+      if (de2 != de &&
+          de2->de_config == de->de_config &&
+          de2->de_start == de->de_start &&
+          de2->de_sched_state != DVR_COMPLETED &&
+          de2->de_sched_state != DVR_MISSED_TIME &&
+          strcmp(de2->de_owner ?: "", de->de_owner ?: "") == 0) {
+        tvhinfo(LS_DVR, "delete entry %s \"%s\" on \"%s\" start time %" PRId64 ", "
+                        "scheduled for recording by \"%s\" (duplicate with %s)",
+                idnode_uuid_as_str(&de->de_id, ubuf),
+                lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
+                (int64_t)de2->de_start, de->de_creator ?: "",
+                idnode_uuid_as_str(&de2->de_id, ubuf2));
         dvr_entry_destroy(de, 1);
         return NULL;
       }
@@ -1217,29 +1220,27 @@ dvr_entry_create_from_htsmsg(htsmsg_t *conf, epg_broadcast_t *e)
     genre = LIST_FIRST(&e->genre);
     if (genre)
       htsmsg_add_u32(conf, "content_type", genre->code / 16);
-    if(e->age_rating)
+    if (e->age_rating)
       htsmsg_add_u32(conf, "age_rating", e->age_rating);
 
     //Only process these fields if rating labels are enabled.
-    if(epggrab_conf.epgdb_processparentallabels){
-      if(e->rating_label){
+    if (epggrab_conf.epgdb_processparentallabels) {
+      if (e->rating_label) {
         htsmsg_set_uuid(conf, "rating_label_uuid", &e->rating_label->rl_id.in_uuid);
 
-        if(e->rating_label->rl_icon){
+        if (e->rating_label->rl_icon) {
           htsmsg_add_str(conf, "rating_icon_saved", imagecache_get_propstr(e->rating_label->rl_icon, tbuf, sizeof(tbuf)));
         }
 
-        if(e->rating_label->rl_country){
+        if (e->rating_label->rl_country) {
           htsmsg_add_str(conf, "rating_country_saved", e->rating_label->rl_country);
         }
 
-        if(e->rating_label->rl_authority){
+        if (e->rating_label->rl_authority) {
           htsmsg_add_str(conf, "rating_authority_saved", e->rating_label->rl_authority);
         }
-
       }
     }//END rating labels enabled.
-
   }
 
   de = dvr_entry_create(NULL, conf, 0);
@@ -1253,12 +1254,12 @@ dvr_entry_create_from_htsmsg(htsmsg_t *conf, epg_broadcast_t *e)
     *tbuf = 0;
 
   tvhinfo(LS_DVR, "entry %s \"%s\" on \"%s\" starting at %s, "
-         "with broadcast id \"%s\", "
-	 "scheduled for recording by \"%s\"",
-         idnode_uuid_as_str(&de->de_id, ubuf),
-         lang_str_get(de->de_title, NULL), DVR_CH_NAME(de), tbuf,
-         de->de_uri ? de->de_uri : "<noid>",
-         de->de_creator ?: "");
+                  "with broadcast id \"%s\", "
+                  "scheduled for recording by \"%s\"",
+          idnode_uuid_as_str(&de->de_id, ubuf),
+          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de), tbuf,
+          de->de_uri ? de->de_uri : "<noid>",
+          de->de_creator ?: "");
 
   idnode_changed(&de->de_id);
   return de;
@@ -1267,7 +1268,8 @@ dvr_entry_create_from_htsmsg(htsmsg_t *conf, epg_broadcast_t *e)
 /**
  * Return the event for the last segment.
  */
-static epg_broadcast_t *dvr_entry_get_segment_last( dvr_entry_t *de )
+static epg_broadcast_t *
+dvr_entry_get_segment_last(dvr_entry_t *de)
 {
   time_t start, stop, maximum_stop_time;
   int max_progs_to_check;
@@ -1308,20 +1310,19 @@ static epg_broadcast_t *dvr_entry_get_segment_last( dvr_entry_t *de )
    * We also put a couple of safety checks on the number of programmes
    * we check in case broadcast data is bad.
    */
-  enum
-  {
-    THREE_HOURS   = 3 * 60 * 60,
+  enum {
+    THREE_HOURS = 3 * 60 * 60,
     MAX_STOP_TIME = 9 * 60 * 60
   };
 
   ret = NULL;
   start = e->start;
-  stop  = e->stop;
+  stop = e->stop;
   maximum_stop_time = start + MAX_STOP_TIME;
   max_progs_to_check = 10;
   for (next = epg_broadcast_get_next(e);
        --max_progs_to_check && stop < maximum_stop_time &&
-         next && next->start < stop + THREE_HOURS;
+       next && next->start < stop + THREE_HOURS;
        next = epg_broadcast_get_next(next)) {
     eplink2 = next->episodelink;
     if (eplink2 && eplink1 == eplink2) {
@@ -1340,7 +1341,8 @@ static epg_broadcast_t *dvr_entry_get_segment_last( dvr_entry_t *de )
  * Determine stop time for the broadcast taking in
  * to account segmented programmes via EIT.
  */
-static time_t dvr_entry_get_segment_stop_extra( dvr_entry_t *de )
+static time_t
+dvr_entry_get_segment_stop_extra(dvr_entry_t *de)
 {
   time_t segment_stop_extra;
   epg_broadcast_t *e;
@@ -1359,11 +1361,10 @@ static time_t dvr_entry_get_segment_stop_extra( dvr_entry_t *de )
 
   segment_stop_extra = e->stop - de->de_bcast->stop;
   if (segment_stop_extra != de->de_segment_stop_extra) {
-    tvhinfo(LS_DVR, "Increasing stop for \"%s\" on \"%s\" \"%s\" by %"PRId64
-                    " seconds at start %"PRId64" and original stop %"PRId64,
-                    lang_str_get(e->title, NULL), DVR_CH_NAME(de), e->episodelink->uri,
-                    (int64_t)segment_stop_extra, (int64_t)de->de_bcast->start,
-                    (int64_t)de->de_bcast->stop);
+    tvhinfo(LS_DVR, "Increasing stop for \"%s\" on \"%s\" \"%s\" by %" PRId64 " seconds at start %" PRId64 " and original stop %" PRId64,
+            lang_str_get(e->title, NULL), DVR_CH_NAME(de), e->episodelink->uri,
+            (int64_t)segment_stop_extra, (int64_t)de->de_bcast->start,
+            (int64_t)de->de_bcast->stop);
     de->de_segment_stop_extra = segment_stop_extra;
   }
 
@@ -1386,7 +1387,7 @@ dvr_entry_clone(dvr_entry_t *de)
   htsmsg_destroy(conf);
 
   if (n) {
-    if(de->de_sched_state == DVR_RECORDING) {
+    if (de->de_sched_state == DVR_RECORDING) {
       dvr_stop_recording(de, SM_CODE_SOURCE_RECONFIGURED, 1, 1);
       dvr_rec_migrate(de, n);
       n->de_start = gclk();
@@ -1516,27 +1517,32 @@ not_so_good:
  */
 typedef int (*_dvr_duplicate_fcn_t)(dvr_entry_t *de, dvr_entry_t *de2, void **aux);
 
-static int _dvr_duplicate_epnum(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_epnum(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
-  return ! epg_episode_number_cmp(&(de->de_epnum), &(de2->de_epnum)) ;
+  return !epg_episode_number_cmp(&(de->de_epnum), &(de2->de_epnum));
 }
 
-static int _dvr_duplicate_title(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_title(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   return !lang_str_compare(de->de_title, de2->de_title);
 }
 
-static int _dvr_duplicate_subtitle(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_subtitle(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   return !lang_str_compare(de->de_subtitle, de2->de_subtitle);
 }
 
-static int _dvr_duplicate_desc(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_desc(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   return !lang_str_compare(de->de_desc, de2->de_desc);
 }
 
-static int _dvr_duplicate_per_month(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_per_month(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   struct tm *de1_start = *aux, de2_start;
   if (de1_start == NULL) {
@@ -1549,7 +1555,8 @@ static int _dvr_duplicate_per_month(dvr_entry_t *de, dvr_entry_t *de2, void **au
          de1_start->tm_mon == de2_start.tm_mon;
 }
 
-static int _dvr_duplicate_per_week(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_per_week(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   struct tm *de1_start = *aux, de2_start;
   if (de1_start == NULL) {
@@ -1566,7 +1573,8 @@ static int _dvr_duplicate_per_week(dvr_entry_t *de, dvr_entry_t *de2, void **aux
          de1_start->tm_yday == de2_start.tm_yday;
 }
 
-static int _dvr_duplicate_per_day(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_per_day(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 {
   struct tm *de1_start = *aux, de2_start;
   if (de1_start == NULL) {
@@ -1580,15 +1588,17 @@ static int _dvr_duplicate_per_day(dvr_entry_t *de, dvr_entry_t *de2, void **aux)
 }
 
 /// Does the de have a crid programid?
-static int is_uri_crid(const dvr_entry_t *de)
+static int
+is_uri_crid(const dvr_entry_t *de)
 {
-    return de && de->de_uri && !strncmp(de->de_uri, "crid://", 7);
+  return de && de->de_uri && !strncmp(de->de_uri, "crid://", 7);
 }
 
 /// Is the uri in the de one that is suitable for de-dup. See Issue
 /// #4652 for details.
 /// @return NULL if no id suitable, else the id that can be used for dedup.
-static const char *_dvr_duplicate_get_dedup_program_id(const dvr_entry_t *de)
+static const char *
+_dvr_duplicate_get_dedup_program_id(const dvr_entry_t *de)
 {
   if (!de) return 0;
 
@@ -1612,21 +1622,23 @@ static const char *_dvr_duplicate_get_dedup_program_id(const dvr_entry_t *de)
     /* "Can't" happen since by definition ddprogid:// must contain a slash */
     if (!last) return ep_uri;
     /* Return the bit after the last slash. */
-    return last+1;              /* +1 to skip '/' */
+    return last + 1;              /* +1 to skip '/' */
   }
   /* Must be an internal tvh:// id or some other id we consider not unique */
   return NULL;
 }
 
 /// @return 1 if dup.
-static int _dvr_duplicate_unique_match(dvr_entry_t *de1, dvr_entry_t *de2, void **aux)
+static int
+_dvr_duplicate_unique_match(dvr_entry_t *de1, dvr_entry_t *de2, void **aux)
 {
-  enum { NOT_DUP = 0, DUP = 1 };
+  enum { NOT_DUP = 0,
+         DUP = 1 };
   /* We should always have entries so if something is wrong it is a dup */
   if (!de1 || !de2) return DUP;
 
-  const char *progid1  = _dvr_duplicate_get_dedup_program_id(de1);
-  const char *progid2  = _dvr_duplicate_get_dedup_program_id(de2);
+  const char *progid1 = _dvr_duplicate_get_dedup_program_id(de1);
+  const char *progid2 = _dvr_duplicate_get_dedup_program_id(de2);
   if (progid1 && progid2 && !strcmp(progid1, progid2)) return DUP;
 
   const lang_str_t *title1 = de1->de_title;
@@ -1741,26 +1753,27 @@ static int _dvr_duplicate_unique_match(dvr_entry_t *de1, dvr_entry_t *de2, void 
 /**
  *
  */
-static dvr_entry_t *_dvr_duplicate_event(dvr_entry_t *de)
+static dvr_entry_t *
+_dvr_duplicate_event(dvr_entry_t *de)
 {
   static _dvr_duplicate_fcn_t fcns[] = {
-    [DVR_AUTOREC_RECORD_UNIQUE]                    = _dvr_duplicate_unique_match,
-    [DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER]  = _dvr_duplicate_epnum,
+    [DVR_AUTOREC_RECORD_UNIQUE] = _dvr_duplicate_unique_match,
+    [DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER] = _dvr_duplicate_epnum,
     [DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER] = _dvr_duplicate_epnum,
-    [DVR_AUTOREC_LRECORD_DIFFERENT_TITLE]          = _dvr_duplicate_title,
-    [DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE]        = _dvr_duplicate_subtitle,
-    [DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE]       = _dvr_duplicate_subtitle,
-    [DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION]     = _dvr_duplicate_desc,
-    [DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION]    = _dvr_duplicate_desc,
-    [DVR_AUTOREC_RECORD_ONCE_PER_MONTH]            = _dvr_duplicate_per_month,
-    [DVR_AUTOREC_LRECORD_ONCE_PER_MONTH]           = _dvr_duplicate_per_month,
-    [DVR_AUTOREC_RECORD_ONCE_PER_WEEK]             = _dvr_duplicate_per_week,
-    [DVR_AUTOREC_LRECORD_ONCE_PER_WEEK]            = _dvr_duplicate_per_week,
-    [DVR_AUTOREC_RECORD_ONCE_PER_DAY]              = _dvr_duplicate_per_day,
-    [DVR_AUTOREC_LRECORD_ONCE_PER_DAY]             = _dvr_duplicate_per_day,
+    [DVR_AUTOREC_LRECORD_DIFFERENT_TITLE] = _dvr_duplicate_title,
+    [DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE] = _dvr_duplicate_subtitle,
+    [DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE] = _dvr_duplicate_subtitle,
+    [DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION] = _dvr_duplicate_desc,
+    [DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION] = _dvr_duplicate_desc,
+    [DVR_AUTOREC_RECORD_ONCE_PER_MONTH] = _dvr_duplicate_per_month,
+    [DVR_AUTOREC_LRECORD_ONCE_PER_MONTH] = _dvr_duplicate_per_month,
+    [DVR_AUTOREC_RECORD_ONCE_PER_WEEK] = _dvr_duplicate_per_week,
+    [DVR_AUTOREC_LRECORD_ONCE_PER_WEEK] = _dvr_duplicate_per_week,
+    [DVR_AUTOREC_RECORD_ONCE_PER_DAY] = _dvr_duplicate_per_day,
+    [DVR_AUTOREC_LRECORD_ONCE_PER_DAY] = _dvr_duplicate_per_day,
   };
   dvr_entry_t *de2;
- _dvr_duplicate_fcn_t match;
+  _dvr_duplicate_fcn_t match;
   int record;
   void *aux;
 
@@ -1777,42 +1790,42 @@ static dvr_entry_t *_dvr_duplicate_event(dvr_entry_t *de)
     record = de->de_autorec->dae_record;
 
   switch (record) {
-    case DVR_AUTOREC_RECORD_ALL:
+  case DVR_AUTOREC_RECORD_ALL:
+    return NULL;
+  case DVR_AUTOREC_RECORD_UNIQUE:
+    break;
+  case DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER:
+  case DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER:
+    if (de->de_epnum.e_num == 0 && de->de_epnum.text == NULL)
       return NULL;
-    case DVR_AUTOREC_RECORD_UNIQUE:
-      break;
-    case DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER:
-    case DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER:
-      if (de->de_epnum.e_num == 0 && de->de_epnum.text == NULL)
-        return NULL;
-      break;
-    case DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE:
-    case DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE:
-      if (lang_str_empty(de->de_subtitle))
-        return NULL;
-      break;
-    case DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION:
-    case DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION:
-      if (lang_str_empty(de->de_desc))
-        return NULL;
-      break;
-    case DVR_AUTOREC_RECORD_ONCE_PER_DAY:
-    case DVR_AUTOREC_LRECORD_ONCE_PER_DAY:
-      break;
-    case DVR_AUTOREC_RECORD_ONCE_PER_WEEK:
-    case DVR_AUTOREC_LRECORD_ONCE_PER_WEEK:
-      break;
-    case DVR_AUTOREC_RECORD_ONCE_PER_MONTH:
-    case DVR_AUTOREC_LRECORD_ONCE_PER_MONTH:
-      break;
-    case DVR_AUTOREC_LRECORD_DIFFERENT_TITLE:
-      break;
-   default:
-      abort();
+    break;
+  case DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE:
+  case DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE:
+    if (lang_str_empty(de->de_subtitle))
+      return NULL;
+    break;
+  case DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION:
+  case DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION:
+    if (lang_str_empty(de->de_desc))
+      return NULL;
+    break;
+  case DVR_AUTOREC_RECORD_ONCE_PER_DAY:
+  case DVR_AUTOREC_LRECORD_ONCE_PER_DAY:
+    break;
+  case DVR_AUTOREC_RECORD_ONCE_PER_WEEK:
+  case DVR_AUTOREC_LRECORD_ONCE_PER_WEEK:
+    break;
+  case DVR_AUTOREC_RECORD_ONCE_PER_MONTH:
+  case DVR_AUTOREC_LRECORD_ONCE_PER_MONTH:
+    break;
+  case DVR_AUTOREC_LRECORD_DIFFERENT_TITLE:
+    break;
+  default:
+    abort();
   }
 
   match = fcns[record];
-  aux   = NULL;
+  aux = NULL;
 
   assert(match);
 
@@ -1971,7 +1984,7 @@ dvr_is_better_recording_timeslot(const epg_broadcast_t *new_bcast, const dvr_ent
    * get 50 minutes.
    */
   if (new_bcast->start != old_bcast->start) {
-    if (new_bcast->start > old_bcast->start && gclk() >  old_bcast->start) {
+    if (new_bcast->start > old_bcast->start && gclk() > old_bcast->start) {
       return 1;
     } else if (new_bcast->start < old_bcast->start && gclk() > new_bcast->start) {
       return 0;
@@ -2096,7 +2109,7 @@ dvr_entry_create_by_autorec(int enabled, epg_broadcast_t *e, dvr_autorec_entry_t
   }
 
   /* Handle max schedules limit for autorrecord */
-  if ((max_count = dvr_autorec_get_max_sched_count(dae)) > 0){
+  if ((max_count = dvr_autorec_get_max_sched_count(dae)) > 0) {
     count = 0;
     LIST_FOREACH(de, &dae->dae_spawns, de_autorec_link)
       if ((de->de_sched_state == DVR_SCHEDULED) ||
@@ -2143,7 +2156,7 @@ dvr_entry_dec_ref(dvr_entry_t *de)
 
   lock_assert(&global_lock);
 
-  if(de->de_refcnt > 1) {
+  if (de->de_refcnt > 1) {
     de->de_refcnt--;
     return;
   }
@@ -2152,7 +2165,7 @@ dvr_entry_dec_ref(dvr_entry_t *de)
 
   idnode_unlink(&de->de_id);
 
-  if(de->de_autorec != NULL)
+  if (de->de_autorec != NULL)
     LIST_REMOVE(de, de_autorec_link);
 
   if (de->de_timerec) {
@@ -2160,7 +2173,7 @@ dvr_entry_dec_ref(dvr_entry_t *de)
     de->de_timerec = NULL;
   }
 
-  if(de->de_config != NULL)
+  if (de->de_config != NULL)
     LIST_REMOVE(de, de_config_link);
 
   htsmsg_destroy(de->de_files);
@@ -2231,14 +2244,15 @@ dvr_entry_destroy(dvr_entry_t *de, int delconf)
    * lee-way in case of slow hardware.
    */
   if (!de->de_create || gclk() - de->de_create > 10)
-      dvr_autorec_async_reschedule();
+    dvr_autorec_async_reschedule();
   dvr_entry_dec_ref(de);
 }
 
 /**
  *
  */
-static void _deferred_destroy_cb(void *aux)
+static void
+_deferred_destroy_cb(void *aux)
 {
   dvr_entry_destroy(aux, 1);
 }
@@ -2309,7 +2323,7 @@ dvr_entry_watched_timer_cb(void *aux)
 }
 
 static void
-dvr_entry_watched_timer_arm(dvr_entry_t* de)
+dvr_entry_watched_timer_arm(dvr_entry_t *de)
 {
   if (!de || !de->de_watched ||
       dvr_entry_get_removal_days(de) == DVR_RET_REM_FOREVER ||
@@ -2328,16 +2342,16 @@ dvr_entry_watched_timer_arm(dvr_entry_t* de)
    */
   if (when < now)
     when = now;
-  tvhinfo(LS_DVR, "Arming watched timer to delete \"%s\" %s @ %s (now+%"PRId64")",
+  tvhinfo(LS_DVR, "Arming watched timer to delete \"%s\" %s @ %s (now+%" PRId64 ")",
           lang_str_get(de->de_title, NULL),
           idnode_uuid_as_str(&de->de_id, ubuf),
           gmtime2local(when, t1buf, sizeof t1buf),
-          (int64_t)when-now);
+          (int64_t)when - now);
   gtimer_arm_absn(&de->de_watched_timer, dvr_entry_watched_timer_cb, de, when);
 }
 
 static void
-dvr_entry_watched_timer_disarm(dvr_entry_t* de)
+dvr_entry_watched_timer_disarm(dvr_entry_t *de)
 {
   if (de) {
     dvr_entry_trace(de, "watched timer - disarm");
@@ -2349,7 +2363,7 @@ dvr_entry_watched_timer_disarm(dvr_entry_t* de)
 /// Check if user wants played entries to be automatically deleted
 /// If so, arm the timers.
 static void
-dvr_entry_watched_set_watched(dvr_entry_t* de)
+dvr_entry_watched_set_watched(dvr_entry_t *de)
 {
   if (!de)
     return;
@@ -2387,30 +2401,31 @@ dvr_timer_remove_files(void *aux)
  *
  */
 
-#define DVR_UPDATED_ENABLED      (1<<0)
-#define DVR_UPDATED_CHANNEL      (1<<1)
-#define DVR_UPDATED_STOP         (1<<2)
-#define DVR_UPDATED_STOP_EXTRA   (1<<3)
-#define DVR_UPDATED_START        (1<<4)
-#define DVR_UPDATED_START_EXTRA  (1<<5)
-#define DVR_UPDATED_TITLE        (1<<6)
-#define DVR_UPDATED_SUBTITLE     (1<<7)
-#define DVR_UPDATED_SUMMARY      (1<<8)
-#define DVR_UPDATED_DESCRIPTION  (1<<9)
-#define DVR_UPDATED_PRIO         (1<<10)
-#define DVR_UPDATED_GENRE        (1<<11)
-#define DVR_UPDATED_RETENTION    (1<<12)
-#define DVR_UPDATED_REMOVAL      (1<<13)
-#define DVR_UPDATED_EID          (1<<14)
-#define DVR_UPDATED_BROADCAST    (1<<15)
-#define DVR_UPDATED_EPISODE      (1<<16)
-#define DVR_UPDATED_CONFIG       (1<<17)
-#define DVR_UPDATED_PLAYPOS      (1<<18)
-#define DVR_UPDATED_PLAYCOUNT    (1<<19)
-#define DVR_UPDATED_AGE_RATING   (1<<20)
-#define DVR_UPDATED_COMMENT      (1<<21)
+#define DVR_UPDATED_ENABLED     (1 << 0)
+#define DVR_UPDATED_CHANNEL     (1 << 1)
+#define DVR_UPDATED_STOP        (1 << 2)
+#define DVR_UPDATED_STOP_EXTRA  (1 << 3)
+#define DVR_UPDATED_START       (1 << 4)
+#define DVR_UPDATED_START_EXTRA (1 << 5)
+#define DVR_UPDATED_TITLE       (1 << 6)
+#define DVR_UPDATED_SUBTITLE    (1 << 7)
+#define DVR_UPDATED_SUMMARY     (1 << 8)
+#define DVR_UPDATED_DESCRIPTION (1 << 9)
+#define DVR_UPDATED_PRIO        (1 << 10)
+#define DVR_UPDATED_GENRE       (1 << 11)
+#define DVR_UPDATED_RETENTION   (1 << 12)
+#define DVR_UPDATED_REMOVAL     (1 << 13)
+#define DVR_UPDATED_EID         (1 << 14)
+#define DVR_UPDATED_BROADCAST   (1 << 15)
+#define DVR_UPDATED_EPISODE     (1 << 16)
+#define DVR_UPDATED_CONFIG      (1 << 17)
+#define DVR_UPDATED_PLAYPOS     (1 << 18)
+#define DVR_UPDATED_PLAYCOUNT   (1 << 19)
+#define DVR_UPDATED_AGE_RATING  (1 << 20)
+#define DVR_UPDATED_COMMENT     (1 << 21)
 
-static char *dvr_updated_str(char *buf, size_t buflen, int flags)
+static char *
+dvr_updated_str(char *buf, size_t buflen, int flags)
 {
   static const char *x = "ecoOsStumdpgrviBECPaAM";
   const char *p = x;
@@ -2422,7 +2437,7 @@ static char *dvr_updated_str(char *buf, size_t buflen, int flags)
   if (w == end)
     *(w - 1) = '\0';
   else
-    *w ='\0';
+    *w = '\0';
   return buf;
 }
 
@@ -2448,16 +2463,16 @@ dvr_entry_incr_playcount(dvr_entry_t *de)
 /**
  *
  */
-static dvr_entry_t *_dvr_entry_update
-  ( dvr_entry_t *de, int enabled, const char *dvr_config_uuid,
-    epg_broadcast_t *e, channel_t *ch,
-    const char *title, const char *subtitle,
-    const char *summary, const char *desc,
-    const char *lang, time_t start, time_t stop,
-    time_t start_extra, time_t stop_extra,
-    dvr_prio_t pri, int retention, int removal,
-    int playcount, int playposition, int age_rating,
-    ratinglabel_t *rating_label, const char *comment)
+static dvr_entry_t *
+_dvr_entry_update(dvr_entry_t *de, int enabled, const char *dvr_config_uuid,
+                  epg_broadcast_t *e, channel_t *ch,
+                  const char *title, const char *subtitle,
+                  const char *summary, const char *desc,
+                  const char *lang, time_t start, time_t stop,
+                  time_t start_extra, time_t stop_extra,
+                  dvr_prio_t pri, int retention, int removal,
+                  int playcount, int playposition, int age_rating,
+                  ratinglabel_t *rating_label, const char *comment)
 {
   char buf[40];
   int save = 0, updated = 0;
@@ -2486,7 +2501,7 @@ static dvr_entry_t *_dvr_entry_update
       de->de_stop_extra = stop_extra;
       save |= DVR_UPDATED_STOP_EXTRA;
     }
-    if (save & (DVR_UPDATED_STOP|DVR_UPDATED_STOP_EXTRA|DVR_UPDATED_ENABLED)) {
+    if (save & (DVR_UPDATED_STOP | DVR_UPDATED_STOP_EXTRA | DVR_UPDATED_ENABLED)) {
       updated = 1;
       dvr_entry_set_timer(de);
     }
@@ -2539,7 +2554,7 @@ static dvr_entry_t *_dvr_entry_update
   /* Start/Stop */
   if (e) {
     start = e->start;
-    stop  = e->stop;
+    stop = e->stop;
   }
   if (start && (start != de->de_start)) {
     de->de_start = start;
@@ -2681,9 +2696,9 @@ dosave:
      * it.
      */
     if (dvr_autorec_entry_can_be_purged(de)) {
-        dvr_entry_assign_broadcast(de, NULL);
-        dvr_entry_destroy(de, 1);
-        de = NULL;
+      dvr_entry_assign_broadcast(de, NULL);
+      dvr_entry_destroy(de, 1);
+      de = NULL;
     }
   }
 
@@ -2694,15 +2709,14 @@ dosave:
  *
  */
 dvr_entry_t *
-dvr_entry_update
-  ( dvr_entry_t *de, int enabled,
-    const char *dvr_config_uuid, channel_t *ch,
-    const char *title, const char *subtitle,
-    const char *summary, const char *desc, const char *lang,
-    time_t start, time_t stop,
-    time_t start_extra, time_t stop_extra,
-    dvr_prio_t pri, int retention, int removal, int playcount, int playposition,
-    int age_rating, ratinglabel_t *rating_label, const char *comment)
+dvr_entry_update(dvr_entry_t *de, int enabled,
+                 const char *dvr_config_uuid, channel_t *ch,
+                 const char *title, const char *subtitle,
+                 const char *summary, const char *desc, const char *lang,
+                 time_t start, time_t stop,
+                 time_t start_extra, time_t stop_extra,
+                 dvr_prio_t pri, int retention, int removal, int playcount, int playposition,
+                 int age_rating, ratinglabel_t *rating_label, const char *comment)
 {
   return _dvr_entry_update(de, enabled, dvr_config_uuid,
                            NULL, ch, title, subtitle, summary, desc, lang,
@@ -2757,17 +2771,16 @@ dvr_event_replaced(epg_broadcast_t *e, epg_broadcast_t *new_e)
         if (dvr_entry_fuzzy_match(de, e2, e2->dvb_eid,
                                   de->de_config->dvr_update_window)) {
           tvhtrace(LS_DVR, "  replacement event %s on %s @ start %s stop %s",
-                          epg_broadcast_get_title(e2, NULL),
-                          channel_get_name(ch, channel_blank_name),
-                          gmtime2local(e2->start, t1buf, sizeof(t1buf)),
-                          gmtime2local(e2->stop, t2buf, sizeof(t2buf)));
+                   epg_broadcast_get_title(e2, NULL),
+                   channel_get_name(ch, channel_blank_name),
+                   gmtime2local(e2->start, t1buf, sizeof(t1buf)),
+                   gmtime2local(e2->stop, t2buf, sizeof(t2buf)));
           _dvr_entry_update(de, -1, NULL, e2, NULL, NULL, NULL, NULL, NULL,
                             NULL, 0, 0, 0, 0, DVR_PRIO_NOTSET, 0, 0, -1, -1, 0, NULL, NULL);
           return;
         }
       }
       dvr_entry_assign_broadcast(de, NULL);
-
     }
   }
 }
@@ -2793,7 +2806,8 @@ dvr_event_removed(epg_broadcast_t *e)
 /**
  * Event was updated in epg
  */
-void dvr_event_updated(epg_broadcast_t *e)
+void
+dvr_event_updated(epg_broadcast_t *e)
 {
   dvr_entry_t *de;
   dvr_entry_t *de_next;
@@ -2811,7 +2825,7 @@ void dvr_event_updated(epg_broadcast_t *e)
     assert(de->de_bcast == e);
     if (de->de_sched_state == DVR_SCHEDULED)
       de = _dvr_entry_update(de, -1, NULL, e, NULL, NULL, NULL, NULL, NULL,
-                        NULL, 0, 0, 0, 0, DVR_PRIO_NOTSET, 0, 0, -1, -1, 0, NULL, NULL);
+                             NULL, 0, 0, 0, 0, DVR_PRIO_NOTSET, 0, 0, -1, -1, 0, NULL, NULL);
     /* Empty snapshots use live EPG artwork, including removals. The update
      * above can destroy an autorec entry; only notify surviving entries. */
     for (t = 0; de && t < EPG_IMAGE_TYPE_COUNT; t++)
@@ -2842,7 +2856,8 @@ void dvr_event_updated(epg_broadcast_t *e)
 /**
  * Event running status is updated
  */
-void dvr_event_running(epg_broadcast_t *e, epg_running_t running)
+void
+dvr_event_running(epg_broadcast_t *e, epg_running_t running)
 {
   dvr_entry_t *de;
   epg_broadcast_t *e2;
@@ -2883,7 +2898,7 @@ void dvr_event_running(epg_broadcast_t *e, epg_running_t running)
         dvr_entry_set_timer(de);
       }
     } else if ((running == EPG_RUNNING_STOP && de->de_dvb_eid == e->dvb_eid) ||
-                running == EPG_RUNNING_NOW) {
+               running == EPG_RUNNING_NOW) {
       /* Don't stop recording if we are a segmented programme since
        * (by definition) the first segment will be marked as stop long
        * before the second segment is marked as started. Otherwise if we
@@ -2893,7 +2908,7 @@ void dvr_event_running(epg_broadcast_t *e, epg_running_t running)
        */
       if (de->de_segment_stop_extra) {
         e2 = dvr_entry_get_segment_last(de);
-        for ( ; e2; e2 = epg_broadcast_get_prev(e2))
+        for (; e2; e2 = epg_broadcast_get_prev(e2))
           if (e == e2)
             break;
         if (e2)
@@ -2963,25 +2978,24 @@ void
 dvr_create_recording_scene_markers(dvr_entry_t *de)
 {
   //If writing an sm is not enabled for this dvr profile, then there is nothing to do.  Sayonara!
-  if(!de->de_config->dvr_create_scene_markers)
-  {
+  if (!de->de_config->dvr_create_scene_markers) {
     return;
   }
 
   tvhtrace(LS_DVR, "Creating scene markers");
 
-  time_t          file_start = 0;               //Recording file start timestamp
-  time_t          file_stop = 0;                //Recording file stop timestamp
-  int             temp_len = 0;                 //Length of the recording file name
-  int             temp_pos = 0;                 //Position in the filename to append the '.sm' extension
-  const char      *filename = NULL;             //Recording file name
-  int             filecount = 0;                //Number of files in this recording
-  char            *temp_filename = NULL;        //File name for the sm file
-  FILE            *sm_file;                     //File handle for the sm file
-  time_t          segment_1_start = 0;          //Start position (seconds) for the first marker
-  time_t          segment_1_stop = 0;           //Stop position (seconds) for the first marker
-  time_t          segment_2_start = 0;          //Start position (seconds) for the second marker
-  time_t          segment_2_stop = 0;           //Stop position (seconds) for the second marker
+  time_t file_start = 0;               //Recording file start timestamp
+  time_t file_stop = 0;                //Recording file stop timestamp
+  int temp_len = 0;                 //Length of the recording file name
+  int temp_pos = 0;                 //Position in the filename to append the '.sm' extension
+  const char *filename = NULL;             //Recording file name
+  int filecount = 0;                //Number of files in this recording
+  char *temp_filename = NULL;        //File name for the sm file
+  FILE *sm_file;                     //File handle for the sm file
+  time_t segment_1_start = 0;          //Start position (seconds) for the first marker
+  time_t segment_1_stop = 0;           //Stop position (seconds) for the first marker
+  time_t segment_2_start = 0;          //Start position (seconds) for the second marker
+  time_t segment_2_stop = 0;           //Stop position (seconds) for the second marker
 
   filename = dvr_get_filename(de);
 
@@ -2989,7 +3003,7 @@ dvr_create_recording_scene_markers(dvr_entry_t *de)
   //structure, they need to be obtained by reading through the recording file list
   //and saving those values.
   dvr_get_files_details(de, &file_start, &file_stop, &filecount);
-  
+
   //If recording contains more than one file, don't process it.  ('too hard' basket).
   //TODO - A lot more research is required into multiple files per recording.
   //       How are they created?
@@ -3024,15 +3038,13 @@ dvr_create_recording_scene_markers(dvr_entry_t *de)
   //             |---------------recording----------------------|
   //                         ^                     ^
   //                    scene marker          scene marker
-  
-  if(de->de_start && de->de_stop && filecount == 1)
-  {
+
+  if (de->de_start && de->de_stop && filecount == 1) {
     //Build a temporary file name for the SM file.
     temp_len = strlen(filename);
     temp_filename = calloc(1, temp_len + 8);  //Existing file name length plus some space.
 
-    if(!temp_filename)
-    {
+    if (!temp_filename) {
       tvherror(LS_DVR, "Unable to allocate space for sm file name.");
       return;
     }
@@ -3040,8 +3052,7 @@ dvr_create_recording_scene_markers(dvr_entry_t *de)
     //Find the position of the last dot before the extension in the file name
     const char *last_dot = strrchr(filename, '.');
 
-    if (!last_dot)
-    {
+    if (!last_dot) {
       tvherror(LS_DVR, "Unable to locate extension in '%s'.", filename);
       free(temp_filename);
       return;
@@ -3052,51 +3063,42 @@ dvr_create_recording_scene_markers(dvr_entry_t *de)
     strcpy(temp_filename + temp_pos, ".sm");        //Add the extension to the end.
 
     //If the event start is fully covered by the recording
-    if((file_start < de->de_start) && (file_stop > de->de_start))
-    {
+    if ((file_start < de->de_start) && (file_stop > de->de_start)) {
       segment_1_start = 0;
       segment_1_stop = de->de_start - file_start;
-      tvhtrace(LS_DVR, "Writing event start marker: %"PRItime_t"/%"PRItime_t".", segment_1_start, segment_1_stop);
+      tvhtrace(LS_DVR, "Writing event start marker: %" PRItime_t "/%" PRItime_t ".", segment_1_start, segment_1_stop);
     }
 
     //If the event stop is fully covered by the recording
-    if((file_stop > de->de_stop) && (file_start < de->de_stop))
-    {
-      if(file_start > de->de_start)
-      {
+    if ((file_stop > de->de_stop) && (file_start < de->de_stop)) {
+      if (file_start > de->de_start) {
         segment_2_start = 0;
-      }
-      else
-      {
+      } else {
         segment_2_start = de->de_start - file_start;
       }
       segment_2_stop = de->de_stop - file_start;
-      tvhtrace(LS_DVR, "Writing event stop marker: %"PRItime_t"/%"PRItime_t".", segment_2_start, segment_2_stop);
+      tvhtrace(LS_DVR, "Writing event stop marker: %" PRItime_t "/%" PRItime_t ".", segment_2_start, segment_2_stop);
     }
 
     //Do we have any markers to write?
-    if(segment_1_start || segment_1_stop || segment_2_start || segment_2_stop)
-    {
+    if (segment_1_start || segment_1_stop || segment_2_start || segment_2_stop) {
 
       //Open the SM file.
-      if (!(sm_file = tvh_fopen(temp_filename, "w")))
-      {
+      if (!(sm_file = tvh_fopen(temp_filename, "w"))) {
         tvherror(LS_DVR, "Unable to create sm file '%s'.", temp_filename);
         free(temp_filename);
-        return;      
-      }      
+        return;
+      }
 
       //If we have a first segment, write that marker.
       //Consider making this a skip marker (type 3) in the future.
-      if(segment_1_start || segment_1_stop)
-      {
-        fprintf(sm_file, "%"PRItime_t" %"PRItime_t" 2\r\n", segment_1_start, segment_1_stop);
+      if (segment_1_start || segment_1_stop) {
+        fprintf(sm_file, "%" PRItime_t " %" PRItime_t " 2\r\n", segment_1_start, segment_1_stop);
       }
 
       //If we have a second segment, write that marker.
-      if(segment_2_start || segment_2_stop)
-      {
-        fprintf(sm_file, "%"PRItime_t" %"PRItime_t" 2\r\n", segment_2_start, segment_2_stop);
+      if (segment_2_start || segment_2_stop) {
+        fprintf(sm_file, "%" PRItime_t " %" PRItime_t " 2\r\n", segment_2_start, segment_2_stop);
       }
 
       fclose(sm_file);
@@ -3132,9 +3134,9 @@ dvr_stop_recording(dvr_entry_t *de, int stopcode, int saveconf, int clone)
     dvr_entry_completed(de, stopcode);
 
   tvhinfo(LS_DVR, "\"%s\" on \"%s\": "
-	  "End of program: %s",
-	  lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
-	  dvr_entry_status(de));
+                  "End of program: %s",
+          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
+          dvr_entry_status(de));
 
   if (dvr_entry_rerecord(de))
     return;
@@ -3185,7 +3187,7 @@ static void
 dvr_timer_stop_recording(void *aux)
 {
   dvr_entry_t *de = aux;
-  if(de->de_sched_state != DVR_RECORDING)
+  if (de->de_sched_state != DVR_RECORDING)
     return;
   dvr_entry_trace_time2(de,
                         "rstart", de->de_running_start,
@@ -3195,7 +3197,7 @@ dvr_timer_stop_recording(void *aux)
   if (de->de_segment_stop_extra) {
     const time_t stop = dvr_entry_get_stop_time(de);
     dvr_entry_trace_time2(de, "running start", de->de_running_start, "running stop", de->de_running_stop, "forcing stop");
-    dvr_entry_trace_time1(de, "stop", stop, "forcing stop - segment extra %"PRId64, (int64_t)de->de_segment_stop_extra);
+    dvr_entry_trace_time1(de, "stop", stop, "forcing stop - segment extra %" PRId64, (int64_t)de->de_segment_stop_extra);
     /* no-op. We fall through to the final dvr_stop_recording below.
     * This path is here purely to get a log.
     */
@@ -3225,7 +3227,7 @@ dvr_entry_start_recording(dvr_entry_t *de, int clone)
   dvr_entry_set_state(de, DVR_RECORDING, DVR_RS_PENDING, SM_CODE_OK);
 
   tvhinfo(LS_DVR, "\"%s\" on \"%s\" recorder starting",
-	  lang_str_get(de->de_title, NULL), DVR_CH_NAME(de));
+          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de));
 
   /*
    * The running flag is updated only on the event change. When the DVR
@@ -3239,9 +3241,7 @@ dvr_entry_start_recording(dvr_entry_t *de, int clone)
   }
 
   if (!clone && (r = dvr_rec_subscribe(de)) < 0) {
-    dvr_entry_completed(de, r == -EPERM ? SM_CODE_USER_ACCESS :
-                           (r == -EOVERFLOW ? SM_CODE_USER_LIMIT :
-                            SM_CODE_BAD_SOURCE));
+    dvr_entry_completed(de, r == -EPERM ? SM_CODE_USER_ACCESS : (r == -EOVERFLOW ? SM_CODE_USER_LIMIT : SM_CODE_BAD_SOURCE));
     return;
   }
 
@@ -3294,7 +3294,7 @@ dvr_entry_find_by_id(int id)
 {
   dvr_entry_t *de;
   LIST_FOREACH(de, &dvrentries, de_global_link)
-    if(idnode_get_short_uuid(&de->de_id) == id)
+    if (idnode_get_short_uuid(&de->de_id) == id)
       break;
   return de;
 }
@@ -3309,24 +3309,18 @@ dvr_entry_find_earliest(void)
   time_t earliest = 0;
   dvr_entry_t *de;
 
-  LIST_FOREACH(de, &dvrentries, de_global_link)
-  {
-    if(dvr_entry_is_upcoming(de) && de->de_enabled)
-    {
+  LIST_FOREACH(de, &dvrentries, de_global_link) {
+    if (dvr_entry_is_upcoming(de) && de->de_enabled) {
       start = dvr_entry_get_start_time(de, 1);
-      if(earliest == 0)
-      {
+      if (earliest == 0) {
         earliest = start;
-      }
-      else if(start < earliest)
-      {
+      } else if (start < earliest) {
         earliest = start;
       }
     }
   }//END FOREACH
 
   return earliest;
-
 }
 
 /**
@@ -3337,7 +3331,7 @@ dvr_entry_purge(dvr_entry_t *de, int delconf)
 {
   int dont_reschedule;
 
-  if(de->de_sched_state == DVR_RECORDING) {
+  if (de->de_sched_state == DVR_RECORDING) {
     dont_reschedule = de->de_dont_reschedule;
     dvr_stop_recording(de, SM_CODE_SOURCE_DELETED, delconf, 0);
     if (!delconf)
@@ -3413,7 +3407,7 @@ dvr_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write)
 {
   dvr_entry_t *de = (dvr_entry_t *)self;
 
-  if (access_verify2(a, ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER))
+  if (access_verify2(a, ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER))
     return -1;
   if (!access_verify2(a, ACCESS_ADMIN))
     return 0;
@@ -3423,8 +3417,7 @@ dvr_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write)
 }
 
 static void
-dvr_entry_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+dvr_entry_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   dvr_entry_t *de = (dvr_entry_t *)self;
   const char *s;
@@ -3584,10 +3577,10 @@ dvr_entry_class_config_name_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "idnode/load");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "idnode/load");
   htsmsg_add_str(m, "event", "dvrconfig");
-  htsmsg_add_u32(p, "enum",  1);
+  htsmsg_add_u32(p, "enum", 1);
   htsmsg_add_str(p, "class", dvr_config_class.ic_class);
   htsmsg_add_msg(m, "params", p);
   return m;
@@ -3614,7 +3607,7 @@ static int
 dvr_entry_class_channel_set(void *o, const void *v)
 {
   dvr_entry_t *de = (dvr_entry_t *)o;
-  channel_t   *ch;
+  channel_t *ch;
 
   if (!dvr_entry_is_editable(de))
     return 0;
@@ -3666,7 +3659,7 @@ static int
 dvr_entry_class_channel_name_set(void *o, const void *v)
 {
   dvr_entry_t *de = (dvr_entry_t *)o;
-  channel_t   *ch;
+  channel_t *ch;
   char ubuf[UUID_HEX_SIZE];
   if (!dvr_entry_is_editable(de))
     return 0;
@@ -3697,10 +3690,10 @@ static int
 dvr_entry_class_rating_set(void *o, const void *v)
 {
   dvr_entry_t *de = (dvr_entry_t *)o;
-  ratinglabel_t   *rl = NULL;
+  ratinglabel_t *rl = NULL;
 
   //If RL processing is not enabled, return a null and exit.
-  if(!epggrab_conf.epgdb_processparentallabels){
+  if (!epggrab_conf.epgdb_processparentallabels) {
     de->de_rating_label = NULL;
     return 0;
   }
@@ -3709,7 +3702,7 @@ dvr_entry_class_rating_set(void *o, const void *v)
     return 0;
 
   //If the entry is in the past, don't link to the RL object.
-  if (de->de_stop < gclk()){
+  if (de->de_stop < gclk()) {
     de->de_rating_label = NULL;
     return 0;
   }
@@ -3717,41 +3710,41 @@ dvr_entry_class_rating_set(void *o, const void *v)
   rl = v ? ratinglabel_find_from_uuid(v) : NULL;
 
   //If the rating label is found.
-  if(rl){
+  if (rl) {
     //Set the rating label pointer in the DVR entry object
     de->de_rating_label = rl;
 
     //Save the label and icon values
-    if(de->de_rating_label_saved){
-        free(de->de_rating_label_saved);
+    if (de->de_rating_label_saved) {
+      free(de->de_rating_label_saved);
     }
 
-    if(rl->rl_display_label){
-        de->de_rating_label_saved = tvh_strdup(rl->rl_display_label);
+    if (rl->rl_display_label) {
+      de->de_rating_label_saved = tvh_strdup(rl->rl_display_label);
     }
 
-    if(de->de_rating_icon_saved){
-        free(de->de_rating_icon_saved);
+    if (de->de_rating_icon_saved) {
+      free(de->de_rating_icon_saved);
     }
 
-    if(rl->rl_icon){
-        de->de_rating_icon_saved = tvh_strdup(rl->rl_icon);
+    if (rl->rl_icon) {
+      de->de_rating_icon_saved = tvh_strdup(rl->rl_icon);
     }
 
-    if(de->de_rating_authority_saved){
-        free(de->de_rating_authority_saved);
+    if (de->de_rating_authority_saved) {
+      free(de->de_rating_authority_saved);
     }
 
-    if(rl->rl_authority){
-        de->de_rating_authority_saved = tvh_strdup(rl->rl_authority);
+    if (rl->rl_authority) {
+      de->de_rating_authority_saved = tvh_strdup(rl->rl_authority);
     }
 
-    if(de->de_rating_country_saved){
-        free(de->de_rating_country_saved);
+    if (de->de_rating_country_saved) {
+      free(de->de_rating_country_saved);
     }
 
-    if(rl->rl_country){
-        de->de_rating_country_saved = tvh_strdup(rl->rl_country);
+    if (rl->rl_country) {
+      de->de_rating_country_saved = tvh_strdup(rl->rl_country);
     }
 
     return 1;
@@ -3785,63 +3778,66 @@ dvr_entry_class_pri_set(void *o, const void *v)
 }
 
 htsmsg_t *
-dvr_entry_class_pri_list ( void *o, const char *lang )
+dvr_entry_class_pri_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Default"),        DVR_PRIO_DEFAULT },
-    { N_("Important"),      DVR_PRIO_IMPORTANT },
-    { N_("High"),           DVR_PRIO_HIGH, },
-    { N_("Normal"),         DVR_PRIO_NORMAL },
-    { N_("Low"),            DVR_PRIO_LOW },
-    { N_("Unimportant"),    DVR_PRIO_UNIMPORTANT },
+    { N_("Default"), DVR_PRIO_DEFAULT },
+    { N_("Important"), DVR_PRIO_IMPORTANT },
+    {
+      N_("High"),
+      DVR_PRIO_HIGH,
+    },
+    { N_("Normal"), DVR_PRIO_NORMAL },
+    { N_("Low"), DVR_PRIO_LOW },
+    { N_("Unimportant"), DVR_PRIO_UNIMPORTANT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 htsmsg_t *
-dvr_entry_class_retention_list ( void *o, const char *lang )
+dvr_entry_class_retention_list(void *o, const char *lang)
 {
   static const struct strtab_u32 tab[] = {
-    { N_("DVR configuration"),  DVR_RET_REM_DVRCONFIG },
-    { N_("1 day"),              DVR_RET_REM_1DAY },
-    { N_("3 days"),             DVR_RET_REM_3DAY },
-    { N_("5 days"),             DVR_RET_REM_5DAY },
-    { N_("1 week"),             DVR_RET_REM_1WEEK },
-    { N_("2 weeks"),            DVR_RET_REM_2WEEK },
-    { N_("3 weeks"),            DVR_RET_REM_3WEEK },
-    { N_("1 month"),            DVR_RET_REM_1MONTH },
-    { N_("2 months"),           DVR_RET_REM_2MONTH },
-    { N_("3 months"),           DVR_RET_REM_3MONTH },
-    { N_("6 months"),           DVR_RET_REM_6MONTH },
-    { N_("1 year"),             DVR_RET_REM_1YEAR },
-    { N_("2 years"),            DVR_RET_REM_2YEARS },
-    { N_("3 years"),            DVR_RET_REM_3YEARS },
-    { N_("On file removal"),    DVR_RET_ONREMOVE },
-    { N_("Forever"),            DVR_RET_REM_FOREVER },
+    { N_("DVR configuration"), DVR_RET_REM_DVRCONFIG },
+    { N_("1 day"), DVR_RET_REM_1DAY },
+    { N_("3 days"), DVR_RET_REM_3DAY },
+    { N_("5 days"), DVR_RET_REM_5DAY },
+    { N_("1 week"), DVR_RET_REM_1WEEK },
+    { N_("2 weeks"), DVR_RET_REM_2WEEK },
+    { N_("3 weeks"), DVR_RET_REM_3WEEK },
+    { N_("1 month"), DVR_RET_REM_1MONTH },
+    { N_("2 months"), DVR_RET_REM_2MONTH },
+    { N_("3 months"), DVR_RET_REM_3MONTH },
+    { N_("6 months"), DVR_RET_REM_6MONTH },
+    { N_("1 year"), DVR_RET_REM_1YEAR },
+    { N_("2 years"), DVR_RET_REM_2YEARS },
+    { N_("3 years"), DVR_RET_REM_3YEARS },
+    { N_("On file removal"), DVR_RET_ONREMOVE },
+    { N_("Forever"), DVR_RET_REM_FOREVER },
   };
   return strtab2htsmsg_u32(tab, 1, lang);
 }
 
 htsmsg_t *
-dvr_entry_class_removal_list ( void *o, const char *lang )
+dvr_entry_class_removal_list(void *o, const char *lang)
 {
   static const struct strtab_u32 tab[] = {
-    { N_("DVR configuration"),  DVR_RET_REM_DVRCONFIG },
-    { N_("1 day"),              DVR_RET_REM_1DAY },
-    { N_("3 days"),             DVR_RET_REM_3DAY },
-    { N_("5 days"),             DVR_RET_REM_5DAY },
-    { N_("1 week"),             DVR_RET_REM_1WEEK },
-    { N_("2 weeks"),            DVR_RET_REM_2WEEK },
-    { N_("3 weeks"),            DVR_RET_REM_3WEEK },
-    { N_("1 month"),            DVR_RET_REM_1MONTH },
-    { N_("2 months"),           DVR_RET_REM_2MONTH },
-    { N_("3 months"),           DVR_RET_REM_3MONTH },
-    { N_("6 months"),           DVR_RET_REM_6MONTH },
-    { N_("1 year"),             DVR_RET_REM_1YEAR },
-    { N_("2 years"),            DVR_RET_REM_2YEARS },
-    { N_("3 years"),            DVR_RET_REM_3YEARS },
-    { N_("Maintained space"),   DVR_REM_SPACE },
-    { N_("Forever"),            DVR_RET_REM_FOREVER },
+    { N_("DVR configuration"), DVR_RET_REM_DVRCONFIG },
+    { N_("1 day"), DVR_RET_REM_1DAY },
+    { N_("3 days"), DVR_RET_REM_3DAY },
+    { N_("5 days"), DVR_RET_REM_5DAY },
+    { N_("1 week"), DVR_RET_REM_1WEEK },
+    { N_("2 weeks"), DVR_RET_REM_2WEEK },
+    { N_("3 weeks"), DVR_RET_REM_3WEEK },
+    { N_("1 month"), DVR_RET_REM_1MONTH },
+    { N_("2 months"), DVR_RET_REM_2MONTH },
+    { N_("3 months"), DVR_RET_REM_3MONTH },
+    { N_("6 months"), DVR_RET_REM_6MONTH },
+    { N_("1 year"), DVR_RET_REM_1YEAR },
+    { N_("2 years"), DVR_RET_REM_2YEARS },
+    { N_("3 years"), DVR_RET_REM_3YEARS },
+    { N_("Maintained space"), DVR_REM_SPACE },
+    { N_("Forever"), DVR_RET_REM_FOREVER },
   };
   return strtab2htsmsg_u32(tab, 1, lang);
 }
@@ -4224,7 +4220,7 @@ dvr_entry_class_stop_real_get(void *o)
 {
   static time_t tm;
   dvr_entry_t *de = (dvr_entry_t *)o;
-  tm  = dvr_entry_get_stop_time(de);
+  tm = dvr_entry_get_stop_time(de);
   return &tm;
 }
 
@@ -4235,7 +4231,7 @@ dvr_entry_class_duration_get(void *o)
   time_t start, stop;
   dvr_entry_t *de = (dvr_entry_t *)o;
   start = dvr_entry_get_start_time(de, 0);
-  stop  = dvr_entry_get_stop_time(de);
+  stop = dvr_entry_get_stop_time(de);
   if (stop > start)
     tm = stop - start;
   else
@@ -4330,32 +4326,33 @@ dvr_entry_class_fanart_image_notify(void *o, const char *lang)
 }
 
 /* Property callbacks have no type argument, so generate one pair per type */
-#define DVR_ENTRY_CLASS_TYPED_IMAGE(suffix, itype)                        \
-static const void *                                                       \
-dvr_entry_class_image_##suffix##_get(void *o)                             \
-{                                                                         \
-  return dvr_entry_class_image_get0(o, dvr_entry_get_typed_image(o, itype)); \
-}                                                                         \
-static void                                                               \
-dvr_entry_class_image_##suffix##_notify(void *o, const char *lang)        \
-{                                                                         \
-  (void)imagecache_get_id(dvr_entry_get_typed_image(o, itype));           \
-}
+#define DVR_ENTRY_CLASS_TYPED_IMAGE(suffix, itype)                             \
+  static const void *                                                          \
+    dvr_entry_class_image_##suffix##_get(void *o)                              \
+  {                                                                            \
+    return dvr_entry_class_image_get0(o, dvr_entry_get_typed_image(o, itype)); \
+  }                                                                            \
+  static void                                                                  \
+    dvr_entry_class_image_##suffix##_notify(void *o, const char *lang)         \
+  {                                                                            \
+    (void)imagecache_get_id(dvr_entry_get_typed_image(o, itype));              \
+  }
 
 DVR_ENTRY_CLASS_TYPED_IMAGE(poster, EPG_IMAGE_POSTER)
 DVR_ENTRY_CLASS_TYPED_IMAGE(backdrop, EPG_IMAGE_BACKDROP)
 DVR_ENTRY_CLASS_TYPED_IMAGE(still, EPG_IMAGE_STILL)
 
-#define DVR_ENTRY_TYPED_IMAGE_PROP(suffix, itype, title, description) {   \
-  .type     = PT_STR,                                                     \
-  .id       = "image_" #suffix,                                           \
-  .name     = title,                                                      \
-  .desc     = description,                                                \
-  .get      = dvr_entry_class_image_##suffix##_get,                       \
-  .notify   = dvr_entry_class_image_##suffix##_notify,                    \
-  .off      = offsetof(dvr_entry_t, de_typed_image[itype]),               \
-  .opts     = PO_HIDDEN,                                                  \
-}
+#define DVR_ENTRY_TYPED_IMAGE_PROP(suffix, itype, title, description) \
+  {                                                                   \
+    .type = PT_STR,                                                   \
+    .id = "image_" #suffix,                                           \
+    .name = title,                                                    \
+    .desc = description,                                              \
+    .get = dvr_entry_class_image_##suffix##_get,                      \
+    .notify = dvr_entry_class_image_##suffix##_notify,                \
+    .off = offsetof(dvr_entry_t, de_typed_image[itype]),              \
+    .opts = PO_HIDDEN,                                                \
+  }
 
 static const void *
 dvr_entry_class_rating_icon_url_get(void *o)
@@ -4365,13 +4362,13 @@ dvr_entry_class_rating_icon_url_get(void *o)
   if ((rl == NULL) || (de->de_sched_state > DVR_SCHEDULED)) {
     //See if there is a saved icon and if so return the imagecache path for that icon.
     prop_ptr = "";
-    if(de->de_rating_icon_saved){
-        prop_ptr = de->de_rating_icon_saved;
-        prop_ptr = imagecache_get_propstr(prop_ptr, prop_sbuf, PROP_SBUF_LEN);
+    if (de->de_rating_icon_saved) {
+      prop_ptr = de->de_rating_icon_saved;
+      prop_ptr = imagecache_get_propstr(prop_ptr, prop_sbuf, PROP_SBUF_LEN);
     }
   } else {
     //Get the icon from the live RL object.
-    return ratinglabel_class_get_icon (rl);
+    return ratinglabel_class_get_icon(rl);
   }
   return &prop_ptr;
 }
@@ -4383,18 +4380,15 @@ dvr_entry_class_rating_label_get(void *o)
   ratinglabel_t *rl = de->de_rating_label;
   if (rl == NULL) {
     prop_ptr = "";
-    if(de->de_rating_label_saved){
-        prop_ptr = de->de_rating_label_saved;
-    }
-  } else {
-    if(de->de_sched_state == DVR_SCHEDULED){
-      prop_ptr = rl->rl_display_label;
-    }
-    else
-    {
+    if (de->de_rating_label_saved) {
       prop_ptr = de->de_rating_label_saved;
     }
-
+  } else {
+    if (de->de_sched_state == DVR_SCHEDULED) {
+      prop_ptr = rl->rl_display_label;
+    } else {
+      prop_ptr = de->de_rating_label_saved;
+    }
   }
   return &prop_ptr;
 }
@@ -4406,18 +4400,15 @@ dvr_entry_class_rating_authority_get(void *o)
   ratinglabel_t *rl = de->de_rating_label;
   if (rl == NULL) {
     prop_ptr = "";
-    if(de->de_rating_authority_saved){
-        prop_ptr = de->de_rating_authority_saved;
-    }
-  } else {
-    if(de->de_sched_state == DVR_SCHEDULED){
-      prop_ptr = rl->rl_authority;
-    }
-    else
-    {
+    if (de->de_rating_authority_saved) {
       prop_ptr = de->de_rating_authority_saved;
     }
-
+  } else {
+    if (de->de_sched_state == DVR_SCHEDULED) {
+      prop_ptr = rl->rl_authority;
+    } else {
+      prop_ptr = de->de_rating_authority_saved;
+    }
   }
   return &prop_ptr;
 }
@@ -4429,18 +4420,15 @@ dvr_entry_class_rating_country_get(void *o)
   ratinglabel_t *rl = de->de_rating_label;
   if (rl == NULL) {
     prop_ptr = "";
-    if(de->de_rating_country_saved){
-        prop_ptr = de->de_rating_country_saved;
-    }
-  } else {
-    if(de->de_sched_state == DVR_SCHEDULED){
-      prop_ptr = rl->rl_country;
-    }
-    else
-    {
+    if (de->de_rating_country_saved) {
       prop_ptr = de->de_rating_country_saved;
     }
-
+  } else {
+    if (de->de_sched_state == DVR_SCHEDULED) {
+      prop_ptr = rl->rl_country;
+    } else {
+      prop_ptr = de->de_rating_country_saved;
+    }
   }
   return &prop_ptr;
 }
@@ -4521,15 +4509,15 @@ dvr_entry_class_duration_list(void *o, const char *not_set, int max, int step, c
 {
   int i;
   htsmsg_t *e, *l = htsmsg_create_list();
-  const char *hrs  = tvh_gettext_lang(lang, N_("hrs"));
-  const char *min  = tvh_gettext_lang(lang, N_("min"));
+  const char *hrs = tvh_gettext_lang(lang, N_("hrs"));
+  const char *min = tvh_gettext_lang(lang, N_("min"));
   const char *mins = tvh_gettext_lang(lang, N_("mins"));
   char buf[32];
   e = htsmsg_create_map();
   htsmsg_add_u32(e, "key", 0);
   htsmsg_add_str(e, "val", not_set);
   htsmsg_add_msg(l, NULL, e);
-  for (i = 1; i <= 120;  i++) {
+  for (i = 1; i <= 120; i++) {
     snprintf(buf, sizeof(buf), "%d %s", i, i > 1 ? mins : min);
     e = htsmsg_create_map();
     htsmsg_add_u32(e, "key", i * step);
@@ -4553,15 +4541,15 @@ static htsmsg_t *
 dvr_entry_class_extra_list(void *o, const char *lang)
 {
   const char *msg = N_("Not set (use channel or DVR configuration)");
-  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 4*60, 1, lang);
+  return dvr_entry_class_duration_list(o, tvh_gettext_lang(lang, msg), 4 * 60, 1, lang);
 }
 
 static htsmsg_t *
 dvr_entry_class_content_type_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "epg/content_type/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "epg/content_type/list");
   return m;
 }
 
@@ -5244,7 +5232,7 @@ dvr_destroy_by_channel(channel_t *ch, int delconf)
 {
   dvr_entry_t *de;
 
-  while((de = LIST_FIRST(&ch->ch_dvrs)) != NULL) {
+  while ((de = LIST_FIRST(&ch->ch_dvrs)) != NULL) {
     LIST_REMOVE(de, de_channel_link);
     de->de_channel = NULL;
     free(de->de_channel_name);
@@ -5320,19 +5308,16 @@ dvr_get_files_details(dvr_entry_t *de, time_t *files_start, time_t *files_stop, 
   if (de->de_files == NULL)
     return -1;
 
-  HTSMSG_FOREACH(f, de->de_files)
-  {
+  HTSMSG_FOREACH(f, de->de_files) {
     if ((m = htsmsg_field_get_map(f)) != NULL) {
-      
+
       start = htsmsg_get_s64_or_default(m, "start", 0);
-      if(temp_start == 0 || ((start < temp_start) && (start != 0)))
-      {
+      if (temp_start == 0 || ((start < temp_start) && (start != 0))) {
         temp_start = start;
       }
 
       stop = htsmsg_get_s64_or_default(m, "stop", 0);
-      if(temp_stop == 0 || ((stop > temp_stop) && (stop != 0)))
-      {
+      if (temp_stop == 0 || ((stop > temp_stop) && (stop != 0))) {
         temp_stop = stop;
       }
 
@@ -5346,7 +5331,6 @@ dvr_get_files_details(dvr_entry_t *de, time_t *files_start, time_t *files_stop, 
   *files_count = temp_count;
 
   return 0;
-
 }
 
 /**
@@ -5373,19 +5357,19 @@ dvr_entry_delete(dvr_entry_t *de)
   str1 = dvr_entry_get_retention_string(de);
   str2 = dvr_entry_get_removal_string(de);
   tvhinfo(LS_DVR, "delete entry %s \"%s\" on \"%s\" start time %s, "
-	  "scheduled for recording by \"%s\", retention \"%s\" removal \"%s\"",
+                  "scheduled for recording by \"%s\", retention \"%s\" removal \"%s\"",
           idnode_uuid_as_str(&de->de_id, ubuf),
-	  lang_str_get(de->de_title, NULL), DVR_CH_NAME(de), tbuf,
-	  de->de_creator ?: "", str1, str2);
+          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de), tbuf,
+          de->de_creator ?: "", str1, str2);
   free(str2);
   free(str1);
 
-  if(!htsmsg_is_empty(de->de_files)) {
+  if (!htsmsg_is_empty(de->de_files)) {
 #if ENABLE_INOTIFY
     dvr_inotify_del(de);
 #endif
     rdir = NULL;
-    if(cfg->dvr_title_dir || cfg->dvr_channel_dir || cfg->dvr_dir_per_day || de->de_directory)
+    if (cfg->dvr_title_dir || cfg->dvr_channel_dir || cfg->dvr_dir_per_day || de->de_directory)
       rdir = cfg->dvr_storage;
 
     dvr_vfs_remove_entry(de);
@@ -5395,9 +5379,9 @@ dvr_entry_delete(dvr_entry_t *de)
       filename = htsmsg_get_str(m, "filename");
       if (filename == NULL) continue;
       r = deferred_unlink(filename, rdir);
-      if(r && r != -ENOENT)
+      if (r && r != -ENOENT)
         tvhwarn(LS_DVR, "Unable to remove file '%s' from disk -- %s",
-  	        filename, strerror(errno));
+                filename, strerror(errno));
 
       cmd = de->de_config->dvr_postremove;
       if (cmd && cmd[0])
@@ -5437,9 +5421,8 @@ dvr_entry_set_rerecord(dvr_entry_t *de, int cmd)
 void
 dvr_entry_move(dvr_entry_t *de, int to_failed)
 {
-  if(de->de_sched_state == DVR_COMPLETED)
-    if (dvr_entry_completed(de, to_failed ? SM_CODE_USER_REQUEST :
-                                            SM_CODE_FORCE_OK))
+  if (de->de_sched_state == DVR_COMPLETED)
+    if (dvr_entry_completed(de, to_failed ? SM_CODE_USER_REQUEST : SM_CODE_FORCE_OK))
       idnode_changed(&de->de_id);
 }
 
@@ -5449,7 +5432,7 @@ dvr_entry_move(dvr_entry_t *de, int to_failed)
 dvr_entry_t *
 dvr_entry_stop(dvr_entry_t *de)
 {
-  if(de->de_sched_state == DVR_RECORDING) {
+  if (de->de_sched_state == DVR_RECORDING) {
     dvr_stop_recording(de, SM_CODE_OK, 1, 0);
     return de;
   }
@@ -5465,7 +5448,7 @@ dvr_entry_cancel(dvr_entry_t *de, int rerecord)
 {
   dvr_entry_t *parent = de->de_parent;
 
-  switch(de->de_sched_state) {
+  switch (de->de_sched_state) {
   case DVR_RECORDING:
     dvr_stop_recording(de, SM_CODE_ABORTED, 1, 0);
     break;
@@ -5526,8 +5509,8 @@ dvr_entry_set_prevrec(dvr_entry_t *de, int cmd)
 
   tvhinfo(LS_DVR, "\"%s\" on \"%s\": "
                   "%sset as previously recorded",
-                  lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
-                  cmd ? "" : "un");
+          lang_str_get(de->de_title, NULL), DVR_CH_NAME(de),
+          cmd ? "" : "un");
 }
 
 /**
@@ -5542,7 +5525,7 @@ dvr_entry_cancel_delete_remove(dvr_entry_t *de, int rerecord, int _delete)
   dvr_autorec_entry_t *dae = de->de_autorec;
   int save;
 
-  switch(de->de_sched_state) {
+  switch (de->de_sched_state) {
   case DVR_RECORDING:
     dvr_stop_recording(de, SM_CODE_ABORTED, 1, 0);
   case DVR_MISSED_TIME:
@@ -5651,10 +5634,10 @@ dvr_entry_init(void)
   idclass_register(&dvr_entry_class);
   rere = htsmsg_create_map();
   /* load config, but remove parent/child fields */
-  if((l = hts_settings_load("dvr/log")) != NULL) {
+  if ((l = hts_settings_load("dvr/log")) != NULL) {
     HTSMSG_FOREACH(f, l) {
-      if((c = htsmsg_get_map_by_field(f)) == NULL)
-	continue;
+      if ((c = htsmsg_get_map_by_field(f)) == NULL)
+        continue;
       parent = htsmsg_get_str(c, "parent");
       child = htsmsg_get_str(c, "child");
       if (parent && parent[0])
@@ -5670,7 +5653,7 @@ dvr_entry_init(void)
   dvr_in_init = 0;
   /* process parent/child mapping */
   HTSMSG_FOREACH(f, rere) {
-    if((child = htsmsg_field_get_str(f)) == NULL)
+    if ((child = htsmsg_field_get_str(f)) == NULL)
       continue;
     parent = htsmsg_field_name(f);
     de1 = dvr_entry_find_by_uuid(parent);

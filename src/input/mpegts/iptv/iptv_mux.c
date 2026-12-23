@@ -27,8 +27,8 @@
 extern const idclass_t mpegts_mux_class;
 
 static inline void
-iptv_url_set0 ( char **url, char **sane_url,
-                const char *url1, const char *sane_url1 )
+iptv_url_set0(char **url, char **sane_url,
+              const char *url1, const char *sane_url1)
 {
   free(*url);
   free(*sane_url);
@@ -37,7 +37,7 @@ iptv_url_set0 ( char **url, char **sane_url,
 }
 
 int
-iptv_url_set ( char **url, char **sane_url, const char *str, int allow_file, int allow_pipe )
+iptv_url_set(char **url, char **sane_url, const char *str, int allow_file, int allow_pipe)
 {
   const char *x;
   url_t u;
@@ -76,14 +76,14 @@ iptv_url_set ( char **url, char **sane_url, const char *str, int allow_file, int
 }
 
 static int
-iptv_mux_url_set ( void *p, const void *v )
+iptv_mux_url_set(void *p, const void *v)
 {
   iptv_mux_t *im = p;
   return iptv_url_set(&im->mm_iptv_url, &im->mm_iptv_url_sane, v, 1, 1);
 }
 
 static int
-iptv_mux_ret_url_set ( void *p, const void *v )
+iptv_mux_ret_url_set(void *p, const void *v)
 {
   iptv_mux_t *im = p;
   return iptv_url_set(&im->mm_iptv_ret_url, &im->mm_iptv_ret_url_sane, v, 0, 0);
@@ -91,12 +91,12 @@ iptv_mux_ret_url_set ( void *p, const void *v )
 
 #if ENABLE_LIBAV
 static htsmsg_t *
-iptv_mux_libav_enum ( void *o, const char *lang )
+iptv_mux_libav_enum(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Network settings"),   0 },
-    { N_("Use"),                1 },
-    { N_("Do not use"),        -1 },
+    { N_("Network settings"), 0 },
+    { N_("Use"), 1 },
+    { N_("Do not use"), -1 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -309,7 +309,7 @@ const idclass_t iptv_mux_class =
 /* clang-format on */
 
 static htsmsg_t *
-iptv_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )
+iptv_mux_config_save(mpegts_mux_t *mm, char *filename, size_t fsize)
 {
   char ubuf1[UUID_HEX_SIZE];
   char ubuf2[UUID_HEX_SIZE];
@@ -326,7 +326,7 @@ iptv_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )
 }
 
 static void
-iptv_mux_free ( mpegts_mux_t *mm )
+iptv_mux_free(mpegts_mux_t *mm)
 {
   iptv_mux_t *im = (iptv_mux_t *)mm;
   free(im->mm_iptv_url);
@@ -349,7 +349,7 @@ iptv_mux_free ( mpegts_mux_t *mm )
 }
 
 static void
-iptv_mux_delete ( mpegts_mux_t *mm, int delconf )
+iptv_mux_delete(mpegts_mux_t *mm, int delconf)
 {
   char ubuf1[UUID_HEX_SIZE];
   char ubuf2[UUID_HEX_SIZE];
@@ -363,12 +363,12 @@ iptv_mux_delete ( mpegts_mux_t *mm, int delconf )
 }
 
 static void
-iptv_mux_display_name ( mpegts_mux_t *mm, char *buf, size_t len )
+iptv_mux_display_name(mpegts_mux_t *mm, char *buf, size_t len)
 {
-  iptv_mux_t *im = (iptv_mux_t*)mm;
-  if(im->mm_iptv_muxname) {
+  iptv_mux_t *im = (iptv_mux_t *)mm;
+  if (im->mm_iptv_muxname) {
     strlcpy(buf, im->mm_iptv_muxname, len);
-  } else if(im->mm_iptv_url_sane) {
+  } else if (im->mm_iptv_url_sane) {
     strlcpy(buf, im->mm_iptv_url_sane, len);
   } else {
     *buf = 0;
@@ -379,7 +379,7 @@ iptv_mux_display_name ( mpegts_mux_t *mm, char *buf, size_t len )
  * Create
  */
 iptv_mux_t *
-iptv_mux_create0 ( iptv_network_t *in, const char *uuid, htsmsg_t *conf )
+iptv_mux_create0(iptv_network_t *in, const char *uuid, htsmsg_t *conf)
 {
   htsmsg_t *c, *c2, *e;
   htsmsg_field_t *f;
@@ -389,14 +389,14 @@ iptv_mux_create0 ( iptv_network_t *in, const char *uuid, htsmsg_t *conf )
 
   /* Create Mux */
   iptv_mux_t *im =
-    mpegts_mux_create(iptv_mux, uuid, (mpegts_network_t*)in,
+    mpegts_mux_create(iptv_mux, uuid, (mpegts_network_t *)in,
                       MPEGTS_ONID_NONE, MPEGTS_TSID_NONE, conf);
 
   /* Callbacks */
-  im->mm_display_name     = iptv_mux_display_name;
-  im->mm_config_save      = iptv_mux_config_save;
-  im->mm_delete           = iptv_mux_delete;
-  im->mm_free             = iptv_mux_free;
+  im->mm_display_name = iptv_mux_display_name;
+  im->mm_config_save = iptv_mux_config_save;
+  im->mm_delete = iptv_mux_delete;
+  im->mm_free = iptv_mux_free;
 
   if (!im->mm_iptv_kill_timeout)
     im->mm_iptv_kill_timeout = 5;

@@ -22,12 +22,13 @@
 #include "dvb_charset.h"
 #include "input.h"
 
-static LIST_HEAD(,dvb_charset) dvb_charset_list;
+static LIST_HEAD(, dvb_charset) dvb_charset_list;
 
 /*
  * Process a file
  */
-static void _charset_load_file()
+static void
+_charset_load_file()
 {
   htsmsg_t *l, *e;
   htsmsg_field_t *f;
@@ -38,25 +39,23 @@ static void _charset_load_file()
   int i = 0;
 
   l = hts_settings_load("charset");
-  if (l)
-  {
+  if (l) {
     HTSMSG_FOREACH(f, l) {
       if ((e = htsmsg_get_map_by_field(f))) {
         tsid = onid = sid = 0;
         htsmsg_get_u32(e, "onid", &onid);
         htsmsg_get_u32(e, "tsid", &tsid);
-        htsmsg_get_u32(e, "sid",  &sid);
+        htsmsg_get_u32(e, "sid", &sid);
         charset = htsmsg_get_str(e, "charset");
 
         if (tsid == 0 || onid == 0 || !charset)
           continue;
 
         enc = calloc(1, sizeof(dvb_charset_t));
-        if (enc)
-        {
-          enc->onid    = onid;
-          enc->tsid    = tsid;
-          enc->sid     = sid;
+        if (enc) {
+          enc->onid = onid;
+          enc->tsid = tsid;
+          enc->sid = sid;
           enc->charset = tvh_strdup(charset);
           LIST_INSERT_HEAD(&dvb_charset_list, enc, link);
           i++;
@@ -73,7 +72,8 @@ static void _charset_load_file()
 /*
  * Initialise the charset list
  */
-void dvb_charset_init ( void )
+void
+dvb_charset_init(void)
 {
   _charset_load_file();
 }
@@ -81,10 +81,11 @@ void dvb_charset_init ( void )
 /*
  *
  */
-void dvb_charset_done ( void )
+void
+dvb_charset_done(void)
 {
   dvb_charset_t *enc;
-  
+
   while ((enc = LIST_FIRST(&dvb_charset_list)) != NULL) {
     LIST_REMOVE(enc, link);
     free((void *)enc->charset);
@@ -95,12 +96,12 @@ void dvb_charset_done ( void )
 /*
  * Find default charset
  */
-const char *dvb_charset_find
-  ( mpegts_network_t *mn, mpegts_mux_t *mm, mpegts_service_t *s )
+const char *
+dvb_charset_find(mpegts_network_t *mn, mpegts_mux_t *mm, mpegts_service_t *s)
 {
   dvb_charset_t *ret = NULL, *enc;
 
-  if (!mm && s)  mm = s->s_dvb_mux;
+  if (!mm && s) mm = s->s_dvb_mux;
   if (!mn && mm) mn = mm->mm_network;
 
   /* User Overrides */
@@ -131,7 +132,7 @@ const char *dvb_charset_find
  * List of available charsets
  */
 htsmsg_t *
-dvb_charset_enum ( void *p, const char *lang )
+dvb_charset_enum(void *p, const char *lang)
 {
   int i;
   static const char *charsets[] = {
@@ -158,7 +159,7 @@ dvb_charset_enum ( void *p, const char *lang )
     "AUTO_POLISH",
   };
   htsmsg_t *m = htsmsg_create_list();
-  for ( i = 0; i < ARRAY_SIZE(charsets); i++)
+  for (i = 0; i < ARRAY_SIZE(charsets); i++)
     htsmsg_add_str(m, NULL, charsets[i]);
   return m;
 }

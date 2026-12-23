@@ -19,33 +19,31 @@
 #ifndef __TVH_TIMESHIFT_PRIVATE_H__
 #define __TVH_TIMESHIFT_PRIVATE_H__
 
-#define TIMESHIFT_PLAY_BUF         1000000 //< us to buffer in TX
-#define TIMESHIFT_FILE_PERIOD      60      //< number of secs in each buffer file
-#define TIMESHIFT_BACKLOG_MAX      16      //< maximum elementary streams
+#define TIMESHIFT_PLAY_BUF    1000000 //< us to buffer in TX
+#define TIMESHIFT_FILE_PERIOD 60      //< number of secs in each buffer file
+#define TIMESHIFT_BACKLOG_MAX 16      //< maximum elementary streams
 
 /**
  * Indexes of import data in the stream
  */
-typedef struct timeshift_index_iframe
-{
-  off_t                               pos;    ///< Position in the file
-  int64_t                             time;   ///< Packet time
+typedef struct timeshift_index_iframe {
+  off_t pos;    ///< Position in the file
+  int64_t time;   ///< Packet time
   TAILQ_ENTRY(timeshift_index_iframe) link;   ///< List entry
 } timeshift_index_iframe_t;
 
-typedef TAILQ_HEAD(timeshift_index_iframe_list,timeshift_index_iframe) timeshift_index_iframe_list_t;
+typedef TAILQ_HEAD(timeshift_index_iframe_list, timeshift_index_iframe) timeshift_index_iframe_list_t;
 
 /**
  * Indexes of import data in the stream
  */
-typedef struct timeshift_index_data
-{
-  off_t                             pos;    ///< Position in the file
-  streaming_message_t              *data;   ///< Associated data
+typedef struct timeshift_index_data {
+  off_t pos;    ///< Position in the file
+  streaming_message_t *data;   ///< Associated data
   TAILQ_ENTRY(timeshift_index_data) link;   ///< List entry
 } timeshift_index_data_t;
 
-typedef TAILQ_HEAD(timeshift_index_data_list,timeshift_index_data) timeshift_index_data_list_t;
+typedef TAILQ_HEAD(timeshift_index_data_list, timeshift_index_data) timeshift_index_data_list_t;
 
 /**
  * Timeshift file
@@ -79,14 +77,14 @@ typedef struct timeshift_file
 } timeshift_file_t;
 /* clang-format on */
 
-typedef TAILQ_HEAD(timeshift_file_list,timeshift_file) timeshift_file_list_t;
+typedef TAILQ_HEAD(timeshift_file_list, timeshift_file) timeshift_file_list_t;
 
 /**
  *
  */
 typedef struct timeshift_seek {
-  timeshift_file_t           *file;
-  timeshift_index_iframe_t   *frame;
+  timeshift_file_t *file;
+  timeshift_index_iframe_t *frame;
 } timeshift_seek_t;
 
 /**
@@ -151,11 +149,10 @@ typedef struct timeshift {
 extern uint64_t timeshift_total_size;
 extern uint64_t timeshift_total_ram_size;
 
-void timeshift_packet_log0
-  ( const char *prefix, timeshift_t *ts, streaming_message_t *sm );
+void timeshift_packet_log0(const char *prefix, timeshift_t *ts, streaming_message_t *sm);
 
-static inline void timeshift_packet_log
-  ( const char *prefix, timeshift_t *ts, streaming_message_t *sm )
+static inline void
+timeshift_packet_log(const char *prefix, timeshift_t *ts, streaming_message_t *sm)
 {
   if (sm->sm_type == SMT_PACKET && tvhtrace_enabled())
     timeshift_packet_log0(prefix, ts, sm);
@@ -164,44 +161,46 @@ static inline void timeshift_packet_log
 /*
  * Write functions
  */
-ssize_t timeshift_write_start   ( timeshift_file_t *tsf, int64_t time, streaming_start_t *ss );
-ssize_t timeshift_write_sigstat ( timeshift_file_t *tsf, int64_t time, signal_status_t *ss );
-ssize_t timeshift_write_packet  ( timeshift_file_t *tsf, int64_t time, th_pkt_t *pkt );
-ssize_t timeshift_write_mpegts  ( timeshift_file_t *tsf, int64_t time, void *data );
-ssize_t timeshift_write_skip    ( int fd, streaming_skip_t *skip );
-ssize_t timeshift_write_speed   ( int fd, int speed );
-ssize_t timeshift_write_stop    ( int fd, int code );
-ssize_t timeshift_write_exit    ( int fd );
-ssize_t timeshift_write_eof     ( timeshift_file_t *tsf );
+ssize_t timeshift_write_start(timeshift_file_t *tsf, int64_t time, streaming_start_t *ss);
+ssize_t timeshift_write_sigstat(timeshift_file_t *tsf, int64_t time, signal_status_t *ss);
+ssize_t timeshift_write_packet(timeshift_file_t *tsf, int64_t time, th_pkt_t *pkt);
+ssize_t timeshift_write_mpegts(timeshift_file_t *tsf, int64_t time, void *data);
+ssize_t timeshift_write_skip(int fd, streaming_skip_t *skip);
+ssize_t timeshift_write_speed(int fd, int speed);
+ssize_t timeshift_write_stop(int fd, int code);
+ssize_t timeshift_write_exit(int fd);
+ssize_t timeshift_write_eof(timeshift_file_t *tsf);
 
 /*
  * Threads
  */
-void *timeshift_reader ( void *p );
-void *timeshift_writer ( void *p );
-void timeshift_play_start_set ( timeshift_t *ts, streaming_start_t *ss );
+void *timeshift_reader(void *p);
+void *timeshift_writer(void *p);
+void timeshift_play_start_set(timeshift_t *ts, streaming_start_t *ss);
 
 /*
  * File management
  */
-void timeshift_filemgr_init     ( void );
-void timeshift_filemgr_term     ( void );
-int  timeshift_filemgr_makedirs ( int ts_index, char *buf, size_t len );
+void timeshift_filemgr_init(void);
+void timeshift_filemgr_term(void);
+int timeshift_filemgr_makedirs(int ts_index, char *buf, size_t len);
 
-static inline void timeshift_file_get0 ( timeshift_file_t *tsf )
+static inline void
+timeshift_file_get0(timeshift_file_t *tsf)
 {
   if (tsf)
     tsf->refcount++;
 }
 
-#define timeshift_file_get(tsf) ({ \
-  timeshift_file_get0(tsf); \
+#define timeshift_file_get(tsf) ({                                \
+  timeshift_file_get0(tsf);                                       \
   /* tvhtrace("timeshift", "file get %p refcount %d fcn %s:%d", \
             tsf, tsf ? tsf->refcount : -1, __FUNCTION__, __LINE__); */ \
-  tsf; \
+  tsf;                                                            \
 })
 
-static inline void timeshift_file_put0 ( timeshift_file_t *tsf )
+static inline void
+timeshift_file_put0(timeshift_file_t *tsf)
 {
   if (tsf) {
     assert(tsf->refcount > 0);
@@ -209,31 +208,26 @@ static inline void timeshift_file_put0 ( timeshift_file_t *tsf )
   }
 }
 
-#define timeshift_file_put(tsf) ({ \
+#define timeshift_file_put(tsf) ({                                \
   /* tvhtrace("timeshift", "file put %p refcount %d fcn %s:%d", \
            tsf, tsf ? (tsf->refcount - 1) : -1, __FUNCTION__, __LINE__); */ \
-  timeshift_file_put0(tsf); \
-  tsf; \
+  timeshift_file_put0(tsf);                                       \
+  tsf;                                                            \
 })
 
-timeshift_file_t *timeshift_filemgr_get
-  ( timeshift_t *ts, int64_t start_time );
-timeshift_file_t *timeshift_filemgr_oldest
-  ( timeshift_t *ts );
-timeshift_file_t *timeshift_filemgr_newest
-  ( timeshift_t *ts );
-timeshift_file_t *timeshift_filemgr_prev
-  ( timeshift_file_t *ts, int *end, int keep );
-timeshift_file_t *timeshift_filemgr_next
-  ( timeshift_file_t *ts, int *end, int keep );
-void timeshift_filemgr_remove
-  ( timeshift_t *ts, timeshift_file_t *tsf, int force );
-void timeshift_filemgr_flush ( timeshift_t *ts, timeshift_file_t *end );
-void timeshift_filemgr_close ( timeshift_file_t *tsf );
+timeshift_file_t *timeshift_filemgr_get(timeshift_t *ts, int64_t start_time);
+timeshift_file_t *timeshift_filemgr_oldest(timeshift_t *ts);
+timeshift_file_t *timeshift_filemgr_newest(timeshift_t *ts);
+timeshift_file_t *timeshift_filemgr_prev(timeshift_file_t *ts, int *end, int keep);
+timeshift_file_t *timeshift_filemgr_next(timeshift_file_t *ts, int *end, int keep);
+void timeshift_filemgr_remove(timeshift_t *ts, timeshift_file_t *tsf, int force);
+void timeshift_filemgr_flush(timeshift_t *ts, timeshift_file_t *end);
+void timeshift_filemgr_close(timeshift_file_t *tsf);
 
-void timeshift_filemgr_dump0 ( timeshift_t *ts );
+void timeshift_filemgr_dump0(timeshift_t *ts);
 
-static inline void timeshift_filemgr_dump ( timeshift_t *ts )
+static inline void
+timeshift_filemgr_dump(timeshift_t *ts)
 {
   if (tvhtrace_enabled())
     timeshift_filemgr_dump0(ts);

@@ -47,13 +47,13 @@ read_bits(bitstream_t *bs, uint32_t num)
 {
   uint32_t r = 0;
 
-  while(num > 0) {
-    if(bs->offset >= bs->len)
+  while (num > 0) {
+    if (bs->offset >= bs->len)
       return 0;
 
     num--;
 
-    if(bs->rdata[bs->offset / 8] & (1 << (7 - (bs->offset & 7))))
+    if (bs->rdata[bs->offset / 8] & (1 << (7 - (bs->offset & 7))))
       r |= 1 << num;
 
     bs->offset++;
@@ -66,13 +66,13 @@ read_bits64(bitstream_t *bs, uint32_t num)
 {
   uint64_t r = 0;
 
-  while(num > 0) {
-    if(bs->offset >= bs->len)
+  while (num > 0) {
+    if (bs->offset >= bs->len)
       return 0;
 
     num--;
 
-    if(bs->rdata[bs->offset / 8] & (1 << (7 - (bs->offset & 7))))
+    if (bs->rdata[bs->offset / 8] & (1 << (7 - (bs->offset & 7))))
       r |= (int64_t)1 << num;
 
     bs->offset++;
@@ -85,13 +85,13 @@ show_bits(bitstream_t *bs, uint32_t num)
 {
   uint32_t r = 0, offset = bs->offset;
 
-  while(num > 0) {
-    if(offset >= bs->len)
+  while (num > 0) {
+    if (offset >= bs->len)
       return 0;
 
     num--;
 
-    if(bs->rdata[offset / 8] & (1 << (7 - (offset & 7))))
+    if (bs->rdata[offset / 8] & (1 << (7 - (offset & 7))))
       r |= 1 << num;
 
     offset++;
@@ -105,7 +105,7 @@ read_golomb_ue(bitstream_t *bs)
   uint32_t b;
   int lzb = -1;
 
-  for(b = 0; !b && !bs_eof(bs) && lzb < 32; lzb++)
+  for (b = 0; !b && !bs_eof(bs) && lzb < 32; lzb++)
     b = read_bits1(bs);
 
   if (lzb < 0 || lzb > 31)
@@ -119,7 +119,7 @@ read_golomb_se(bitstream_t *bs)
 {
   uint32_t v;
   v = read_golomb_ue(bs);
-  if(v == 0)
+  if (v == 0)
     return 0;
 
   return (v & 1) ? ((v + 1) >> 1) : -(v >> 1);
@@ -129,13 +129,13 @@ read_golomb_se(bitstream_t *bs)
 void
 put_bits(bitstream_t *bs, uint32_t val, uint32_t num)
 {
-  while(num > 0) {
-    if(bs->offset >= bs->len)
+  while (num > 0) {
+    if (bs->offset >= bs->len)
       return;
 
     num--;
 
-    if(val & (1 << num))
+    if (val & (1 << num))
       bs->wdata[bs->offset / 8] |= 1 << (7 - (bs->offset & 7));
     else
       bs->wdata[bs->offset / 8] &= ~(1 << (7 - (bs->offset & 7)));

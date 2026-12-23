@@ -71,7 +71,8 @@ http_cmd2str(int val)
   return val2str(val, HTTP_cmdtab);
 }
 
-int http_str2cmd(const char *str)
+int
+http_str2cmd(const char *str)
 {
   return str2val(str, HTTP_cmdtab);
 }
@@ -82,7 +83,8 @@ http_ver2str(int val)
   return val2str(val, HTTP_versiontab);
 }
 
-int http_str2ver(const char *str)
+int
+http_str2ver(const char *str)
 {
   return str2val(str, HTTP_versiontab);
 }
@@ -100,11 +102,11 @@ http_resolve(http_connection_t *hc, http_path_t *_hp,
   char *npath;
 
   /* Canocalize path (or at least remove excess slashes) */
-  v  = path;
+  v = path;
   while (*v && *v != '?') {
     if (*v == '/' && v[1] == '/') {
-      int l = strlen(v+1);
-      memmove(v, v+1, l);
+      int l = strlen(v + 1);
+      memmove(v, v + 1, l);
       v[l] = 0;
       n++;
     } else
@@ -115,10 +117,10 @@ http_resolve(http_connection_t *hc, http_path_t *_hp,
 
     tvh_mutex_lock(hc->hc_paths_mutex);
     LIST_FOREACH(hp, hc->hc_paths, hp_link) {
-      if(!strncmp(path, hp->hp_path, hp->hp_len)) {
-        if(path[hp->hp_len] == 0 ||
-           path[hp->hp_len] == '/' ||
-           path[hp->hp_len] == '?')
+      if (!strncmp(path, hp->hp_path, hp->hp_len)) {
+        if (path[hp->hp_len] == 0 ||
+            path[hp->hp_len] == '/' ||
+            path[hp->hp_len] == '?')
           break;
       }
     }
@@ -128,21 +130,20 @@ http_resolve(http_connection_t *hc, http_path_t *_hp,
     }
     tvh_mutex_unlock(hc->hc_paths_mutex);
 
-    if(hp == NULL)
+    if (hp == NULL)
       return 0;
 
     cut += hp->hp_len;
 
-    if(hp->hp_path_modify == NULL)
+    if (hp->hp_path_modify == NULL)
       break;
 
     npath = hp->hp_path_modify(hc, path, &cut);
-    if(npath == NULL)
+    if (npath == NULL)
       break;
 
     path = tvh_strdupa(npath);
     free(npath);
-
   }
 
   v = hc->hc_url + n + cut;
@@ -150,19 +151,19 @@ http_resolve(http_connection_t *hc, http_path_t *_hp,
   *remainp = NULL;
   *argsp = NULL;
 
-  switch(*v) {
+  switch (*v) {
   case 0:
     break;
 
   case '/':
-    if(v[1] == '?') {
+    if (v[1] == '?') {
       *argsp = v + 1;
       break;
     }
 
     *remainp = v + 1;
     v = strchr(v + 1, '?');
-    if(v != NULL) {
+    if (v != NULL) {
       *v = 0;  /* terminate remaining url */
       *argsp = v + 1;
     }
@@ -189,22 +190,22 @@ http_resolve(http_connection_t *hc, http_path_t *_hp,
 static const char *
 http_rc2str(int code)
 {
-  switch(code) {
-  case HTTP_STATUS_PSWITCH:         /* 101 */ return "Switching Protocols";
-  case HTTP_STATUS_OK:              /* 200 */ return "OK";
+  switch (code) {
+  case HTTP_STATUS_PSWITCH: /* 101 */ return "Switching Protocols";
+  case HTTP_STATUS_OK: /* 200 */ return "OK";
   case HTTP_STATUS_PARTIAL_CONTENT: /* 206 */ return "Partial Content";
-  case HTTP_STATUS_FOUND:           /* 302 */ return "Found";
-  case HTTP_STATUS_BAD_REQUEST:     /* 400 */ return "Bad Request";
-  case HTTP_STATUS_UNAUTHORIZED:    /* 401 */ return "Unauthorized";
-  case HTTP_STATUS_FORBIDDEN:       /* 403 */ return "Forbidden";
-  case HTTP_STATUS_NOT_FOUND:       /* 404 */ return "Not Found";
-  case HTTP_STATUS_NOT_ALLOWED:     /* 405 */ return "Method Not Allowed";
-  case HTTP_STATUS_UNSUPPORTED:     /* 415 */ return "Unsupported Media Type";
-  case HTTP_STATUS_BANDWIDTH:       /* 453 */ return "Not Enough Bandwidth";
-  case HTTP_STATUS_BAD_SESSION:     /* 454 */ return "Session Not Found";
-  case HTTP_STATUS_INTERNAL:        /* 500 */ return "Internal Server Error";
-  case HTTP_STATUS_HTTP_VERSION:    /* 505 */ return "HTTP/RTSP Version Not Supported";
-default:
+  case HTTP_STATUS_FOUND: /* 302 */ return "Found";
+  case HTTP_STATUS_BAD_REQUEST: /* 400 */ return "Bad Request";
+  case HTTP_STATUS_UNAUTHORIZED: /* 401 */ return "Unauthorized";
+  case HTTP_STATUS_FORBIDDEN: /* 403 */ return "Forbidden";
+  case HTTP_STATUS_NOT_FOUND: /* 404 */ return "Not Found";
+  case HTTP_STATUS_NOT_ALLOWED: /* 405 */ return "Method Not Allowed";
+  case HTTP_STATUS_UNSUPPORTED: /* 415 */ return "Unsupported Media Type";
+  case HTTP_STATUS_BANDWIDTH: /* 453 */ return "Not Enough Bandwidth";
+  case HTTP_STATUS_BAD_SESSION: /* 454 */ return "Session Not Found";
+  case HTTP_STATUS_INTERNAL: /* 500 */ return "Internal Server Error";
+  case HTTP_STATUS_HTTP_VERSION: /* 505 */ return "HTTP/RTSP Version Not Supported";
+  default:
     return "Unknown Code";
     break;
   }
@@ -263,13 +264,13 @@ http_get_nonce(http_connection_t *hc)
   struct http_nonce *n = tvh_calloc(1, sizeof(*n));
   char stamp[33], *m;
   int64_t mono;
-  static int64_t xor;
+  static int64_t xor ;
 
   while (1) {
     mono = getmonoclock();
     mono ^= 0xa1687211885fcd30LL;
     xor ^= 0xf6e398624aa55013LL;
-    snprintf(stamp, sizeof(stamp), "A!*Fz32%"PRId64"%"PRId64, mono, xor);
+    snprintf(stamp, sizeof(stamp), "A!*Fz32%" PRId64 "%" PRId64, mono, xor);
     m = sha256sum_base64(stamp);
     if (m == NULL) {
       free(n);
@@ -301,7 +302,7 @@ http_nonce_exists(const char *nonce)
   tvh_mutex_lock(&global_lock);
   n = RB_FIND(&http_nonces, &tmp, link, http_nonce_cmp);
   if (n) {
-    mtimer_arm_rel(&n->expire, http_nonce_timeout, n, sec2mono(2*60));
+    mtimer_arm_rel(&n->expire, http_nonce_timeout, n, sec2mono(2 * 60));
     tvh_mutex_unlock(&global_lock);
     return 1;
   }
@@ -332,9 +333,8 @@ http_alive(http_connection_t *hc)
  *
  */
 static void
-http_auth_header
-  (htsbuf_queue_t *hdrs, const char *realm, const char *algo,
-   const char *nonce, const char *opaque, int stale)
+http_auth_header(htsbuf_queue_t *hdrs, const char *realm, const char *algo,
+                 const char *nonce, const char *opaque, int stale)
 {
   htsbuf_qprintf(hdrs, "WWW-Authenticate: Digest realm=\"%s\", qop=auth", realm);
   if (algo)
@@ -353,11 +353,11 @@ http_auth_header
  */
 void
 http_send_header(http_connection_t *hc, int rc, const char *content,
-		 int64_t contentlen,
-		 const char *encoding, const char *location, 
-		 int maxage, const char *range,
-		 const char *disposition,
-		 http_arg_list_t *args)
+                 int64_t contentlen,
+                 const char *encoding, const char *location,
+                 int maxage, const char *range,
+                 const char *disposition,
+                 http_arg_list_t *args)
 {
   struct tm tm0, *tm;
   htsbuf_queue_t hdrs;
@@ -369,45 +369,45 @@ http_send_header(http_connection_t *hc, int rc, const char *content,
 
   htsbuf_queue_init(&hdrs, 0);
 
-  htsbuf_qprintf(&hdrs, "%s %d %s\r\n", 
-		 http_ver2str(hc->hc_version), rc, http_rc2str(rc));
+  htsbuf_qprintf(&hdrs, "%s %d %s\r\n",
+                 http_ver2str(hc->hc_version), rc, http_rc2str(rc));
 
-  if (hc->hc_version != RTSP_VERSION_1_0){
+  if (hc->hc_version != RTSP_VERSION_1_0) {
     htsbuf_qprintf(&hdrs, "Server: %s\r\n", config_get_http_server_name());
     if (config.cors_origin && config.cors_origin[0]) {
       htsbuf_qprintf(&hdrs, "Access-Control-Allow-Origin: %s\r\n%s%s%s", config.cors_origin,
-                            "Access-Control-Allow-Methods: POST, GET, OPTIONS\r\n",
-                            "Access-Control-Allow-Headers: x-requested-with,authorization,content-type\r\n",
-                            "Access-Control-Allow-Credentials: true\r\n");
+                     "Access-Control-Allow-Methods: POST, GET, OPTIONS\r\n",
+                     "Access-Control-Allow-Headers: x-requested-with,authorization,content-type\r\n",
+                     "Access-Control-Allow-Credentials: true\r\n");
     }
   }
-  
-  if(maxage == 0) {
+
+  if (maxage == 0) {
     if (hc->hc_version != RTSP_VERSION_1_0)
       htsbuf_append_str(&hdrs, "Cache-Control: no-cache\r\n");
   } else if (maxage > 0) {
     time(&t);
 
     tm = gmtime_r(&t, &tm0);
-    htsbuf_qprintf(&hdrs, 
-                "Last-Modified: %s, %d %s %02d %02d:%02d:%02d GMT\r\n",
-                cachedays[tm->tm_wday], tm->tm_mday, 
-                cachemonths[tm->tm_mon], tm->tm_year + 1900,
-                tm->tm_hour, tm->tm_min, tm->tm_sec);
+    htsbuf_qprintf(&hdrs,
+                   "Last-Modified: %s, %d %s %02d %02d:%02d:%02d GMT\r\n",
+                   cachedays[tm->tm_wday], tm->tm_mday,
+                   cachemonths[tm->tm_mon], tm->tm_year + 1900,
+                   tm->tm_hour, tm->tm_min, tm->tm_sec);
 
     t += maxage;
 
     tm = gmtime_r(&t, &tm0);
-    htsbuf_qprintf(&hdrs, 
-		"Expires: %s, %d %s %02d %02d:%02d:%02d GMT\r\n",
-		cachedays[tm->tm_wday],	tm->tm_mday,
-                cachemonths[tm->tm_mon], tm->tm_year + 1900,
-		tm->tm_hour, tm->tm_min, tm->tm_sec);
-      
+    htsbuf_qprintf(&hdrs,
+                   "Expires: %s, %d %s %02d %02d:%02d:%02d GMT\r\n",
+                   cachedays[tm->tm_wday], tm->tm_mday,
+                   cachemonths[tm->tm_mon], tm->tm_year + 1900,
+                   tm->tm_hour, tm->tm_min, tm->tm_sec);
+
     htsbuf_qprintf(&hdrs, "Cache-Control: max-age=%d\r\n", maxage);
   }
 
-  if(rc == HTTP_STATUS_UNAUTHORIZED) {
+  if (rc == HTTP_STATUS_UNAUTHORIZED) {
     const char *realm = tvh_str_default(config.realm, "tvheadend");
     if (config.http_auth == HTTP_AUTH_DIGEST ||
         config.http_auth == HTTP_AUTH_PLAIN_DIGEST) {
@@ -417,14 +417,13 @@ http_send_header(http_connection_t *hc, int rc, const char *content,
       if (opaque == NULL) goto __noauth;
       if (config.http_auth_algo != HTTP_AUTH_ALGO_MD5)
         http_auth_header(&hdrs, realm,
-                         config.http_auth_algo == HTTP_AUTH_ALGO_SHA256 ?
-                           "SHA-256" :
+                         config.http_auth_algo == HTTP_AUTH_ALGO_SHA256 ? "SHA-256" :
 #if OPENSSL_VERSION_NUMBER >= 0x1010101fL && !defined(LIBRESSL_VERSION_NUMBER)
-                             "SHA-512-256",
+                                                                        "SHA-512-256",
 #else
-                             "SHA-256",
+                                                                        "SHA-256",
 #endif
-                           hc->hc_nonce, opaque, hc->hc_nonce_stale);
+                         hc->hc_nonce, opaque, hc->hc_nonce_stale);
       http_auth_header(&hdrs, realm, NULL, hc->hc_nonce, opaque,
                        hc->hc_nonce_stale);
       free(opaque);
@@ -436,32 +435,32 @@ __noauth:
 
   if (hc->hc_version != RTSP_VERSION_1_0)
     htsbuf_qprintf(&hdrs, "Connection: %s\r\n",
-	           hc->hc_keep_alive ? "Keep-Alive" : "Close");
+                   hc->hc_keep_alive ? "Keep-Alive" : "Close");
 
-  if(encoding != NULL)
+  if (encoding != NULL)
     htsbuf_qprintf(&hdrs, "Content-Encoding: %s\r\n", encoding);
 
-  if(location != NULL)
+  if (location != NULL)
     htsbuf_qprintf(&hdrs, "Location: %s\r\n", location);
 
-  if(content != NULL)
+  if (content != NULL)
     htsbuf_qprintf(&hdrs, "Content-Type: %s\r\n", content);
 
-  if(contentlen > 0)
-    htsbuf_qprintf(&hdrs, "Content-Length: %"PRId64"\r\n", contentlen);
-  else if(contentlen == INT64_MIN)
+  if (contentlen > 0)
+    htsbuf_qprintf(&hdrs, "Content-Length: %" PRId64 "\r\n", contentlen);
+  else if (contentlen == INT64_MIN)
     htsbuf_append_str(&hdrs, "Content-Length: 0\r\n");
 
-  if(range) {
+  if (range) {
     htsbuf_qprintf(&hdrs, "Accept-Ranges: %s\r\n", "bytes");
     htsbuf_qprintf(&hdrs, "Content-Range: %s\r\n", range);
   }
 
-  if(disposition != NULL)
+  if (disposition != NULL)
     htsbuf_qprintf(&hdrs, "Content-Disposition: %s\r\n", disposition);
-  
-  if(hc->hc_cseq) {
-    htsbuf_qprintf(&hdrs, "CSeq: %"PRIu64"\r\n", hc->hc_cseq);
+
+  if (hc->hc_cseq) {
+    htsbuf_qprintf(&hdrs, "CSeq: %" PRIu64 "\r\n", hc->hc_cseq);
     if (++hc->hc_cseq == 0)
       hc->hc_cseq = 1;
   }
@@ -473,7 +472,7 @@ __noauth:
       htsbuf_qprintf(&hdrs, "%s: %s\r\n", ra->key, ra->val ?: "");
     }
   }
-  if(hc->hc_session && !sess)
+  if (hc->hc_session && !sess)
     htsbuf_qprintf(&hdrs, "Session: %s\r\n", hc->hc_session);
 
   htsbuf_append_str(&hdrs, "\r\n");
@@ -503,7 +502,7 @@ http_send_header_websocket(http_connection_t *hc, const char *protocol)
   htsbuf_queue_init(&hdrs, 0);
 
   htsbuf_qprintf(&hdrs, "%s %d %s\r\n",
-		 http_ver2str(hc->hc_version), rc, http_rc2str(rc));
+                 http_ver2str(hc->hc_version), rc, http_rc2str(rc));
 
   sha1_calc(hash, (uint8_t *)s, strlen(s), (uint8_t *)guid, strlen(guid));
   base64_encode(encoded, sizeof(encoded), hash, sizeof(hash));
@@ -513,7 +512,7 @@ http_send_header_websocket(http_connection_t *hc, const char *protocol)
                         "Sec-WebSocket-Accept: %s\r\n"
                         "Sec-WebSocket-Protocol: %s\r\n"
                         "\r\n",
-                        encoded, protocol);
+                 encoded, protocol);
 
   http_send_begin(hc);
   tcp_write_queue(hc->hc_fd, &hdrs);
@@ -632,7 +631,7 @@ http_get_header_value(const char *hdr, const char *name)
  *
  */
 int
-http_check_local_ip( http_connection_t *hc )
+http_check_local_ip(http_connection_t *hc)
 {
   if (hc->hc_local_ip == NULL) {
     hc->hc_local_ip = tvh_malloc(sizeof(*hc->hc_local_ip));
@@ -647,8 +646,8 @@ http_check_local_ip( http_connection_t *hc )
  */
 static void
 http_send_reply(http_connection_t *hc, int rc, const char *content,
-		const char *encoding, const char *location, int maxage,
-		const char *disposition)
+                const char *encoding, const char *location, int maxage,
+                const char *disposition)
 {
   size_t size = hc->hc_reply.hq_size;
   uint8_t *data = NULL;
@@ -664,9 +663,9 @@ http_send_reply(http_connection_t *hc, int rc, const char *content,
 
   http_send_begin(hc);
   http_send_header(hc, rc, content, size,
-		   encoding, location, maxage, 0, disposition, NULL);
-  
-  if(!hc->hc_no_output) {
+                   encoding, location, maxage, 0, disposition, NULL);
+
+  if (!hc->hc_no_output) {
     if (data == NULL)
       tcp_write_queue(hc->hc_fd, &hc->hc_reply);
     else
@@ -697,7 +696,7 @@ http_error(http_connection_t *hc, int error)
     else if (error == HTTP_STATUS_BAD_REQUEST || error > HTTP_STATUS_UNAUTHORIZED)
       level = LOG_ERR;
     tvhlog(level, hc->hc_subsys, "%s: %s %s (%d) %s -- %d",
-	   hc->hc_peer_ipstr, http_ver2str(hc->hc_version),
+           hc->hc_peer_ipstr, http_ver2str(hc->hc_version),
            http_cmd2str(hc->hc_cmd), hc->hc_cmd, hc->hc_url, error);
   }
 
@@ -738,7 +737,7 @@ void
 http_output_html(http_connection_t *hc)
 {
   return http_send_reply(hc, HTTP_STATUS_OK, "text/html; charset=UTF-8",
-			 NULL, NULL, 0, NULL);
+                         NULL, NULL, 0, NULL);
 }
 
 /**
@@ -802,13 +801,13 @@ http_redirect(http_connection_t *hc, const char *location,
   }
 
   htsbuf_qprintf(&hc->hc_reply,
-		 "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\r\n"
-		 "<HTML><HEAD>\r\n"
-		 "<TITLE>Redirect</TITLE>\r\n"
-		 "</HEAD><BODY>\r\n"
-		 "Please follow <a href=\"%s\">%s</a>\r\n"
-		 "</BODY></HTML>\r\n",
-		 loc, loc);
+                 "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\r\n"
+                 "<HTML><HEAD>\r\n"
+                 "<TITLE>Redirect</TITLE>\r\n"
+                 "</HEAD><BODY>\r\n"
+                 "Please follow <a href=\"%s\">%s</a>\r\n"
+                 "</BODY></HTML>\r\n",
+                 loc, loc);
 
   http_send_reply(hc, HTTP_STATUS_FOUND, "text/html", NULL, loc, 0, NULL);
 
@@ -959,7 +958,7 @@ http_extra_send_prealloc(http_connection_t *hc, const void *data,
 {
   if (data == NULL) return 0;
   tvh_mutex_lock(&hc->hc_extra_lock);
-  if (!may_discard || hc->hc_extra.hq_size <= 1024*1024) {
+  if (!may_discard || hc->hc_extra.hq_size <= 1024 * 1024) {
     atomic_add(&hc->hc_extra_chunks, 1);
     htsbuf_append_prealloc(&hc->hc_extra, data, data_len);
   } else {
@@ -977,8 +976,7 @@ http_get_hostpath(http_connection_t *hc, char *buf, size_t buflen)
 {
   const char *host, *proto;
 
-  host  = http_arg_get(&hc->hc_args, "Host") ?:
-          http_arg_get(&hc->hc_args, "X-Forwarded-Host");
+  host = http_arg_get(&hc->hc_args, "Host") ?: http_arg_get(&hc->hc_args, "X-Forwarded-Host");
   proto = http_arg_get(&hc->hc_args, "X-Forwarded-Proto");
 
   snprintf(buf, buflen, "%s://%s%s",
@@ -1001,7 +999,7 @@ http_access_verify_ticket(http_connection_t *hc)
     return;
   hc->hc_auth_type = HC_AUTH_TICKET;
   tvhinfo(hc->hc_subsys, "%s: using ticket %s for %s",
-	  hc->hc_peer_ipstr, ticket_id, hc->hc_url);
+          hc->hc_peer_ipstr, ticket_id, hc->hc_url);
 }
 
 /**
@@ -1018,7 +1016,7 @@ http_access_verify_auth(http_connection_t *hc)
     return;
   hc->hc_auth_type = HC_AUTH_PERM;
   tvhinfo(hc->hc_subsys, "%s: using auth %s for %s",
-	  hc->hc_peer_ipstr, auth_id, hc->hc_url);
+          hc->hc_peer_ipstr, auth_id, hc->hc_url);
 }
 
 /**
@@ -1036,24 +1034,24 @@ struct http_verify_structure {
 static int
 http_verify_callback(void *aux, const char *passwd)
 {
-   struct http_verify_structure *v = aux;
-   char ha1[512];
-   char all[1024];
-   char *m;
-   int res;
+  struct http_verify_structure *v = aux;
+  char ha1[512];
+  char all[1024];
+  char *m;
+  int res;
 
-   if (v->d_ha1) {
-     snprintf(ha1, sizeof(ha1), "%s:%s", v->d_ha1, passwd);
-     m = http_get_digest_hash(v->algo, ha1);
-     snprintf(all, sizeof(all), "%s:%s", m, v->d_all);
-     free(m);
-     m = http_get_digest_hash(v->algo, all);
-     res = strcmp(m, v->d_response) == 0;
-     free(m);
-     return res;
-   }
-   if (v->password == NULL) return 0;
-   return strcmp(v->password, passwd) == 0;
+  if (v->d_ha1) {
+    snprintf(ha1, sizeof(ha1), "%s:%s", v->d_ha1, passwd);
+    m = http_get_digest_hash(v->algo, ha1);
+    snprintf(all, sizeof(all), "%s:%s", m, v->d_all);
+    free(m);
+    m = http_get_digest_hash(v->algo, all);
+    res = strcmp(m, v->d_response) == 0;
+    free(m);
+    return res;
+  }
+  if (v->password == NULL) return 0;
+  return strcmp(v->password, passwd) == 0;
 }
 
 /**
@@ -1089,7 +1087,7 @@ http_verify_prepare(http_connection_t *hc, struct http_verify_structure *v)
 
     if (qop == NULL || uri == NULL)
       goto end;
-     
+
     if (strcasecmp(qop, "auth-int") == 0) {
       m = http_get_digest_hash(v->algo, hc->hc_post_data ?: "");
       snprintf(all, sizeof(all), "%s:%s:%s", method, uri, m);
@@ -1225,8 +1223,7 @@ http_username(http_connection_t *hc)
 int
 http_noaccess_code(http_connection_t *hc)
 {
-  return strempty(hc->hc_username) ?
-              HTTP_STATUS_UNAUTHORIZED : HTTP_STATUS_FORBIDDEN;
+  return strempty(hc->hc_username) ? HTTP_STATUS_UNAUTHORIZED : HTTP_STATUS_FORBIDDEN;
 }
 
 /**
@@ -1273,10 +1270,10 @@ destroy:
   access_destroy(hc->hc_access);
   hc->hc_access = NULL;
 
-  if(err == -1)
-     return 1;
+  if (err == -1)
+    return 1;
 
-  if(err)
+  if (err)
     http_error(hc, err);
   return 0;
 }
@@ -1317,7 +1314,7 @@ http_cmd_options(http_connection_t *hc)
 {
   http_send_begin(hc);
   http_send_header(hc, HTTP_STATUS_OK, NULL, INT64_MIN,
-		   NULL, NULL, -1, 0, NULL, NULL);
+                   NULL, NULL, -1, 0, NULL, NULL);
   http_send_end(hc);
   return 0;
 }
@@ -1340,13 +1337,11 @@ http_cmd_get(http_connection_t *hc)
     return 0;
   }
 
-  if(args != NULL)
+  if (args != NULL)
     http_parse_args(&hc->hc_req_args, args);
 
   return http_exec(hc, &hp, remain);
 }
-
-
 
 
 
@@ -1363,13 +1358,13 @@ http_cmd_post(http_connection_t *hc, htsbuf_queue_t *spill)
 
   /* Set keep-alive status */
   v = http_arg_get(&hc->hc_args, "Content-Length");
-  if(v == NULL) {
+  if (v == NULL) {
     /* No content length in POST, make us disconnect */
     return -1;
   }
 
   hc->hc_post_len = atoi(v);
-  if(hc->hc_post_len > 16 * 1024 * 1024) {
+  if (hc->hc_post_len > 16 * 1024 * 1024) {
     /* Bail out if POST data > 16 Mb */
     hc->hc_keep_alive = 0;
     return -1;
@@ -1381,20 +1376,20 @@ http_cmd_post(http_connection_t *hc, htsbuf_queue_t *spill)
   hc->hc_post_data = tvh_malloc(hc->hc_post_len + 1);
   hc->hc_post_data[hc->hc_post_len] = 0;
 
-  if(tcp_read_data(hc->hc_fd, hc->hc_post_data, hc->hc_post_len, spill) < 0)
+  if (tcp_read_data(hc->hc_fd, hc->hc_post_data, hc->hc_post_len, spill) < 0)
     return -1;
 
   /* Parse content-type */
   v = http_arg_get(&hc->hc_args, "Content-Type");
-  if(v != NULL) {
-    char  *argv[2];
+  if (v != NULL) {
+    char *argv[2];
     int n = http_tokenize(v, argv, 2, ';');
-    if(n == 0) {
+    if (n == 0) {
       http_error(hc, HTTP_STATUS_BAD_REQUEST);
       return 0;
     }
 
-    if(!strcmp(argv[0], "application/x-www-form-urlencoded"))
+    if (!strcmp(argv[0], "application/x-www-form-urlencoded"))
       http_parse_args(&hc->hc_req_args, hc->hc_post_data);
   }
 
@@ -1415,7 +1410,7 @@ http_cmd_post(http_connection_t *hc, htsbuf_queue_t *spill)
 static int
 http_process_request(http_connection_t *hc, htsbuf_queue_t *spill)
 {
-  switch(hc->hc_cmd) {
+  switch (hc->hc_cmd) {
   default:
     http_error(hc, HTTP_STATUS_BAD_REQUEST);
     return 0;
@@ -1463,18 +1458,18 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
   hc->hc_representative = hc->hc_peer_ipstr;
   hc->hc_username = NULL;
   hc->hc_password = NULL;
-  hc->hc_authhdr  = NULL;
-  hc->hc_session  = NULL;
+  hc->hc_authhdr = NULL;
+  hc->hc_session = NULL;
   hc->hc_nonce_stale = 0;
 
   /* Set keep-alive status */
   v = http_arg_get(&hc->hc_args, "connection");
 
-  switch(hc->hc_version) {
+  switch (hc->hc_version) {
   case RTSP_VERSION_1_0:
     hc->hc_keep_alive = 1;
     /* Extract CSeq */
-    if((v = http_arg_get(&hc->hc_args, "CSeq")) != NULL) {
+    if ((v = http_arg_get(&hc->hc_args, "CSeq")) != NULL) {
       hc->hc_cseq = strtoll(v, NULL, 10);
     } else {
       hc->hc_cseq = 0;
@@ -1490,7 +1485,7 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
     /* Keep-alive is default off, but can be enabled */
     hc->hc_keep_alive = v != NULL && !strcasecmp(v, "keep-alive");
     break;
-    
+
   case HTTP_VERSION_1_1:
     /* Keep-alive is default on, but can be disabled */
     hc->hc_keep_alive = !(v != NULL && !strcasecmp(v, "close"));
@@ -1498,8 +1493,8 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
   }
 
   /* Extract authorization */
-  if((v = http_arg_get(&hc->hc_args, "Authorization")) != NULL) {
-    if((n = http_tokenize(v, argv, 2, -1)) == 2) {
+  if ((v = http_arg_get(&hc->hc_args, "Authorization")) != NULL) {
+    if ((n = http_tokenize(v, argv, 2, -1)) == 2) {
       if (strcasecmp(argv[0], "basic") == 0) {
         if (config.http_auth == HTTP_AUTH_PLAIN ||
             config.http_auth == HTTP_AUTH_PLAIN_DIGEST) {
@@ -1507,7 +1502,7 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
           if (n < 0)
             n = 0;
           authbuf[n] = 0;
-          if((n = http_tokenize(authbuf, argv, 2, ':')) == 2) {
+          if ((n = http_tokenize(authbuf, argv, 2, ':')) == 2) {
             hc->hc_username = tvh_strdupa(argv[0]);
             hc->hc_password = tvh_strdupa(argv[1]);
             http_deescape(hc->hc_username);
@@ -1536,7 +1531,7 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
           free(hc->hc_nonce);
           hc->hc_nonce = v;
           v = http_get_header_value(argv[1], "username");
-          hc->hc_authhdr  = tvh_strdupa(argv[1]);
+          hc->hc_authhdr = tvh_strdupa(argv[1]);
           hc->hc_username = tvh_strdupa(v);
           http_deescape(hc->hc_username);
           free(v);
@@ -1554,7 +1549,7 @@ process_request(http_connection_t *hc, htsbuf_queue_t *spill)
   if (hc->hc_username)
     hc->hc_representative = hc->hc_username;
 
-  switch(hc->hc_version) {
+  switch (hc->hc_version) {
   case RTSP_VERSION_1_0:
     if (tvhtrace_enabled())
       dump_request(hc);
@@ -1594,7 +1589,7 @@ void
 http_arg_flush(http_arg_list_t *list)
 {
   http_arg_t *ra;
-  while((ra = TAILQ_FIRST(list)) != NULL)
+  while ((ra = TAILQ_FIRST(list)) != NULL)
     http_arg_remove(list, ra);
 }
 
@@ -1607,7 +1602,7 @@ http_arg_get(http_arg_list_t *list, const char *name)
 {
   http_arg_t *ra;
   TAILQ_FOREACH(ra, list, link)
-    if(!strcasecmp(ra->key, name))
+    if (!strcasecmp(ra->key, name))
       return ra->val;
   return NULL;
 }
@@ -1622,7 +1617,7 @@ http_arg_get_remove(struct http_arg_list *list, const char *name)
   int empty;
   http_arg_t *ra;
   TAILQ_FOREACH(ra, list, link)
-    if(!strcasecmp(ra->key, name)) {
+    if (!strcasecmp(ra->key, name)) {
       TAILQ_REMOVE(list, ra, link);
       empty = ra->val == NULL;
       if (!empty)
@@ -1687,17 +1682,17 @@ http_tokenize(char *buf, char **vec, int vecsize, int delimiter)
 {
   int n = 0;
 
-  while(1) {
-    while((*buf > 0 && *buf < 33) || *buf == delimiter)
+  while (1) {
+    while ((*buf > 0 && *buf < 33) || *buf == delimiter)
       buf++;
-    if(*buf == 0)
+    if (*buf == 0)
       break;
     vec[n++] = buf;
-    if(n == vecsize)
+    if (n == vecsize)
       break;
-    while(*buf > 32 && *buf != delimiter)
+    while (*buf > 32 && *buf != delimiter)
       buf++;
-    if(*buf == 0)
+    if (*buf == 0)
       break;
     *buf = 0;
     buf++;
@@ -1718,16 +1713,16 @@ http_path_add_modify(const char *path, void *opaque, http_callback_t *callback,
 
   if (tvheadend_webroot) {
     size_t len = strlen(tvheadend_webroot) + strlen(path) + 1;
-    hp->hp_path     = tmp = tvh_malloc(len);
+    hp->hp_path = tmp = tvh_malloc(len);
     sprintf(tmp, "%s%s", tvheadend_webroot, path);
   } else
-    hp->hp_path     = tvh_strdup(path);
-  hp->hp_len      = strlen(hp->hp_path);
-  hp->hp_opaque   = opaque;
+    hp->hp_path = tvh_strdup(path);
+  hp->hp_len = strlen(hp->hp_path);
+  hp->hp_opaque = opaque;
   hp->hp_callback = callback;
   hp->hp_accessmask = accessmask;
   hp->hp_path_modify = path_modify;
-  hp->hp_flags    = 0;
+  hp->hp_flags = 0;
   tvh_mutex_lock(&http_paths_mutex);
   LIST_INSERT_HEAD(&http_paths, hp, hp_link);
   tvh_mutex_unlock(&http_paths_mutex);
@@ -1756,10 +1751,10 @@ http_websocket_send(http_connection_t *hc, uint8_t *buf, uint64_t buflen,
   uint64_t bsize;
 
   switch (opcode) {
-  case HTTP_WSOP_TEXT:   op = 0x01; break;
+  case HTTP_WSOP_TEXT: op = 0x01; break;
   case HTTP_WSOP_BINARY: op = 0x02; break;
-  case HTTP_WSOP_PING:   op = 0x09; break;
-  case HTTP_WSOP_PONG:   op = 0x0a; break;
+  case HTTP_WSOP_PING: op = 0x09; break;
+  case HTTP_WSOP_PONG: op = 0x0a; break;
   default: return -1;
   }
 
@@ -1780,8 +1775,8 @@ http_websocket_send(http_connection_t *hc, uint8_t *buf, uint64_t buflen,
     b[5] = (buflen >> 32) & 0xff;
     b[6] = (buflen >> 24) & 0xff;
     b[7] = (buflen >> 16) & 0xff;
-    b[8] = (buflen >>  8) & 0xff;
-    b[9] = (buflen >>  0) & 0xff;
+    b[8] = (buflen >> 8) & 0xff;
+    b[9] = (buflen >> 0) & 0xff;
     bsize = 10;
   }
   http_send_begin(hc);
@@ -1863,9 +1858,9 @@ again:
     plen = ((uint64_t)bl[0] << 56) | ((uint64_t)bl[1] << 48) |
            ((uint64_t)bl[2] << 40) | ((uint64_t)bl[3] << 32) |
            ((uint64_t)bl[4] << 24) | ((uint64_t)bl[5] << 16) |
-           ((uint64_t)bl[6] << 8 ) | ((uint64_t)bl[7] << 0);
+           ((uint64_t)bl[6] << 8) | ((uint64_t)bl[7] << 0);
   }
-  if (plen > 5*1024*1024)
+  if (plen > 5 * 1024 * 1024)
     return -1;
   p = malloc(plen + 1);
   if (p == NULL)
@@ -1886,8 +1881,7 @@ again:
   htsmsg_add_s32(msg, "op", op);
   if (op == HTTP_WSOP_TEXT) {
     p[plen] = '\0';
-    msg1 = p[0] == '{' || p[0] == '[' ?
-             htsmsg_json_deserialize((char *)p) : NULL;
+    msg1 = p[0] == '{' || p[0] == '[' ? htsmsg_json_deserialize((char *)p) : NULL;
     if (msg1) {
       htsmsg_add_msg(msg, "json", msg1);
       free(p);
@@ -1914,9 +1908,9 @@ http_parse_args(http_arg_list_t *list, char *args)
 
   if (args && *args == '&')
     args++;
-  while(args) {
+  while (args) {
     k = args;
-    if((args = strchr(args, '=')) != NULL) {
+    if ((args = strchr(args, '=')) != NULL) {
       *args++ = 0;
     } else {
       args = k;
@@ -1924,9 +1918,9 @@ http_parse_args(http_arg_list_t *list, char *args)
 
     v = args;
     args = strchr(args, '&');
-    if(args != NULL)
+    if (args != NULL)
       *args++ = 0;
-    else if(v == k) {
+    else if (v == k) {
       if (*k == '\0')
         break;
       v = NULL;
@@ -1960,7 +1954,7 @@ http_serve_requests(http_connection_t *hc)
   atomic_set(&hc->hc_extra_chunks, 0);
 
   do {
-    hc->hc_no_output  = 0;
+    hc->hc_no_output = 0;
 
     if (cmdline) free(cmdline);
 
@@ -1978,7 +1972,7 @@ http_serve_requests(http_connection_t *hc)
 
       if ((cmdline = tcp_read_line(hc->hc_fd, &spill)) == NULL)
         goto error;  /* No more data after the PROXY protocol */
-        
+
       delim = '.';
       if (strncmp(s, "TCP6 ", 5) == 0) {
         delim = ':';
@@ -2001,9 +1995,9 @@ http_serve_requests(http_connection_t *hc)
       }
       if (*c != ' ') goto error;
       /* Check length */
-      if ((c-s) < 7) goto error;
-      if ((c-s) > (delim == ':' ? 45 : 15)) goto error;
-      
+      if ((c - s) < 7) goto error;
+      if ((c - s) > (delim == ':' ? 45 : 15)) goto error;
+
       /* Add null terminator */
       *c = '\0';
 
@@ -2014,27 +2008,27 @@ http_serve_requests(http_connection_t *hc)
       free(argv[0]);
     }
 
-    if((n = http_tokenize(cmdline, argv, 3, -1)) != 3)
+    if ((n = http_tokenize(cmdline, argv, 3, -1)) != 3)
       goto error;
-    
-    if((hc->hc_cmd = str2val(argv[0], HTTP_cmdtab)) == -1)
+
+    if ((hc->hc_cmd = str2val(argv[0], HTTP_cmdtab)) == -1)
       goto error;
 
     hc->hc_url = argv[1];
-    if((hc->hc_version = str2val(argv[2], HTTP_versiontab)) == -1)
+    if ((hc->hc_version = str2val(argv[2], HTTP_versiontab)) == -1)
       goto error;
 
     /* parse header */
-    while(1) {
+    while (1) {
       if (hdrline) free(hdrline);
 
       if ((hdrline = tcp_read_line(hc->hc_fd, &spill)) == NULL)
         goto error;
 
-      if(!*hdrline)
+      if (!*hdrline)
         break; /* header complete */
 
-      if((n = http_tokenize(hdrline, argv, 2, -1)) < 2) {
+      if ((n = http_tokenize(hdrline, argv, 2, -1)) < 2) {
         if ((c = strchr(hdrline, ':')) != NULL) {
           *c = '\0';
           argv[0] = hdrline;
@@ -2042,7 +2036,7 @@ http_serve_requests(http_connection_t *hc)
         } else {
           continue;
         }
-      } else if((c = strrchr(argv[0], ':')) == NULL)
+      } else if ((c = strrchr(argv[0], ':')) == NULL)
         goto error;
 
       *c = 0;
@@ -2062,7 +2056,7 @@ http_serve_requests(http_connection_t *hc)
     if (r)
       break;
 
-  } while(hc->hc_keep_alive && atomic_get(&http_server_running));
+  } while (hc->hc_keep_alive && atomic_get(&http_server_running));
 
 error:
   free(hdrline);
@@ -2082,8 +2076,8 @@ error:
  *
  */
 static void
-http_serve(int fd, void **opaque, struct sockaddr_storage *peer, 
-	   struct sockaddr_storage *self)
+http_serve(int fd, void **opaque, struct sockaddr_storage *peer,
+           struct sockaddr_storage *self)
 {
   http_connection_t hc;
 
@@ -2092,11 +2086,11 @@ http_serve(int fd, void **opaque, struct sockaddr_storage *peer,
   memset(&hc, 0, sizeof(http_connection_t));
   *opaque = &hc;
 
-  hc.hc_subsys  = LS_HTTP;
-  hc.hc_fd      = fd;
-  hc.hc_peer    = peer;
-  hc.hc_self    = self;
-  hc.hc_paths   = &http_paths;
+  hc.hc_subsys = LS_HTTP;
+  hc.hc_fd = fd;
+  hc.hc_peer = peer;
+  hc.hc_self = self;
+  hc.hc_paths = &http_paths;
   hc.hc_paths_mutex = &http_paths_mutex;
   hc.hc_process = http_process_request;
 
@@ -2110,7 +2104,7 @@ http_serve(int fd, void **opaque, struct sockaddr_storage *peer,
 }
 
 void
-http_cancel( void *opaque )
+http_cancel(void *opaque)
 {
   http_connection_t *hc = opaque;
 
@@ -2127,8 +2121,8 @@ void
 http_server_init(const char *bindaddr)
 {
   static tcp_server_ops_t ops = {
-    .start  = http_serve,
-    .stop   = NULL,
+    .start = http_serve,
+    .stop = NULL,
     .cancel = http_cancel
   };
   RB_INIT(&http_nonces);

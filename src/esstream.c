@@ -31,7 +31,7 @@ static void
 elementary_stream_make_nicename(elementary_stream_t *st, const char *nicename)
 {
   char buf[256];
-  if(st->es_pid != -1)
+  if (st->es_pid != -1)
     snprintf(buf, sizeof(buf), "%s: %s @ #%d",
              nicename,
              streaming_component_type2txt(st->es_type), st->es_pid);
@@ -47,8 +47,8 @@ elementary_stream_make_nicename(elementary_stream_t *st, const char *nicename)
 /**
  *
  */
-void elementary_set_init
-  (elementary_set_t *set, int subsys, const char *nicename, service_t *t)
+void
+elementary_set_init(elementary_set_t *set, int subsys, const char *nicename, service_t *t)
 {
   TAILQ_INIT(&set->set_all);
   TAILQ_INIT(&set->set_filter);
@@ -62,7 +62,8 @@ void elementary_set_init
 /**
  *
  */
-void elementary_set_clean(elementary_set_t *set, service_t *t, int keep_nicename)
+void
+elementary_set_clean(elementary_set_t *set, service_t *t, int keep_nicename)
 {
   elementary_stream_t *st;
 
@@ -79,7 +80,8 @@ void elementary_set_clean(elementary_set_t *set, service_t *t, int keep_nicename
 /**
  *
  */
-void elementary_set_update_nicename(elementary_set_t *set, const char *nicename)
+void
+elementary_set_update_nicename(elementary_set_t *set, const char *nicename)
 {
   elementary_stream_t *st;
 
@@ -137,8 +139,7 @@ elementary_set_init_filter_streams(elementary_set_t *set)
 int
 elementary_set_has_streams(elementary_set_t *set, int filtered)
 {
-  return filtered ? TAILQ_FIRST(&set->set_filter) != NULL :
-                    TAILQ_FIRST(&set->set_all) != NULL;
+  return filtered ? TAILQ_FIRST(&set->set_filter) != NULL : TAILQ_FIRST(&set->set_all) != NULL;
 }
 
 /**
@@ -174,13 +175,12 @@ elementary_set_stream_destroy(elementary_set_t *set, elementary_stream_t *es)
 /**
  *
  */
-#define ESFM_USED   (1<<0)
-#define ESFM_IGNORE (1<<1)
+#define ESFM_USED   (1 << 0)
+#define ESFM_IGNORE (1 << 1)
 
 static void
-elementary_set_filter_build_add
-  (elementary_set_t *set, elementary_stream_t *st,
-   elementary_stream_t **sta, int *p)
+elementary_set_filter_build_add(elementary_set_t *set, elementary_stream_t *st,
+                                elementary_stream_t **sta, int *p)
 {
   /* only once */
   if (st->es_filter & ESFM_USED)
@@ -195,8 +195,7 @@ elementary_set_filter_build_add
  *
  */
 static void
-elementary_set_filter_print
-  (elementary_set_t *set)
+elementary_set_filter_print(elementary_set_t *set)
 {
   elementary_stream_t *st;
   caid_t *ca;
@@ -331,9 +330,9 @@ filter:
             continue;
           if (esf->esf_log)
             tvhinfo(LS_SERVICE, "esfilter: \"%s\" %s %03d %03d %05d %04x %06x %s",
-              t->s_nicename, esfilter_class2txt(i), st->es_index,
-              esf->esf_index, st->es_pid, esf->esf_caid, esf->esf_caprovider,
-              esfilter_action2txt(esf->esf_action));
+                    t->s_nicename, esfilter_class2txt(i), st->es_index,
+                    esf->esf_index, st->es_pid, esf->esf_caid, esf->esf_caprovider,
+                    esfilter_action2txt(esf->esf_action));
           switch (esf->esf_action) {
           case ESFA_NONE:
             break;
@@ -384,9 +383,9 @@ ca_ignore:
             continue;
           if (esf->esf_log)
             tvhinfo(LS_SERVICE, "esfilter: \"%s\" %s %03d %03d %05d %s %s %s",
-              t->s_nicename, esfilter_class2txt(i), st->es_index, esf->esf_index,
-              st->es_pid, streaming_component_type2txt(st->es_type),
-              lang_code_get(st->es_lang), esfilter_action2txt(esf->esf_action));
+                    t->s_nicename, esfilter_class2txt(i), st->es_index, esf->esf_index,
+                    st->es_pid, streaming_component_type2txt(st->es_type),
+                    lang_code_get(st->es_lang), esfilter_action2txt(esf->esf_action));
           switch (esf->esf_action) {
           case ESFA_NONE:
             break;
@@ -441,7 +440,7 @@ ignore:
     if (!exclusive) {
       TAILQ_FOREACH(st, &set->set_all, es_link) {
         if ((mask & SCT_MASK(st->es_type)) != 0 &&
-            (st->es_filter & (ESFM_USED|ESFM_IGNORE)) == 0) {
+            (st->es_filter & (ESFM_USED | ESFM_IGNORE)) == 0) {
           elementary_set_filter_build_add(set, st, sta, &p);
           LIST_FOREACH(ca, &st->es_caids, link)
             ca->use = 1;
@@ -461,17 +460,16 @@ ignore:
  * Add a new stream to a service
  */
 elementary_stream_t *
-elementary_stream_create_parent
-  (elementary_set_t *set, int pid, int parent_pid, streaming_component_type_t type)
+elementary_stream_create_parent(elementary_set_t *set, int pid, int parent_pid, streaming_component_type_t type)
 {
   elementary_stream_t *st;
   int idx = 0;
 
   TAILQ_FOREACH(st, &set->set_all, es_link) {
-    if(st->es_index > idx)
+    if (st->es_index > idx)
       idx = st->es_index;
-    if(pid != -1 && st->es_pid == pid &&
-       (parent_pid < 0 || st->es_parent_pid == parent_pid))
+    if (pid != -1 && st->es_pid == pid &&
+        (parent_pid < 0 || st->es_parent_pid == parent_pid))
       return st;
   }
 
@@ -501,7 +499,7 @@ elementary_stream_find_(elementary_set_t *set, int pid)
   elementary_stream_t *st;
 
   TAILQ_FOREACH(st, &set->set_all, es_link) {
-    if(st->es_pid == pid) {
+    if (st->es_pid == pid) {
       set->set_last_es = st;
       set->set_last_pid = pid;
       return st;
@@ -519,7 +517,7 @@ elementary_stream_find_parent(elementary_set_t *set, int pid, int parent_pid)
   elementary_stream_t *st;
 
   TAILQ_FOREACH(st, &set->set_all, es_link) {
-    if(st->es_pid == pid && st->es_parent_pid == parent_pid)
+    if (st->es_pid == pid && st->es_parent_pid == parent_pid)
       return st;
   }
   return NULL;
@@ -529,13 +527,12 @@ elementary_stream_find_parent(elementary_set_t *set, int pid, int parent_pid)
  * Find a first elementary stream in a service (by type)
  */
 elementary_stream_t *
-elementary_stream_type_find
-  (elementary_set_t *set, streaming_component_type_t type)
+elementary_stream_type_find(elementary_set_t *set, streaming_component_type_t type)
 {
   elementary_stream_t *st;
 
   TAILQ_FOREACH(st, &set->set_all, es_link)
-    if(st->es_type == type)
+    if (st->es_type == type)
       return st;
   return NULL;
 }
@@ -559,8 +556,7 @@ elementary_stream_type_modify(elementary_set_t *set, int pid,
  *
  */
 void
-elementary_stream_type_destroy
-  (elementary_set_t *set, streaming_component_type_t type)
+elementary_stream_type_destroy(elementary_set_t *set, streaming_component_type_t type)
 {
   elementary_stream_t *es = elementary_stream_type_find(set, type);
   if (es)
@@ -626,7 +622,7 @@ elementary_set_sort_streams(elementary_set_t *set)
   qsort(v, num, sizeof(elementary_stream_t *), escmp);
 
   TAILQ_INIT(&set->set_all);
-  for(i = 0; i < num; i++)
+  for (i = 0; i < num; i++)
     TAILQ_INSERT_TAIL(&set->set_all, v[i], es_link);
 }
 
@@ -644,7 +640,7 @@ elementary_stream_build_start(elementary_set_t *set)
     n++;
 
   ss = tvh_calloc(1, sizeof(streaming_start_t) +
-	      sizeof(streaming_start_component_t) * n);
+                       sizeof(streaming_start_component_t) * n);
 
   ss->ss_num_components = n;
 
@@ -666,8 +662,7 @@ elementary_stream_build_start(elementary_set_t *set)
  * Create back elementary streams from the start message.
  */
 elementary_set_t *
-elementary_stream_create_from_start
-  (elementary_set_t *set, streaming_start_t *ss, size_t es_size)
+elementary_stream_create_from_start(elementary_set_t *set, streaming_start_t *ss, size_t es_size)
 {
   elementary_stream_t *st;
   int n;

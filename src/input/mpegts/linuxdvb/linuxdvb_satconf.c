@@ -33,7 +33,7 @@
 #include <linux/dvb/frontend.h>
 
 static struct linuxdvb_satconf_type *
-linuxdvb_satconf_type_find ( const char *type );
+linuxdvb_satconf_type_find(const char *type);
 
 struct linuxdvb_satconf_type {
   int enable;
@@ -48,7 +48,7 @@ struct linuxdvb_satconf_type {
  * *************************************************************************/
 
 static const void *
-linuxdvb_satconf_class_active_get ( void *obj )
+linuxdvb_satconf_class_active_get(void *obj)
 {
   static int active;
   linuxdvb_satconf_t *ls = obj;
@@ -66,7 +66,7 @@ linuxdvb_satconf_class_active_get ( void *obj )
 }
 
 static linuxdvb_satconf_ele_t *
-linuxdvb_satconf_class_find_ele( linuxdvb_satconf_t *ls, int idx )
+linuxdvb_satconf_class_find_ele(linuxdvb_satconf_t *ls, int idx)
 {
   int i = 0;
   linuxdvb_satconf_ele_t *lse;
@@ -78,7 +78,7 @@ linuxdvb_satconf_class_find_ele( linuxdvb_satconf_t *ls, int idx )
 }
 
 static const void *
-linuxdvb_satconf_class_network_get( linuxdvb_satconf_t *ls, int idx )
+linuxdvb_satconf_class_network_get(linuxdvb_satconf_t *ls, int idx)
 {
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_class_find_ele(ls, idx);
   if (lse)
@@ -87,11 +87,10 @@ linuxdvb_satconf_class_network_get( linuxdvb_satconf_t *ls, int idx )
 }
 
 static int
-linuxdvb_satconf_ele_class_network_set( void *o, const void *p );
+linuxdvb_satconf_ele_class_network_set(void *o, const void *p);
 
 static int
-linuxdvb_satconf_class_network_set
-  ( linuxdvb_satconf_t *ls, int idx, const void *networks )
+linuxdvb_satconf_class_network_set(linuxdvb_satconf_t *ls, int idx, const void *networks)
 {
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_class_find_ele(ls, idx);
   if (lse)
@@ -100,14 +99,14 @@ linuxdvb_satconf_class_network_set
 }
 
 static htsmsg_t *
-linuxdvb_satconf_class_network_enum( void *o, const char *lang )
+linuxdvb_satconf_class_network_enum(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "idnode/load");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "idnode/load");
   htsmsg_add_str(m, "event", "mpegts_network");
-  htsmsg_add_u32(p, "enum",  1);
+  htsmsg_add_u32(p, "enum", 1);
   htsmsg_add_str(p, "class", dvb_network_dvbs_class.ic_class);
   htsmsg_add_msg(m, "params", p);
 
@@ -115,10 +114,10 @@ linuxdvb_satconf_class_network_enum( void *o, const char *lang )
 }
 
 static char *
-linuxdvb_satconf_ele_class_network_rend( void *o, const char *lang );
+linuxdvb_satconf_ele_class_network_rend(void *o, const char *lang);
 
 static char *
-linuxdvb_satconf_class_network_rend( linuxdvb_satconf_t *ls, int idx, const char *lang )
+linuxdvb_satconf_class_network_rend(linuxdvb_satconf_t *ls, int idx, const char *lang)
 {
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_class_find_ele(ls, idx);
   if (lse)
@@ -126,22 +125,22 @@ linuxdvb_satconf_class_network_rend( linuxdvb_satconf_t *ls, int idx, const char
   return NULL;
 }
 
-#define linuxdvb_satconf_class_network_getset(x)\
-static int \
-linuxdvb_satconf_class_network_set##x ( void *o, const void *v )\
-{\
-  return linuxdvb_satconf_class_network_set(o, x, (void*)v);\
-}\
-static const void * \
-linuxdvb_satconf_class_network_get##x ( void *o )\
-{\
-  return linuxdvb_satconf_class_network_get(o, x);\
-}\
-static char * \
-linuxdvb_satconf_class_network_rend##x ( void *o, const char *lang )\
-{\
-  return linuxdvb_satconf_class_network_rend(o, x, lang);\
-}
+#define linuxdvb_satconf_class_network_getset(x)                      \
+  static int                                                          \
+    linuxdvb_satconf_class_network_set##x(void *o, const void *v)     \
+  {                                                                   \
+    return linuxdvb_satconf_class_network_set(o, x, (void *)v);       \
+  }                                                                   \
+  static const void *                                                 \
+    linuxdvb_satconf_class_network_get##x(void *o)                    \
+  {                                                                   \
+    return linuxdvb_satconf_class_network_get(o, x);                  \
+  }                                                                   \
+  static char *                                                       \
+    linuxdvb_satconf_class_network_rend##x(void *o, const char *lang) \
+  {                                                                   \
+    return linuxdvb_satconf_class_network_rend(o, x, lang);           \
+  }
 
 linuxdvb_satconf_class_network_getset(0);
 linuxdvb_satconf_class_network_getset(1);
@@ -149,26 +148,25 @@ linuxdvb_satconf_class_network_getset(2);
 linuxdvb_satconf_class_network_getset(3);
 
 static void
-linuxdvb_satconf_class_get_title
-  ( idnode_t *p, const char *lang, char *dst, size_t dstsize )
+linuxdvb_satconf_class_get_title(idnode_t *p, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_satconf_t *ls = (linuxdvb_satconf_t*)p;
+  linuxdvb_satconf_t *ls = (linuxdvb_satconf_t *)p;
   struct linuxdvb_satconf_type *lst =
     linuxdvb_satconf_type_find(ls->ls_type);
   snprintf(dst, dstsize, "%s", lst ? lst->name : ls->ls_type);
 }
 
 static void
-linuxdvb_satconf_class_changed ( idnode_t *s )
+linuxdvb_satconf_class_changed(idnode_t *s)
 {
-  linuxdvb_satconf_t  *ls  = (linuxdvb_satconf_t*)s;
-  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t*)ls->ls_frontend;
-  linuxdvb_adapter_t  *la  = lfe->lfe_adapter;
+  linuxdvb_satconf_t *ls = (linuxdvb_satconf_t *)s;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)ls->ls_frontend;
+  linuxdvb_adapter_t *la = lfe->lfe_adapter;
   linuxdvb_adapter_changed(la);
 }
 
 static const void *
-linuxdvb_satconf_class_orbitalpos_get ( void *p )
+linuxdvb_satconf_class_orbitalpos_get(void *p)
 {
   static int n;
   linuxdvb_satconf_t *ls = p;
@@ -180,13 +178,12 @@ linuxdvb_satconf_class_orbitalpos_get ( void *p )
 }
 
 static int
-linuxdvb_satconf_class_orbitalpos_set
-  ( void *p, const void *v )
+linuxdvb_satconf_class_orbitalpos_set(void *p, const void *v)
 {
   linuxdvb_satconf_ele_t *lse;
   linuxdvb_satconf_t *ls = p;
-  int c = *(int*)linuxdvb_satconf_class_orbitalpos_get(p);
-  int n = *(int*)v;
+  int c = *(int *)linuxdvb_satconf_class_orbitalpos_get(p);
+  int n = *(int *)v;
   char buf[22];
 
   if (n == c)
@@ -211,14 +208,14 @@ linuxdvb_satconf_class_orbitalpos_set
       c--;
     }
   }
-  
+
   return 1;
 }
 
 static idnode_set_t *
-linuxdvb_satconf_class_get_childs ( idnode_t *o )
+linuxdvb_satconf_class_get_childs(idnode_t *o)
 {
-  linuxdvb_satconf_t *ls = (linuxdvb_satconf_t*)o;
+  linuxdvb_satconf_t *ls = (linuxdvb_satconf_t *)o;
   linuxdvb_satconf_ele_t *lse;
   idnode_set_t *is = idnode_set_create(0);
   TAILQ_FOREACH(lse, &ls->ls_elements, lse_link)
@@ -227,10 +224,10 @@ linuxdvb_satconf_class_get_childs ( idnode_t *o )
 }
 
 static htsmsg_t *
-linuxdvb_satconf_class_highvol_list ( void *o, const char *lang )
+linuxdvb_satconf_class_highvol_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Do not set"),  0 },
+    { N_("Do not set"), 0 },
     { N_("Normal"), 1 },
     { N_("Higher"), 2 }
   };
@@ -240,9 +237,9 @@ linuxdvb_satconf_class_highvol_list ( void *o, const char *lang )
 /*
  * Generic satconf
  */
- 
+
 CLASS_DOC(linuxdvb_satconf) /* Referenced by multiple classes. */
- 
+
 /* clang-format off */
 const idclass_t linuxdvb_satconf_class =
 {
@@ -467,59 +464,56 @@ const idclass_t linuxdvb_satconf_4port_class =
  * Unicable (EN50494)
  */
 static const void *
-linuxdvb_satconf_class_en50494_id_get ( void *p )
+linuxdvb_satconf_class_en50494_id_get(void *p)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse = TAILQ_FIRST(&ls->ls_elements);
-  return &(((linuxdvb_en50494_t*)lse->lse_en50494)->le_id);
+  return &(((linuxdvb_en50494_t *)lse->lse_en50494)->le_id);
 }
 
 static int
-linuxdvb_satconf_class_en50494_id_set
-  ( void *p, const void *v )
+linuxdvb_satconf_class_en50494_id_set(void *p, const void *v)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse;
   TAILQ_FOREACH(lse, &ls->ls_elements, lse_link)
-    (((linuxdvb_en50494_t*)lse->lse_en50494)->le_id) = *(uint16_t*)v;
+    (((linuxdvb_en50494_t *)lse->lse_en50494)->le_id) = *(uint16_t *)v;
   return 1;
 }
 
 static const void *
-linuxdvb_satconf_class_en50494_pin_get ( void *p )
+linuxdvb_satconf_class_en50494_pin_get(void *p)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse = TAILQ_FIRST(&ls->ls_elements);
-  return &(((linuxdvb_en50494_t*)lse->lse_en50494)->le_pin);
+  return &(((linuxdvb_en50494_t *)lse->lse_en50494)->le_pin);
 }
 
 static int
-linuxdvb_satconf_class_en50494_pin_set
-  ( void *p, const void *v )
+linuxdvb_satconf_class_en50494_pin_set(void *p, const void *v)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse;
   TAILQ_FOREACH(lse, &ls->ls_elements, lse_link)
-    (((linuxdvb_en50494_t*)lse->lse_en50494)->le_pin) = *(uint16_t*)v;
+    (((linuxdvb_en50494_t *)lse->lse_en50494)->le_pin) = *(uint16_t *)v;
   return 1;
 }
 
 static const void *
-linuxdvb_satconf_class_en50494_freq_get ( void *p )
+linuxdvb_satconf_class_en50494_freq_get(void *p)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse = TAILQ_FIRST(&ls->ls_elements);
-  return &(((linuxdvb_en50494_t*)lse->lse_en50494)->le_frequency);
+  return &(((linuxdvb_en50494_t *)lse->lse_en50494)->le_frequency);
 }
 
 static int
-linuxdvb_satconf_class_en50494_freq_set
-  ( void *p, const void *v )
+linuxdvb_satconf_class_en50494_freq_set(void *p, const void *v)
 {
   linuxdvb_satconf_t *ls = p;
   linuxdvb_satconf_ele_t *lse;
   TAILQ_FOREACH(lse, &ls->ls_elements, lse_link)
-    (((linuxdvb_en50494_t*)lse->lse_en50494)->le_frequency) = *(uint16_t*)v;
+    (((linuxdvb_en50494_t *)lse->lse_en50494)->le_frequency) = *(uint16_t *)v;
   return 1;
 }
 
@@ -846,18 +840,18 @@ static struct linuxdvb_satconf_type linuxdvb_satconf_types[] = {
 
 /* Find type (with default) */
 static struct linuxdvb_satconf_type *
-linuxdvb_satconf_type_find ( const char *type )
+linuxdvb_satconf_type_find(const char *type)
 {
   int i;
   for (i = 0; i < ARRAY_SIZE(linuxdvb_satconf_types); i++)
     if (!strcmp(type ?: "", linuxdvb_satconf_types[i].type))
-      return linuxdvb_satconf_types+i;
+      return linuxdvb_satconf_types + i;
   return linuxdvb_satconf_types;
 }
 
 /* List of types */
 htsmsg_t *
-linuxdvb_satconf_type_list ( void *p, const char *lang )
+linuxdvb_satconf_type_list(void *p, const char *lang)
 {
   int i;
   htsmsg_t *e, *m = htsmsg_create_list();
@@ -875,7 +869,7 @@ linuxdvb_satconf_type_list ( void *p, const char *lang )
  */
 
 static linuxdvb_satconf_ele_t *
-linuxdvb_satconf_find_ele( linuxdvb_satconf_t *ls, mpegts_mux_t *mux )
+linuxdvb_satconf_find_ele(linuxdvb_satconf_t *ls, mpegts_mux_t *mux)
 {
   linuxdvb_satconf_ele_t *lse;
   TAILQ_FOREACH(lse, &ls->ls_elements, lse_link) {
@@ -886,23 +880,20 @@ linuxdvb_satconf_find_ele( linuxdvb_satconf_t *ls, mpegts_mux_t *mux )
 }
 
 int
-linuxdvb_satconf_get_priority
-  ( linuxdvb_satconf_t *ls, mpegts_mux_t *mm )
+linuxdvb_satconf_get_priority(linuxdvb_satconf_t *ls, mpegts_mux_t *mm)
 {
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_find_ele(ls, mm);
   return lse ? lse->lse_priority : 0;
 }
 
 void
-linuxdvb_satconf_post_stop_mux
-  ( linuxdvb_satconf_t *ls )
+linuxdvb_satconf_post_stop_mux(linuxdvb_satconf_t *ls)
 {
   ls->ls_mmi = NULL;
 }
 
 int
-linuxdvb_satconf_power_save
-  ( linuxdvb_satconf_t *ls )
+linuxdvb_satconf_power_save(linuxdvb_satconf_t *ls)
 {
   if (ls->ls_active_diseqc) /* wait for the timer to finish things */
     return 1;
@@ -915,32 +906,31 @@ linuxdvb_satconf_power_save
 }
 
 int
-linuxdvb_satconf_get_grace
-  ( linuxdvb_satconf_t *ls, mpegts_mux_t *mm )
+linuxdvb_satconf_get_grace(linuxdvb_satconf_t *ls, mpegts_mux_t *mm)
 {
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_find_ele(ls, mm);
   if (lse == NULL)
     return 0;
 
   int i, r = 10;
-  linuxdvb_diseqc_t      *lds[] = {
-    (linuxdvb_diseqc_t*)lse->lse_en50494,
-    (linuxdvb_diseqc_t*)lse->lse_switch,
-    (linuxdvb_diseqc_t*)lse->lse_rotor,
-    (linuxdvb_diseqc_t*)lse->lse_lnb
+  linuxdvb_diseqc_t *lds[] = {
+    (linuxdvb_diseqc_t *)lse->lse_en50494,
+    (linuxdvb_diseqc_t *)lse->lse_switch,
+    (linuxdvb_diseqc_t *)lse->lse_rotor,
+    (linuxdvb_diseqc_t *)lse->lse_lnb
   };
 
   /* Add diseqc delay */
   for (i = 0; i < 3; i++) {
     if (lds[i] && lds[i]->ld_grace)
-      r += lds[i]->ld_grace(lds[i], (dvb_mux_t*)mm);
+      r += lds[i]->ld_grace(lds[i], (dvb_mux_t *)mm);
   }
 
   return r;
 }
 
 int
-linuxdvb_satconf_start ( linuxdvb_satconf_t *ls, int delay, int vol )
+linuxdvb_satconf_start(linuxdvb_satconf_t *ls, int delay, int vol)
 {
   if (vol >= 0 && linuxdvb_diseqc_set_volt(ls, vol))
     return -1;
@@ -956,22 +946,22 @@ linuxdvb_satconf_start ( linuxdvb_satconf_t *ls, int delay, int vol )
   /* the linuxdvb_diseqc_set_volt() fcn already sleeps for 15ms */
   if (delay > 15) {
     tvhtrace(LS_DISEQC, "initial sleep %dms", delay);
-    tvh_safe_usleep((delay-15)*1000);
+    tvh_safe_usleep((delay - 15) * 1000);
   }
   return 0;
 }
 
-static void linuxdvb_satconf_ele_tune_cb ( void *o );
+static void linuxdvb_satconf_ele_tune_cb(void *o);
 
 static int
-linuxdvb_satconf_ele_tune ( linuxdvb_satconf_ele_t *lse )
+linuxdvb_satconf_ele_tune(linuxdvb_satconf_ele_t *lse)
 {
   int r, i, vol, pol, band, freq;
   uint32_t f;
   linuxdvb_satconf_t *ls = lse->lse_parent;
 
   /* Get beans in a row */
-  mpegts_mux_instance_t *mmi   = ls->ls_mmi;
+  mpegts_mux_instance_t *mmi = ls->ls_mmi;
 
   if (mmi == NULL && ls->ls_active_diseqc) {
     /* handle the rotor position update */
@@ -982,19 +972,17 @@ linuxdvb_satconf_ele_tune ( linuxdvb_satconf_ele_t *lse )
     return 0;
   }
 
-  linuxdvb_frontend_t   *lfe   = (linuxdvb_frontend_t*)ls->ls_frontend;
-  dvb_mux_t             *lm    = (dvb_mux_t*)mmi->mmi_mux;
-  linuxdvb_diseqc_t     *lds[] = {
-    ls->ls_switch_rotor ? (linuxdvb_diseqc_t*)lse->lse_switch :
-                          (linuxdvb_diseqc_t*)lse->lse_rotor,
-    ls->ls_switch_rotor ? (linuxdvb_diseqc_t*)lse->lse_rotor  :
-                          (linuxdvb_diseqc_t*)lse->lse_switch,
-    (linuxdvb_diseqc_t*)lse->lse_en50494,
-    (linuxdvb_diseqc_t*)lse->lse_lnb
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)ls->ls_frontend;
+  dvb_mux_t *lm = (dvb_mux_t *)mmi->mmi_mux;
+  linuxdvb_diseqc_t *lds[] = {
+    ls->ls_switch_rotor ? (linuxdvb_diseqc_t *)lse->lse_switch : (linuxdvb_diseqc_t *)lse->lse_rotor,
+    ls->ls_switch_rotor ? (linuxdvb_diseqc_t *)lse->lse_rotor : (linuxdvb_diseqc_t *)lse->lse_switch,
+    (linuxdvb_diseqc_t *)lse->lse_en50494,
+    (linuxdvb_diseqc_t *)lse->lse_lnb
   };
 
   if (lse->lse_lnb) {
-    pol  = lse->lse_lnb->lnb_pol (lse->lse_lnb, lm) & 0x1;
+    pol = lse->lse_lnb->lnb_pol(lse->lse_lnb, lm) & 0x1;
     band = lse->lse_lnb->lnb_band(lse->lse_lnb, lm) & 0x1;
     freq = lse->lse_lnb->lnb_freq(lse->lse_lnb, lm);
   } else {
@@ -1004,7 +992,7 @@ linuxdvb_satconf_ele_tune ( linuxdvb_satconf_ele_t *lse )
   if (!lse->lse_en50494) {
     vol = pol;
   } else {
-    vol  = 0; /* 13V */
+    vol = 0; /* 13V */
   }
 
   /*
@@ -1022,7 +1010,7 @@ linuxdvb_satconf_ele_tune ( linuxdvb_satconf_ele_t *lse )
     }
   }
 
-  /* Diseqc */  
+  /* Diseqc */
   ls->ls_active_diseqc = NULL;
   for (i = ls->ls_diseqc_idx; i < ARRAY_SIZE(lds); i++) {
     if (!lds[i]) continue;
@@ -1069,25 +1057,24 @@ linuxdvb_satconf_ele_tune ( linuxdvb_satconf_ele_t *lse )
   /* Frontend */
   /* use en50494 tuning frequency, if needed (not channel frequency) */
   f = lse->lse_en50494
-    ? ((linuxdvb_en50494_t*)lse->lse_en50494)->le_tune_freq
-    : freq;
+        ? ((linuxdvb_en50494_t *)lse->lse_en50494)->le_tune_freq
+        : freq;
   return linuxdvb_frontend_tune1(lfe, mmi, f);
 }
 
 static void
-linuxdvb_satconf_ele_tune_cb ( void *o )
+linuxdvb_satconf_ele_tune_cb(void *o)
 {
   (void)linuxdvb_satconf_ele_tune(o);
   // TODO: how to signal error
 }
 
 int
-linuxdvb_satconf_lnb_freq
-  ( linuxdvb_satconf_t *ls, mpegts_mux_instance_t *mmi )
+linuxdvb_satconf_lnb_freq(linuxdvb_satconf_t *ls, mpegts_mux_instance_t *mmi)
 {
   int f;
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_find_ele(ls, mmi->mmi_mux);
-  dvb_mux_t              *lm  = (dvb_mux_t*)mmi->mmi_mux;
+  dvb_mux_t *lm = (dvb_mux_t *)mmi->mmi_mux;
 
   if (!lse->lse_lnb)
     return -1;
@@ -1108,12 +1095,11 @@ linuxdvb_satconf_lnb_freq
 }
 
 int
-linuxdvb_satconf_start_mux
-  ( linuxdvb_satconf_t *ls, mpegts_mux_instance_t *mmi, int skip_diseqc )
+linuxdvb_satconf_start_mux(linuxdvb_satconf_t *ls, mpegts_mux_instance_t *mmi, int skip_diseqc)
 {
   int r, f;
   linuxdvb_satconf_ele_t *lse = linuxdvb_satconf_find_ele(ls, mmi->mmi_mux);
-  linuxdvb_frontend_t    *lfe = (linuxdvb_frontend_t*)ls->ls_frontend;
+  linuxdvb_frontend_t *lfe = (linuxdvb_frontend_t *)ls->ls_frontend;
 
   /* Not fully configured */
   if (!lse) return SM_CODE_TUNING_FAILED;
@@ -1145,7 +1131,7 @@ linuxdvb_satconf_start_mux
   }
 
   /* Diseqc */
-  ls->ls_mmi        = mmi;
+  ls->ls_mmi = mmi;
   ls->ls_diseqc_idx = 0;
   if (lse->lse_rotor)
     if (lse->lse_rotor->ld_start(lse->lse_rotor, (dvb_mux_t *)mmi->mmi_mux, ls, lse))
@@ -1158,8 +1144,7 @@ linuxdvb_satconf_start_mux
  *
  */
 void
-linuxdvb_satconf_reset
-  ( linuxdvb_satconf_t *ls )
+linuxdvb_satconf_reset(linuxdvb_satconf_t *ls)
 {
   ls->ls_last_switch = NULL;
   ls->ls_last_vol = 0;
@@ -1172,8 +1157,7 @@ linuxdvb_satconf_reset
  * diseqc config
  */
 int
-linuxdvb_satconf_match_mux
-  ( linuxdvb_satconf_t *ls, mpegts_mux_t *mm )
+linuxdvb_satconf_match_mux(linuxdvb_satconf_t *ls, mpegts_mux_t *mm)
 {
   mpegts_mux_instance_t *mmi = ls->ls_mmi;
 
@@ -1182,8 +1166,8 @@ linuxdvb_satconf_match_mux
 
   linuxdvb_satconf_ele_t *lse1 = linuxdvb_satconf_find_ele(ls, mm);
   linuxdvb_satconf_ele_t *lse2 = linuxdvb_satconf_find_ele(ls, mmi->mmi_mux);
-  dvb_mux_t *lm1 = (dvb_mux_t*)mmi->mmi_mux;
-  dvb_mux_t *lm2 = (dvb_mux_t*)mm;
+  dvb_mux_t *lm1 = (dvb_mux_t *)mmi->mmi_mux;
+  dvb_mux_t *lm2 = (dvb_mux_t *)mm;
 
 #if ENABLE_TRACE
   char buf1[256], buf2[256];
@@ -1213,8 +1197,7 @@ linuxdvb_satconf_match_mux
  * *************************************************************************/
 
 linuxdvb_satconf_t *
-linuxdvb_satconf_create
-  ( linuxdvb_frontend_t *lfe, htsmsg_t *conf )
+linuxdvb_satconf_create(linuxdvb_frontend_t *lfe, htsmsg_t *conf)
 {
   int i;
   htsmsg_t *l, *e;
@@ -1230,10 +1213,10 @@ linuxdvb_satconf_create
 
   lst = linuxdvb_satconf_type_find(type);
   assert(lst);
-  
+
   linuxdvb_satconf_t *ls = tvh_calloc(1, sizeof(linuxdvb_satconf_t));
-  ls->ls_frontend = (mpegts_input_t*)lfe;
-  ls->ls_type     = lst->type;
+  ls->ls_frontend = (mpegts_input_t *)lfe;
+  ls->ls_type = lst->type;
   TAILQ_INIT(&ls->ls_elements);
 
   ls->ls_early_tune = 1;
@@ -1268,11 +1251,11 @@ linuxdvb_satconf_create
         lse = linuxdvb_satconf_ele_create0(htsmsg_get_str(e, "uuid"), e, ls);
       }
     }
-    
+
     /* Load node */
     idnode_load(&ls->ls_id, conf);
   }
-  
+
   /* Create elements */
   lse = TAILQ_FIRST(&ls->ls_elements);
   for (i = 0; i < lst->ports; i++) {
@@ -1301,7 +1284,7 @@ linuxdvb_satconf_create
 }
 
 void
-linuxdvb_satconf_save ( linuxdvb_satconf_t *ls, htsmsg_t *m )
+linuxdvb_satconf_save(linuxdvb_satconf_t *ls, htsmsg_t *m)
 {
   linuxdvb_satconf_ele_t *lse;
   htsmsg_t *l, *e, *c;
@@ -1309,7 +1292,7 @@ linuxdvb_satconf_save ( linuxdvb_satconf_t *ls, htsmsg_t *m )
   htsmsg_add_str(m, "type", ls->ls_type);
   idnode_save(&ls->ls_id, m);
   l = htsmsg_create_list();
-  TAILQ_FOREACH(lse, &ls->ls_elements, lse_link){ 
+  TAILQ_FOREACH(lse, &ls->ls_elements, lse_link) {
     e = htsmsg_create_map();
     idnode_save(&lse->lse_id, e);
     htsmsg_add_str(e, "uuid", idnode_uuid_as_str(&lse->lse_id, ubuf));
@@ -1345,16 +1328,16 @@ linuxdvb_satconf_save ( linuxdvb_satconf_t *ls, htsmsg_t *m )
 extern const idclass_t mpegts_input_class;
 
 static const void *
-linuxdvb_satconf_ele_class_network_get( void *o )
+linuxdvb_satconf_ele_class_network_get(void *o)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
+  linuxdvb_satconf_ele_t *ls = o;
   return idnode_set_as_htsmsg(ls->lse_networks);
 }
 
 static int
-linuxdvb_satconf_ele_class_network_set( void *o, const void *p )
+linuxdvb_satconf_ele_class_network_set(void *o, const void *p)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
+  linuxdvb_satconf_ele_t *ls = o;
   const htsmsg_t *msg = p;
   mpegts_network_t *mn;
   idnode_set_t *n = idnode_set_create(0);
@@ -1401,28 +1384,28 @@ linuxdvb_satconf_ele_class_network_set( void *o, const void *p )
 }
 
 static htsmsg_t *
-linuxdvb_satconf_ele_class_network_enum( void *o, const char *lang )
+linuxdvb_satconf_ele_class_network_enum(void *o, const char *lang)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
+  linuxdvb_satconf_ele_t *ls = o;
   if (ls == NULL) return NULL;
   return mpegts_input_class_network_enum(ls->lse_parent->ls_frontend, lang);
 }
 
 static char *
-linuxdvb_satconf_ele_class_network_rend( void *o, const char *lang )
+linuxdvb_satconf_ele_class_network_rend(void *o, const char *lang)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
-  htsmsg_t               *l   = idnode_set_as_htsmsg(ls->lse_networks);
-  char                   *str = htsmsg_list_2_csv(l, ',', 1);
+  linuxdvb_satconf_ele_t *ls = o;
+  htsmsg_t *l = idnode_set_as_htsmsg(ls->lse_networks);
+  char *str = htsmsg_list_2_csv(l, ',', 1);
   htsmsg_destroy(l);
   return str;
 }
 
 static int
-linuxdvb_satconf_ele_class_lnbtype_set ( void *o, const void *p )
+linuxdvb_satconf_ele_class_lnbtype_set(void *o, const void *p)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
-  const char             *str = p; 
+  linuxdvb_satconf_ele_t *ls = o;
+  const char *str = p;
   if (ls->lse_lnb && !strcmp(str ?: "", ls->lse_lnb->ld_type))
     return 0;
   if (ls->lse_lnb) linuxdvb_lnb_destroy(ls->lse_lnb);
@@ -1431,7 +1414,7 @@ linuxdvb_satconf_ele_class_lnbtype_set ( void *o, const void *p )
 }
 
 static const void *
-linuxdvb_satconf_ele_class_lnbtype_get ( void *o )
+linuxdvb_satconf_ele_class_lnbtype_get(void *o)
 {
   linuxdvb_satconf_ele_t *ls = o;
   prop_ptr = ls->lse_lnb ? ls->lse_lnb->ld_type : NULL;
@@ -1439,10 +1422,10 @@ linuxdvb_satconf_ele_class_lnbtype_get ( void *o )
 }
 
 static int
-linuxdvb_satconf_ele_class_en50494type_set ( void *o, const void *p )
+linuxdvb_satconf_ele_class_en50494type_set(void *o, const void *p)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
-  const char             *str = p;
+  linuxdvb_satconf_ele_t *ls = o;
+  const char *str = p;
   if (ls->lse_en50494 && !strcmp(str ?: "", ls->lse_en50494->ld_type))
     return 0;
   if (ls->lse_en50494)
@@ -1452,7 +1435,7 @@ linuxdvb_satconf_ele_class_en50494type_set ( void *o, const void *p )
 }
 
 static const void *
-linuxdvb_satconf_ele_class_en50494type_get ( void *o )
+linuxdvb_satconf_ele_class_en50494type_get(void *o)
 {
   linuxdvb_satconf_ele_t *ls = o;
   prop_ptr = ls->lse_en50494 ? ls->lse_en50494->ld_type : NULL;
@@ -1460,10 +1443,10 @@ linuxdvb_satconf_ele_class_en50494type_get ( void *o )
 }
 
 static int
-linuxdvb_satconf_ele_class_switchtype_set ( void *o, const void *p )
+linuxdvb_satconf_ele_class_switchtype_set(void *o, const void *p)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
-  const char             *str = p; 
+  linuxdvb_satconf_ele_t *ls = o;
+  const char *str = p;
   if (ls->lse_switch && !strcmp(str ?: "", ls->lse_switch->ld_type))
     return 0;
   if (ls->lse_switch) linuxdvb_switch_destroy(ls->lse_switch);
@@ -1472,7 +1455,7 @@ linuxdvb_satconf_ele_class_switchtype_set ( void *o, const void *p )
 }
 
 static const void *
-linuxdvb_satconf_ele_class_switchtype_get ( void *o )
+linuxdvb_satconf_ele_class_switchtype_get(void *o)
 {
   linuxdvb_satconf_ele_t *ls = o;
   prop_ptr = ls->lse_switch ? ls->lse_switch->ld_type : NULL;
@@ -1480,10 +1463,10 @@ linuxdvb_satconf_ele_class_switchtype_get ( void *o )
 }
 
 static int
-linuxdvb_satconf_ele_class_rotortype_set ( void *o, const void *p )
+linuxdvb_satconf_ele_class_rotortype_set(void *o, const void *p)
 {
-  linuxdvb_satconf_ele_t *ls  = o;
-  const char             *str = p; 
+  linuxdvb_satconf_ele_t *ls = o;
+  const char *str = p;
   if (ls->lse_rotor && !strcmp(str ?: "", ls->lse_rotor->ld_type))
     return 0;
   if (ls->lse_rotor) linuxdvb_rotor_destroy(ls->lse_rotor);
@@ -1492,7 +1475,7 @@ linuxdvb_satconf_ele_class_rotortype_set ( void *o, const void *p )
 }
 
 static const void *
-linuxdvb_satconf_ele_class_rotortype_get ( void *o )
+linuxdvb_satconf_ele_class_rotortype_get(void *o)
 {
   linuxdvb_satconf_ele_t *ls = o;
   prop_ptr = ls->lse_rotor ? ls->lse_rotor->ld_type : NULL;
@@ -1500,16 +1483,15 @@ linuxdvb_satconf_ele_class_rotortype_get ( void *o )
 }
 
 static void
-linuxdvb_satconf_ele_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_satconf_ele_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
   snprintf(dst, dstsize, "%s", ((linuxdvb_satconf_ele_t *)o)->lse_name);
 }
 
 static idnode_set_t *
-linuxdvb_satconf_ele_class_get_childs ( idnode_t *o )
+linuxdvb_satconf_ele_class_get_childs(idnode_t *o)
 {
-  linuxdvb_satconf_ele_t *ls = (linuxdvb_satconf_ele_t*)o;
+  linuxdvb_satconf_ele_t *ls = (linuxdvb_satconf_ele_t *)o;
   idnode_set_t *is = idnode_set_create(0);
   if (ls->lse_lnb)
     idnode_set_add(is, &ls->lse_lnb->ld_id, NULL, NULL);
@@ -1523,14 +1505,14 @@ linuxdvb_satconf_ele_class_get_childs ( idnode_t *o )
 }
 
 static void
-linuxdvb_satconf_ele_class_changed ( idnode_t *in )
+linuxdvb_satconf_ele_class_changed(idnode_t *in)
 {
-  linuxdvb_satconf_ele_t *lse = (linuxdvb_satconf_ele_t*)in;
+  linuxdvb_satconf_ele_t *lse = (linuxdvb_satconf_ele_t *)in;
   linuxdvb_satconf_class_changed(&lse->lse_parent->ls_id);
 }
 
 static const void *
-linuxdvb_satconf_ele_class_active_get ( void *obj )
+linuxdvb_satconf_ele_class_active_get(void *obj)
 {
   static int active;
   linuxdvb_satconf_ele_t *lse = obj;
@@ -1636,14 +1618,14 @@ const idclass_t linuxdvb_satconf_ele_class =
  * *************************************************************************/
 
 void
-linuxdvb_satconf_ele_destroy ( linuxdvb_satconf_ele_t *ls )
+linuxdvb_satconf_ele_destroy(linuxdvb_satconf_ele_t *ls)
 {
   TAILQ_REMOVE(&ls->lse_parent->ls_elements, ls, lse_link);
   idnode_save_check(&ls->lse_id, 1);
   idnode_unlink(&ls->lse_id);
-  if (ls->lse_lnb)     linuxdvb_lnb_destroy(ls->lse_lnb);
-  if (ls->lse_switch)  linuxdvb_switch_destroy(ls->lse_switch);
-  if (ls->lse_rotor)   linuxdvb_rotor_destroy(ls->lse_rotor);
+  if (ls->lse_lnb) linuxdvb_lnb_destroy(ls->lse_lnb);
+  if (ls->lse_switch) linuxdvb_switch_destroy(ls->lse_switch);
+  if (ls->lse_rotor) linuxdvb_rotor_destroy(ls->lse_rotor);
   if (ls->lse_en50494) linuxdvb_en50494_destroy(ls->lse_en50494);
   idnode_set_free(ls->lse_networks);
   free(ls->lse_name);
@@ -1651,8 +1633,7 @@ linuxdvb_satconf_ele_destroy ( linuxdvb_satconf_ele_t *ls )
 }
 
 linuxdvb_satconf_ele_t *
-linuxdvb_satconf_ele_create0
-  ( const char *uuid, htsmsg_t *conf, linuxdvb_satconf_t *ls )
+linuxdvb_satconf_ele_create0(const char *uuid, htsmsg_t *conf, linuxdvb_satconf_t *ls)
 {
   htsmsg_t *e;
   linuxdvb_satconf_ele_t *lse = tvh_calloc(1, sizeof(*lse));
@@ -1694,7 +1675,7 @@ linuxdvb_satconf_ele_create0
 }
 
 void
-linuxdvb_satconf_destroy ( linuxdvb_satconf_t *ls, int delconf )
+linuxdvb_satconf_destroy(linuxdvb_satconf_t *ls, int delconf)
 {
   linuxdvb_satconf_ele_t *lse, *nxt;
   char ubuf[UUID_HEX_SIZE];
@@ -1716,23 +1697,22 @@ linuxdvb_satconf_destroy ( linuxdvb_satconf_t *ls, int delconf )
  *****************************************************************************/
 
 static void
-linuxdvb_diseqc_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_diseqc_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t*)o;
+  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t *)o;
   snprintf(dst, dstsize, "%s", ld->ld_type);
 }
 
 static void
-linuxdvb_diseqc_class_changed ( idnode_t *o )
+linuxdvb_diseqc_class_changed(idnode_t *o)
 {
-  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t*)o;
+  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t *)o;
   if (ld->ld_satconf)
     linuxdvb_satconf_ele_class_changed(&ld->ld_satconf->lse_id);
 }
 
 static const void *
-linuxdvb_diseqc_class_active_get ( void *obj )
+linuxdvb_diseqc_class_active_get(void *obj)
 {
   static int active;
   linuxdvb_diseqc_t *ld = obj;
@@ -1765,9 +1745,8 @@ const idclass_t linuxdvb_diseqc_class =
 /* clang-format on */
 
 linuxdvb_diseqc_t *
-linuxdvb_diseqc_create0
-  ( linuxdvb_diseqc_t *ld, const char *uuid, const idclass_t *idc,
-    htsmsg_t *conf, const char *type, linuxdvb_satconf_ele_t *parent )
+linuxdvb_diseqc_create0(linuxdvb_diseqc_t *ld, const char *uuid, const idclass_t *idc,
+                        htsmsg_t *conf, const char *type, linuxdvb_satconf_ele_t *parent)
 {
   /* Insert */
   if (idnode_insert(&ld->ld_id, uuid, idc, 0)) {
@@ -1776,9 +1755,9 @@ linuxdvb_diseqc_create0
   }
 
   assert(type != NULL);
-  ld->ld_type    = tvh_strdup(type);
+  ld->ld_type = tvh_strdup(type);
   ld->ld_satconf = parent;
-  
+
   /* Load config */
   if (conf)
     idnode_load(&ld->ld_id, conf);
@@ -1787,7 +1766,7 @@ linuxdvb_diseqc_create0
 }
 
 void
-linuxdvb_diseqc_destroy ( linuxdvb_diseqc_t *ld )
+linuxdvb_diseqc_destroy(linuxdvb_diseqc_t *ld)
 {
   idnode_save_check(&ld->ld_id, 1);
   idnode_unlink(&ld->ld_id);
@@ -1795,8 +1774,7 @@ linuxdvb_diseqc_destroy ( linuxdvb_diseqc_t *ld )
 }
 
 int
-linuxdvb_diseqc_raw_send
-  (int fd, int len, ...)
+linuxdvb_diseqc_raw_send(int fd, int len, ...)
 {
   int i;
   va_list ap;
@@ -1826,8 +1804,7 @@ linuxdvb_diseqc_raw_send
 }
 
 int
-linuxdvb_diseqc_send
-  (int fd, uint8_t framing, uint8_t addr, uint8_t cmd, int len, ...)
+linuxdvb_diseqc_send(int fd, uint8_t framing, uint8_t addr, uint8_t cmd, int len, ...)
 {
   int i;
   va_list ap;
@@ -1838,9 +1815,9 @@ linuxdvb_diseqc_send
   /* Build message */
   memset(&message, 0, sizeof(message));
   message.msg_len = len + 3;
-  message.msg[0]  = framing;
-  message.msg[1]  = addr;
-  message.msg[2]  = cmd;
+  message.msg[0] = framing;
+  message.msg[1] = addr;
+  message.msg[2] = cmd;
   va_start(ap, len);
   for (i = 0; i < len; i++) {
     message.msg[3 + i] = (uint8_t)va_arg(ap, int);
@@ -1862,7 +1839,7 @@ linuxdvb_diseqc_send
 }
 
 int
-linuxdvb_diseqc_set_volt ( linuxdvb_satconf_t *ls, int vol )
+linuxdvb_diseqc_set_volt(linuxdvb_satconf_t *ls, int vol)
 {
   vol = vol < 0 ? -1 : !!(vol > 0);
   /* Already set ? */

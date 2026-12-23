@@ -70,7 +70,7 @@ static void spawn_reaper(void);
 #define SPAWN_PIPE_READ_SIZE 4096
 
 static void
-spawn_pipe_read( th_pipe_t *p, char **_buf, int level )
+spawn_pipe_read(th_pipe_t *p, char **_buf, int level)
 {
   char *buf = *_buf, *s;
   size_t len;
@@ -119,8 +119,8 @@ spawn_pipe_thread(void *aux)
   tvhpoll_t *efd = tvhpoll_create(2);
   int nfds;
 
-  tvhpoll_event(ev+0, spawn_pipe_info.rd, TVHPOLL_IN, &spawn_pipe_info);
-  tvhpoll_event(ev+1, spawn_pipe_error.rd, TVHPOLL_IN, &spawn_pipe_error);
+  tvhpoll_event(ev + 0, spawn_pipe_info.rd, TVHPOLL_IN, &spawn_pipe_info);
+  tvhpoll_event(ev + 1, spawn_pipe_error.rd, TVHPOLL_IN, &spawn_pipe_error);
   tvhpoll_add(efd, ev, 2);
 
   while (atomic_get(&spawn_pipe_running)) {
@@ -132,7 +132,6 @@ spawn_pipe_thread(void *aux)
       spawn_pipe_read(&spawn_pipe_error, &spawn_error_buf, LOG_ERR);
     }
     spawn_reaper();
-
   }
 
   tvhpoll_destroy(efd);
@@ -140,7 +139,7 @@ spawn_pipe_thread(void *aux)
 }
 
 static void
-spawn_pipe_write( th_pipe_t *p, const char *fmt, va_list ap )
+spawn_pipe_write(th_pipe_t *p, const char *fmt, va_list ap)
 {
   char buf[512], *s = buf;
   int r;
@@ -162,7 +161,7 @@ spawn_pipe_write( th_pipe_t *p, const char *fmt, va_list ap )
 }
 
 void
-spawn_info( const char *fmt, ... )
+spawn_info(const char *fmt, ...)
 {
   va_list ap;
 
@@ -172,7 +171,7 @@ spawn_info( const char *fmt, ... )
 }
 
 void
-spawn_error( const char *fmt, ... )
+spawn_error(const char *fmt, ...)
 {
   va_list ap;
 
@@ -185,7 +184,7 @@ spawn_error( const char *fmt, ... )
  * Search PATH for executable
  */
 int
-find_exec ( const char *name, char *out, size_t len )
+find_exec(const char *name, char *out, size_t len)
 {
   int ret = 0;
   char bin[512];
@@ -201,7 +200,7 @@ find_exec ( const char *name, char *out, size_t len )
   }
   if (!(path = getenv("PATH"))) return 0;
   path = tvh_strdup(path);
-  tmp  = strtok_r(path, ":", &tmp2);
+  tmp = strtok_r(path, ":", &tmp2);
   while (tmp && !ret) {
     if ((dir = opendir(tmp))) {
       while ((de = readdir(dir))) {
@@ -211,7 +210,7 @@ find_exec ( const char *name, char *out, size_t len )
         if (!S_ISREG(st.st_mode) || !(st.st_mode & S_IEXEC)) continue;
         strlcpy(out, bin, len);
         ret = 1;
-        if(strcmp(de->d_name, name) == 0) break; // Exact match, it won't get any better
+        if (strcmp(de->d_name, name) == 0) break; // Exact match, it won't get any better
       }
       closedir(dir);
     }
@@ -232,11 +231,11 @@ spawn_reap(pid_t wpid, char *stxt, size_t stxtlen)
   spawn_t *s;
 
   pid = waitpid(wpid, &status, WNOHANG);
-  if(pid < 0 && ERRNO_AGAIN(errno))
+  if (pid < 0 && ERRNO_AGAIN(errno))
     return -EAGAIN;
-  if(pid < 0)
+  if (pid < 0)
     return -errno;
-  if(pid < 1) {
+  if (pid < 1) {
     if (wpid > 0 && pid != wpid)
       return -EAGAIN;
     return 0;
@@ -244,7 +243,7 @@ spawn_reap(pid_t wpid, char *stxt, size_t stxtlen)
 
   tvh_mutex_lock(&spawn_mutex);
   LIST_FOREACH(s, &spawns, link)
-    if(s->pid == pid)
+    if (s->pid == pid)
       break;
 
   res = -EIO;
@@ -256,8 +255,8 @@ spawn_reap(pid_t wpid, char *stxt, size_t stxtlen)
     if (stxt)
       snprintf(stxt, stxtlen, "killed by signal %d, "
                               "stopped by signal %d",
-                              WTERMSIG(status),
-                              WSTOPSIG(status));
+               WTERMSIG(status),
+               WSTOPSIG(status));
   } else if (WIFCONTINUED(status)) {
     if (stxt)
       snprintf(stxt, stxtlen, "continued");
@@ -266,7 +265,7 @@ spawn_reap(pid_t wpid, char *stxt, size_t stxtlen)
       snprintf(stxt, stxtlen, "unknown status");
   }
 
-  if(s != NULL) {
+  if (s != NULL) {
     LIST_REMOVE(s, link);
     free((void *)s->name);
     free(s);
@@ -318,7 +317,7 @@ spawn_kill(pid_t pid, int sig, int timeout)
 
     tvh_mutex_lock(&spawn_mutex);
     LIST_FOREACH(s, &spawns, link)
-      if(s->pid == pid)
+      if (s->pid == pid)
         break;
     if (s) {
       if (!s->killed)
@@ -509,14 +508,14 @@ spawn_and_give_stdout(const char *prog, char *argv[], char *envp[],
 
   tvh_mutex_lock(&fork_lock);
 
-  if(pipe(fd) == -1) {
+  if (pipe(fd) == -1) {
     tvh_mutex_unlock(&fork_lock);
     return -1;
   }
 
   p = fork();
 
-  if(p == -1) {
+  if (p == -1) {
     tvh_mutex_unlock(&fork_lock);
     close(fd[0]);
     close(fd[1]);
@@ -525,12 +524,12 @@ spawn_and_give_stdout(const char *prog, char *argv[], char *envp[],
     return -1;
   }
 
-  if(p == 0) {
+  if (p == 0) {
     struct dirent *selfd_ent;
     DIR *selfd;
 
     f = open("/dev/null", O_RDWR);
-    if(f == -1) {
+    if (f == -1) {
       spawn_error("pid %d cannot open /dev/null for redirect %s -- %s",
                   getpid(), prog, strerror(errno));
       exit(1);
@@ -561,10 +560,12 @@ spawn_and_give_stdout(const char *prog, char *argv[], char *envp[],
       }
       closedir(selfd);
     } else {
-      int maxfd = sysconf(_SC_OPEN_MAX);;
+      int maxfd = sysconf(_SC_OPEN_MAX);
+      ;
 
       spawn_error("unable to open '/dev/fd', falling back to closing all %d"
-                  "This may take a long time!", maxfd);
+                  "This may take a long time!",
+                  maxfd);
 
       for (f = 3; f < maxfd; f++)
         close(f);
@@ -655,7 +656,7 @@ spawn_with_passthrough(const char *prog, char *argv[], char *envp[],
 
   tvh_mutex_lock(&fork_lock);
 
-  if(pipe(fd) == -1) {
+  if (pipe(fd) == -1) {
     tvh_mutex_unlock(&fork_lock);
     // do not pass the local variable outside
     if (argv[0] == bin)
@@ -665,7 +666,7 @@ spawn_with_passthrough(const char *prog, char *argv[], char *envp[],
 
   p = fork();
 
-  if(p == -1) {
+  if (p == -1) {
     tvh_mutex_unlock(&fork_lock);
     close(fd[0]);
     close(fd[1]);
@@ -677,12 +678,12 @@ spawn_with_passthrough(const char *prog, char *argv[], char *envp[],
     return -1;
   }
 
-  if(p == 0) {
+  if (p == 0) {
     if (redir_stderr) {
       f = spawn_pipe_error.wr;
     } else {
       f = open("/dev/null", O_RDWR);
-      if(f == -1) {
+      if (f == -1) {
         spawn_error("pid %d cannot open /dev/null for redirect %s -- %s",
                     getpid(), prog, strerror(errno));
         exit(1);
@@ -750,8 +751,8 @@ spawnv(const char *prog, char *argv[], pid_t *pid, int redir_stdout, int redir_s
     prog = bin;
   }
 
-  if(!argv) argv = (void *)local_argv;
-  if (!argv[0]) argv[0] = (char*)prog;
+  if (!argv) argv = (void *)local_argv;
+  if (!argv[0]) argv[0] = (char *)prog;
 
   maxfd = sysconf(_SC_OPEN_MAX);
 
@@ -759,19 +760,19 @@ spawnv(const char *prog, char *argv[], pid_t *pid, int redir_stdout, int redir_s
 
   p = fork();
 
-  if(p == -1) {
+  if (p == -1) {
     tvh_mutex_unlock(&fork_lock);
     tvherror(LS_SPAWN, "Unable to fork() for \"%s\" -- %s",
-	     prog, strerror(errno));
+             prog, strerror(errno));
     // do not pass the local variable outside
     if (argv[0] == bin)
       argv[0] = NULL;
     return -1;
   }
 
-  if(p == 0) {
+  if (p == 0) {
     f = open("/dev/null", O_RDWR);
-    if(f == -1) {
+    if (f == -1) {
       spawn_error("pid %d cannot open /dev/null for redirect %s -- %s",
                   getpid(), prog, strerror(errno));
       exit(1);
@@ -794,7 +795,7 @@ spawnv(const char *prog, char *argv[], pid_t *pid, int redir_stdout, int redir_s
 
     execve(prog, argv, environ);
     spawn_error("pid %d cannot execute %s -- %s\n",
-	        getpid(), prog, strerror(errno));
+                getpid(), prog, strerror(errno));
     close(1);
     exit(1);
   }
@@ -821,7 +822,8 @@ spawnv(const char *prog, char *argv[], pid_t *pid, int redir_stdout, int redir_s
 /*
  *
  */
-void spawn_init(void)
+void
+spawn_init(void)
 {
   tvh_pipe(O_NONBLOCK, &spawn_pipe_info);
   tvh_pipe(O_NONBLOCK, &spawn_pipe_error);
@@ -829,7 +831,8 @@ void spawn_init(void)
   pthread_create(&spawn_pipe_tid, NULL, spawn_pipe_thread, NULL);
 }
 
-void spawn_done(void)
+void
+spawn_done(void)
 {
   spawn_t *s;
 

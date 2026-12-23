@@ -19,11 +19,11 @@
 #ifndef SPAWN_H
 #define SPAWN_H
 
-void spawn_info ( const char *fmt, ... );
+void spawn_info(const char *fmt, ...);
 
-void spawn_error ( const char *fmt, ... );
+void spawn_error(const char *fmt, ...);
 
-int find_exec ( const char *name, char *out, size_t len );
+int find_exec(const char *name, char *out, size_t len);
 
 int spawn_parse_args(char ***argv, int argc, const char *cmd, const char **replace);
 

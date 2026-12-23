@@ -25,7 +25,7 @@
 #include "settings.h"
 #include "profile.h"
 
-static void mpegts_mux_sched_timer ( void *p );
+static void mpegts_mux_sched_timer(void *p);
 
 mpegts_mux_sched_list_t mpegts_mux_sched_all;
 
@@ -34,13 +34,13 @@ mpegts_mux_sched_list_t mpegts_mux_sched_all;
  *****************************************************************************/
 
 static void
-mpegts_mux_sched_set_timer ( mpegts_mux_sched_t *mms )
+mpegts_mux_sched_set_timer(mpegts_mux_sched_t *mms)
 {
   /* Update timer */
   if (!mms->mms_enabled) {
     if (mms->mms_sub)
       subscription_unsubscribe(mms->mms_sub, UNSUBSCRIBE_FINAL);
-    mms->mms_sub    = NULL;
+    mms->mms_sub = NULL;
     mms->mms_active = 0;
     gtimer_disarm(&mms->mms_timer);
   } else if (mms->mms_active) {
@@ -60,16 +60,16 @@ mpegts_mux_sched_set_timer ( mpegts_mux_sched_t *mms )
 }
 
 static void
-mpegts_mux_sched_class_changed ( idnode_t *in )
+mpegts_mux_sched_class_changed(idnode_t *in)
 {
-  mpegts_mux_sched_t *mms = (mpegts_mux_sched_t*)in;
+  mpegts_mux_sched_t *mms = (mpegts_mux_sched_t *)in;
 
   /* Update timer */
   mpegts_mux_sched_set_timer(mms);
 }
 
 static htsmsg_t *
-mpegts_mux_sched_class_save ( idnode_t *in, char *filename, size_t fsize )
+mpegts_mux_sched_class_save(idnode_t *in, char *filename, size_t fsize)
 {
   htsmsg_t *c = htsmsg_create_map();
   char ubuf[UUID_HEX_SIZE];
@@ -80,31 +80,31 @@ mpegts_mux_sched_class_save ( idnode_t *in, char *filename, size_t fsize )
 }
 
 static void
-mpegts_mux_sched_class_delete ( idnode_t *in )
+mpegts_mux_sched_class_delete(idnode_t *in)
 {
-  mpegts_mux_sched_delete((mpegts_mux_sched_t*)in, 1);
+  mpegts_mux_sched_delete((mpegts_mux_sched_t *)in, 1);
 }
 
 static htsmsg_t *
-mpegts_mux_sched_class_mux_list ( void *o, const char *lang )
+mpegts_mux_sched_class_mux_list(void *o, const char *lang)
 {
   htsmsg_t *m, *p;
 
   p = htsmsg_create_map();
-  htsmsg_add_str (p, "class", "mpegts_mux");
-  htsmsg_add_bool(p, "enum",  1);
+  htsmsg_add_str(p, "class", "mpegts_mux");
+  htsmsg_add_bool(p, "enum", 1);
 
   m = htsmsg_create_map();
-  htsmsg_add_str (m, "type",  "api");
-  htsmsg_add_str (m, "uri",   "idnode/load");
-  htsmsg_add_str (m, "event", "mpegts_mux");
-  htsmsg_add_msg (m, "params", p);
-  
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "idnode/load");
+  htsmsg_add_str(m, "event", "mpegts_mux");
+  htsmsg_add_msg(m, "params", p);
+
   return m;
 }
 
 static int
-mpegts_mux_sched_class_cron_set ( void *p, const void *v )
+mpegts_mux_sched_class_cron_set(void *p, const void *v)
 {
   mpegts_mux_sched_t *mms = p;
   const char *str = v;
@@ -186,30 +186,30 @@ const idclass_t mpegts_mux_sched_class =
  *****************************************************************************/
 
 static void
-mpegts_mux_sched_input ( void *p, streaming_message_t *sm )
+mpegts_mux_sched_input(void *p, streaming_message_t *sm)
 {
   mpegts_mux_sched_t *mms = p;
 
   switch (sm->sm_type) {
-    case SMT_STOP:
-      gtimer_arm_rel(&mms->mms_timer, mpegts_mux_sched_timer, mms, 0);
-      break;
-    default:
+  case SMT_STOP:
+    gtimer_arm_rel(&mms->mms_timer, mpegts_mux_sched_timer, mms, 0);
+    break;
+  default:
       // ignore
-      break;
+    break;
   }
   streaming_msg_free(sm);
 }
 
 static htsmsg_t *
-mpegts_mux_sched_input_info ( void *p, htsmsg_t *list )
+mpegts_mux_sched_input_info(void *p, htsmsg_t *list)
 {
   htsmsg_add_str(list, NULL, "mux sched input");
   return list;
 }
 
 static streaming_ops_t mpegts_mux_sched_input_ops = {
-  .st_cb   = mpegts_mux_sched_input,
+  .st_cb = mpegts_mux_sched_input,
   .st_info = mpegts_mux_sched_input_info
 };
 
@@ -218,7 +218,7 @@ static streaming_ops_t mpegts_mux_sched_input_ops = {
  *****************************************************************************/
 
 static void
-mpegts_mux_sched_timer ( void *p )
+mpegts_mux_sched_timer(void *p)
 {
   mpegts_mux_t *mm;
   mpegts_mux_sched_t *mms = p;
@@ -231,7 +231,7 @@ mpegts_mux_sched_timer ( void *p )
   /* Invalid config (creating?) */
   if (!mms->mms_mux)
     return;
-  
+
   /* Find mux */
   if (!(mm = mpegts_mux_find(mms->mms_mux))) {
     tvhdebug(LS_MUXSCHED, "mux has been removed, delete sched entry");
@@ -248,11 +248,10 @@ mpegts_mux_sched_timer ( void *p )
     mms->mms_prch->prch_id = mm;
     mms->mms_prch->prch_st = &mms->mms_input;
 
-    mms->mms_sub
-      = subscription_create_from_mux(mms->mms_prch, NULL, mms->mms_weight,
-                                     mms->mms_creator ?: "",
-                                     SUBSCRIPTION_MINIMAL,
-                                     NULL, NULL, NULL, NULL);
+    mms->mms_sub = subscription_create_from_mux(mms->mms_prch, NULL, mms->mms_weight,
+                                                mms->mms_creator ?: "",
+                                                SUBSCRIPTION_MINIMAL,
+                                                NULL, NULL, NULL, NULL);
 
     /* Failed (try-again soon) */
     if (!mms->mms_sub) {
@@ -264,7 +263,7 @@ mpegts_mux_sched_timer ( void *p )
       if (mms->mms_timeout > 0) {
         gtimer_arm_rel(&mms->mms_timer, mpegts_mux_sched_timer, mms,
                        mms->mms_timeout);
-      } 
+      }
     }
 
   /* Cancel sub */
@@ -299,7 +298,7 @@ mpegts_mux_sched_timer ( void *p )
  *****************************************************************************/
 
 mpegts_mux_sched_t *
-mpegts_mux_sched_create ( const char *uuid, htsmsg_t *conf )
+mpegts_mux_sched_create(const char *uuid, htsmsg_t *conf)
 {
   mpegts_mux_sched_t *mms;
 
@@ -341,7 +340,7 @@ mpegts_mux_sched_create ( const char *uuid, htsmsg_t *conf )
 }
 
 void
-mpegts_mux_sched_delete ( mpegts_mux_sched_t *mms, int delconf )
+mpegts_mux_sched_delete(mpegts_mux_sched_t *mms, int delconf)
 {
   char ubuf[UUID_HEX_SIZE];
 
@@ -360,7 +359,7 @@ mpegts_mux_sched_delete ( mpegts_mux_sched_t *mms, int delconf )
 }
 
 void
-mpegts_mux_sched_init ( void )
+mpegts_mux_sched_init(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -378,7 +377,7 @@ mpegts_mux_sched_init ( void )
 }
 
 void
-mpegts_mux_sched_done ( void )
+mpegts_mux_sched_done(void)
 {
   mpegts_mux_sched_t *mms;
   tvh_mutex_lock(&global_lock);
@@ -390,28 +389,24 @@ mpegts_mux_sched_done ( void )
 /*
  * Earliest Mux scheduler
  */
-time_t mpegts_mux_sched_next(void)
+time_t
+mpegts_mux_sched_next(void)
 {
-  time_t  earliest = 0;
+  time_t earliest = 0;
   mpegts_mux_sched_t *mms;
 
-  LIST_FOREACH(mms, &mpegts_mux_sched_all, mms_link)
+  LIST_FOREACH(mms, &mpegts_mux_sched_all, mms_link) {
+    if (mms->mms_enabled)  //Only process 'enabled' items.
     {
-      if(mms->mms_enabled)  //Only process 'enabled' items.
-      {
-        if(!earliest)
-        {
-          earliest = mms->mms_start;
-        }
-        else if(mms->mms_start < earliest)
-        {
-          earliest = mms->mms_start;
-        }
+      if (!earliest) {
+        earliest = mms->mms_start;
+      } else if (mms->mms_start < earliest) {
+        earliest = mms->mms_start;
       }
-    }//END FOREACH
+    }
+  }//END FOREACH
 
   return earliest;
-
 }
 
 /******************************************************************************

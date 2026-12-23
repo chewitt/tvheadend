@@ -28,23 +28,23 @@ typedef struct dvb_fastscan_item {
   LIST_ENTRY(dvb_fastscan_item) ilink;
 
   const char *name;
-  int         pid;
+  int pid;
 
 } dvb_fastscan_item_t;
 
 typedef struct dvb_fastscan {
   RB_ENTRY(dvb_fastscan) link;
 
-  LIST_HEAD(,dvb_fastscan_item) items;
+  LIST_HEAD(, dvb_fastscan_item) items;
 
-  int                       position;
-  dvb_fe_delivery_system_t  delsys;
-  dvb_polarisation_t        polarisation;
-  uint32_t                  frequency;
-  uint32_t                  symbolRate;
+  int position;
+  dvb_fe_delivery_system_t delsys;
+  dvb_polarisation_t polarisation;
+  uint32_t frequency;
+  uint32_t symbolRate;
 } dvb_fastscan_t;
 
-static RB_HEAD(,dvb_fastscan) fastscan_rb;
+static RB_HEAD(, dvb_fastscan) fastscan_rb;
 static SKEL_DECLARE(fastscan_rb_skel, dvb_fastscan_t);
 
 static int
@@ -152,7 +152,8 @@ fail:
 /*
  * Initialize the fastscan list
  */
-void dvb_fastscan_init ( void )
+void
+dvb_fastscan_init(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -161,7 +162,7 @@ void dvb_fastscan_init ( void )
     tvhwarn(LS_FASTSCAN, "configuration file missing");
     return;
   }
-  
+
   HTSMSG_FOREACH(f, c) {
     if (!(e = htsmsg_field_get_map(f))) continue;
     dvb_fastscan_create(e);
@@ -172,11 +173,12 @@ void dvb_fastscan_init ( void )
 /*
  *
  */
-void dvb_fastscan_done ( void )
+void
+dvb_fastscan_done(void)
 {
   dvb_fastscan_t *fs;
   dvb_fastscan_item_t *fsi;
-  
+
   while ((fs = RB_FIRST(&fastscan_rb)) != NULL) {
     RB_REMOVE(&fastscan_rb, fs, link);
     while ((fsi = LIST_FIRST(&fs->items)) != NULL) {
@@ -191,11 +193,13 @@ void dvb_fastscan_done ( void )
 
 #else
 
-void dvb_fastscan_init ( void )
+void
+dvb_fastscan_init(void)
 {
 }
 
-void dvb_fastscan_done ( void )
+void
+dvb_fastscan_done(void)
 {
 }
 

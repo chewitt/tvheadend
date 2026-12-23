@@ -89,8 +89,7 @@ service_instance_t *service_instance_add(service_instance_list_t *sil,
                                          int prio,
                                          int weight);
 
-void service_instance_destroy
-  (service_instance_list_t *sil, service_instance_t *si);
+void service_instance_destroy(service_instance_list_t *sil, service_instance_t *si);
 
 void service_instance_list_clear(service_instance_list_t *sil);
 
@@ -99,20 +98,20 @@ void service_instance_list_clear(service_instance_list_t *sil);
  */
 typedef struct service_lcn {
   LIST_ENTRY(service_lcn) sl_link;
-  void     *sl_bouquet;
-  uint64_t  sl_lcn;
-  uint8_t   sl_seen;
+  void *sl_bouquet;
+  uint64_t sl_lcn;
+  uint8_t sl_seen;
 } service_lcn_t;
 
 
 /**
  *
  */
-#define SERVICE_AUTO_NORMAL       0
-#define SERVICE_AUTO_OFF          1
-#define SERVICE_AUTO_PAT_MISSING  2
+#define SERVICE_AUTO_NORMAL      0
+#define SERVICE_AUTO_OFF         1
+#define SERVICE_AUTO_PAT_MISSING 2
 
-#define SERVICE_PMT_AUTO	  0xffff
+#define SERVICE_PMT_AUTO         0xffff
 
 /**
  *
@@ -406,17 +405,23 @@ void service_stop(service_t *t);
 service_t *service_create0(service_t *t, int service_type, const idclass_t *idc,
                            const char *uuid, int source_type, htsmsg_t *conf);
 
-#define service_create(t, y, c, u, s, m)\
+#define service_create(t, y, c, u, s, m) \
   (struct t*)service_create0(tvh_calloc(1, sizeof(struct t), y, &t##_class, c, u, s, m)
 
 void service_unref(service_t *t);
 
 void service_ref(service_t *t);
 
-static inline service_t *service_find_by_uuid(const char *uuid)
-  { return idnode_find(uuid, &service_class, NULL); }
-static inline service_t *service_find_by_uuid0(tvh_uuid_t *uuid)
-  { return idnode_find0(uuid, &service_class, NULL); }
+static inline service_t *
+service_find_by_uuid(const char *uuid)
+{
+  return idnode_find(uuid, &service_class, NULL);
+}
+static inline service_t *
+service_find_by_uuid0(tvh_uuid_t *uuid)
+{
+  return idnode_find0(uuid, &service_class, NULL);
+}
 
 service_instance_t *service_find_instance(struct service *s,
                                           struct channel *ch,
@@ -431,29 +436,38 @@ void service_settings_write(service_t *t);
 
 const char *service_servicetype_txt(service_t *t);
 
-static inline uint16_t service_id16(void *t)
-  { return ((service_t *)t)->s_components.set_service_id; }
+static inline uint16_t
+service_id16(void *t)
+{
+  return ((service_t *)t)->s_components.set_service_id;
+}
 
 int service_is_sdtv(const service_t *t);
 int service_is_uhdtv(const service_t *t);
 int service_is_fhdtv(const service_t *t);
 int service_is_hdtv(const service_t *t);
 int service_is_radio(const service_t *t);
-static inline int service_is_tv( const service_t *s)
-  { return service_is_hdtv(s) || service_is_sdtv(s) || service_is_uhdtv(s) || service_is_fhdtv(s); }
-static inline int service_is_other(const service_t *t)
-  { return !service_is_tv(t) && !service_is_radio(t); }
+static inline int
+service_is_tv(const service_t *s)
+{
+  return service_is_hdtv(s) || service_is_sdtv(s) || service_is_uhdtv(s) || service_is_fhdtv(s);
+}
+static inline int
+service_is_other(const service_t *t)
+{
+  return !service_is_tv(t) && !service_is_radio(t);
+}
 
-int service_is_encrypted ( const service_t *t );
+int service_is_encrypted(const service_t *t);
 
-void service_set_enabled ( service_t *t, int enabled, int _auto );
+void service_set_enabled(service_t *t, int enabled, int _auto);
 
 void service_destroy(service_t *t, int delconf);
 
 void service_remove_raw(service_t *);
 
 void service_remove_subscriber(service_t *t, struct th_subscription *s,
-			       int reason);
+                               int reason);
 
 
 void service_send_streaming_status(service_t *t);
@@ -498,7 +512,8 @@ const char *service_adapter_nicename(service_t *t, char *buf, size_t len);
 
 const char *service_tss2text(int flags);
 
-static inline int service_tss_is_error(int flags)
+static inline int
+service_tss_is_error(int flags)
 {
   return flags & TSS_ERRORS ? 1 : 0;
 }
@@ -507,25 +522,25 @@ void service_refresh_channel(service_t *t);
 
 int tss2errcode(int tss);
 
-htsmsg_t *servicetype_list (void);
+htsmsg_t *servicetype_list(void);
 
-void service_load ( service_t *s, htsmsg_t *c );
+void service_load(service_t *s, htsmsg_t *c);
 
-void service_save ( service_t *s, htsmsg_t *c );
+void service_save(service_t *s, htsmsg_t *c);
 
 void service_remove_unseen(const char *type, int days);
 
 void sort_elementary_streams(service_t *t);
 
-const char *service_get_channel_name (service_t *s);
-const char *service_get_full_channel_name (service_t *s);
-int64_t     service_get_channel_number (service_t *s);
-const char *service_get_source (service_t *s);
-const char *service_get_channel_icon (service_t *s);
-const char *service_get_channel_epgid (service_t *s);
+const char *service_get_channel_name(service_t *s);
+const char *service_get_full_channel_name(service_t *s);
+int64_t service_get_channel_number(service_t *s);
+const char *service_get_source(service_t *s);
+const char *service_get_channel_icon(service_t *s);
+const char *service_get_channel_epgid(service_t *s);
 
-void service_memoryinfo (service_t *s, int64_t *size);
+void service_memoryinfo(service_t *s, int64_t *size);
 
-void service_mapped (service_t *s);
+void service_mapped(service_t *s);
 
 #endif // SERVICE_H__

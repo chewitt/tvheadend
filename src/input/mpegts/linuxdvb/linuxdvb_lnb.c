@@ -33,8 +33,7 @@
  * Class definition
  * *************************************************************************/
 
-typedef struct linuxdvb_lnb_conf
-{
+typedef struct linuxdvb_lnb_conf {
   linuxdvb_lnb_t;
 
   /* Freq control */
@@ -44,10 +43,9 @@ typedef struct linuxdvb_lnb_conf
 } linuxdvb_lnb_conf_t;
 
 static void
-linuxdvb_lnb_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_lnb_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t*)o;
+  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t *)o;
   snprintf(dst, dstsize, tvh_gettext_lang(lang, N_("LNB: %s")), ld->ld_type);
 }
 
@@ -96,11 +94,10 @@ const idclass_t linuxdvb_lnb_class =
  */
 
 static uint32_t
-linuxdvb_lnb_standard_freq 
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_standard_freq(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
-  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t*)l;
-  int32_t                f = (int32_t)lm->lm_tuning.dmc_fe_freq;
+  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t *)l;
+  int32_t f = (int32_t)lm->lm_tuning.dmc_fe_freq;
   if (lnb->lnb_switch && f > lnb->lnb_switch)
     f -= lnb->lnb_high;
   else
@@ -109,20 +106,18 @@ linuxdvb_lnb_standard_freq
 }
 
 static int
-linuxdvb_lnb_bandstack_match
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm1, dvb_mux_t *lm2 )
+linuxdvb_lnb_bandstack_match(linuxdvb_lnb_t *l, dvb_mux_t *lm1, dvb_mux_t *lm2)
 {
   /* everything is in one cable */
   return 1;
 }
 
 static int
-linuxdvb_lnb_standard_match
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm1, dvb_mux_t *lm2 )
+linuxdvb_lnb_standard_match(linuxdvb_lnb_t *l, dvb_mux_t *lm1, dvb_mux_t *lm2)
 {
-  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t*)l;
-  dvb_mux_conf_t      *dmc1 = &lm1->lm_tuning;
-  dvb_mux_conf_t      *dmc2 = &lm2->lm_tuning;
+  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t *)l;
+  dvb_mux_conf_t *dmc1 = &lm1->lm_tuning;
+  dvb_mux_conf_t *dmc2 = &lm2->lm_tuning;
 
   if (lnb->lnb_switch) {
     uint32_t hi1 = dmc1->dmc_fe_freq > lnb->lnb_switch;
@@ -136,35 +131,31 @@ linuxdvb_lnb_standard_match
 }
 
 static int
-linuxdvb_lnb_standard_band
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_standard_band(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
-  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t*)l;
-  uint32_t               f = lm->lm_tuning.dmc_fe_freq;
+  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t *)l;
+  uint32_t f = lm->lm_tuning.dmc_fe_freq;
   return (lnb->lnb_switch && f > lnb->lnb_switch);
 }
 
 static int
-linuxdvb_lnb_standard_pol
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_standard_pol(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
-  dvb_mux_conf_t      *dmc = &lm->lm_tuning;
+  dvb_mux_conf_t *dmc = &lm->lm_tuning;
   return dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_HORIZONTAL ||
          dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_CIRCULAR_LEFT;
 }
 
 static int
-linuxdvb_lnb_inverted_pol
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_inverted_pol(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
   return !linuxdvb_lnb_standard_pol(l, lm);
 }
 
-static int 
-linuxdvb_lnb_standard_tune
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls,
-    int vol, int pol, int band, int freq )
+static int
+linuxdvb_lnb_standard_tune(linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
+                           linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls,
+                           int vol, int pol, int band, int freq)
 {
   return linuxdvb_diseqc_set_volt(ls->lse_parent, vol);
 }
@@ -174,12 +165,11 @@ linuxdvb_lnb_standard_tune
  */
 
 static uint32_t
-linuxdvb_lnb_bandstack_freq
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_bandstack_freq(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
-  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t*)l;
-  int32_t                f = (int32_t)lm->lm_tuning.dmc_fe_freq;
-  dvb_mux_conf_t      *dmc = &lm->lm_tuning;
+  linuxdvb_lnb_conf_t *lnb = (linuxdvb_lnb_conf_t *)l;
+  int32_t f = (int32_t)lm->lm_tuning.dmc_fe_freq;
+  dvb_mux_conf_t *dmc = &lm->lm_tuning;
   int pol = dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_HORIZONTAL ||
             dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_CIRCULAR_LEFT;
   if (pol)
@@ -190,18 +180,16 @@ linuxdvb_lnb_bandstack_freq
 }
 
 static int
-linuxdvb_lnb_bandstack_band
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_bandstack_band(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
-  dvb_mux_conf_t      *dmc = &lm->lm_tuning;
+  dvb_mux_conf_t *dmc = &lm->lm_tuning;
   int pol = dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_HORIZONTAL ||
             dmc->u.dmc_fe_qpsk.polarisation == DVB_POLARISATION_CIRCULAR_LEFT;
   return pol;
 }
 
 static int
-linuxdvb_lnb_bandstack_pol
-  ( linuxdvb_lnb_t *l, dvb_mux_t *lm )
+linuxdvb_lnb_bandstack_pol(linuxdvb_lnb_t *l, dvb_mux_t *lm)
 {
   return 0;
 }
@@ -416,7 +404,7 @@ linuxdvb_lnb_conf_t linuxdvb_lnb_all[] = {
  * *************************************************************************/
 
 htsmsg_t *
-linuxdvb_lnb_list ( void *o, const char *lang )
+linuxdvb_lnb_list(void *o, const char *lang)
 {
   int i;
   htsmsg_t *m = htsmsg_create_list();
@@ -426,8 +414,7 @@ linuxdvb_lnb_list ( void *o, const char *lang )
 }
 
 linuxdvb_lnb_t *
-linuxdvb_lnb_create0
-  ( const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls )
+linuxdvb_lnb_create0(const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls)
 {
   linuxdvb_lnb_conf_t *lsc = &linuxdvb_lnb_all[0], *lsc2;
   int i;
@@ -444,13 +431,13 @@ linuxdvb_lnb_create0
   lsc2 = tvh_malloc(sizeof(linuxdvb_lnb_conf_t));
   *lsc2 = *lsc;
   return (linuxdvb_lnb_t *)
-            linuxdvb_diseqc_create0((linuxdvb_diseqc_t *)lsc2,
-                                    NULL, &linuxdvb_lnb_class,
-                                    conf, lsc->ld_type, ls);
+    linuxdvb_diseqc_create0((linuxdvb_diseqc_t *)lsc2,
+                            NULL, &linuxdvb_lnb_class,
+                            conf, lsc->ld_type, ls);
 }
 
 void
-linuxdvb_lnb_destroy ( linuxdvb_lnb_t *lnb )
+linuxdvb_lnb_destroy(linuxdvb_lnb_t *lnb)
 {
   linuxdvb_diseqc_destroy((linuxdvb_diseqc_t *)lnb);
   free(lnb);

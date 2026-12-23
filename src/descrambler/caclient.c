@@ -87,8 +87,7 @@ cac_cmp(caclient_t *a, caclient_t *b)
 }
 
 caclient_t *
-caclient_create
-  (const char *uuid, htsmsg_t *conf, int save)
+caclient_create(const char *uuid, htsmsg_t *conf, int save)
 {
   caclient_t *cac = NULL;
   const idclass_t *c = NULL;
@@ -173,14 +172,14 @@ caclient_delete(caclient_t *cac, int delconf)
 }
 
 static void
-caclient_class_changed ( idnode_t *in )
+caclient_class_changed(idnode_t *in)
 {
   caclient_t *cac = (caclient_t *)in;
   cac->cac_conf_changed(cac);
 }
 
 static htsmsg_t *
-caclient_class_save ( idnode_t *in, char *filename, size_t fsize )
+caclient_class_save(idnode_t *in, char *filename, size_t fsize)
 {
   char ubuf[UUID_HEX_SIZE];
   htsmsg_t *c = htsmsg_create_map();
@@ -191,8 +190,7 @@ caclient_class_save ( idnode_t *in, char *filename, size_t fsize )
 }
 
 static void
-caclient_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+caclient_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
   caclient_t *cac = (caclient_t *)in;
   if (cac->cac_name && cac->cac_name[0]) {
@@ -338,7 +336,7 @@ const idclass_t caclient_class =
 /* clang-format on */
 
 void
-caclient_start ( struct service *t )
+caclient_start(struct service *t)
 {
   caclient_t *cac;
 
@@ -353,8 +351,7 @@ caclient_start ( struct service *t )
 }
 
 void
-caclient_cat_update
-  ( struct mpegts_mux *mux, const uint8_t *data, int len )
+caclient_cat_update(struct mpegts_mux *mux, const uint8_t *data, int len)
 {
   caclient_t *cac;
 
@@ -368,8 +365,7 @@ caclient_cat_update
 }
 
 void
-caclient_caid_update
-  ( struct mpegts_mux *mux, uint16_t caid, uint32_t provid, uint16_t pid, int valid )
+caclient_caid_update(struct mpegts_mux *mux, uint16_t caid, uint32_t provid, uint16_t pid, int valid)
 {
   caclient_t *cac;
 
@@ -393,11 +389,11 @@ const char *
 caclient_get_status(caclient_t *cac)
 {
   switch (cac->cac_status) {
-  case CACLIENT_STATUS_NONE:         return "caclientNone";
-  case CACLIENT_STATUS_READY:        return "caclientReady";
-  case CACLIENT_STATUS_CONNECTED:    return "caclientConnected";
+  case CACLIENT_STATUS_NONE: return "caclientNone";
+  case CACLIENT_STATUS_READY: return "caclientReady";
+  case CACLIENT_STATUS_CONNECTED: return "caclientConnected";
   case CACLIENT_STATUS_DISCONNECTED: return "caclientDisconnected";
-  default:                           return "caclientUnknown";
+  default: return "caclientUnknown";
   }
 }
 

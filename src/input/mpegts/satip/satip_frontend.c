@@ -30,8 +30,7 @@
 #endif
 
 
-typedef enum rtp_transport_mode
-{
+typedef enum rtp_transport_mode {
   RTP_SERVER_DEFAULT,     // Use server configuretion
   RTP_UDP,                // Use regular RTP/AVP_UDP
   RTP_INTERLEAVED,        // Use Interleaved RTP/AVP/TCP
@@ -42,7 +41,7 @@ typedef enum rtp_transport_mode
  *
  */
 static int
-udp_rtp_packet_cmp( const void *_a, const void *_b )
+udp_rtp_packet_cmp(const void *_a, const void *_b)
 {
   const struct satip_udppkt *a = _a, *b = _b;
   int seq1 = a->up_data_seq, seq2 = b->up_data_seq;
@@ -52,28 +51,28 @@ udp_rtp_packet_cmp( const void *_a, const void *_b )
 }
 
 static void
-udp_rtp_packet_free( satip_frontend_t *lfe, struct satip_udppkt *up )
+udp_rtp_packet_free(satip_frontend_t *lfe, struct satip_udppkt *up)
 {
   free(up->up_data);
   free(up);
 }
 
 static void
-udp_rtp_packet_remove( satip_frontend_t *lfe, struct satip_udppkt *up )
+udp_rtp_packet_remove(satip_frontend_t *lfe, struct satip_udppkt *up)
 {
   TAILQ_REMOVE(&lfe->sf_udp_packets, up, up_link);
   lfe->sf_udp_packets_count--;
 }
 
 static void
-udp_rtp_packet_destroy( satip_frontend_t *lfe, struct satip_udppkt *up )
+udp_rtp_packet_destroy(satip_frontend_t *lfe, struct satip_udppkt *up)
 {
   udp_rtp_packet_remove(lfe, up);
   udp_rtp_packet_free(lfe, up);
 }
 
 static void
-udp_rtp_packet_destroy_all( satip_frontend_t *lfe )
+udp_rtp_packet_destroy_all(satip_frontend_t *lfe)
 {
   struct satip_udppkt *up;
 
@@ -82,7 +81,7 @@ udp_rtp_packet_destroy_all( satip_frontend_t *lfe )
 }
 
 static void
-udp_rtp_packet_append( satip_frontend_t *lfe, uint8_t *p, int len, uint16_t seq )
+udp_rtp_packet_append(satip_frontend_t *lfe, uint8_t *p, int len, uint16_t seq)
 {
   struct satip_udppkt *up = tvh_malloc(sizeof(*up));
   if (len > 0) {
@@ -101,7 +100,7 @@ udp_rtp_packet_append( satip_frontend_t *lfe, uint8_t *p, int len, uint16_t seq 
  *
  */
 static int
-satip_frontend_rtsp_flags( satip_frontend_t *lfe )
+satip_frontend_rtsp_flags(satip_frontend_t *lfe)
 {
   int rtsp_flags = lfe->sf_device->sd_tcp_mode ? SATIP_SETUP_TCP : 0;
   if (lfe->sf_transport_mode != RTP_SERVER_DEFAULT)
@@ -110,7 +109,7 @@ satip_frontend_rtsp_flags( satip_frontend_t *lfe )
 }
 
 static satip_frontend_t *
-satip_frontend_find_by_number( satip_device_t *sd, int num )
+satip_frontend_find_by_number(satip_device_t *sd, int num)
 {
   satip_frontend_t *lfe;
 
@@ -121,7 +120,7 @@ satip_frontend_find_by_number( satip_device_t *sd, int num )
 }
 
 static char *
-satip_frontend_bindaddr( satip_frontend_t *lfe )
+satip_frontend_bindaddr(satip_frontend_t *lfe)
 {
   char *bindaddr = lfe->sf_tuner_bindaddr;
   if (bindaddr == NULL || bindaddr[0] == '\0')
@@ -130,13 +129,13 @@ satip_frontend_bindaddr( satip_frontend_t *lfe )
 }
 
 static void
-satip_frontend_signal_cb( void *aux )
+satip_frontend_signal_cb(void *aux)
 {
-  satip_frontend_t      *lfe = aux;
+  satip_frontend_t *lfe = aux;
   mpegts_mux_instance_t *mmi = LIST_FIRST(&lfe->mi_mux_active);
-  streaming_message_t    sm;
-  signal_status_t        sigstat;
-  service_t             *svc;
+  streaming_message_t sm;
+  signal_status_t sigstat;
+  service_t *svc;
 
   if (mmi == NULL)
     return;
@@ -146,17 +145,17 @@ satip_frontend_signal_cb( void *aux )
     lfe->sf_tables = 1;
   }
   tvh_mutex_lock(&mmi->tii_stats_mutex);
-  sigstat.status_text  = signal2str(lfe->sf_status);
-  sigstat.snr          = mmi->tii_stats.snr;
-  sigstat.signal       = mmi->tii_stats.signal;
-  sigstat.ber          = mmi->tii_stats.ber;
-  sigstat.unc          = atomic_get(&mmi->tii_stats.unc);
+  sigstat.status_text = signal2str(lfe->sf_status);
+  sigstat.snr = mmi->tii_stats.snr;
+  sigstat.signal = mmi->tii_stats.signal;
+  sigstat.ber = mmi->tii_stats.ber;
+  sigstat.unc = atomic_get(&mmi->tii_stats.unc);
   sigstat.signal_scale = mmi->tii_stats.signal_scale;
-  sigstat.snr_scale    = mmi->tii_stats.snr_scale;
-  sigstat.ec_bit       = mmi->tii_stats.ec_bit;
-  sigstat.tc_bit       = mmi->tii_stats.tc_bit;
-  sigstat.ec_block     = mmi->tii_stats.ec_block;
-  sigstat.tc_block     = mmi->tii_stats.tc_block;
+  sigstat.snr_scale = mmi->tii_stats.snr_scale;
+  sigstat.ec_bit = mmi->tii_stats.ec_bit;
+  sigstat.tc_bit = mmi->tii_stats.tc_bit;
+  sigstat.ec_block = mmi->tii_stats.ec_block;
+  sigstat.tc_block = mmi->tii_stats.tc_block;
   tvh_mutex_unlock(&mmi->tii_stats_mutex);
   memset(&sm, 0, sizeof(sm));
   sm.sm_type = SMT_SIGNAL_STATUS;
@@ -175,15 +174,14 @@ satip_frontend_signal_cb( void *aux )
  * *************************************************************************/
 
 static void
-satip_frontend_class_changed ( idnode_t *in )
+satip_frontend_class_changed(idnode_t *in)
 {
-  satip_device_t *la = ((satip_frontend_t*)in)->sf_device;
+  satip_device_t *la = ((satip_frontend_t *)in)->sf_device;
   satip_device_changed(la);
 }
 
 static int
-satip_frontend_set_new_type
-  ( satip_frontend_t *lfe, const char *type )
+satip_frontend_set_new_type(satip_frontend_t *lfe, const char *type)
 {
   free(lfe->sf_type_override);
   lfe->sf_type_override = tvh_strdup(type);
@@ -192,7 +190,7 @@ satip_frontend_set_new_type
 }
 
 static int
-satip_frontend_class_override_set( void *obj, const void * p )
+satip_frontend_class_override_set(void *obj, const void *p)
 {
   satip_frontend_t *lfe = obj;
   const char *s = p;
@@ -206,7 +204,7 @@ satip_frontend_class_override_set( void *obj, const void * p )
 }
 
 static htsmsg_t *
-satip_frontend_class_override_enum( void * p, const char *lang )
+satip_frontend_class_override_enum(void *p, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_add_str(m, NULL, "DVB-T");
@@ -215,23 +213,23 @@ satip_frontend_class_override_enum( void * p, const char *lang )
 }
 
 static htsmsg_t *
-satip_frontend_transport_mode_list ( void *o, const char *lang )
+satip_frontend_transport_mode_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Default server config"),    RTP_SERVER_DEFAULT },
-    { N_("RTP over UDP"),             RTP_UDP },
-    { N_("TCP Interleaved"),          RTP_INTERLEAVED },
+    { N_("Default server config"), RTP_SERVER_DEFAULT },
+    { N_("RTP over UDP"), RTP_UDP },
+    { N_("TCP Interleaved"), RTP_INTERLEAVED },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-satip_frontend_specinv_list ( void *o, const char *lang )
+satip_frontend_specinv_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Do not use"),    0 },
-    { N_("Off"),           1 },
-    { N_("On"),            2 },
+    { N_("Do not use"), 0 },
+    { N_("Off"), 1 },
+    { N_("On"), 2 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -353,12 +351,12 @@ const idclass_t satip_frontend_class =
 /* clang-format on */
 
 static htsmsg_t *
-satip_frontend_dvbt_delsys_list ( void *o, const char *lang )
+satip_frontend_dvbt_delsys_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("All"),     DVB_SYS_NONE },
-    { N_("DVB-T"),   DVB_SYS_DVBT },
-    { N_("DVB-T2"),  DVB_SYS_DVBT2 },
+    { N_("All"), DVB_SYS_NONE },
+    { N_("DVB-T"), DVB_SYS_DVBT },
+    { N_("DVB-T2"), DVB_SYS_DVBT2 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -394,10 +392,10 @@ const idclass_t satip_frontend_dvbt_class =
 /* clang-format on */
 
 static idnode_set_t *
-satip_frontend_dvbs_class_get_childs ( idnode_t *self )
+satip_frontend_dvbs_class_get_childs(idnode_t *self)
 {
-  satip_frontend_t   *lfe = (satip_frontend_t*)self;
-  idnode_set_t        *is  = idnode_set_create(0);
+  satip_frontend_t *lfe = (satip_frontend_t *)self;
+  idnode_set_t *is = idnode_set_create(0);
   satip_satconf_t *sfc;
   TAILQ_FOREACH(sfc, &lfe->sf_satconf, sfc_link)
     idnode_set_add(is, &sfc->sfc_id, NULL, NULL);
@@ -405,7 +403,7 @@ satip_frontend_dvbs_class_get_childs ( idnode_t *self )
 }
 
 static int
-satip_frontend_dvbs_class_positions_set ( void *self, const void *val )
+satip_frontend_dvbs_class_positions_set(void *self, const void *val)
 {
   satip_frontend_t *lfe = self;
   int n = *(int *)val;
@@ -421,9 +419,9 @@ satip_frontend_dvbs_class_positions_set ( void *self, const void *val )
 }
 
 static int
-satip_frontend_dvbs_class_master_set ( void *self, const void *val )
+satip_frontend_dvbs_class_master_set(void *self, const void *val)
 {
-  satip_frontend_t *lfe  = self;
+  satip_frontend_t *lfe = self;
   satip_frontend_t *lfe2 = NULL;
   int num = *(int *)val, pos = 0;
 
@@ -448,7 +446,7 @@ satip_frontend_dvbs_class_master_set ( void *self, const void *val )
 }
 
 static htsmsg_t *
-satip_frontend_dvbs_class_master_enum( void * self, const char *lang )
+satip_frontend_dvbs_class_master_enum(void *self, const char *lang)
 {
   satip_frontend_t *lfe = self, *lfe2;
   htsmsg_t *m = htsmsg_create_list();
@@ -463,12 +461,12 @@ satip_frontend_dvbs_class_master_enum( void * self, const char *lang )
 }
 
 static htsmsg_t *
-satip_frontend_dvbs_delsys_list ( void *o, const char *lang )
+satip_frontend_dvbs_delsys_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("All"),     DVB_SYS_NONE },
-    { N_("DVB-S"),   DVB_SYS_DVBS },
-    { N_("DVB-S2"),  DVB_SYS_DVBS2 },
+    { N_("All"), DVB_SYS_NONE },
+    { N_("DVB-S"), DVB_SYS_DVBS },
+    { N_("DVB-S2"), DVB_SYS_DVBS2 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -562,12 +560,12 @@ const idclass_t satip_frontend_dvbs_slave_class =
 /* clang-format on */
 
 static htsmsg_t *
-satip_frontend_dvbc_delsys_list ( void *o, const char *lang )
+satip_frontend_dvbc_delsys_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("All"),     DVB_SYS_NONE },
-    { N_("DVB-C"),   DVB_SYS_DVBC_ANNEX_A },
-    { N_("DVB-C2"),  DVB_SYS_DVBC_ANNEX_C },
+    { N_("All"), DVB_SYS_NONE },
+    { N_("DVB-C"), DVB_SYS_DVBC_ANNEX_A },
+    { N_("DVB-C2"), DVB_SYS_DVBC_ANNEX_C },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -637,7 +635,7 @@ const idclass_t satip_frontend_isdb_t_class =
  * *************************************************************************/
 
 static void
-satip_frontend_display_name ( mpegts_input_t *mi, char *buf, size_t len )
+satip_frontend_display_name(mpegts_input_t *mi, char *buf, size_t len)
 {
   satip_frontend_t *lfe = (satip_frontend_t *)mi;
   char nname[60];
@@ -649,15 +647,15 @@ satip_frontend_display_name ( mpegts_input_t *mi, char *buf, size_t len )
 }
 
 static int
-satip_frontend_get_weight ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+satip_frontend_get_weight(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   return mpegts_input_get_weight(mi, mm, flags, weight);
 }
 
 static int
-satip_frontend_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
+satip_frontend_get_priority(mpegts_input_t *mi, mpegts_mux_t *mm, int flags)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   int r = mpegts_input_get_priority(mi, mm, flags);
   if (lfe->sf_positions)
     r += satip_satconf_get_priority(lfe, mm);
@@ -665,9 +663,9 @@ satip_frontend_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
 }
 
 static int
-satip_frontend_get_grace ( mpegts_input_t *mi, mpegts_mux_t *mm )
+satip_frontend_get_grace(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   int r = lfe->sf_grace_period > 0 ? MINMAX(lfe->sf_grace_period, 1, 60) : 5;
   if (lfe->sf_positions || lfe->sf_master)
     r = MINMAX(satip_satconf_get_grace(lfe, mm) ?: 10, r, 60);
@@ -675,7 +673,7 @@ satip_frontend_get_grace ( mpegts_input_t *mi, mpegts_mux_t *mm )
 }
 
 static int
-satip_frontend_get_max_weight ( satip_frontend_t *lfe, mpegts_mux_t *mm, int flags )
+satip_frontend_get_max_weight(satip_frontend_t *lfe, mpegts_mux_t *mm, int flags)
 {
   satip_frontend_t *lfe2;
   int w = 0, w2;
@@ -694,8 +692,7 @@ satip_frontend_get_max_weight ( satip_frontend_t *lfe, mpegts_mux_t *mm, int fla
 }
 
 int
-satip_frontend_match_satcfg
-  ( satip_frontend_t *lfe2, mpegts_mux_t *mm2, int flags, int weight )
+satip_frontend_match_satcfg(satip_frontend_t *lfe2, mpegts_mux_t *mm2, int flags, int weight)
 {
   satip_frontend_t *lfe_master;
   satip_satconf_t *sfc;
@@ -734,10 +731,9 @@ satip_frontend_match_satcfg
 }
 
 static int
-satip_frontend_is_enabled
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+satip_frontend_is_enabled(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   satip_frontend_t *lfe2;
   satip_satconf_t *sfc;
   int r;
@@ -771,23 +767,20 @@ satip_frontend_is_enabled
     if (lfe->sf_master == lfe2->sf_number) {
       if (!lfe2->sf_running)
         return MI_IS_ENABLED_RETRY; /* master must be running */
-      return satip_frontend_match_satcfg(lfe2, mm, flags, weight) ?
-             MI_IS_ENABLED_OK : MI_IS_ENABLED_RETRY;
+      return satip_frontend_match_satcfg(lfe2, mm, flags, weight) ? MI_IS_ENABLED_OK : MI_IS_ENABLED_RETRY;
     }
     if (lfe2->sf_master == lfe->sf_number) {
       if (lfe2->sf_running)
-        return satip_frontend_match_satcfg(lfe2, mm, flags, weight) ?
-               MI_IS_ENABLED_OK : MI_IS_ENABLED_RETRY;
+        return satip_frontend_match_satcfg(lfe2, mm, flags, weight) ? MI_IS_ENABLED_OK : MI_IS_ENABLED_RETRY;
     }
   }
   return MI_IS_ENABLED_OK;
 }
 
 static void
-satip_frontend_stop_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+satip_frontend_stop_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   satip_tune_req_t *tr;
   char buf1[256];
 
@@ -812,10 +805,9 @@ satip_frontend_stop_mux
 }
 
 static int
-satip_frontend_warm_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+satip_frontend_warm_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   satip_satconf_t *sfc;
   int r;
 
@@ -840,15 +832,14 @@ satip_frontend_warm_mux
 }
 
 static int
-satip_frontend_start_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight )
+satip_frontend_start_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   dvb_mux_t *lm = (dvb_mux_t *)mmi->mmi_mux;
   satip_tune_req_t *tr;
   char buf1[256];
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf1, sizeof(buf1));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf1, sizeof(buf1));
   tvhdebug(LS_SATIP, "%s - starting %s", buf1, lm->mm_nicename);
 
   if (!lfe->sf_device->sd_no_univ_lnb &&
@@ -863,7 +854,7 @@ satip_frontend_start_mux
   }
 
   tr = tvh_calloc(1, sizeof(*tr));
-  tr->sf_mmi        = mmi;
+  tr->sf_mmi = mmi;
 
   mpegts_pid_init(&tr->sf_pids);
   mpegts_pid_init(&tr->sf_pids_tuned);
@@ -871,17 +862,17 @@ satip_frontend_start_mux
     tr->sf_weight = weight;
 
   tr->sf_netposhash = lfe->sf_netposhash;
-  tr->sf_netlimit   = lfe->sf_netlimit;
-  tr->sf_netgroup   = lfe->sf_netgroup;
+  tr->sf_netlimit = lfe->sf_netlimit;
+  tr->sf_netgroup = lfe->sf_netgroup;
 
   tvh_mutex_lock(&lfe->sf_dvr_lock);
-  lfe->sf_req       = tr;
-  lfe->sf_running   = 1;
-  lfe->sf_tables    = 0;
-  lfe->sf_atsc_c    = lm->lm_tuning.dmc_fe_modulation != DVB_MOD_VSB_8;
+  lfe->sf_req = tr;
+  lfe->sf_running = 1;
+  lfe->sf_tables = 0;
+  lfe->sf_atsc_c = lm->lm_tuning.dmc_fe_modulation != DVB_MOD_VSB_8;
   tvh_mutex_unlock(&lfe->sf_dvr_lock);
   tvh_mutex_lock(&mmi->tii_stats_mutex);
-  lfe->sf_status    = SIGNAL_NONE;
+  lfe->sf_status = SIGNAL_NONE;
   mmi->tii_stats.signal_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
   mmi->tii_stats.snr_scale = SIGNAL_STATUS_SCALE_UNKNOWN;
   tvh_mutex_unlock(&mmi->tii_stats_mutex);
@@ -896,10 +887,9 @@ satip_frontend_start_mux
 }
 
 static void
-satip_frontend_update_pids
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+satip_frontend_update_pids(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   satip_tune_req_t *tr;
   mpegts_pid_t *mp;
   mpegts_pid_sub_t *mps;
@@ -941,10 +931,9 @@ satip_frontend_update_pids
 }
 
 static void
-satip_frontend_open_service
-  ( mpegts_input_t *mi, mpegts_service_t *s, int flags, int init, int weight )
+satip_frontend_open_service(mpegts_input_t *mi, mpegts_service_t *s, int flags, int init, int weight)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
   satip_tune_req_t *tr;
   int w;
 
@@ -966,9 +955,9 @@ satip_frontend_open_service
 }
 
 static idnode_set_t *
-satip_frontend_network_list ( mpegts_input_t *mi )
+satip_frontend_network_list(mpegts_input_t *mi)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)mi;
+  satip_frontend_t *lfe = (satip_frontend_t *)mi;
 
   return dvb_network_list_by_fe_type(lfe->sf_type);
 }
@@ -978,9 +967,9 @@ satip_frontend_network_list ( mpegts_input_t *mi )
  * *************************************************************************/
 
 static void
-satip_frontend_decode_rtcp( satip_frontend_t *lfe, const char *name,
-                            mpegts_mux_instance_t *mmi,
-                            uint8_t *rtcp, size_t len )
+satip_frontend_decode_rtcp(satip_frontend_t *lfe, const char *name,
+                           mpegts_mux_instance_t *mmi,
+                           uint8_t *rtcp, size_t len)
 {
   const satip_device_t *device = lfe->sf_device;
   signal_state_t status;
@@ -1030,12 +1019,12 @@ satip_frontend_decode_rtcp( satip_frontend_t *lfe, const char *name,
    */
   tvh_mutex_lock(&mmi->tii_stats_mutex);
   while (len >= 12) {
-    if ((rtcp[0] & 0xc0) != 0x80)	        /* protocol version: v2 */
+    if ((rtcp[0] & 0xc0) != 0x80)         /* protocol version: v2 */
       goto fail;
     l = (((rtcp[2] << 8) | rtcp[3]) + 1) * 4;   /* length of payload */
-    if (rtcp[1]  ==  204 && l > 20 &&           /* packet type */
-        rtcp[8]  == 'S'  && rtcp[9]  == 'E' &&
-        rtcp[10] == 'S'  && rtcp[11] == '1') {
+    if (rtcp[1] == 204 && l > 20 &&           /* packet type */
+        rtcp[8] == 'S' && rtcp[9] == 'E' &&
+        rtcp[10] == 'S' && rtcp[11] == '1') {
       /* workaround for broken minisatip */
       if (l > len && l - 4 != len)
         goto fail;
@@ -1072,7 +1061,7 @@ __ver12:
             mmi->tii_stats.signal = 50 * 0xffff / 100;
             mmi->tii_stats.snr = 12 * 0xffff / 15;
           }
-          goto ok;          
+          goto ok;
         } else if (strncmp(s, "ver=1.0;", 8) == 0) {
           if ((s = strstr(s + 8, ";tuner=")) == NULL)
             goto fail;
@@ -1091,7 +1080,7 @@ __ver12:
           mmi->tii_stats.snr = atoi(argv[3]) * 0xffff / 15;
           mmi->tii_stats.snr_scale =
             SIGNAL_STATUS_SCALE_RELATIVE;
-          goto ok;          
+          goto ok;
         } else if (strncmp(s, "ver=1.1;tuner=", 14) == 0) {
           n = http_tokenize(s + 14, argv, 4, ',');
           if (n < 4)
@@ -1118,17 +1107,17 @@ __ver12:
 
 ok:
   if (mmi->tii_stats.snr < 2 && status == SIGNAL_GOOD)
-    status              = SIGNAL_BAD;
+    status = SIGNAL_BAD;
   else if (mmi->tii_stats.snr < 4 && status == SIGNAL_GOOD)
-    status              = SIGNAL_FAINT;
-  lfe->sf_status        = status;
+    status = SIGNAL_FAINT;
+  lfe->sf_status = status;
 fail:
   tvh_mutex_unlock(&mmi->tii_stats_mutex);
 }
 
 static int
-satip_frontend_pid_changed( http_client_t *rtsp,
-                            satip_frontend_t *lfe, const char *name )
+satip_frontend_pid_changed(http_client_t *rtsp,
+                           satip_frontend_t *lfe, const char *name)
 {
   satip_tune_req_t *tr;
   satip_device_t *sd = lfe->sf_device;
@@ -1241,7 +1230,7 @@ skip:
 }
 
 static int
-satip_frontend_other_is_waiting( satip_frontend_t *lfe )
+satip_frontend_other_is_waiting(satip_frontend_t *lfe)
 {
   satip_device_t *sd = lfe->sf_device;
   satip_frontend_t *lfe2;
@@ -1297,8 +1286,7 @@ satip_frontend_other_is_waiting( satip_frontend_t *lfe )
 }
 
 static void
-satip_frontend_wake_other_waiting
-  ( satip_frontend_t *lfe, satip_tune_req_t *tr )
+satip_frontend_wake_other_waiting(satip_frontend_t *lfe, satip_tune_req_t *tr)
 {
   satip_frontend_t *lfe2;
   int hash1, hash2;
@@ -1330,8 +1318,7 @@ end:
 }
 
 static void
-satip_frontend_request_cleanup
-  ( satip_frontend_t *lfe, satip_tune_req_t *tr )
+satip_frontend_request_cleanup(satip_frontend_t *lfe, satip_tune_req_t *tr)
 {
   if (tr && tr != lfe->sf_req) {
     mpegts_pid_done(&tr->sf_pids);
@@ -1343,8 +1330,7 @@ satip_frontend_request_cleanup
 }
 
 static void
-satip_frontend_extra_shutdown
-  ( satip_frontend_t *lfe, uint8_t *session, long stream_id )
+satip_frontend_extra_shutdown(satip_frontend_t *lfe, uint8_t *session, long stream_id)
 {
   http_client_t *rtsp;
   tvhpoll_t *efd;
@@ -1386,7 +1372,7 @@ satip_frontend_extra_shutdown
           continue;
         break;
       }
-      if(ev.events & (TVHPOLL_ERR | TVHPOLL_HUP))
+      if (ev.events & (TVHPOLL_ERR | TVHPOLL_HUP))
         break;
     }
   }
@@ -1399,9 +1385,8 @@ done:
 }
 
 static void
-satip_frontend_shutdown
-  ( satip_frontend_t *lfe, const char *name, http_client_t *rtsp,
-    satip_tune_req_t *tr, tvhpoll_t *efd )
+satip_frontend_shutdown(satip_frontend_t *lfe, const char *name, http_client_t *rtsp,
+                        satip_tune_req_t *tr, tvhpoll_t *efd)
 {
   char b[32];
   tvhpoll_event_t ev;
@@ -1417,7 +1402,7 @@ satip_frontend_shutdown
     tvhtrace(LS_SATIP, "%s - bad teardown", b);
   } else {
     while (1) {
-     r = http_client_run(rtsp);
+      r = http_client_run(rtsp);
       if (r != HTTP_CON_RECEIVING && r != HTTP_CON_SENDING)
         break;
       nfds = tvhpoll_wait(efd, &ev, 1, 400);
@@ -1428,7 +1413,7 @@ satip_frontend_shutdown
           continue;
         break;
       }
-      if(ev.events & (TVHPOLL_ERR | TVHPOLL_HUP))
+      if (ev.events & (TVHPOLL_ERR | TVHPOLL_HUP))
         break;
     }
   }
@@ -1442,7 +1427,7 @@ wake:
 }
 
 static void
-satip_frontend_tuning_error ( satip_frontend_t *lfe, satip_tune_req_t *tr )
+satip_frontend_tuning_error(satip_frontend_t *lfe, satip_tune_req_t *tr)
 {
   mpegts_mux_t *mm;
   mpegts_mux_instance_t *mmi;
@@ -1460,9 +1445,8 @@ satip_frontend_tuning_error ( satip_frontend_t *lfe, satip_tune_req_t *tr )
 }
 
 static void
-satip_frontend_close_rtsp
-  ( satip_frontend_t *lfe, const char *name, tvhpoll_t *efd,
-    http_client_t *rtsp, satip_tune_req_t *tr )
+satip_frontend_close_rtsp(satip_frontend_t *lfe, const char *name, tvhpoll_t *efd,
+                          http_client_t *rtsp, satip_tune_req_t *tr)
 {
   tvhpoll_rem1(efd, lfe->sf_dvr_pipe.rd);
   satip_frontend_shutdown(lfe, name, rtsp, tr, efd);
@@ -1471,9 +1455,8 @@ satip_frontend_close_rtsp
 }
 
 static int
-satip_frontend_rtp_decode
-  ( satip_frontend_t *lfe, uint32_t *_seq, uint32_t *_unc,
-    uint8_t *p, int c )
+satip_frontend_rtp_decode(satip_frontend_t *lfe, uint32_t *_seq, uint32_t *_unc,
+                          uint8_t *p, int c)
 {
   int pos, len, seq = *_seq, nseq;
   struct satip_udppkt *up;
@@ -1489,7 +1472,7 @@ satip_frontend_rtp_decode
   if (p[0] & 0x10) {
     if (c < pos + 4)
       return 0;
-    pos += (((p[pos+2] << 8) | p[pos+3]) + 1) * 4;
+    pos += (((p[pos + 2] << 8) | p[pos + 3]) + 1) * 4;
   }
   len = c - pos;
   if (c < pos || (len % 188) != 0)
@@ -1538,7 +1521,7 @@ next:
 }
 
 static int
-satip_frontend_rtp_data_received( http_client_t *hc, void *buf, size_t len )
+satip_frontend_rtp_data_received(http_client_t *hc, void *buf, size_t len)
 {
   uint32_t unc;
   uint8_t *b = buf;
@@ -1579,14 +1562,13 @@ satip_frontend_rtp_data_received( http_client_t *hc, void *buf, size_t len )
       satip_frontend_decode_rtcp(lfe, lfe->sf_display_name,
                                  lfe->sf_req->sf_mmi, b, len);
     tvh_mutex_unlock(&lfe->sf_dvr_lock);
-
   }
 
   return 0;
 }
 
 static void *
-satip_frontend_input_thread ( void *aux )
+satip_frontend_input_thread(void *aux)
 {
 #define RTP_PKTS      64
 #define UDP_PKT_SIZE  1472         /* this is maximum UDP payload (standard ethernet) */
@@ -1654,20 +1636,25 @@ new_tune:
 
   tvhpoll_add1(efd, lfe->sf_dvr_pipe.rd, TVHPOLL_IN, NULL);
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf, sizeof(buf));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf, sizeof(buf));
   lfe->sf_display_name = buf;
 
   u64_2 = getfastmonoclock();
 
-  if (!satip_frontend_other_is_waiting(lfe)) start |= 2; else start &= ~2;
+  if (!satip_frontend_other_is_waiting(lfe)) start |= 2;
+  else start &= ~2;
 
   while (start != 3) {
 
     nfds = tvhpoll_wait(efd, ev, 1, rtsp ? 55 : -1);
 
-    if (!satip_frontend_other_is_waiting(lfe)) start |= 2; else start &= ~2;
+    if (!satip_frontend_other_is_waiting(lfe)) start |= 2;
+    else start &= ~2;
 
-    if (!tvheadend_is_running()) { exit_flag = 1; goto done; }
+    if (!tvheadend_is_running()) {
+      exit_flag = 1;
+      goto done;
+    }
     if (rtsp && (getfastmonoclock() - u64_2 > 50000 || /* 50ms */
                  (start & 2) == 0)) {
       satip_frontend_close_rtsp(lfe, buf, efd, rtsp, tr);
@@ -1708,12 +1695,11 @@ new_tune:
         }
       }
     }
-
   }
 
   start = 0;
 
-  lfe->mi_display_name((mpegts_input_t*)lfe, buf, sizeof(buf));
+  lfe->mi_display_name((mpegts_input_t *)lfe, buf, sizeof(buf));
 
   tvh_mutex_lock(&lfe->sf_dvr_lock);
   satip_frontend_request_cleanup(lfe, tr);
@@ -1723,21 +1709,21 @@ new_tune:
   if (!lfe->sf_req_thread)
     goto new_tune;
 
-  mmi         = tr->sf_mmi;
-  changing    = 0;
-  ms          = 500;
-  fatal       = 0;
-  running     = 1;
-  seq         = -1;
+  mmi = tr->sf_mmi;
+  changing = 0;
+  ms = 500;
+  fatal = 0;
+  running = 1;
+  seq = -1;
   lfe->sf_seq = -1;
-  play2       = 1;
-  rtsp_flags  = satip_frontend_rtsp_flags(lfe);
+  play2 = 1;
+  rtsp_flags = satip_frontend_rtsp_flags(lfe);
 
   if ((rtsp_flags & SATIP_SETUP_TCP) == 0) {
     if (udp_bind_double(&rtp, &rtcp,
                         LS_SATIP, "rtp", "rtcp",
                         satip_frontend_bindaddr(lfe), lfe->sf_udp_rtp_port,
-                        NULL, SATIP_BUF_SIZE, 16384, 4*1024, 4*1024, 0) < 0) {
+                        NULL, SATIP_BUF_SIZE, 16384, 4 * 1024, 4 * 1024, 0) < 0) {
       satip_frontend_tuning_error(lfe, tr);
       goto done;
     }
@@ -1745,9 +1731,9 @@ new_tune:
     rtp_port = ntohs(IP_PORT(rtp->ip));
 
     tvhtrace(LS_SATIP, "%s - local RTP port %i RTCP port %i",
-                      lfe->mi_name,
-                      ntohs(IP_PORT(rtp->ip)),
-                      ntohs(IP_PORT(rtcp->ip)));
+             lfe->mi_name,
+             ntohs(IP_PORT(rtp->ip)),
+             ntohs(IP_PORT(rtcp->ip)));
 
     if (rtp == NULL || rtcp == NULL) {
       satip_frontend_tuning_error(lfe, tr);
@@ -1787,7 +1773,7 @@ new_tune:
     if (u64_2 >= (uint64_t)i)
       break;
     r = (uint64_t)i - u64_2;
-      
+
     if (tc)
       tvhtrace(LS_SATIP, "%s - last tune diff = %llu (delay = %d)",
                buf, (unsigned long long)u64_2, r);
@@ -1795,7 +1781,10 @@ new_tune:
     tc = 1;
     nfds = tvhpoll_wait(efd, ev, 1, r);
 
-    if (!tvheadend_is_running()) { exit_flag = 1; goto done; }
+    if (!tvheadend_is_running()) {
+      exit_flag = 1;
+      goto done;
+    }
     if (nfds < 0) continue;
     if (nfds == 0) break;
 
@@ -1830,7 +1819,6 @@ new_tune:
         rtsp = NULL;
       }
     }
-
   }
 
   tvh_mutex_lock(&lfe->sf_device->sd_tune_mutex);
@@ -1856,7 +1844,7 @@ new_tune:
     tvhpoll_event(&ev[nfds++], rtp->fd, TVHPOLL_IN, rtp);
     tvhpoll_event(&ev[nfds++], rtcp->fd, TVHPOLL_IN, rtcp);
   } else {
-    rtsp->hc_io_size           = 128 * 1024;
+    rtsp->hc_io_size = 128 * 1024;
     rtsp->hc_rtp_data_received = satip_frontend_rtp_data_received;
   }
   if (i)
@@ -1915,7 +1903,7 @@ new_tune:
   sbuf_init_fixed(sb, RTP_PKTS * RTP_PKT_SIZE);
   udp_rtp_packet_destroy_all(lfe);
   lfe->sf_skip_ts = MINMAX(lfe->sf_device->sd_skip_ts, 0, 200) * 188;
-  
+
   lfe->sf_last_activity_tstamp = mclk();
   fatal_timeout = sec2mono(5 + MINMAX(lfe->sf_grace_period, 0, 60));
 
@@ -1939,10 +1927,12 @@ new_tune:
           continue;
         } else if (b[0] == 'e') {
           tvhtrace(LS_SATIP, "%s - input thread received shutdown", buf);
-          exit_flag = 1; running = 0;
+          exit_flag = 1;
+          running = 0;
           continue;
         } else if (b[0] == 's') {
-          start = 1; running = 0;
+          start = 1;
+          running = 0;
           continue;
         } else if (b[0] == 'o') {
           continue;
@@ -2006,11 +1996,9 @@ new_tune:
           r = rtsp_setup_decode(rtsp, 1);
           if (!running)
             break;
-          if (r < 0 || ((rtsp_flags & SATIP_SETUP_TCP) == 0 &&
-                         (rtsp->hc_rtp_port  != rtp_port ||
-                          rtsp->hc_rtcp_port != rtp_port + 1)) ||
-                       ((rtsp_flags & SATIP_SETUP_TCP) != 0 &&
-                         (rtsp->hc_rtp_tcp < 0 || rtsp->hc_rtcp_tcp < 0))) {
+          if (r < 0 || ((rtsp_flags & SATIP_SETUP_TCP) == 0 && (rtsp->hc_rtp_port != rtp_port || rtsp->hc_rtcp_port != rtp_port + 1)) ||
+              ((rtsp_flags & SATIP_SETUP_TCP) != 0 &&
+               (rtsp->hc_rtp_tcp < 0 || rtsp->hc_rtcp_tcp < 0))) {
             tvherror(LS_SATIP, "%s - RTSP SETUP error %d (%s) [%i-%i]",
                      buf, r, strerror(-r), rtsp->hc_cmd, rtsp->hc_code);
             satip_frontend_tuning_error(lfe, tr);
@@ -2020,8 +2008,8 @@ new_tune:
             strlcpy((char *)session, rtsp->hc_rtsp_session ?: "", sizeof(session));
             stream_id = rtsp->hc_rtsp_stream_id;
             tvhdebug(LS_SATIP, "%s #%i - new session %s stream id %li",
-                        rtsp->hc_host, lfe->sf_number,
-                        rtsp->hc_rtsp_session, rtsp->hc_rtsp_stream_id);
+                     rtsp->hc_host, lfe->sf_number,
+                     rtsp->hc_rtsp_session, rtsp->hc_rtsp_stream_id);
             if (lfe->sf_play2) {
               r = -12345678;
               tvh_mutex_lock(&lfe->sf_dvr_lock);
@@ -2096,9 +2084,9 @@ new_tune:
       }
       continue;
     }
-    
+
     if (ev[0].ptr != rtp)
-      continue;     
+      continue;
 
     tc = udp_multirecv_read(&um, rtp->fd, RTP_PKTS, &iovec);
 
@@ -2195,7 +2183,7 @@ done:
  * *************************************************************************/
 
 static int
-satip_frontend_default_positions ( satip_frontend_t *lfe )
+satip_frontend_default_positions(satip_frontend_t *lfe)
 {
   satip_device_t *sd = lfe->sf_device;
 
@@ -2205,7 +2193,7 @@ satip_frontend_default_positions ( satip_frontend_t *lfe )
 }
 
 static mpegts_network_t *
-satip_frontend_wizard_network ( satip_frontend_t *lfe )
+satip_frontend_wizard_network(satip_frontend_t *lfe)
 {
   satip_satconf_t *sfc;
 
@@ -2217,9 +2205,9 @@ satip_frontend_wizard_network ( satip_frontend_t *lfe )
 }
 
 static htsmsg_t *
-satip_frontend_wizard_get( tvh_input_t *ti, const char *lang )
+satip_frontend_wizard_get(tvh_input_t *ti, const char *lang)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)ti;
+  satip_frontend_t *lfe = (satip_frontend_t *)ti;
   mpegts_network_t *mn;
   const idclass_t *idc = NULL;
 
@@ -2230,9 +2218,9 @@ satip_frontend_wizard_get( tvh_input_t *ti, const char *lang )
 }
 
 static void
-satip_frontend_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
+satip_frontend_wizard_set(tvh_input_t *ti, htsmsg_t *conf, const char *lang)
 {
-  satip_frontend_t *lfe = (satip_frontend_t*)ti;
+  satip_frontend_t *lfe = (satip_frontend_t *)ti;
   const char *ntype = htsmsg_get_str(conf, "mpegts_network_type");
   mpegts_network_t *mn;
   htsmsg_t *nlist;
@@ -2242,7 +2230,7 @@ satip_frontend_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
   if (nlist && lfe->sf_master == 0 && (mn == NULL || mn->mn_wizard)) {
     htsmsg_t *conf = htsmsg_create_map();
     htsmsg_t *list = htsmsg_create_list();
-    htsmsg_t *pos  = htsmsg_create_map();
+    htsmsg_t *pos = htsmsg_create_map();
     htsmsg_add_bool(pos, "enabled", 1);
     htsmsg_add_msg(pos, "networks", nlist);
     htsmsg_add_msg(list, NULL, pos);
@@ -2258,7 +2246,7 @@ satip_frontend_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
 }
 
 static void
-satip_frontend_hacks( satip_frontend_t *lfe )
+satip_frontend_hacks(satip_frontend_t *lfe)
 {
   satip_device_t *sd = lfe->sf_device;
 
@@ -2270,7 +2258,7 @@ satip_frontend_hacks( satip_frontend_t *lfe )
     lfe->sf_tdelay = 250;
     lfe->sf_teardown_delay = 1;
   } else if (strstr(sd->sd_info.manufacturer, "AVM Berlin") &&
-              strstr(sd->sd_info.modelname, "FRITZ!")) {
+             strstr(sd->sd_info.modelname, "FRITZ!")) {
     lfe->sf_play2 = 1;
   } else if (strstr(sd->sd_info.modelname, "EyeTV Netstream 4C")) {
     lfe->sf_specinv = 1;
@@ -2279,8 +2267,7 @@ satip_frontend_hacks( satip_frontend_t *lfe )
 }
 
 satip_frontend_t *
-satip_frontend_create
-  ( htsmsg_t *conf, satip_device_t *sd, dvb_fe_type_t type, int v2, int num )
+satip_frontend_create(htsmsg_t *conf, satip_device_t *sd, dvb_fe_type_t type, int v2, int num)
 {
   const idclass_t *idc;
   const char *uuid = NULL, *override = NULL;
@@ -2318,8 +2305,7 @@ satip_frontend_create
 
   /* Class */
   if (type == DVB_TYPE_S)
-    idc = master ? &satip_frontend_dvbs_slave_class :
-                   &satip_frontend_dvbs_class;
+    idc = master ? &satip_frontend_dvbs_slave_class : &satip_frontend_dvbs_class;
   else if (type == DVB_TYPE_T)
     idc = &satip_frontend_dvbt_class;
   else if (type == DVB_TYPE_C)
@@ -2339,29 +2325,29 @@ satip_frontend_create
   //       correct "fe_type" we cannot set the network (which is done
   //       in mpegts_input_create()). So we must set early.
   lfe = tvh_calloc(1, sizeof(satip_frontend_t));
-  lfe->sf_device   = sd;
-  lfe->sf_number   = num;
-  lfe->sf_type     = type;
-  lfe->sf_type_v2  = v2;
-  lfe->sf_master   = master;
+  lfe->sf_device = sd;
+  lfe->sf_number = num;
+  lfe->sf_type = type;
+  lfe->sf_type_v2 = v2;
+  lfe->sf_master = master;
   lfe->sf_type_override = override ? tvh_strdup(override) : NULL;
   lfe->sf_pass_weight = 1;
   satip_frontend_hacks(lfe);
   TAILQ_INIT(&lfe->sf_satconf);
   tvh_mutex_init(&lfe->sf_dvr_lock, NULL);
-  lfe = (satip_frontend_t*)mpegts_input_create0((mpegts_input_t*)lfe, idc, uuid, conf);
+  lfe = (satip_frontend_t *)mpegts_input_create0((mpegts_input_t *)lfe, idc, uuid, conf);
   if (!lfe) return NULL;
 
   /* Defaults */
-  lfe->sf_position     = -1;
-  lfe->sf_netlimit     = 1;
-  lfe->sf_netgroup     = 0;
+  lfe->sf_position = -1;
+  lfe->sf_netlimit = 1;
+  lfe->sf_netgroup = 0;
 
 
   /* Callbacks */
-  lfe->mi_get_weight   = satip_frontend_get_weight;
+  lfe->mi_get_weight = satip_frontend_get_weight;
   lfe->mi_get_priority = satip_frontend_get_priority;
-  lfe->mi_get_grace    = satip_frontend_get_grace;
+  lfe->mi_get_grace = satip_frontend_get_grace;
 
   /* Default name */
   if (!lfe->mi_name ||
@@ -2373,17 +2359,17 @@ satip_frontend_create
   }
 
   /* Input callbacks */
-  lfe->ti_wizard_get     = satip_frontend_wizard_get;
-  lfe->ti_wizard_set     = satip_frontend_wizard_set;
-  lfe->mi_display_name   = satip_frontend_display_name;
-  lfe->mi_is_enabled     = satip_frontend_is_enabled;
-  lfe->mi_warm_mux       = satip_frontend_warm_mux;
-  lfe->mi_start_mux      = satip_frontend_start_mux;
-  lfe->mi_stop_mux       = satip_frontend_stop_mux;
-  lfe->mi_network_list   = satip_frontend_network_list;
-  lfe->mi_update_pids    = satip_frontend_update_pids;
-  lfe->mi_open_service   = satip_frontend_open_service;
-  lfe->mi_empty_status   = mpegts_input_empty_status;
+  lfe->ti_wizard_get = satip_frontend_wizard_get;
+  lfe->ti_wizard_set = satip_frontend_wizard_set;
+  lfe->mi_display_name = satip_frontend_display_name;
+  lfe->mi_is_enabled = satip_frontend_is_enabled;
+  lfe->mi_warm_mux = satip_frontend_warm_mux;
+  lfe->mi_start_mux = satip_frontend_start_mux;
+  lfe->mi_stop_mux = satip_frontend_stop_mux;
+  lfe->mi_network_list = satip_frontend_network_list;
+  lfe->mi_update_pids = satip_frontend_update_pids;
+  lfe->mi_open_service = satip_frontend_open_service;
+  lfe->mi_empty_status = mpegts_input_empty_status;
 
   /* Adapter link */
   lfe->sf_device = sd;
@@ -2413,13 +2399,13 @@ satip_frontend_create
 }
 
 void
-satip_frontend_save ( satip_frontend_t *lfe, htsmsg_t *fe )
+satip_frontend_save(satip_frontend_t *lfe, htsmsg_t *fe)
 {
   char id[16];
   htsmsg_t *m = htsmsg_create_map();
 
   /* Save frontend */
-  mpegts_input_save((mpegts_input_t*)lfe, m);
+  mpegts_input_save((mpegts_input_t *)lfe, m);
   htsmsg_add_str(m, "type", dvb_type2str(lfe->sf_type));
   htsmsg_add_uuid(m, "uuid", &lfe->ti_id.in_uuid);
   if (lfe->ti_id.in_class == &satip_frontend_dvbs_class) {
@@ -2443,7 +2429,7 @@ satip_frontend_save ( satip_frontend_t *lfe, htsmsg_t *fe )
 }
 
 void
-satip_frontend_delete ( satip_frontend_t *lfe )
+satip_frontend_delete(satip_frontend_t *lfe)
 {
   char buf1[256];
 
@@ -2452,7 +2438,7 @@ satip_frontend_delete ( satip_frontend_t *lfe )
   lfe->mi_display_name((mpegts_input_t *)lfe, buf1, sizeof(buf1));
 
   /* Ensure we're stopped */
-  mpegts_input_stop_all((mpegts_input_t*)lfe);
+  mpegts_input_stop_all((mpegts_input_t *)lfe);
 
   /* Stop thread */
   if (lfe->sf_dvr_pipe.wr > 0) {
@@ -2477,5 +2463,5 @@ satip_frontend_delete ( satip_frontend_t *lfe )
   udp_rtp_packet_destroy_all(lfe);
 
   /* Finish */
-  mpegts_input_delete((mpegts_input_t*)lfe, 0);
+  mpegts_input_delete((mpegts_input_t *)lfe, 0);
 }

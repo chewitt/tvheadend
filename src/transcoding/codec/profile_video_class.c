@@ -23,29 +23,29 @@
 #include <libavutil/pixdesc.h>
 
 static htsmsg_t *
-scaling_mode_get_list( void *o, const char *lang )
+scaling_mode_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("Up & Down"),      0 },
-        { N_("Up (only)"),      1 },
-        { N_("Down (only)"),    2 },
+        { N_("Up & Down"), 0 },
+        { N_("Up (only)"), 1 },
+        { N_("Down (only)"), 2 },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-hwaccel_get_list( void *o, const char *lang )
+hwaccel_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("auto (recommended)"),                 HWACCEL_AUTO},
+        { N_("auto (recommended)"), HWACCEL_AUTO },
 #if ENABLE_VAAPI
-        { N_("prioritize VAAPI"),                   HWACCEL_PRIORITIZE_VAAPI},
+        { N_("prioritize VAAPI"), HWACCEL_PRIORITIZE_VAAPI },
 #endif
 #if ENABLE_NVENC
-        { N_("prioritize NVDEC"),                   HWACCEL_PRIORITIZE_NVDEC},
+        { N_("prioritize NVDEC"), HWACCEL_PRIORITIZE_NVDEC },
 #endif
 #if ENABLE_MMAL
-        { N_("prioritize MMAL"),                    HWACCEL_PRIORITIZE_MMAL},
+        { N_("prioritize MMAL"), HWACCEL_PRIORITIZE_MMAL },
 #endif
     };
     return strtab2htsmsg(tab, 1, lang);
@@ -53,13 +53,13 @@ hwaccel_get_list( void *o, const char *lang )
 
 #if ENABLE_VAAPI
 static htsmsg_t *
-deinterlace_vaapi_mode_get_list( void *o, const char *lang )
+deinterlace_vaapi_mode_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("Default"),                                 VAAPI_DEINT_MODE_DEFAULT },
-        { N_("Bob Deinterlacing"),                       VAAPI_DEINT_MODE_BOB },
-        { N_("Weave Deinterlacing"),                     VAAPI_DEINT_MODE_WEAVE },
-        { N_("Motion Adaptive Deinterlacing (MADI)"),    VAAPI_DEINT_MODE_MADI },
+        { N_("Default"), VAAPI_DEINT_MODE_DEFAULT },
+        { N_("Bob Deinterlacing"), VAAPI_DEINT_MODE_BOB },
+        { N_("Weave Deinterlacing"), VAAPI_DEINT_MODE_WEAVE },
+        { N_("Motion Adaptive Deinterlacing (MADI)"), VAAPI_DEINT_MODE_MADI },
         { N_("Motion Compensated Deinterlacing (MCDI)"), VAAPI_DEINT_MODE_MCDI },
     };
     return strtab2htsmsg(tab, 1, lang);
@@ -67,21 +67,21 @@ deinterlace_vaapi_mode_get_list( void *o, const char *lang )
 #endif
 
 static htsmsg_t *
-deinterlace_field_rate_get_list( void *o, const char *lang )
+deinterlace_field_rate_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("Frame Rate"),                         DEINT_RATE_FRAME },
-        { N_("Field Rate"),                         DEINT_RATE_FIELD },
+        { N_("Frame Rate"), DEINT_RATE_FRAME },
+        { N_("Field Rate"), DEINT_RATE_FIELD },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-deinterlace_enable_auto_get_list( void *o, const char *lang )
+deinterlace_enable_auto_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("Disable"),                            DEINT_AUTO_OFF },
-        { N_("Enable"),                             DEINT_AUTO_ON },
+        { N_("Disable"), DEINT_AUTO_OFF },
+        { N_("Enable"), DEINT_AUTO_ON },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -134,8 +134,7 @@ tvh_codec_video_get_list_pix_fmts(TVHVideoCodec *self)
         if (!(map = htsmsg_create_map())) {
             htsmsg_destroy(list);
             list = NULL;
-        }
-        else {
+        } else {
             ADD_ENTRY(list, map, s32, f, str, AUTO_STR);
             for (i = 0; (f = pix_fmts[i]) != AV_PIX_FMT_NONE; i++) {
                 if (!(f_str = av_get_pix_fmt_name(f)) ||
@@ -160,33 +159,33 @@ tvh_codec_profile_video_setup(TVHVideoCodecProfile *self, tvh_ssc_t *ssc)
     self->size.den = ssc->es_height;
     self->size.num = ssc->es_width;
     switch (self->scaling_mode) {
-        case 0:
+    case 0:
             // scaling up and down
-            if (self->height) {
-                self->size.den = self->height;
-                self->size.den += self->size.den & 1;
-                self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
-                self->size.num += self->size.num & 1;
-            }
-            break;
-        case 1:
+        if (self->height) {
+            self->size.den = self->height;
+            self->size.den += self->size.den & 1;
+            self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
+            self->size.num += self->size.num & 1;
+        }
+        break;
+    case 1:
             // scaling up (only)
-            if ((self->height > 0) && (self->size.den < self->height)) {
-                self->size.den = self->height;
-                self->size.den += self->size.den & 1;
-                self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
-                self->size.num += self->size.num & 1;
-            }
-            break;
-        case 2:
+        if ((self->height > 0) && (self->size.den < self->height)) {
+            self->size.den = self->height;
+            self->size.den += self->size.den & 1;
+            self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
+            self->size.num += self->size.num & 1;
+        }
+        break;
+    case 2:
             // scaling down (only)
-            if ((self->height > 0) && (self->size.den > self->height)) {
-                self->size.den = self->height;
-                self->size.den += self->size.den & 1;
-                self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
-                self->size.num += self->size.num & 1;
-            }
-            break;
+        if ((self->height > 0) && (self->size.den > self->height)) {
+            self->size.den = self->height;
+            self->size.den += self->size.den & 1;
+            self->size.num = (int)((double)self->size.den * ((double)ssc->es_width / (double)ssc->es_height));
+            self->size.num += self->size.num & 1;
+        }
+        break;
     }
     return 0;
 }

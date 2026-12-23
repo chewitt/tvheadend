@@ -42,7 +42,7 @@ _video_get_sw_deint_filter(TVHContext *self, char *deint, size_t deint_len)
 {
     if (str_snprintf(deint, deint_len, "yadif=mode=%d:deint=%d",
                      ((TVHVideoCodecProfile *)self->profile)->deinterlace_field_rate,
-                     ((TVHVideoCodecProfile *)self->profile)->deinterlace_enable_auto )) {
+                     ((TVHVideoCodecProfile *)self->profile)->deinterlace_enable_auto)) {
         return -1;
     }
     return 0;
@@ -69,7 +69,7 @@ _video_filters_get_filters(TVHContext *self, char **filters)
     int filter_denoise = ((TVHVideoCodecProfile *)self->profile)->filter_hw_denoise;
     int filter_sharpness = ((TVHVideoCodecProfile *)self->profile)->filter_hw_sharpness;
 #endif
-    //  in --> out  |  download   |   upload 
+    //  in --> out  |  download   |   upload
     // -------------|-------------|------------
     //  hw --> hw   |     0       |     0
     //  sw --> hw   |     0       |     1
@@ -88,8 +88,7 @@ _video_filters_get_filters(TVHContext *self, char **filters)
             if (hwaccels_get_deint_filter(self->iavctx, hw_deint, sizeof(hw_deint))) {
                 return -1;
             }
-        }
-        else {
+        } else {
             // sw deint
             if (_video_get_sw_deint_filter(self, deint, sizeof(deint))) {
                 return -1;
@@ -112,11 +111,10 @@ _video_filters_get_filters(TVHContext *self, char **filters)
         if (ihw) {
             // hw scale
             hwaccels_get_scale_filter(self->iavctx, self->oavctx, hw_scale, sizeof(hw_scale));
-        }
-        else {
+        } else {
             // sw scale
             if (str_snprintf(scale, sizeof(scale), "scale=w=-2:h=%d",
-                         self->oavctx->height)) {
+                             self->oavctx->height)) {
                 return -1;
             }
         }
@@ -223,7 +221,7 @@ static int
 tvh_video_context_open_encoder(TVHContext *self, AVDictionary **opts)
 {
     AVRational ticks_per_frame;
-    int deinterlace  = ((TVHVideoCodecProfile *)self->profile)->deinterlace;
+    int deinterlace = ((TVHVideoCodecProfile *)self->profile)->deinterlace;
     int field_rate = (deinterlace && ((TVHVideoCodecProfile *)self->profile)->deinterlace_field_rate) ? 2 : 1;
     int gop_size = ((TVHVideoCodecProfile *)self->profile)->gop_size;
 
@@ -239,17 +237,16 @@ tvh_video_context_open_encoder(TVHContext *self, AVDictionary **opts)
     if ((hwaccel = tvh_codec_profile_video_get_hwaccel(self->profile)) < 0) {
         return -1;
     }
-    if (_video_filters_hw_pix_fmt(self->oavctx->pix_fmt)){
+    if (_video_filters_hw_pix_fmt(self->oavctx->pix_fmt)) {
         // encoder is hw accelerated
         if (hwaccel) {
-            // decoder is hw accelerated 
-            // --> we initialize encoder from decoder as recomanded in: 
+            // decoder is hw accelerated
+            // --> we initialize encoder from decoder as recomanded in:
             // ffmpeg-6.1.1/doc/examples/vaapi_transcode.c line 169
             if (hwaccels_initialize_encoder_from_decoder(self->iavctx, self->oavctx)) {
                 return -1;
             }
-        }
-        else {
+        } else {
             // decoder is sw
             // --> we initialize as recommended in:
             // ffmpeg-6.1.1/doc/examples/vaapi_encode.c line 145
@@ -264,15 +261,14 @@ tvh_video_context_open_encoder(TVHContext *self, AVDictionary **opts)
     if (!self->iavctx->framerate.num) {
         self->iavctx->framerate = av_make_q(30, 1);
     }
-    self->oavctx->framerate = av_mul_q(self->iavctx->framerate, (AVRational) { field_rate, 1 }); //take into account double rate i.e. field-based deinterlacers
+    self->oavctx->framerate = av_mul_q(self->iavctx->framerate, (AVRational){ field_rate, 1 }); //take into account double rate i.e. field-based deinterlacers
     int ticks_per_frame_tmp = (90000 * self->oavctx->framerate.den) / self->oavctx->framerate.num; // We assume 90kHz as timebase which is mandatory for MPEG-TS
     ticks_per_frame = av_make_q(ticks_per_frame_tmp, 1);
     self->oavctx->time_base = av_inv_q(av_mul_q(self->oavctx->framerate, ticks_per_frame));
     if (gop_size) {
         // gop was set by the user
         self->oavctx->gop_size = gop_size;
-    }
-    else {
+    } else {
         // gop = 0 --> we use default of 3 sec.
         self->oavctx->gop_size = ceil(av_q2d(av_inv_q(av_mul_q(self->oavctx->time_base, ticks_per_frame))));
         self->oavctx->gop_size *= 3;
@@ -281,16 +277,16 @@ tvh_video_context_open_encoder(TVHContext *self, AVDictionary **opts)
     self->oavctx->sample_aspect_ratio = self->iavctx->sample_aspect_ratio;
 
     tvh_context_log(self, LOG_DEBUG,
-        "Encoder configuration: "
-        "framerate: %d/%d (%.3f fps),time_base: %.0fHz,"
-        "frame duration: %" PRId64 " ticks (%.6f sec),"
-        "gop_size: %d,sample_aspect_ratio: %d/%d",
-        self->oavctx->framerate.num, self->oavctx->framerate.den, av_q2d(self->oavctx->framerate),
-        av_q2d(av_inv_q(self->oavctx->time_base)),
-        av_rescale_q(1, av_inv_q(self->oavctx->framerate), self->oavctx->time_base),
-        av_q2d(av_inv_q(self->oavctx->framerate)),
-        self->oavctx->gop_size,
-        self->oavctx->sample_aspect_ratio.num, self->oavctx->sample_aspect_ratio.den);
+                    "Encoder configuration: "
+                    "framerate: %d/%d (%.3f fps),time_base: %.0fHz,"
+                    "frame duration: %" PRId64 " ticks (%.6f sec),"
+                    "gop_size: %d,sample_aspect_ratio: %d/%d",
+                    self->oavctx->framerate.num, self->oavctx->framerate.den, av_q2d(self->oavctx->framerate),
+                    av_q2d(av_inv_q(self->oavctx->time_base)),
+                    av_rescale_q(1, av_inv_q(self->oavctx->framerate), self->oavctx->time_base),
+                    av_q2d(av_inv_q(self->oavctx->framerate)),
+                    self->oavctx->gop_size,
+                    self->oavctx->sample_aspect_ratio.num, self->oavctx->sample_aspect_ratio.den);
 
     return 0;
 }
@@ -305,14 +301,14 @@ tvh_video_context_open_filters(TVHContext *self)
     // source args
     memset(source_args, 0, sizeof(source_args));
     if (str_snprintf(source_args, sizeof(source_args),
-            "video_size=%dx%d:pix_fmt=%s:time_base=%d/%d:pixel_aspect=%d/%d",
-            self->iavctx->width,
-            self->iavctx->height,
-            av_get_pix_fmt_name(self->iavctx->pix_fmt),
-            self->iavctx->time_base.num,
-            self->iavctx->time_base.den,
-            self->iavctx->sample_aspect_ratio.num,
-            self->iavctx->sample_aspect_ratio.den)) {
+                     "video_size=%dx%d:pix_fmt=%s:time_base=%d/%d:pixel_aspect=%d/%d",
+                     self->iavctx->width,
+                     self->iavctx->height,
+                     av_get_pix_fmt_name(self->iavctx->pix_fmt),
+                     self->iavctx->time_base.num,
+                     self->iavctx->time_base.den,
+                     self->iavctx->sample_aspect_ratio.num,
+                     self->iavctx->sample_aspect_ratio.den)) {
         return -1;
     }
 
@@ -323,20 +319,20 @@ tvh_video_context_open_filters(TVHContext *self)
 
 #if LIBAVCODEC_VERSION_MAJOR > 59
     int ret = tvh_context_open_filters(self,
-        "buffer", source_args,                                  // source
-        strlen(filters) ? filters : "null",                     // filters
-        "buffersink",                                           // sink
-        "pix_fmts", AV_OPT_SET_BIN,                             // sink option: pix_fmt
-        sizeof(self->oavctx->pix_fmt), &self->oavctx->pix_fmt,
-        NULL);                                                  // _IMPORTANT!_
+                                       "buffer", source_args,                                  // source
+                                       strlen(filters) ? filters : "null",                     // filters
+                                       "buffersink",                                           // sink
+                                       "pix_fmts", AV_OPT_SET_BIN,                             // sink option: pix_fmt
+                                       sizeof(self->oavctx->pix_fmt), &self->oavctx->pix_fmt,
+                                       NULL);                                                  // _IMPORTANT!_
 #else
     int ret = tvh_context_open_filters(self,
-        "buffer", source_args,              // source
-        strlen(filters) ? filters : "null", // filters
-        "buffersink",                       // sink
-        "pix_fmts", &self->oavctx->pix_fmt, // sink option: pix_fmt
-        sizeof(self->oavctx->pix_fmt),
-        NULL);                              // _IMPORTANT!_
+                                       "buffer", source_args,              // source
+                                       strlen(filters) ? filters : "null", // filters
+                                       "buffersink",                       // sink
+                                       "pix_fmts", &self->oavctx->pix_fmt, // sink option: pix_fmt
+                                       sizeof(self->oavctx->pix_fmt),
+                                       NULL);                              // _IMPORTANT!_
 #endif
     str_clear(filters);
     return ret;
@@ -347,16 +343,16 @@ static int
 tvh_video_context_open(TVHContext *self, TVHOpenPhase phase, AVDictionary **opts)
 {
     switch (phase) {
-        case OPEN_DECODER:
-            return tvh_video_context_open_decoder(self, opts);
-        case OPEN_DECODER_POST:
-            return tvh_video_context_notify_gh(self);
-        case OPEN_ENCODER:
-            return tvh_video_context_open_encoder(self, opts);
-        case OPEN_ENCODER_POST:
-            return tvh_video_context_open_filters(self);
-        default:
-            break;
+    case OPEN_DECODER:
+        return tvh_video_context_open_decoder(self, opts);
+    case OPEN_DECODER_POST:
+        return tvh_video_context_notify_gh(self);
+    case OPEN_ENCODER:
+        return tvh_video_context_open_encoder(self, opts);
+    case OPEN_ENCODER_POST:
+        return tvh_video_context_open_filters(self);
+    default:
+        break;
     }
     return 0;
 }
@@ -378,10 +374,10 @@ tvh_video_context_encode(TVHContext *self, AVFrame *avframe)
     } else {
         // Fallback if filter graph input not available (e.g. early pipeline)
         int rate_factor = ((TVHVideoCodecProfile *)self->profile)->deinterlace_field_rate == 1 ? 2 : 1;
-        src_time_base = av_mul_q(self->oavctx->time_base, (AVRational){1, rate_factor});
+        src_time_base = av_mul_q(self->oavctx->time_base, (AVRational){ 1, rate_factor });
         tvh_context_log(self, LOG_TRACE,
-            "No valid input link found, falling back to scaled encoder time_base {%d/%d}",
-            src_time_base.num, src_time_base.den);
+                        "No valid input link found, falling back to scaled encoder time_base {%d/%d}",
+                        src_time_base.num, src_time_base.den);
     }
 #else
     // FFmpeg 4.x–5.x — older API, VAAPI filter time_base not API exposed
@@ -389,12 +385,12 @@ tvh_video_context_encode(TVHContext *self, AVFrame *avframe)
 
     // Compute correct source time_base based on deinterlacing mode
     int field_rate = ((TVHVideoCodecProfile *)self->profile)->deinterlace_field_rate == 1 ? 2 : 1;
-    src_time_base = av_mul_q(self->oavctx->time_base, (AVRational) { 1, field_rate });
+    src_time_base = av_mul_q(self->oavctx->time_base, (AVRational){ 1, field_rate });
 #endif
 
     tvh_context_log(self, LOG_TRACE,
-        "Decoded frame: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
-        avframe->pts, avframe->pkt_dts, *frame_duration);
+                    "Decoded frame: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
+                    avframe->pts, avframe->pkt_dts, *frame_duration);
 
     // source time base differs from the encoder (e.g field-rate deinterlacer)
     if (av_cmp_q(src_time_base, self->oavctx->time_base) != 0) {
@@ -421,15 +417,15 @@ tvh_video_context_encode(TVHContext *self, AVFrame *avframe)
         }
 
         tvh_context_log(self, LOG_TRACE,
-            "Rescaled frame {%d/%d}->{%d/%d}: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
-            src_time_base.num, src_time_base.den,
-            self->oavctx->time_base.num, self->oavctx->time_base.den,
-            avframe->pts, avframe->pkt_dts, *frame_duration);
+                        "Rescaled frame {%d/%d}->{%d/%d}: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
+                        src_time_base.num, src_time_base.den,
+                        self->oavctx->time_base.num, self->oavctx->time_base.den,
+                        avframe->pts, avframe->pkt_dts, *frame_duration);
     }
 
     if (avframe->pts <= self->pts) {
         tvh_context_log(self, LOG_WARNING,
-                        "Invalid pts (%"PRId64") <= last (%"PRId64"), dropping frame",
+                        "Invalid pts (%" PRId64 ") <= last (%" PRId64 "), dropping frame",
                         avframe->pts, self->pts);
         return AVERROR(EAGAIN);
     }
@@ -438,16 +434,14 @@ tvh_video_context_encode(TVHContext *self, AVFrame *avframe)
     if (avframe->flags & AV_FRAME_FLAG_INTERLACED) {
         self->oavctx->field_order =
             (avframe->flags & AV_FRAME_FLAG_TOP_FIELD_FIRST) ? AV_FIELD_TB : AV_FIELD_BT;
-    }
-    else {
+    } else {
         self->oavctx->field_order = AV_FIELD_PROGRESSIVE;
     }
 #else
     if (avframe->interlaced_frame) {
         self->oavctx->field_order =
             avframe->top_field_first ? AV_FIELD_TB : AV_FIELD_BT;
-    }
-    else {
+    } else {
         self->oavctx->field_order = AV_FIELD_PROGRESSIVE;
     }
 #endif
@@ -464,8 +458,8 @@ tvh_video_context_ship(TVHContext *self, AVPacket *avpkt)
     }
 
     tvh_context_log(self, LOG_TRACE,
-        "Encoded packet for shipping: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
-        avpkt->pts, avpkt->dts, avpkt->duration);
+                    "Encoded packet for shipping: pts=%" PRId64 ", dts=%" PRId64 ", duration=%" PRId64,
+                    avpkt->pts, avpkt->dts, avpkt->duration);
 
     return avpkt->size;
 }
@@ -473,7 +467,7 @@ tvh_video_context_ship(TVHContext *self, AVPacket *avpkt)
 
 static int
 tvh_video_context_wrap(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
-{   
+{
     enum AVPictureType pict_type = self->oavframe->pict_type;
 
     if (pict_type == AV_PICTURE_TYPE_NONE && avpkt->flags & AV_PKT_FLAG_KEY) {
@@ -486,38 +480,36 @@ tvh_video_context_wrap(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
 #if LIBAVUTIL_VERSION_MAJOR > 58 || (LIBAVUTIL_VERSION_MAJOR == 58 && LIBAVUTIL_VERSION_MINOR > 2)
         if (self->oavframe->flags & AV_FRAME_FLAG_KEY) {
             pict_type = AV_PICTURE_TYPE_I;
-        }
-        else {
+        } else {
             pict_type = AV_PICTURE_TYPE_P;
         }
 #else
         if (self->oavframe->key_frame) {
             pict_type = AV_PICTURE_TYPE_I;
-        }
-        else {
+        } else {
             pict_type = AV_PICTURE_TYPE_P;
         }
 #endif
     }
 
     switch (pict_type) {
-        case AV_PICTURE_TYPE_I:
-            pkt->v.pkt_frametype = PKT_I_FRAME;
-            break;
-        case AV_PICTURE_TYPE_P:
-            pkt->v.pkt_frametype = PKT_P_FRAME;
-            break;
-        case AV_PICTURE_TYPE_B:
-            pkt->v.pkt_frametype = PKT_B_FRAME;
-            break;
-        default:
-            tvh_context_log(self, LOG_WARNING, "unknown picture type: %d",
-                            pict_type);
-            break;
+    case AV_PICTURE_TYPE_I:
+        pkt->v.pkt_frametype = PKT_I_FRAME;
+        break;
+    case AV_PICTURE_TYPE_P:
+        pkt->v.pkt_frametype = PKT_P_FRAME;
+        break;
+    case AV_PICTURE_TYPE_B:
+        pkt->v.pkt_frametype = PKT_B_FRAME;
+        break;
+    default:
+        tvh_context_log(self, LOG_WARNING, "unknown picture type: %d",
+                        pict_type);
+        break;
     }
-    pkt->pkt_duration   = avpkt->duration;
+    pkt->pkt_duration = avpkt->duration;
     pkt->pkt_commercial = self->src_pkt->pkt_commercial;
-    pkt->v.pkt_field      = (self->oavctx->field_order > AV_FIELD_PROGRESSIVE);
+    pkt->v.pkt_field = (self->oavctx->field_order > AV_FIELD_PROGRESSIVE);
     pkt->v.pkt_aspect_num = self->src_pkt->v.pkt_aspect_num;
     pkt->v.pkt_aspect_den = self->src_pkt->v.pkt_aspect_den;
     return 0;

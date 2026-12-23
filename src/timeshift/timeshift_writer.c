@@ -36,13 +36,13 @@
 /*
  * Write data (retry on EAGAIN)
  */
-static ssize_t _write_fd
-  ( int fd, const void *buf, size_t count )
+static ssize_t
+_write_fd(int fd, const void *buf, size_t count)
 {
   ssize_t r;
-  size_t  n = 0;
-  while ( n < count ) {
-    r = write(fd, buf+n, count-n);
+  size_t n = 0;
+  while (n < count) {
+    r = write(fd, buf + n, count - n);
     if (r == -1) {
       if (ERRNO_AGAIN(errno))
         continue;
@@ -54,8 +54,8 @@ static ssize_t _write_fd
   return count == n ? n : -1;
 }
 
-static ssize_t _write
-  ( timeshift_file_t *tsf, const void *buf, size_t count )
+static ssize_t
+_write(timeshift_file_t *tsf, const void *buf, size_t count)
 {
   uint8_t *ram;
   size_t alloc;
@@ -64,9 +64,9 @@ static ssize_t _write
     tvh_mutex_lock(&tsf->ram_lock);
     if (tsf->ram_size < tsf->woff + count) {
       if (tsf->ram_size >= timeshift_conf.ram_segment_size)
-        alloc = MAX(count, 64*1024);
+        alloc = MAX(count, 64 * 1024);
       else
-        alloc = MAX(count, 4*1024*1024);
+        alloc = MAX(count, 4 * 1024 * 1024);
       ram = realloc(tsf->ram, tsf->ram_size + alloc);
       if (ram == NULL) {
         tvhwarn(LS_TIMESHIFT, "RAM timeshift memalloc failed");
@@ -91,9 +91,9 @@ static ssize_t _write
 /*
  * Write message
  */
-static ssize_t _write_msg
-  ( timeshift_file_t *tsf, streaming_message_type_t type, int64_t time,
-    const void *buf, size_t len )
+static ssize_t
+_write_msg(timeshift_file_t *tsf, streaming_message_type_t type, int64_t time,
+           const void *buf, size_t len)
 {
   size_t len2 = len + sizeof(type) + sizeof(time);
   ssize_t err, ret;
@@ -113,9 +113,9 @@ static ssize_t _write_msg
   return ret;
 }
 
-static ssize_t _write_msg_fd
-  ( int fd, streaming_message_type_t type, int64_t time,
-    const void *buf, size_t len )
+static ssize_t
+_write_msg_fd(int fd, streaming_message_type_t type, int64_t time,
+              const void *buf, size_t len)
 {
   size_t len2 = len + sizeof(type) + sizeof(time);
   ssize_t err, ret;
@@ -138,7 +138,8 @@ static ssize_t _write_msg_fd
 /*
  * Write packet buffer
  */
-static int _write_pktbuf ( timeshift_file_t *tsf, pktbuf_t *pktbuf )
+static int
+_write_pktbuf(timeshift_file_t *tsf, pktbuf_t *pktbuf)
 {
   ssize_t ret, err;
   if (pktbuf) {
@@ -157,8 +158,8 @@ static int _write_pktbuf ( timeshift_file_t *tsf, pktbuf_t *pktbuf )
 /*
  * Write signal status
  */
-ssize_t timeshift_write_sigstat
-  ( timeshift_file_t *tsf, int64_t time, signal_status_t *sigstat )
+ssize_t
+timeshift_write_sigstat(timeshift_file_t *tsf, int64_t time, signal_status_t *sigstat)
 {
   return _write_msg(tsf, SMT_SIGNAL_STATUS, time, sigstat,
                     sizeof(signal_status_t));
@@ -167,7 +168,8 @@ ssize_t timeshift_write_sigstat
 /*
  * Write packet
  */
-ssize_t timeshift_write_packet ( timeshift_file_t *tsf, int64_t time, th_pkt_t *pkt )
+ssize_t
+timeshift_write_packet(timeshift_file_t *tsf, int64_t time, th_pkt_t *pkt)
 {
   ssize_t ret = 0, err;
   ret = err = _write_msg(tsf, SMT_PACKET, time, pkt, sizeof(th_pkt_t));
@@ -184,7 +186,8 @@ ssize_t timeshift_write_packet ( timeshift_file_t *tsf, int64_t time, th_pkt_t *
 /*
  * Write MPEGTS data
  */
-ssize_t timeshift_write_mpegts ( timeshift_file_t *tsf, int64_t time, void *data )
+ssize_t
+timeshift_write_mpegts(timeshift_file_t *tsf, int64_t time, void *data)
 {
   return _write_msg(tsf, SMT_MPEGTS, time, data, 188);
 }
@@ -192,7 +195,8 @@ ssize_t timeshift_write_mpegts ( timeshift_file_t *tsf, int64_t time, void *data
 /*
  * Write skip message
  */
-ssize_t timeshift_write_skip ( int fd, streaming_skip_t *skip )
+ssize_t
+timeshift_write_skip(int fd, streaming_skip_t *skip)
 {
   return _write_msg_fd(fd, SMT_SKIP, 0, skip, sizeof(streaming_skip_t));
 }
@@ -200,7 +204,8 @@ ssize_t timeshift_write_skip ( int fd, streaming_skip_t *skip )
 /*
  * Write speed message
  */
-ssize_t timeshift_write_speed ( int fd, int speed )
+ssize_t
+timeshift_write_speed(int fd, int speed)
 {
   return _write_msg_fd(fd, SMT_SPEED, 0, &speed, sizeof(speed));
 }
@@ -208,7 +213,8 @@ ssize_t timeshift_write_speed ( int fd, int speed )
 /*
  * Stop
  */
-ssize_t timeshift_write_stop ( int fd, int code )
+ssize_t
+timeshift_write_stop(int fd, int code)
 {
   return _write_msg_fd(fd, SMT_STOP, 0, &code, sizeof(code));
 }
@@ -216,7 +222,8 @@ ssize_t timeshift_write_stop ( int fd, int code )
 /*
  * Exit
  */
-ssize_t timeshift_write_exit ( int fd )
+ssize_t
+timeshift_write_exit(int fd)
 {
   int code = 0;
   return _write_msg_fd(fd, SMT_EXIT, 0, &code, sizeof(code));
@@ -225,7 +232,8 @@ ssize_t timeshift_write_exit ( int fd )
 /*
  * Write end of file (special internal message)
  */
-ssize_t timeshift_write_eof ( timeshift_file_t *tsf )
+ssize_t
+timeshift_write_eof(timeshift_file_t *tsf)
 {
   size_t sz = 0;
   return _write(tsf, &sz, sizeof(sz));
@@ -234,7 +242,8 @@ ssize_t timeshift_write_eof ( timeshift_file_t *tsf )
 /*
  * Update smt_start
  */
-static void _update_smt_start ( timeshift_t *ts, streaming_start_t *ss )
+static void
+_update_smt_start(timeshift_t *ts, streaming_start_t *ss)
 {
   int i;
 
@@ -263,12 +272,13 @@ static void _update_smt_start ( timeshift_t *ts, streaming_start_t *ss )
 /*
  * Stream start handling
  */
-static void _handle_sstart ( timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm )
+static void
+_handle_sstart(timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm)
 {
   timeshift_index_data_t *ti = tvh_calloc(1, sizeof(timeshift_index_data_t));
 
   memoryinfo_alloc(&timeshift_memoryinfo, sizeof(*ti));
-  ti->pos  = tsf->size;
+  ti->pos = tsf->size;
   ti->data = sm;
   TAILQ_INSERT_TAIL(&tsf->sstart, ti, link);
 }
@@ -276,7 +286,8 @@ static void _handle_sstart ( timeshift_t *ts, timeshift_file_t *tsf, streaming_m
 /*
  * Index i-frames and every 100th audio frame
  */
-static void add_frame_to_index ( timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm )
+static void
+add_frame_to_index(timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm)
 {
   th_pkt_t *pkt = sm->sm_data;
 
@@ -284,16 +295,16 @@ static void add_frame_to_index ( timeshift_t *ts, timeshift_file_t *tsf, streami
   if ((pkt->pkt_componentindex == ts->vididx && pkt->v.pkt_frametype == PKT_I_FRAME) ||
       (ts->vididx == -1 && pkt->pkt_componentindex == ts->audidx)) {
 
-    if(ts->vididx != -1 || ts->audio_packet_counter > 100) {    
+    if (ts->vididx != -1 || ts->audio_packet_counter > 100) {
       timeshift_index_iframe_t *ti = tvh_calloc(1, sizeof(timeshift_index_iframe_t));
       memoryinfo_alloc(&timeshift_memoryinfo, sizeof(*ti));
-      ti->pos  = tsf->size;
+      ti->pos = tsf->size;
       ti->time = sm->sm_time;
       TAILQ_INSERT_TAIL(&tsf->iframes, ti, link);
-      if(ts->vididx == -1)
+      if (ts->vididx == -1)
         ts->audio_packet_counter = 0;
     }
-    if(ts->vididx == -1)
+    if (ts->vididx == -1)
       ts->audio_packet_counter++;
   }
 }
@@ -302,8 +313,8 @@ static void add_frame_to_index ( timeshift_t *ts, timeshift_file_t *tsf, streami
  * Thread
  * *************************************************************************/
 
-static inline ssize_t _process_msg0
-  ( timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm )
+static inline ssize_t
+_process_msg0(timeshift_t *ts, timeshift_file_t *tsf, streaming_message_t *sm)
 {
   ssize_t err;
 
@@ -319,14 +330,13 @@ static inline ssize_t _process_msg0
     }
   } else if (sm->sm_type == SMT_MPEGTS) {
     err = timeshift_write_mpegts(tsf, sm->sm_time, sm->sm_data);
-  }
-  else {
+  } else {
     err = 0;
   }
 
   /* OK */
   if (err > 0) {
-    tsf->last  = sm->sm_time;
+    tsf->last = sm->sm_time;
     tsf->size += err;
     atomic_add_u64(&timeshift_total_size, err);
     if (tsf->ram)
@@ -335,8 +345,8 @@ static inline ssize_t _process_msg0
   return err;
 }
 
-static void _process_msg
-  ( timeshift_t *ts, streaming_message_t *sm, int *run )
+static void
+_process_msg(timeshift_t *ts, streaming_message_t *sm, int *run)
 {
   int err, teletext = 0;
   timeshift_file_t *tsf;
@@ -346,68 +356,68 @@ static void _process_msg
   switch (sm->sm_type) {
 
     /* Terminate */
-    case SMT_EXIT:
-      if (run) *run = 0;
-      break;
-    case SMT_STOP:
-      if (sm->sm_code != SM_CODE_SOURCE_RECONFIGURED && run)
-        *run = 0;
-      goto live;
+  case SMT_EXIT:
+    if (run) *run = 0;
+    break;
+  case SMT_STOP:
+    if (sm->sm_code != SM_CODE_SOURCE_RECONFIGURED && run)
+      *run = 0;
+    goto live;
 
     /* Timeshifting */
-    case SMT_SKIP:
-    case SMT_SPEED:
-      break;
+  case SMT_SKIP:
+  case SMT_SPEED:
+    break;
 
     /* Status */
-    case SMT_GRACE:
-    case SMT_NOSTART:
-    case SMT_NOSTART_WARN:
-    case SMT_SERVICE_STATUS:
-    case SMT_TIMESHIFT_STATUS:
-    case SMT_DESCRAMBLE_INFO:
-      goto live;
+  case SMT_GRACE:
+  case SMT_NOSTART:
+  case SMT_NOSTART_WARN:
+  case SMT_SERVICE_STATUS:
+  case SMT_TIMESHIFT_STATUS:
+  case SMT_DESCRAMBLE_INFO:
+    goto live;
 
     /* Store */
-    case SMT_PACKET:
+  case SMT_PACKET:
       /* teletext stays out of the buffer unless "Include teletext" is set */
-      if (!timeshift_conf.teletext && sm->sm_type == SMT_PACKET) {
-        pkt = sm->sm_data;
-        teletext = pkt->pkt_type == SCT_TELETEXT;
-      }
+    if (!timeshift_conf.teletext && sm->sm_type == SMT_PACKET) {
+      pkt = sm->sm_data;
+      teletext = pkt->pkt_type == SCT_TELETEXT;
+    }
       /* fall thru */
-    case SMT_SIGNAL_STATUS:
-    case SMT_START:
-    case SMT_MPEGTS:
-      tvh_mutex_lock(&ts->state_mutex);
-      if (!teletext) /* do not use time from teletext packets */
-        ts->buf_time = sm->sm_time;
+  case SMT_SIGNAL_STATUS:
+  case SMT_START:
+  case SMT_MPEGTS:
+    tvh_mutex_lock(&ts->state_mutex);
+    if (!teletext) /* do not use time from teletext packets */
+      ts->buf_time = sm->sm_time;
+    if (sm->sm_type == SMT_START)
+      _update_smt_start(ts, (streaming_start_t *)sm->sm_data);
+    if (ts->state == TS_LIVE) {
       if (sm->sm_type == SMT_START)
-        _update_smt_start(ts, (streaming_start_t *)sm->sm_data);
-      if (ts->state == TS_LIVE) {
-        if (sm->sm_type == SMT_START)
-          timeshift_play_start_set(ts, (streaming_start_t *)sm->sm_data);
-        streaming_target_deliver2(ts->output, streaming_msg_clone(sm));
-        if (sm->sm_type == SMT_PACKET)
-          timeshift_packet_log("liv", ts, sm);
-      }
+        timeshift_play_start_set(ts, (streaming_start_t *)sm->sm_data);
+      streaming_target_deliver2(ts->output, streaming_msg_clone(sm));
+      if (sm->sm_type == SMT_PACKET)
+        timeshift_packet_log("liv", ts, sm);
+    }
       /* do buffering, but without teletext packets */
-      if (ts->dobuf && !teletext) {
-        if ((tsf = timeshift_filemgr_get(ts, sm->sm_time)) != NULL) {
-          if (tsf->wfd >= 0 || tsf->ram) {
-            if ((err = _process_msg0(ts, tsf, sm)) < 0) {
-              timeshift_filemgr_close(tsf);
-              tsf->bad = 1;
-              ts->full = 1; ///< Stop any more writing
-            } else {
-              timeshift_packet_log("sav", ts, sm);
-            }
+    if (ts->dobuf && !teletext) {
+      if ((tsf = timeshift_filemgr_get(ts, sm->sm_time)) != NULL) {
+        if (tsf->wfd >= 0 || tsf->ram) {
+          if ((err = _process_msg0(ts, tsf, sm)) < 0) {
+            timeshift_filemgr_close(tsf);
+            tsf->bad = 1;
+            ts->full = 1; ///< Stop any more writing
+          } else {
+            timeshift_packet_log("sav", ts, sm);
           }
-          timeshift_file_put(tsf);
         }
+        timeshift_file_put(tsf);
       }
-      tvh_mutex_unlock(&ts->state_mutex);
-      break;
+    }
+    tvh_mutex_unlock(&ts->state_mutex);
+    break;
   }
 
   /* Next */
@@ -423,7 +433,8 @@ live:
   tvh_mutex_unlock(&ts->state_mutex);
 }
 
-void *timeshift_writer ( void *aux )
+void *
+timeshift_writer(void *aux)
 {
   int run = 1;
   timeshift_t *ts = aux;

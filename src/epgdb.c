@@ -35,8 +35,8 @@
 #include "config.h"
 #include "memoryinfo.h"
 
-#define EPG_DB_VERSION 3
-#define EPG_DB_ALLOC_STEP (1024*1024)
+#define EPG_DB_VERSION    3
+#define EPG_DB_ALLOC_STEP (1024 * 1024)
 
 extern epg_object_tree_t epg_episodes;
 
@@ -48,22 +48,22 @@ extern epg_object_tree_t epg_episodes;
  * Process v3 data
  */
 static void
-_epgdb_v3_process( char **sect, htsmsg_t *m, epggrab_stats_t *stats )
+_epgdb_v3_process(char **sect, htsmsg_t *m, epggrab_stats_t *stats)
 {
   int save = 0;
   const char *s;
 
   /* New section */
-  if ( (s = htsmsg_get_str(m, "__section__")) ) {
+  if ((s = htsmsg_get_str(m, "__section__"))) {
     if (*sect) free(*sect);
     *sect = tvh_strdup(s);
-  
+
   /* Broadcasts */
-  } else if ( !strcmp(*sect, "broadcasts") ) {
+  } else if (!strcmp(*sect, "broadcasts")) {
     if (epg_broadcast_deserialize(m, 1, &save)) stats->broadcasts.total++;
 
   /* Global config */
-  } else if ( !strcmp(*sect, "config") ) {
+  } else if (!strcmp(*sect, "config")) {
     if (epg_config_deserialize(m)) stats->config.total++;
 
   /* Unknown */
@@ -77,7 +77,8 @@ _epgdb_v3_process( char **sect, htsmsg_t *m, epggrab_stats_t *stats )
  * Memoryinfo
  */
 
-static void epg_memoryinfo_broadcasts_update(memoryinfo_t *my)
+static void
+epg_memoryinfo_broadcasts_update(memoryinfo_t *my)
 {
   channel_t *ch;
   epg_broadcast_t *ebc;
@@ -112,7 +113,8 @@ static memoryinfo_t epg_memoryinfo_broadcasts = {
  */
 static sigjmp_buf epg_mmap_env;
 
-static void epg_mmap_sigbus (int sig, siginfo_t *siginfo, void *ptr)
+static void
+epg_mmap_sigbus(int sig, siginfo_t *siginfo, void *ptr)
 {
   siglongjmp(epg_mmap_env, 1);
 }
@@ -120,7 +122,8 @@ static void epg_mmap_sigbus (int sig, siginfo_t *siginfo, void *ptr)
 /*
  * Load data
  */
-void epg_init ( void )
+void
+epg_init(void)
 {
   int fd = -1, r;
   struct stat st;
@@ -139,14 +142,14 @@ void epg_init ( void )
     if (fd > 0) break;
     ver--;
   }
-  if ( fd < 0 )
+  if (fd < 0)
     fd = hts_settings_open_file(0, "epgdb");
-  if ( fd < 0 ) {
+  if (fd < 0) {
     tvhdebug(LS_EPGDB, "database does not exist");
     return;
   }
 
-  memset (&act, 0, sizeof(act));
+  memset(&act, 0, sizeof(act));
   act.sa_sigaction = epg_mmap_sigbus;
   act.sa_flags = SA_SIGINFO;
   if (sigaction(SIGBUS, &act, &oldact)) {
@@ -154,19 +157,19 @@ void epg_init ( void )
     close(fd);
     return;
   }
-  
+
   /* Map file to memory */
-  if ( fstat(fd, &st) != 0 ) {
+  if (fstat(fd, &st) != 0) {
     tvherror(LS_EPGDB, "failed to detect database size");
     goto end;
   }
-  if ( !st.st_size ) {
+  if (!st.st_size) {
     tvhdebug(LS_EPGDB, "database is empty");
     goto end;
   }
-  remain   = st.st_size;
+  remain = st.st_size;
   rp = mem = mmap(NULL, st.st_size, PROT_READ, MAP_SHARED, fd, 0);
-  if ( mem == MAP_FAILED ) {
+  if (mem == MAP_FAILED) {
     tvherror(LS_EPGDB, "failed to mmap database");
     goto end;
   }
@@ -193,7 +196,7 @@ void epg_init ( void )
 
   /* Process */
   memset(&stats, 0, sizeof(stats));
-  while ( remain > 4 ) {
+  while (remain > 4) {
 
     /* Get message length */
     size_t msglen = remain;
@@ -207,7 +210,7 @@ void epg_init ( void )
     }
 
     /* Next */
-    rp     += msglen;
+    rp += msglen;
     remain -= msglen;
 
     /* Skip */
@@ -215,11 +218,11 @@ void epg_init ( void )
 
     /* Process */
     switch (ver) {
-      case 3:
-        _epgdb_v3_process(&sect, m, &stats);
-        break;
-      default:
-        break;
+    case 3:
+      _epgdb_v3_process(&sect, m, &stats);
+      break;
+    default:
+      break;
     }
 
     /* Cleanup */
@@ -250,7 +253,8 @@ end:
   close(fd);
 }
 
-void epg_done ( void )
+void
+epg_done(void)
 {
   channel_t *ch;
 
@@ -266,7 +270,8 @@ void epg_done ( void )
  * Save
  * *************************************************************************/
 
-static int _epg_write ( sbuf_t *sb, htsmsg_t *m )
+static int
+_epg_write(sbuf_t *sb, htsmsg_t *m)
 {
   int ret = 1;
   size_t msglen;
@@ -289,27 +294,29 @@ static int _epg_write ( sbuf_t *sb, htsmsg_t *m )
   return ret;
 }
 
-static int _epg_write_sect ( sbuf_t *sb, const char *sect )
+static int
+_epg_write_sect(sbuf_t *sb, const char *sect)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_add_str(m, "__section__", sect);
   return _epg_write(sb, m);
 }
 
-static void epg_save_tsk_callback ( void *p, int dearmed )
+static void
+epg_save_tsk_callback(void *p, int dearmed)
 {
-  char tmppath[PATH_MAX+4];
+  char tmppath[PATH_MAX + 4];
   char path[PATH_MAX];
   sbuf_t *sb = p;
   size_t size = sb->sb_ptr, orig;
   int fd, r;
 
   tvhinfo(LS_EPGDB, "save start");
-  if(hts_settings_buildpath(tmppath, sizeof(tmppath), "epgdb.v%d", EPG_DB_VERSION)) {
+  if (hts_settings_buildpath(tmppath, sizeof(tmppath), "epgdb.v%d", EPG_DB_VERSION)) {
     tvhinfo(LS_EPGDB, "No config dir, not saving EPG");
     goto done;
   }
-  
+
   if (!realpath(tmppath, path))
     strlcpy(path, tmppath, sizeof(path));
   snprintf(tmppath, sizeof(tmppath), "%s.tmp", path);
@@ -323,14 +330,14 @@ static void epg_save_tsk_callback ( void *p, int dearmed )
     tvherror(LS_EPGDB, "unable to open epgdb file");
     goto done;
   }
-  
+
 #if ENABLE_ZLIB
   if (config.epg_compress) {
     r = tvh_gzip_deflate_fd_header(fd, sb->sb_data, size, &orig, 3, "01") < 0;
   } else
 #endif
     r = tvh_write(fd, sb->sb_data, orig = size);
-  
+
   close(fd);
   if (r) {
     tvherror(LS_EPGDB, "write error (size %zd)", orig);
@@ -347,12 +354,14 @@ done:
   free(sb);
 }
 
-void epg_save_callback ( void *p )
+void
+epg_save_callback(void *p)
 {
   epg_save();
 }
 
-void epg_save ( void )
+void
+epg_save(void)
 {
   sbuf_t *sb = malloc(sizeof(*sb));
   epg_broadcast_t *ebc;
@@ -372,9 +381,9 @@ void epg_save ( void )
                    epggrab_conf.epgdb_periodicsave * 3600);
 
   memset(&stats, 0, sizeof(stats));
-  if ( _epg_write_sect(sb, "config") ) goto error;
+  if (_epg_write_sect(sb, "config")) goto error;
   if (_epg_write(sb, epg_config_serialize())) goto error;
-  if ( _epg_write_sect(sb, "broadcasts") ) goto error;
+  if (_epg_write_sect(sb, "broadcasts")) goto error;
   CHANNEL_FOREACH(ch) {
     if (ch->ch_epg_parent) continue;
     RB_FOREACH(ebc, &ch->ch_epg_schedule, sched_link) {

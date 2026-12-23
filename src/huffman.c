@@ -24,7 +24,8 @@
 #include "settings.h"
 #include "tvh_alloc.h"
 
-void huffman_tree_destroy ( huffman_node_t *n )
+void
+huffman_tree_destroy(huffman_node_t *n)
 {
   if (!n) return;
   huffman_tree_destroy(n->b0);
@@ -33,7 +34,8 @@ void huffman_tree_destroy ( huffman_node_t *n )
   free(n);
 }
 
-huffman_node_t *huffman_tree_load ( const char *path )
+huffman_node_t *
+huffman_tree_load(const char *path)
 {
   htsmsg_t *m;
   huffman_node_t *ret;
@@ -43,7 +45,8 @@ huffman_node_t *huffman_tree_load ( const char *path )
   return ret;
 }
 
-huffman_node_t *huffman_tree_build ( htsmsg_t *m )
+huffman_node_t *
+huffman_tree_build(htsmsg_t *m)
 {
   const char *code, *data, *c;
   htsmsg_t *e;
@@ -56,10 +59,10 @@ huffman_node_t *huffman_tree_build ( htsmsg_t *m )
     if (code && data) {
       huffman_node_t *node = root;
       while (*c) {
-        if ( *c == '0' ) {
+        if (*c == '0') {
           if (!node->b0) node->b0 = tvh_calloc(1, sizeof(huffman_node_t));
           node = node->b0;
-        } else if ( *c == '1' ) {
+        } else if (*c == '1') {
           if (!node->b1) node->b1 = tvh_calloc(1, sizeof(huffman_node_t));
           node = node->b1;
         } else {
@@ -71,14 +74,14 @@ huffman_node_t *huffman_tree_build ( htsmsg_t *m )
       node->data = tvh_strdup(data);
     }
   }
-  return root; 
+  return root;
 }
 
-char *huffman_decode 
-  ( huffman_node_t *tree, const uint8_t *data, size_t len, uint8_t mask,
-    char *outb, int outl )
+char *
+huffman_decode(huffman_node_t *tree, const uint8_t *data, size_t len, uint8_t mask,
+               char *outb, int outl)
 {
-  char           *ret  = outb;
+  char *ret = outb;
   huffman_node_t *node = tree;
   if (!len) return NULL;
 
@@ -97,7 +100,9 @@ char *huffman_decode
         char *t = node->data;
         while (*t && outl) {
           *outb = *t;
-          outb++; t++; outl--;
+          outb++;
+          t++;
+          outl--;
         }
         if (!outl) goto end;
         node = tree;

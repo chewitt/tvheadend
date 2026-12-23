@@ -28,7 +28,7 @@ memoryinfo_t mpegts_input_queue_memoryinfo = { .my_name = "MPEG-TS input queue" 
 memoryinfo_t mpegts_input_table_memoryinfo = { .my_name = "MPEG-TS table queue" };
 
 static void
-mpegts_input_del_network ( mpegts_network_link_t *mnl );
+mpegts_input_del_network(mpegts_network_link_t *mnl);
 
 /*
  * DBUS
@@ -58,15 +58,14 @@ mpegts_input_dbus_notify(mpegts_input_t *mi, int64_t subs)
  * *************************************************************************/
 
 static void
-mpegts_input_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+mpegts_input_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
-  mpegts_input_t *mi = (mpegts_input_t*)in;
+  mpegts_input_t *mi = (mpegts_input_t *)in;
   mi->mi_display_name(mi, dst, dstsize);
 }
 
 const void *
-mpegts_input_class_active_get ( void *obj )
+mpegts_input_class_active_get(void *obj)
 {
   static int active;
   mpegts_input_t *mi = obj;
@@ -75,11 +74,11 @@ mpegts_input_class_active_get ( void *obj )
 }
 
 const void *
-mpegts_input_class_network_get ( void *obj )
+mpegts_input_class_network_get(void *obj)
 {
-  mpegts_network_link_t *mnl;  
+  mpegts_network_link_t *mnl;
   mpegts_input_t *mi = obj;
-  htsmsg_t       *l  = htsmsg_create_list();
+  htsmsg_t *l = htsmsg_create_list();
 
   LIST_FOREACH(mnl, &mi->mi_networks, mnl_mi_link)
     htsmsg_add_uuid(l, NULL, &mnl->mnl_network->mn_id.in_uuid);
@@ -88,13 +87,13 @@ mpegts_input_class_network_get ( void *obj )
 }
 
 int
-mpegts_input_class_network_set ( void *obj, const void *p )
+mpegts_input_class_network_set(void *obj, const void *p)
 {
-  return mpegts_input_set_networks(obj, (htsmsg_t*)p);
+  return mpegts_input_set_networks(obj, (htsmsg_t *)p);
 }
 
 htsmsg_t *
-mpegts_input_class_network_enum ( void *obj, const char *lang )
+mpegts_input_class_network_enum(void *obj, const char *lang)
 {
   htsmsg_t *p, *m;
 
@@ -102,25 +101,25 @@ mpegts_input_class_network_enum ( void *obj, const char *lang )
     return NULL;
 
   p = htsmsg_create_map();
-  htsmsg_add_uuid(p, "uuid",    &((idnode_t*)obj)->in_uuid);
-  htsmsg_add_bool(p, "enum",    1);
+  htsmsg_add_uuid(p, "uuid", &((idnode_t *)obj)->in_uuid);
+  htsmsg_add_bool(p, "enum", 1);
 
   m = htsmsg_create_map();
-  htsmsg_add_str (m, "type",    "api");
-  htsmsg_add_str (m, "uri",     "mpegts/input/network_list");
-  htsmsg_add_str (m, "event",   "mpegts_network");
-  htsmsg_add_msg (m, "params",  p);
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "mpegts/input/network_list");
+  htsmsg_add_str(m, "event", "mpegts_network");
+  htsmsg_add_msg(m, "params", p);
   return m;
 }
 
 char *
-mpegts_input_class_network_rend ( void *obj, const char *lang )
+mpegts_input_class_network_rend(void *obj, const char *lang)
 {
   char *str;
-  mpegts_network_link_t *mnl;  
+  mpegts_network_link_t *mnl;
   mpegts_network_t *mn;
   mpegts_input_t *mi = obj;
-  htsmsg_t        *l = htsmsg_create_list();
+  htsmsg_t *l = htsmsg_create_list();
   char buf[384];
 
   LIST_FOREACH(mnl, &mi->mi_networks, mnl_mi_link) {
@@ -135,7 +134,7 @@ mpegts_input_class_network_rend ( void *obj, const char *lang )
 }
 
 static void
-mpegts_input_enabled_notify ( void *p, const char *lang )
+mpegts_input_enabled_notify(void *p, const char *lang)
 {
   mpegts_input_t *mi = p;
   mpegts_mux_instance_t *mmi;
@@ -150,7 +149,7 @@ mpegts_input_enabled_notify ( void *p, const char *lang )
 }
 
 static int
-mpegts_input_class_linked_set ( void *self, const void *val )
+mpegts_input_class_linked_set(void *self, const void *val)
 {
   mpegts_input_t *mi = self, *mi2;
   char ubuf[UUID_HEX_SIZE];
@@ -181,7 +180,7 @@ mpegts_input_class_linked_set ( void *self, const void *val )
 }
 
 static const void *
-mpegts_input_class_linked_get ( void *self )
+mpegts_input_class_linked_get(void *self)
 {
   mpegts_input_t *mi = self;
   prop_sbuf[0] = '\0';
@@ -194,7 +193,7 @@ mpegts_input_class_linked_get ( void *self )
 }
 
 static htsmsg_t *
-mpegts_input_class_linked_enum( void * self, const char *lang )
+mpegts_input_class_linked_enum(void *self, const char *lang)
 {
   mpegts_input_t *mi = self, *mi2;
   tvh_input_t *ti;
@@ -210,7 +209,7 @@ mpegts_input_class_linked_enum( void * self, const char *lang )
                                   idnode_get_title(&mi2->ti_id, lang, buf, sizeof(buf)));
         htsmsg_add_msg(m, NULL, e);
       }
-  }
+    }
   return m;
 }
 
@@ -367,8 +366,7 @@ const idclass_t mpegts_input_class =
  * *************************************************************************/
 
 int
-mpegts_input_is_enabled
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+mpegts_input_is_enabled(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   if ((flags & SUBSCRIPTION_EPG) != 0 && !mi->mi_ota_epg)
     return MI_IS_ENABLED_NEVER;
@@ -382,7 +380,7 @@ mpegts_input_is_enabled
 }
 
 void
-mpegts_input_set_enabled ( mpegts_input_t *mi, int enabled )
+mpegts_input_set_enabled(mpegts_input_t *mi, int enabled)
 {
   enabled = !!enabled;
   if (mi->mi_enabled != enabled) {
@@ -394,7 +392,7 @@ mpegts_input_set_enabled ( mpegts_input_t *mi, int enabled )
 }
 
 static void
-mpegts_input_display_name ( mpegts_input_t *mi, char *buf, size_t len )
+mpegts_input_display_name(mpegts_input_t *mi, char *buf, size_t len)
 {
   if (mi->mi_name) {
     strlcpy(buf, mi->mi_name, len);
@@ -404,7 +402,7 @@ mpegts_input_display_name ( mpegts_input_t *mi, char *buf, size_t len )
 }
 
 int
-mpegts_input_get_weight ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+mpegts_input_get_weight(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   const mpegts_mux_instance_t *mmi;
   const service_t *s;
@@ -424,7 +422,7 @@ mpegts_input_get_weight ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int w
 }
 
 int
-mpegts_input_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
+mpegts_input_get_priority(mpegts_input_t *mi, mpegts_mux_t *mm, int flags)
 {
   if (flags & SUBSCRIPTION_STREAMING) {
     if (mi->mi_streaming_priority > 0)
@@ -434,7 +432,7 @@ mpegts_input_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
 }
 
 int
-mpegts_input_warm_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+mpegts_input_warm_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   mpegts_mux_instance_t *cur;
 
@@ -453,18 +451,18 @@ mpegts_input_warm_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
 }
 
 static int
-mpegts_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight )
+mpegts_input_start_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight)
 {
   return SM_CODE_TUNING_FAILED;
 }
 
 static void
-mpegts_input_stop_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+mpegts_input_stop_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
 }
 
 int
-mpegts_mps_cmp ( mpegts_pid_sub_t *a, mpegts_pid_sub_t *b )
+mpegts_mps_cmp(mpegts_pid_sub_t *a, mpegts_pid_sub_t *b)
 {
   const int mask = MPS_SERVICE;
   if ((a->mps_type & mask) != (b->mps_type & mask))
@@ -475,8 +473,7 @@ mpegts_mps_cmp ( mpegts_pid_sub_t *a, mpegts_pid_sub_t *b )
 }
 
 void
-mpegts_input_close_pids
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, void *owner, int all )
+mpegts_input_close_pids(mpegts_input_t *mi, mpegts_mux_t *mm, void *owner, int all)
 {
   mpegts_pid_t *mp, *mp_next;
   mpegts_pid_sub_t *mps, *mps_next;
@@ -501,15 +498,14 @@ mpegts_input_close_pids
 }
 
 mpegts_pid_t *
-mpegts_input_open_pid
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, int weight,
-    void *owner, int reopen )
+mpegts_input_open_pid(mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, int weight,
+                      void *owner, int reopen)
 {
   mpegts_pid_t *mp;
   mpegts_pid_sub_t *mps, *mps2;
 
   assert(owner != NULL);
-  assert((type & (MPS_STREAM|MPS_SERVICE|MPS_RAW)) == 0 ||
+  assert((type & (MPS_STREAM | MPS_SERVICE | MPS_RAW)) == 0 ||
          (((type & MPS_STREAM) ? 1 : 0) +
           ((type & MPS_SERVICE) ? 1 : 0) +
           ((type & MPS_RAW) ? 1 : 0)) == 1);
@@ -520,9 +516,9 @@ mpegts_input_open_pid
 
   if ((mp = mpegts_mux_find_pid(mm, pid, 1))) {
     mps = tvh_calloc(1, sizeof(*mps));
-    mps->mps_type   = type;
+    mps->mps_type = type;
     mps->mps_weight = weight;
-    mps->mps_owner  = owner;
+    mps->mps_owner = owner;
     if (pid == MPEGTS_FULLMUX_PID || pid == MPEGTS_TABLES_PID) {
       mp->mp_type |= type;
       LIST_FOREACH(mps2, &mm->mm_all_subs, mps_svcraw_link)
@@ -563,8 +559,7 @@ mpegts_input_open_pid
 }
 
 int
-mpegts_input_close_pid
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, void *owner )
+mpegts_input_close_pid(mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, void *owner)
 {
   mpegts_pid_sub_t *mps, skel;
   mpegts_pid_t *mp;
@@ -590,9 +585,9 @@ mpegts_input_close_pid
       if (mps->mps_type & mask) break;
     if (mps) return 0;
   } else {
-    skel.mps_type   = type;
+    skel.mps_type = type;
     skel.mps_weight = -1;
-    skel.mps_owner  = owner;
+    skel.mps_owner = owner;
     mps = RB_FIND(&mp->mp_subs, &skel, mps_link, mpegts_mps_cmp);
     if (pid == mm->mm_last_pid) {
       mm->mm_last_pid = -1;
@@ -628,9 +623,8 @@ mpegts_input_close_pid
 }
 
 mpegts_pid_t *
-mpegts_input_update_pid_weight
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, int weight,
-    void *owner )
+mpegts_input_update_pid_weight(mpegts_input_t *mi, mpegts_mux_t *mm, int pid, int type, int weight,
+                               void *owner)
 {
   mpegts_pid_sub_t *mps, skel;
   mpegts_pid_t *mp;
@@ -647,9 +641,9 @@ mpegts_input_update_pid_weight
              weight, type, owner);
     mps->mps_weight = weight;
   } else {
-    skel.mps_type   = type;
+    skel.mps_type = type;
     skel.mps_weight = -1;
-    skel.mps_owner  = owner;
+    skel.mps_owner = owner;
     mps = RB_FIND(&mp->mp_subs, &skel, mps_link, mpegts_mps_cmp);
     if (mps == NULL) return NULL;
     tvhdebug(LS_MPEGTS, "%s - update PID %04X (%d) weight %d [%d/%p]",
@@ -661,10 +655,9 @@ mpegts_input_update_pid_weight
 }
 
 elementary_stream_t *
-mpegts_input_open_service_pid
-  ( mpegts_input_t *mi, mpegts_mux_t *mm,
-    service_t *s, streaming_component_type_t stype,
-    int pid, int weight, int create )
+mpegts_input_open_service_pid(mpegts_input_t *mi, mpegts_mux_t *mm,
+                              service_t *s, streaming_component_type_t stype,
+                              int pid, int weight, int create)
 {
   elementary_stream_t *es;
 
@@ -685,22 +678,22 @@ mpegts_input_open_service_pid
 }
 
 static void
-mpegts_input_update_pids
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_update_pids(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   /* nothing - override */
 }
 
-int mpegts_mps_weight(elementary_stream_t *st)
+int
+mpegts_mps_weight(elementary_stream_t *st)
 {
-   if (SCT_ISVIDEO(st->es_type))
-     return MPS_WEIGHT_VIDEO + MIN(st->es_index, 49);
-   else if (SCT_ISAUDIO(st->es_type))
-     return MPS_WEIGHT_AUDIO + MIN(st->es_index, 49);
-   else if (SCT_ISSUBTITLE(st->es_type))
-     return MPS_WEIGHT_SUBTITLE + MIN(st->es_index, 49);
-   else
-     return MPS_WEIGHT_ESOTHER + MIN(st->es_index, 49);
+  if (SCT_ISVIDEO(st->es_type))
+    return MPS_WEIGHT_VIDEO + MIN(st->es_index, 49);
+  else if (SCT_ISAUDIO(st->es_type))
+    return MPS_WEIGHT_AUDIO + MIN(st->es_index, 49);
+  else if (SCT_ISSUBTITLE(st->es_type))
+    return MPS_WEIGHT_SUBTITLE + MIN(st->es_index, 49);
+  else
+    return MPS_WEIGHT_ESOTHER + MIN(st->es_index, 49);
 }
 
 typedef struct __cat_pass_aux {
@@ -710,8 +703,7 @@ typedef struct __cat_pass_aux {
 } __cat_pass_aux_t;
 
 static void
-mpegts_input_cat_pass_entry
-  (void *_aux, uint16_t caid, uint32_t prov, uint16_t pid)
+mpegts_input_cat_pass_entry(void *_aux, uint16_t caid, uint32_t prov, uint16_t pid)
 {
   __cat_pass_aux_t *aux = _aux;
   elementary_stream_t *es;
@@ -745,16 +737,15 @@ mpegts_input_cat_pass_entry
 }
 
 static int
-mpegts_input_cat_pass_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+mpegts_input_cat_pass_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver;
-  mpegts_mux_t             *mm  = mt->mt_mux;
-  mpegts_psi_table_state_t *st  = NULL;
-  service_t                *s   = mt->mt_opaque;
-  mpegts_input_t           *mi;
-  elementary_stream_t      *es, *next;
-  caid_t                   *c, *cn;
+  mpegts_mux_t *mm = mt->mt_mux;
+  mpegts_psi_table_state_t *st = NULL;
+  service_t *s = mt->mt_opaque;
+  mpegts_input_t *mi;
+  elementary_stream_t *es, *next;
+  caid_t *c, *cn;
   __cat_pass_aux_t aux;
 
   /* Start */
@@ -808,20 +799,18 @@ fin:
 }
 
 void
-mpegts_input_open_pmt_monitor
-  ( mpegts_mux_t *mm, mpegts_service_t *s )
+mpegts_input_open_pmt_monitor(mpegts_mux_t *mm, mpegts_service_t *s)
 {
-    if (s->s_pmt_mon)
-      mpegts_table_destroy(s->s_pmt_mon);
-    s->s_pmt_mon =
-      mpegts_table_add(mm, DVB_PMT_BASE, DVB_PMT_MASK,
-                       dvb_pmt_callback, s, "pmt", LS_TBL_BASE,
-                       MT_CRC, s->s_components.set_pmt_pid, MPS_WEIGHT_PMT);
+  if (s->s_pmt_mon)
+    mpegts_table_destroy(s->s_pmt_mon);
+  s->s_pmt_mon =
+    mpegts_table_add(mm, DVB_PMT_BASE, DVB_PMT_MASK,
+                     dvb_pmt_callback, s, "pmt", LS_TBL_BASE,
+                     MT_CRC, s->s_components.set_pmt_pid, MPS_WEIGHT_PMT);
 }
 
 void
-mpegts_input_open_cat_monitor
-  ( mpegts_mux_t *mm, mpegts_service_t *s )
+mpegts_input_open_cat_monitor(mpegts_mux_t *mm, mpegts_service_t *s)
 {
   if (s->s_cat_mon)
     mpegts_table_destroy(s->s_cat_mon);
@@ -833,8 +822,7 @@ mpegts_input_open_cat_monitor
 }
 
 void
-mpegts_input_open_service
-  ( mpegts_input_t *mi, mpegts_service_t *s, int flags, int init, int weight )
+mpegts_input_open_service(mpegts_input_t *mi, mpegts_service_t *s, int flags, int init, int weight)
 {
   mpegts_mux_t *mm = s->s_dvb_mux;
   elementary_stream_t *st;
@@ -845,7 +833,7 @@ mpegts_input_open_service
   /* Add to list */
   tvh_mutex_lock(&mi->mi_output_lock);
   if (!s->s_dvb_active_input) {
-    LIST_INSERT_HEAD(&mm->mm_transports, ((service_t*)s), s_active_link);
+    LIST_INSERT_HEAD(&mm->mm_transports, ((service_t *)s), s_active_link);
     s->s_dvb_active_input = mi;
   }
   /* Register PIDs */
@@ -907,7 +895,7 @@ no_pids:
 }
 
 void
-mpegts_input_close_service ( mpegts_input_t *mi, mpegts_service_t *s )
+mpegts_input_close_service(mpegts_input_t *mi, mpegts_service_t *s)
 {
   mpegts_mux_t *mm = s->s_dvb_mux;
   elementary_stream_t *st;
@@ -925,7 +913,7 @@ mpegts_input_close_service ( mpegts_input_t *mi, mpegts_service_t *s )
   /* Remove from list */
   tvh_mutex_lock(&mi->mi_output_lock);
   if (s->s_dvb_active_input != NULL) {
-    LIST_REMOVE(((service_t*)s), s_active_link);
+    LIST_REMOVE(((service_t *)s), s_active_link);
     s->s_dvb_active_input = NULL;
   }
   /* Close PID */
@@ -966,8 +954,7 @@ no_pids:
 }
 
 void
-mpegts_input_create_mux_instance
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_create_mux_instance(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   extern const idclass_t mpegts_mux_instance_class;
   tvh_input_instance_t *tii;
@@ -978,8 +965,7 @@ mpegts_input_create_mux_instance
 }
 
 static void
-mpegts_input_started_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+mpegts_input_started_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   mpegts_mux_t *mm = mmi->mmi_mux;
 
@@ -1000,8 +986,7 @@ mpegts_input_started_mux
 }
 
 static void
-mpegts_input_stopping_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+mpegts_input_stopping_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   assert(mmi->mmi_mux->mm_active);
 
@@ -1013,8 +998,7 @@ mpegts_input_stopping_mux
 }
 
 static void
-mpegts_input_stopped_mux
-  ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+mpegts_input_stopped_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   char buf[256];
   service_t *s, *s_next;
@@ -1038,7 +1022,7 @@ mpegts_input_stopped_mux
 }
 
 static int
-mpegts_input_has_subscription ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_has_subscription(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   int ret = 0;
   const service_t *t;
@@ -1058,7 +1042,7 @@ mpegts_input_has_subscription ( mpegts_input_t *mi, mpegts_mux_t *mm )
 }
 
 static void
-mpegts_input_error ( mpegts_input_t *mi, mpegts_mux_t *mm, int tss_flags )
+mpegts_input_error(mpegts_input_t *mi, mpegts_mux_t *mm, int tss_flags)
 {
   service_t *t, *t_next;
   tvh_mutex_lock(&mi->mi_output_lock);
@@ -1075,7 +1059,8 @@ mpegts_input_error ( mpegts_input_t *mi, mpegts_mux_t *mm, int tss_flags )
  * Data processing
  * *************************************************************************/
 
-static void mpegts_input_analyze_table_queue ( mpegts_input_t *mi )
+static void
+mpegts_input_analyze_table_queue(mpegts_input_t *mi)
 {
   mpegts_table_feed_t *mtf;
   uint32_t sizes[8192];
@@ -1122,11 +1107,15 @@ static int data_noise ( mpegts_packet_t *mp )
   return 0;
 }
 #else
-static inline int data_noise( mpegts_packet_t *mp ) { return 0; }
+static inline int
+data_noise(mpegts_packet_t *mp)
+{
+  return 0;
+}
 #endif
 
 static inline int
-get_pcr ( const uint8_t *tsb, int64_t *rpcr )
+get_pcr(const uint8_t *tsb, int64_t *rpcr)
 {
   int_fast64_t pcr;
 
@@ -1134,30 +1123,30 @@ get_pcr ( const uint8_t *tsb, int64_t *rpcr )
     return 0;
 
   if ((tsb[3] & 0x20) == 0 ||
-       tsb[4] <= 5 ||
+      tsb[4] <= 5 ||
       (tsb[5] & 0x10) == 0)
     return 0;
 
-  pcr  =  (uint64_t)tsb[6] << 25;
-  pcr |=  (uint64_t)tsb[7] << 17;
-  pcr |=  (uint64_t)tsb[8] << 9;
-  pcr |=  (uint64_t)tsb[9] << 1;
+  pcr = (uint64_t)tsb[6] << 25;
+  pcr |= (uint64_t)tsb[7] << 17;
+  pcr |= (uint64_t)tsb[8] << 9;
+  pcr |= (uint64_t)tsb[9] << 1;
   pcr |= ((uint64_t)tsb[10] >> 7) & 0x01;
   *rpcr = pcr;
   return 1;
 }
 
 static inline int
-ts_sync_count ( const uint8_t *tsb, int len )
+ts_sync_count(const uint8_t *tsb, int len)
 {
   const uint8_t *start = tsb;
   while (len >= 188) {
     if (len >= 1880 &&
-        tsb[0*188] == 0x47 && tsb[1*188] == 0x47 &&
-        tsb[2*188] == 0x47 && tsb[3*188] == 0x47 &&
-        tsb[4*188] == 0x47 && tsb[5*188] == 0x47 &&
-        tsb[6*188] == 0x47 && tsb[7*188] == 0x47 &&
-        tsb[8*188] == 0x47 && tsb[9*188] == 0x47) {
+        tsb[0 * 188] == 0x47 && tsb[1 * 188] == 0x47 &&
+        tsb[2 * 188] == 0x47 && tsb[3 * 188] == 0x47 &&
+        tsb[4 * 188] == 0x47 && tsb[5 * 188] == 0x47 &&
+        tsb[6 * 188] == 0x47 && tsb[7 * 188] == 0x47 &&
+        tsb[8 * 188] == 0x47 && tsb[9 * 188] == 0x47) {
       len -= 1880;
       tsb += 1880;
     } else if (*tsb == 0x47) {
@@ -1171,8 +1160,7 @@ ts_sync_count ( const uint8_t *tsb, int len )
 }
 
 static void
-mpegts_input_queue_packets
-  ( mpegts_mux_instance_t *mmi, mpegts_packet_t *mp )
+mpegts_input_queue_packets(mpegts_mux_instance_t *mmi, mpegts_packet_t *mp)
 {
   mpegts_input_t *mi = mmi->mmi_input;
   const char *id = SRCLINEID();
@@ -1180,7 +1168,7 @@ mpegts_input_queue_packets
 
   tvh_mutex_lock(&mi->mi_input_lock);
   if (mmi->mmi_mux->mm_active == mmi) {
-    if (mi->mi_input_queue_size < 50*1024*1024) {
+    if (mi->mi_input_queue_size < 50 * 1024 * 1024) {
       mi->mi_input_queue_size += len;
       memoryinfo_alloc(&mpegts_input_queue_memoryinfo, sizeof(mpegts_packet_t) + len);
       mpegts_mux_grab(mp->mp_mux);
@@ -1201,24 +1189,23 @@ mpegts_input_queue_packets
 }
 
 void
-mpegts_input_recv_packets
-  ( mpegts_mux_instance_t *mmi, sbuf_t *sb,
-    int flags, mpegts_pcr_t *pcr )
+mpegts_input_recv_packets(mpegts_mux_instance_t *mmi, sbuf_t *sb,
+                          int flags, mpegts_pcr_t *pcr)
 {
   mpegts_input_t *mi = mmi->mmi_input;
   int len, len2, off;
   mpegts_packet_t *mp;
   uint8_t *tsb;
 #define MIN_TS_PKT 100
-#define MIN_TS_SYN (5*188)
+#define MIN_TS_SYN (5 * 188)
 
   if (sb->sb_ptr == 0)
     return;
 retry:
   len2 = 0;
-  off  = 0;
-  tsb  = sb->sb_data;
-  len  = sb->sb_ptr;
+  off = 0;
+  tsb = sb->sb_data;
+  len = sb->sb_ptr;
   if (len < (MIN_TS_PKT * 188) && (flags & MPEGTS_DATA_CC_RESTART) == 0) {
     /* For slow streams, check also against the clock */
     if (monocmpfastsec(mclk(), atomic_add_s64(&mi->mi_last_dispatch, 0)))
@@ -1227,8 +1214,8 @@ retry:
   atomic_set_s64(&mi->mi_last_dispatch, mclk());
 
   /* Check for sync */
-  while ( (len >= MIN_TS_SYN) &&
-          ((len2 = ts_sync_count(tsb, len)) < MIN_TS_SYN) ) {
+  while ((len >= MIN_TS_SYN) &&
+         ((len2 = ts_sync_count(tsb, len)) < MIN_TS_SYN)) {
     atomic_add(&mmi->tii_stats.unc, 1);
     --len;
     ++tsb;
@@ -1269,8 +1256,8 @@ retry:
   /* Pass */
   if (len2 >= MIN_TS_SYN || (flags & MPEGTS_DATA_CC_RESTART)) {
     mp = tvh_malloc(sizeof(mpegts_packet_t) + len2);
-    mp->mp_mux        = mmi->mmi_mux;
-    mp->mp_len        = len2;
+    mp->mp_mux = mmi->mmi_mux;
+    mp->mp_len = len2;
     mp->mp_cc_restart = (flags & MPEGTS_DATA_CC_RESTART) ? 1 : 0;
 
     memcpy(mp->mp_data, tsb, len2);
@@ -1302,8 +1289,7 @@ end:
 }
 
 static void
-mpegts_input_table_dispatch
-  ( mpegts_mux_t *mm, const char *logprefix, const uint8_t *tsb, int tsb_len, int fast )
+mpegts_input_table_dispatch(mpegts_mux_t *mm, const char *logprefix, const uint8_t *tsb, int tsb_len, int fast)
 {
   int i, len = 0, c = 0;
   const uint8_t *tsb2, *tsb2_end;
@@ -1347,8 +1333,7 @@ mpegts_input_table_dispatch
 }
 
 static void
-mpegts_input_table_restart
-  ( mpegts_mux_t *mm, const char *logprefix, int fast )
+mpegts_input_table_restart(mpegts_mux_t *mm, const char *logprefix, int fast)
 {
   mpegts_table_t *mt;
   tvh_mutex_lock(&mm->mm_tables_lock);
@@ -1363,7 +1348,7 @@ mpegts_input_table_restart
 }
 
 static mpegts_table_feed_t *
-mpegts_input_table_feed_create ( mpegts_input_t *mi, mpegts_mux_t *mm, uint8_t *tsb, int llen )
+mpegts_input_table_feed_create(mpegts_input_t *mi, mpegts_mux_t *mm, uint8_t *tsb, int llen)
 {
   mpegts_table_feed_t *mtf;
 
@@ -1379,7 +1364,7 @@ mpegts_input_table_feed_create ( mpegts_input_t *mi, mpegts_mux_t *mm, uint8_t *
 }
 
 static void
-mpegts_input_table_waiting ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_table_waiting(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   mpegts_table_t *mt;
 
@@ -1418,8 +1403,7 @@ mpegts_input_table_waiting ( mpegts_input_t *mi, mpegts_mux_t *mm )
 }
 
 static int
-mpegts_input_process
-  ( mpegts_input_t *mi, mpegts_packet_t *mpkt )
+mpegts_input_process(mpegts_input_t *mi, mpegts_packet_t *mpkt)
 {
   uint16_t pid, pid2;
   uint8_t cc, cc2;
@@ -1507,10 +1491,10 @@ mpegts_input_process
       }
 
       type = mp->mp_type;
-      
+
       /* Stream all PIDs */
       LIST_FOREACH(mps, &mm->mm_all_subs, mps_svcraw_link)
-        if ((mps->mps_type & MPS_ALL) || (type & (MPS_TABLE|MPS_FTABLE)))
+        if ((mps->mps_type & MPS_ALL) || (type & (MPS_TABLE | MPS_FTABLE)))
           ts_recv_raw((mpegts_service_t *)mps->mps_owner, tspos, tsb, llen);
 
       /* Stream raw PIDs */
@@ -1523,22 +1507,22 @@ mpegts_input_process
       if (type & MPS_SERVICE) {
         LIST_FOREACH(mps, &mp->mp_svc_subs, mps_svcraw_link) {
           s = mps->mps_owner;
-          f = (type & (MPS_TABLE|MPS_FTABLE)) ||
+          f = (type & (MPS_TABLE | MPS_FTABLE)) ||
               (pid == s->s_components.set_pmt_pid) ||
               (pid == s->s_components.set_pcr_pid);
-          ts_recv_packet1((mpegts_service_t*)s, tspos, pid, tsb, llen, f);
+          ts_recv_packet1((mpegts_service_t *)s, tspos, pid, tsb, llen, f);
         }
       } else
       /* Stream table data */
-      if (type & MPS_STREAM) {
-        LIST_FOREACH(s, &mm->mm_transports, s_active_link) {
-          if (s->s_type != STYPE_STD) continue;
-          f = (type & (MPS_TABLE|MPS_FTABLE)) ||
-              (pid == s->s_components.set_pmt_pid) ||
-              (pid == s->s_components.set_pcr_pid);
-          ts_recv_packet1((mpegts_service_t*)s, tspos, pid, tsb, llen, f);
+        if (type & MPS_STREAM) {
+          LIST_FOREACH(s, &mm->mm_transports, s_active_link) {
+            if (s->s_type != STYPE_STD) continue;
+            f = (type & (MPS_TABLE | MPS_FTABLE)) ||
+                (pid == s->s_components.set_pmt_pid) ||
+                (pid == s->s_components.set_pcr_pid);
+            ts_recv_packet1((mpegts_service_t *)s, tspos, pid, tsb, llen, f);
+          }
         }
-      }
 
       /* Table data */
       if (type & (MPS_TABLE | MPS_FTABLE)) {
@@ -1546,7 +1530,7 @@ mpegts_input_process
           if (type & MPS_FTABLE)
             mpegts_input_table_dispatch(mm, mm->mm_nicename, tsb, llen, 1);
           if (type & MPS_TABLE) {
-            if (mi->mi_table_queue_size >= 2*1024*1024) {
+            if (mi->mi_table_queue_size >= 2 * 1024 * 1024) {
               if (tvhlog_limit(&mi->mi_input_queue_loglimit, 10)) {
                 tvhwarn(LS_MPEGTS, "too much queued table input data (over 2MB) for %s, discarding new", mi->mi_name);
                 if (tvhtrace_enabled())
@@ -1583,7 +1567,6 @@ mpegts_input_process
       /* Stream to all fullmux subscribers */
       LIST_FOREACH(mps, &mm->mm_all_subs, mps_svcraw_link)
         ts_recv_raw((mpegts_service_t *)mps->mps_owner, tspos, tsb, llen);
-
     }
 
 done:
@@ -1621,8 +1604,7 @@ done:
  * Might be used for hardware descramblers.
  */
 void
-mpegts_input_postdemux
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, uint8_t *tsb, int len )
+mpegts_input_postdemux(mpegts_input_t *mi, mpegts_mux_t *mm, uint8_t *tsb, int len)
 {
   uint16_t pid;
   int llen, type = 0;
@@ -1675,20 +1657,19 @@ mpegts_input_postdemux
           s = mps->mps_owner;
           tvh_mutex_lock(&s->s_stream_mutex);
           st = elementary_stream_find(&s->s_components, pid);
-          ts_recv_packet0((mpegts_service_t*)s, st, tsb, llen);
+          ts_recv_packet0((mpegts_service_t *)s, st, tsb, llen);
           tvh_mutex_unlock(&s->s_stream_mutex);
         }
       } else
       /* Stream table data */
-      if (type & MPS_STREAM) {
-        LIST_FOREACH(s, &mm->mm_transports, s_active_link) {
-          if (s->s_type != STYPE_STD) continue;
-          tvh_mutex_lock(&s->s_stream_mutex);
-          ts_recv_packet0((mpegts_service_t*)s, NULL, tsb, llen);
-          tvh_mutex_unlock(&s->s_stream_mutex);
+        if (type & MPS_STREAM) {
+          LIST_FOREACH(s, &mm->mm_transports, s_active_link) {
+            if (s->s_type != STYPE_STD) continue;
+            tvh_mutex_lock(&s->s_stream_mutex);
+            ts_recv_packet0((mpegts_service_t *)s, NULL, tsb, llen);
+            tvh_mutex_unlock(&s->s_stream_mutex);
+          }
         }
-      }
-
     }
 
 done:
@@ -1700,7 +1681,7 @@ unlock:
 }
 
 static void *
-mpegts_input_thread ( void * p )
+mpegts_input_thread(void *p)
 {
   mpegts_packet_t *mp;
   mpegts_input_t *mi = p;
@@ -1731,7 +1712,7 @@ mpegts_input_thread ( void * p )
     memoryinfo_free(&mpegts_input_queue_memoryinfo, sizeof(mpegts_packet_t) + mp->mp_len);
     TAILQ_REMOVE(&mi->mi_input_queue, mp, mp_link);
     tvh_mutex_unlock(&mi->mi_input_lock);
-      
+
     /* Process */
     tvh_mutex_lock(&mi->mi_output_lock);
     mpegts_input_table_waiting(mi, mp->mp_mux);
@@ -1787,7 +1768,7 @@ mpegts_input_thread ( void * p )
 }
 
 static void *
-mpegts_input_table_thread ( void *aux )
+mpegts_input_table_thread(void *aux)
 {
   mpegts_table_feed_t *mtf;
   mpegts_input_t *mi = aux;
@@ -1836,8 +1817,7 @@ mpegts_input_table_thread ( void *aux )
 }
 
 void
-mpegts_input_flush_mux
-  ( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_flush_mux(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   mpegts_table_feed_t *mtf;
   mpegts_packet_t *mp;
@@ -1871,8 +1851,7 @@ mpegts_input_flush_mux
 }
 
 static void
-mpegts_input_stream_status
-  ( mpegts_mux_instance_t *mmi, tvh_input_stream_t *st )
+mpegts_input_stream_status(mpegts_mux_instance_t *mmi, tvh_input_stream_t *st)
 {
   int s = 0, w = 0;
   char buf[512], ubuf[UUID_HEX_SIZE];
@@ -1889,13 +1868,13 @@ mpegts_input_stream_status
         w = MAX(w, ths->ths_weight);
       }
 
-  st->uuid        = tvh_strdup(idnode_uuid_as_str(&mmi->tii_id, ubuf));
+  st->uuid = tvh_strdup(idnode_uuid_as_str(&mmi->tii_id, ubuf));
   mi->mi_display_name(mi, buf, sizeof(buf));
-  st->input_name  = tvh_strdup(buf);
+  st->input_name = tvh_strdup(buf);
   mpegts_mux_nice_name(mm, buf, sizeof(buf));
   st->stream_name = tvh_strdup(buf);
-  st->subs_count  = s;
-  st->max_weight  = w;
+  st->subs_count = s;
+  st->max_weight = w;
 
   st->pids = mpegts_pid_alloc();
   RB_FOREACH(mp, &mm->mm_pids, mp_link) {
@@ -1909,32 +1888,31 @@ mpegts_input_stream_status
 
   tvh_mutex_lock(&mmi->tii_stats_mutex);
   st->stats.signal = mmi->tii_stats.signal;
-  st->stats.snr    = mmi->tii_stats.snr;
-  st->stats.ber    = mmi->tii_stats.ber;
+  st->stats.snr = mmi->tii_stats.snr;
+  st->stats.ber = mmi->tii_stats.ber;
   st->stats.signal_scale = mmi->tii_stats.signal_scale;
-  st->stats.snr_scale    = mmi->tii_stats.snr_scale;
-  st->stats.ec_bit   = mmi->tii_stats.ec_bit;
-  st->stats.tc_bit   = mmi->tii_stats.tc_bit;
+  st->stats.snr_scale = mmi->tii_stats.snr_scale;
+  st->stats.ec_bit = mmi->tii_stats.ec_bit;
+  st->stats.tc_bit = mmi->tii_stats.tc_bit;
   st->stats.ec_block = mmi->tii_stats.ec_block;
   st->stats.tc_block = mmi->tii_stats.tc_block;
   tvh_mutex_unlock(&mmi->tii_stats_mutex);
-  st->stats.unc   = atomic_get(&mmi->tii_stats.unc);
-  st->stats.cc    = atomic_get(&mmi->tii_stats.cc);
-  st->stats.te    = atomic_get(&mmi->tii_stats.te);
-  st->stats.bps   = atomic_exchange(&mmi->tii_stats.bps, 0) * 8;
+  st->stats.unc = atomic_get(&mmi->tii_stats.unc);
+  st->stats.cc = atomic_get(&mmi->tii_stats.cc);
+  st->stats.te = atomic_get(&mmi->tii_stats.te);
+  st->stats.bps = atomic_exchange(&mmi->tii_stats.bps, 0) * 8;
 }
 
 void
-mpegts_input_empty_status
-  ( mpegts_input_t *mi, tvh_input_stream_t *st )
+mpegts_input_empty_status(mpegts_input_t *mi, tvh_input_stream_t *st)
 {
   char buf[512], ubuf[UUID_HEX_SIZE];
   tvh_input_instance_t *mmi_;
   mpegts_mux_instance_t *mmi;
 
-  st->uuid        = tvh_strdup(idnode_uuid_as_str(&mi->ti_id, ubuf));
+  st->uuid = tvh_strdup(idnode_uuid_as_str(&mi->ti_id, ubuf));
   mi->mi_display_name(mi, buf, sizeof(buf));
-  st->input_name  = tvh_strdup(buf);
+  st->input_name = tvh_strdup(buf);
   LIST_FOREACH(mmi_, &mi->mi_mux_instances, tii_input_link) {
     mmi = (mpegts_mux_instance_t *)mmi_;
     st->stats.unc += atomic_get(&mmi->tii_stats.unc);
@@ -1948,11 +1926,10 @@ mpegts_input_empty_status
 }
 
 static void
-mpegts_input_get_streams
-  ( tvh_input_t *i, tvh_input_stream_list_t *isl )
+mpegts_input_get_streams(tvh_input_t *i, tvh_input_stream_list_t *isl)
 {
   tvh_input_stream_t *st = NULL;
-  mpegts_input_t *mi = (mpegts_input_t*)i;
+  mpegts_input_t *mi = (mpegts_input_t *)i;
   mpegts_mux_instance_t *mmi;
 
   tvh_mutex_lock(&mi->mi_output_lock);
@@ -1970,9 +1947,9 @@ mpegts_input_get_streams
 }
 
 static void
-mpegts_input_clear_stats ( tvh_input_t *i )
+mpegts_input_clear_stats(tvh_input_t *i)
 {
-  mpegts_input_t *mi = (mpegts_input_t*)i;
+  mpegts_input_t *mi = (mpegts_input_t *)i;
   tvh_input_instance_t *mmi_;
   mpegts_mux_instance_t *mmi;
 
@@ -1992,11 +1969,11 @@ mpegts_input_clear_stats ( tvh_input_t *i )
 }
 
 static void
-mpegts_input_thread_start ( void *aux )
+mpegts_input_thread_start(void *aux)
 {
   mpegts_input_t *mi = aux;
   atomic_set(&mi->mi_running, 1);
-  
+
   tvh_thread_create(&mi->mi_table_tid, NULL,
                     mpegts_input_table_thread, mi, "mi-table");
   tvh_thread_create(&mi->mi_input_tid, NULL,
@@ -2004,7 +1981,7 @@ mpegts_input_thread_start ( void *aux )
 }
 
 static void
-mpegts_input_thread_stop ( mpegts_input_t *mi )
+mpegts_input_thread_stop(mpegts_input_t *mi)
 {
   atomic_set(&mi->mi_running, 0);
   mtimer_disarm(&mi->mi_input_thread_start);
@@ -2033,7 +2010,7 @@ mpegts_input_thread_stop ( mpegts_input_t *mi )
  * *************************************************************************/
 
 void
-mpegts_input_status_timer ( void *p )
+mpegts_input_status_timer(void *p)
 {
   tvh_input_stream_t st;
   mpegts_input_t *mi = p;
@@ -2063,10 +2040,9 @@ mpegts_input_status_timer ( void *p )
 static int mpegts_input_idx = 0;
 mpegts_input_list_t mpegts_input_all;
 
-mpegts_input_t*
-mpegts_input_create0  
-  ( mpegts_input_t *mi, const idclass_t *class, const char *uuid,
-    htsmsg_t *c )
+mpegts_input_t *
+mpegts_input_create0(mpegts_input_t *mi, const idclass_t *class, const char *uuid,
+                     htsmsg_t *c)
 {
   char buf[32];
 
@@ -2078,30 +2054,30 @@ mpegts_input_create0
   }
   snprintf(buf, sizeof(buf), "input %p", mi);
   tprofile_queue_init(&mi->mi_qprofile, buf);
-  LIST_INSERT_HEAD(&tvh_inputs, (tvh_input_t*)mi, ti_link);
-  
+  LIST_INSERT_HEAD(&tvh_inputs, (tvh_input_t *)mi, ti_link);
+
   /* Defaults */
-  mi->mi_is_enabled           = mpegts_input_is_enabled;
-  mi->mi_display_name         = mpegts_input_display_name;
-  mi->mi_get_weight           = mpegts_input_get_weight;
-  mi->mi_get_priority         = mpegts_input_get_priority;
-  mi->mi_warm_mux             = mpegts_input_warm_mux;
-  mi->mi_start_mux            = mpegts_input_start_mux;
-  mi->mi_stop_mux             = mpegts_input_stop_mux;
-  mi->mi_open_service         = mpegts_input_open_service;
-  mi->mi_close_service        = mpegts_input_close_service;
-  mi->mi_update_pids          = mpegts_input_update_pids;
-  mi->mi_create_mux_instance  = mpegts_input_create_mux_instance;
-  mi->mi_started_mux          = mpegts_input_started_mux;
-  mi->mi_stopping_mux         = mpegts_input_stopping_mux;
-  mi->mi_stopped_mux          = mpegts_input_stopped_mux;
-  mi->mi_has_subscription     = mpegts_input_has_subscription;
-  mi->mi_error                = mpegts_input_error;
-  mi->ti_get_streams          = mpegts_input_get_streams;
-  mi->ti_clear_stats          = mpegts_input_clear_stats;
+  mi->mi_is_enabled = mpegts_input_is_enabled;
+  mi->mi_display_name = mpegts_input_display_name;
+  mi->mi_get_weight = mpegts_input_get_weight;
+  mi->mi_get_priority = mpegts_input_get_priority;
+  mi->mi_warm_mux = mpegts_input_warm_mux;
+  mi->mi_start_mux = mpegts_input_start_mux;
+  mi->mi_stop_mux = mpegts_input_stop_mux;
+  mi->mi_open_service = mpegts_input_open_service;
+  mi->mi_close_service = mpegts_input_close_service;
+  mi->mi_update_pids = mpegts_input_update_pids;
+  mi->mi_create_mux_instance = mpegts_input_create_mux_instance;
+  mi->mi_started_mux = mpegts_input_started_mux;
+  mi->mi_stopping_mux = mpegts_input_stopping_mux;
+  mi->mi_stopped_mux = mpegts_input_stopped_mux;
+  mi->mi_has_subscription = mpegts_input_has_subscription;
+  mi->mi_error = mpegts_input_error;
+  mi->ti_get_streams = mpegts_input_get_streams;
+  mi->ti_clear_stats = mpegts_input_clear_stats;
 
   /* Index */
-  mi->mi_instance             = ++mpegts_input_idx;
+  mi->mi_instance = ++mpegts_input_idx;
 
   /* Init input/output structures */
   tvh_mutex_init(&mi->mi_input_lock, NULL);
@@ -2131,7 +2107,7 @@ mpegts_input_create0
 }
 
 void
-mpegts_input_stop_all ( mpegts_input_t *mi )
+mpegts_input_stop_all(mpegts_input_t *mi)
 {
   mpegts_mux_instance_t *mmi;
   while ((mmi = LIST_FIRST(&mi->mi_mux_active)))
@@ -2139,7 +2115,7 @@ mpegts_input_stop_all ( mpegts_input_t *mi )
 }
 
 void
-mpegts_input_delete ( mpegts_input_t *mi, int delconf )
+mpegts_input_delete(mpegts_input_t *mi, int delconf)
 {
   mpegts_network_link_t *mnl;
   tvh_input_instance_t *tii, *tii_next;
@@ -2179,13 +2155,13 @@ mpegts_input_delete ( mpegts_input_t *mi, int delconf )
 }
 
 void
-mpegts_input_save ( mpegts_input_t *mi, htsmsg_t *m )
+mpegts_input_save(mpegts_input_t *mi, htsmsg_t *m)
 {
   idnode_save(&mi->ti_id, m);
 }
 
 int
-mpegts_input_add_network ( mpegts_input_t *mi, mpegts_network_t *mn )
+mpegts_input_add_network(mpegts_input_t *mi, mpegts_network_t *mn)
 {
   mpegts_network_link_t *mnl;
 
@@ -2202,16 +2178,16 @@ mpegts_input_add_network ( mpegts_input_t *mi, mpegts_network_t *mn )
 
   /* Create new */
   mnl = tvh_calloc(1, sizeof(mpegts_network_link_t));
-  mnl->mnl_input    = mi;
-  mnl->mnl_network  = mn;
+  mnl->mnl_input = mi;
+  mnl->mnl_network = mn;
   LIST_INSERT_HEAD(&mi->mi_networks, mnl, mnl_mi_link);
-  LIST_INSERT_HEAD(&mn->mn_inputs,   mnl, mnl_mn_link);
+  LIST_INSERT_HEAD(&mn->mn_inputs, mnl, mnl_mn_link);
   idnode_notify_changed(&mnl->mnl_network->mn_id);
   return 1;
 }
 
 static void
-mpegts_input_del_network ( mpegts_network_link_t *mnl )
+mpegts_input_del_network(mpegts_network_link_t *mnl)
 {
   idnode_notify_changed(&mnl->mnl_network->mn_id);
   LIST_REMOVE(mnl, mnl_mn_link);
@@ -2220,7 +2196,7 @@ mpegts_input_del_network ( mpegts_network_link_t *mnl )
 }
 
 int
-mpegts_input_set_networks ( mpegts_input_t *mi, htsmsg_t *msg )
+mpegts_input_set_networks(mpegts_input_t *mi, htsmsg_t *msg)
 {
   int save = 0;
   const char *str;
@@ -2247,12 +2223,12 @@ mpegts_input_set_networks ( mpegts_input_t *mi, htsmsg_t *msg )
       save = 1;
     }
   }
-  
+
   return save;
 }
 
 int
-mpegts_input_grace( mpegts_input_t *mi, mpegts_mux_t *mm )
+mpegts_input_grace(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   /* Get timeout */
   int t = 0;

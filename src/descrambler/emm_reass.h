@@ -30,18 +30,17 @@ struct emm_provider {
   uint8_t sa[8];
   union {
     struct {
-      void       *shared_mux;
-      uint8_t    *shared_emm;
-      int         shared_len;
+      void *shared_mux;
+      uint8_t *shared_emm;
+      int shared_len;
     } viacess[2];
   } u;
 };
 
-#define EMM_CACHE_SIZE (1<<5)
-#define EMM_CACHE_MASK (EMM_CACHE_SIZE-1)
+#define EMM_CACHE_SIZE (1 << 5)
+#define EMM_CACHE_MASK (EMM_CACHE_SIZE - 1)
 
-typedef void (*emm_send_t)
-  (void *aux, const uint8_t *radata, int ralen, void *mux);
+typedef void (*emm_send_t)(void *aux, const uint8_t *radata, int ralen, void *mux);
 
 struct emm_reass {
   int subsys;
@@ -59,9 +58,9 @@ struct emm_reass {
 
   union {
     struct {
-      void       *shared_mux;
-      uint8_t    *shared_emm;
-      int         shared_len;
+      void *shared_mux;
+      uint8_t *shared_emm;
+      int shared_len;
     } cryptoworks;
   } u;
 

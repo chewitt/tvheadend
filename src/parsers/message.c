@@ -40,13 +40,14 @@ parser_find_es(parser_t *prs, int pid)
 /**
  * Extract PCR clocks
  */
-static void ts_recv_pcr(parser_t *t, const uint8_t *tsb)
+static void
+ts_recv_pcr(parser_t *t, const uint8_t *tsb)
 {
   int64_t pcr;
-  pcr  =  (uint64_t)tsb[6] << 25;
-  pcr |=  (uint64_t)tsb[7] << 17;
-  pcr |=  (uint64_t)tsb[8] << 9;
-  pcr |=  (uint64_t)tsb[9] << 1;
+  pcr = (uint64_t)tsb[6] << 25;
+  pcr |= (uint64_t)tsb[7] << 17;
+  pcr |= (uint64_t)tsb[8] << 9;
+  pcr |= (uint64_t)tsb[9] << 1;
   pcr |= ((uint64_t)tsb[10] >> 7) & 0x01;
   /* handle the broken info using candidate variable */
   if (t->prs_current_pcr == PTS_UNSET || t->prs_current_pcr_guess ||
@@ -55,16 +56,16 @@ static void ts_recv_pcr(parser_t *t, const uint8_t *tsb)
        pts_diff(t->prs_candidate_pcr, pcr) <= (int64_t)t->prs_pcr_boundary)) {
     if (pcr != t->prs_current_pcr) {
       if (t->prs_current_pcr == PTS_UNSET)
-        tvhtrace(LS_PCR, "%s: initial  : %"PRId64, service_nicename(t->prs_service), pcr);
+        tvhtrace(LS_PCR, "%s: initial  : %" PRId64, service_nicename(t->prs_service), pcr);
       else
-        tvhtrace(LS_PCR, "%s: change   : %"PRId64"%s", service_nicename(t->prs_service), pcr,
-                         t->prs_candidate_pcr != PTS_UNSET ? " (candidate)" : "");
+        tvhtrace(LS_PCR, "%s: change   : %" PRId64 "%s", service_nicename(t->prs_service), pcr,
+                 t->prs_candidate_pcr != PTS_UNSET ? " (candidate)" : "");
       t->prs_current_pcr = pcr;
       t->prs_current_pcr_guess = 0;
     }
     t->prs_candidate_pcr = PTS_UNSET;
   } else {
-    tvhtrace(LS_PCR, "%s: candidate: %"PRId64, service_nicename(t->prs_service), pcr);
+    tvhtrace(LS_PCR, "%s: candidate: %" PRId64, service_nicename(t->prs_service), pcr);
     t->prs_candidate_pcr = pcr;
   }
 }
@@ -72,8 +73,8 @@ static void ts_recv_pcr(parser_t *t, const uint8_t *tsb)
 /*
  * Extract PCR from audio
  */
-static void ts_recv_pcr_audio
-  (parser_t *t, parser_es_t *st, const uint8_t *buf, int len)
+static void
+ts_recv_pcr_audio(parser_t *t, parser_es_t *st, const uint8_t *buf, int len)
 {
   int64_t dts, pts, d;
   int hdr, flags, hlen;
@@ -84,13 +85,13 @@ static void ts_recv_pcr_audio
   if (len < 9)
     return;
 
-  buf  += 6;
-  len  -= 6;
-  hdr   = buf[0];
+  buf += 6;
+  len -= 6;
+  hdr = buf[0];
   flags = buf[1];
-  hlen  = buf[2];
-  buf  += 3;
-  len  -= 3;
+  hlen = buf[2];
+  buf += 3;
+  len -= 3;
 
   if (len < hlen || (hdr & 0xc0) != 0x80)
     return;
@@ -128,18 +129,18 @@ static void ts_recv_pcr_audio
   d = pts_diff(st->es_last_pcr_dts, dts);
   if (d == PTS_UNSET || d < 30000)
     return;
-  if (d < 10*90000)
+  if (d < 10 * 90000)
     t->prs_current_pcr += d;
 
 set:
   if (t->prs_current_pcr == PTS_UNSET && d != PTS_UNSET && d < 30000) {
-    t->prs_current_pcr = (dts - 2*90000) & PTS_MASK;
+    t->prs_current_pcr = (dts - 2 * 90000) & PTS_MASK;
     t->prs_current_pcr_guess = 1;
   }
 
-  tvhtrace(LS_PCR, "%s: audio DTS: %"PRId64" dts %"PRId64" [%s/%d]",
-                   service_nicename(t->prs_service), t->prs_current_pcr, dts,
-                   streaming_component_type2txt(st->es_type), st->es_pid);
+  tvhtrace(LS_PCR, "%s: audio DTS: %" PRId64 " dts %" PRId64 " [%s/%d]",
+           service_nicename(t->prs_service), t->prs_current_pcr, dts,
+           streaming_component_type2txt(st->es_type), st->es_pid);
   st->es_last_pcr = t->prs_current_pcr;
   st->es_last_pcr_dts = dts;
 }
@@ -161,7 +162,7 @@ ts_recv_hbbtv1_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
     void *bin;
     size_t binlen;
     parse_mpeg_ts(prs, pes, buf, len, 1, 0);
-    if (!htsmsg_binary2_serialize(apps, &bin, &binlen, 128*1024)) {
+    if (!htsmsg_binary2_serialize(apps, &bin, &binlen, 128 * 1024)) {
       parse_mpeg_ts(prs, pes, bin, binlen, 1, 0);
       free(bin);
     }
@@ -172,7 +173,8 @@ ts_recv_hbbtv1_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
 /**
  *
  */
-static void parser_input_mpegts(parser_t *prs, pktbuf_t *pb)
+static void
+parser_input_mpegts(parser_t *prs, pktbuf_t *pb)
 {
   const uint8_t *tsb = pb->pb_data;
   size_t len = pb->pb_size;
@@ -196,7 +198,7 @@ static void parser_input_mpegts(parser_t *prs, pktbuf_t *pb)
     if (pes == NULL)
       continue;
 
-    pusi  = (tsb[1] >> 6) & 1; /* 0x40 */
+    pusi = (tsb[1] >> 6) & 1; /* 0x40 */
     error = (tsb[1] >> 7) & 1; /* 0x80 */
 
     if (tsb[3] & 0x20) {
@@ -209,7 +211,7 @@ static void parser_input_mpegts(parser_t *prs, pktbuf_t *pb)
     }
 
     if (pusi && !error && off < 188 - 16 &&
-        tsb[off] == 0 && tsb[off+1] == 0 && tsb[off+2] == 1 &&
+        tsb[off] == 0 && tsb[off + 1] == 0 && tsb[off + 2] == 1 &&
         SCT_ISAUDIO(pes->es_type)) {
       ts_recv_pcr_audio(prs, pes, tsb + off, 188 - off);
     } else if (pes->es_type == SCT_HBBTV) {
@@ -225,7 +227,8 @@ static void parser_input_mpegts(parser_t *prs, pktbuf_t *pb)
 /**
  *
  */
-static void parser_init_es(parser_es_t *pes, parser_t *prs)
+static void
+parser_init_es(parser_es_t *pes, parser_t *prs)
 {
   pes->es_parser = prs;
   pes->es_parse_callback = NULL;
@@ -248,7 +251,8 @@ static void parser_init_es(parser_es_t *pes, parser_t *prs)
 /**
  *
  */
-static void parser_clean_es(parser_es_t *pes)
+static void
+parser_clean_es(parser_es_t *pes)
 {
   free(pes->es_priv);
   pes->es_priv = NULL;
@@ -263,7 +267,7 @@ static void parser_clean_es(parser_es_t *pes)
   sbuf_free(&pes->es_buf);
   sbuf_free(&pes->es_buf_a);
 
-  if(pes->es_curpkt != NULL) {
+  if (pes->es_curpkt != NULL) {
     pkt_ref_dec(pes->es_curpkt);
     pes->es_curpkt = NULL;
   }
@@ -294,7 +298,8 @@ parser_do_rstlog(parser_t *prs)
 /**
  *
  */
-static void parser_input_start(parser_t *prs, streaming_message_t *sm)
+static void
+parser_input_start(parser_t *prs, streaming_message_t *sm)
 {
   streaming_start_t *ss = sm->sm_data;
   elementary_set_t *set = &prs->prs_components;
@@ -316,7 +321,7 @@ static void parser_input_start(parser_t *prs, streaming_message_t *sm)
   prs->prs_current_pcr_guess = 0;
   prs->prs_pcr_boundary = 90000;
   if (elementary_stream_has_no_audio(set, 1))
-    prs->prs_pcr_boundary = 6*90000;
+    prs->prs_pcr_boundary = 6 * 90000;
 
   streaming_target_deliver2(prs->prs_output, sm);
   /* do_rstlog */
@@ -333,7 +338,7 @@ parser_input(void *opaque, streaming_message_t *sm)
 {
   parser_t *prs = opaque;
 
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_MPEGTS:
     parser_input_mpegts(prs, (pktbuf_t *)sm->sm_data);
     streaming_msg_free(sm);
@@ -357,7 +362,7 @@ parser_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t parser_input_ops = {
-  .st_cb   = parser_input,
+  .st_cb = parser_input,
   .st_info = parser_input_info
 };
 
@@ -386,7 +391,6 @@ parser_create(streaming_target_t *output, th_subscription_t *ts)
   elementary_set_init(&prs->prs_components, LS_PARSER, service_nicename(t), t);
   streaming_target_init(&prs->prs_input, &parser_input_ops, prs, 0);
   return &prs->prs_input;
-
 }
 
 /*

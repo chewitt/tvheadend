@@ -28,7 +28,8 @@
  * Compression/Decompression
  * *************************************************************************/
 
-uint8_t *tvh_gzip_inflate ( const uint8_t *data, size_t size, size_t orig )
+uint8_t *
+tvh_gzip_inflate(const uint8_t *data, size_t size, size_t orig)
 {
   int err;
   z_stream zstr;
@@ -40,14 +41,14 @@ uint8_t *tvh_gzip_inflate ( const uint8_t *data, size_t size, size_t orig )
   /* Setup zlib */
   memset(&zstr, 0, sizeof(zstr));
   inflateInit2(&zstr, MAX_WBITS + 16 /* gzip */);
-  zstr.avail_in  = size;
-  zstr.next_in   = (z_const uint8_t *)data;
+  zstr.avail_in = size;
+  zstr.next_in = (z_const uint8_t *)data;
   zstr.avail_out = orig;
-  zstr.next_out  = bufout;
+  zstr.next_out = bufout;
 
   /* Decompress */
   err = inflate(&zstr, Z_NO_FLUSH);
-  if ( err != Z_STREAM_END || zstr.avail_out != 0 ) {
+  if (err != Z_STREAM_END || zstr.avail_out != 0) {
     free(bufout);
     bufout = NULL;
   }
@@ -56,7 +57,8 @@ uint8_t *tvh_gzip_inflate ( const uint8_t *data, size_t size, size_t orig )
   return bufout;
 }
 
-uint8_t *tvh_gzip_deflate ( const uint8_t *data, size_t orig, size_t *size )
+uint8_t *
+tvh_gzip_deflate(const uint8_t *data, size_t orig, size_t *size)
 {
   int err;
   z_stream zstr;
@@ -68,10 +70,10 @@ uint8_t *tvh_gzip_deflate ( const uint8_t *data, size_t orig, size_t *size )
   /* Setup zlib */
   memset(&zstr, 0, sizeof(zstr));
   err = deflateInit2(&zstr, Z_BEST_COMPRESSION, Z_DEFLATED, MAX_WBITS + 16 /* gzip */, MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
-  zstr.avail_in  = orig;
-  zstr.next_in   = (z_const uint8_t *)data;
+  zstr.avail_in = orig;
+  zstr.next_in = (z_const uint8_t *)data;
   zstr.avail_out = orig;
-  zstr.next_out  = bufout;
+  zstr.next_out = bufout;
 
   /* Compress */
   while (1) {
@@ -79,18 +81,18 @@ uint8_t *tvh_gzip_deflate ( const uint8_t *data, size_t orig, size_t *size )
 
     /* Need more space */
     if (err == Z_OK && zstr.avail_out == 0) {
-      bufout         = tvh_realloc(bufout, zstr.total_out * 2);
+      bufout = tvh_realloc(bufout, zstr.total_out * 2);
       zstr.avail_out = zstr.total_out;
-      zstr.next_out  = bufout + zstr.total_out;
+      zstr.next_out = bufout + zstr.total_out;
       continue;
     }
 
     /* Error */
-    if ( (err != Z_STREAM_END && err != Z_OK) || zstr.total_out == 0 ) {
+    if ((err != Z_STREAM_END && err != Z_OK) || zstr.total_out == 0) {
       free(bufout);
       bufout = NULL;
     } else {
-      *size  = zstr.total_out;
+      *size = zstr.total_out;
     }
     break;
   }
@@ -99,7 +101,8 @@ uint8_t *tvh_gzip_deflate ( const uint8_t *data, size_t orig, size_t *size )
   return bufout;
 }
 
-int tvh_gzip_deflate_fd ( int fd, const uint8_t *data, size_t orig, size_t *size, int speed )
+int
+tvh_gzip_deflate_fd(int fd, const uint8_t *data, size_t orig, size_t *size, int speed)
 {
   int r = 0, err;
   z_stream zstr;
@@ -109,17 +112,17 @@ int tvh_gzip_deflate_fd ( int fd, const uint8_t *data, size_t orig, size_t *size
   assert(speed >= Z_BEST_SPEED && speed <= Z_BEST_COMPRESSION);
 
   /* Setup buffers */
-  *size  = 0;
-  alloc  = MIN(orig, 256*1024);
+  *size = 0;
+  alloc = MIN(orig, 256 * 1024);
   bufout = tvh_malloc(alloc);
 
   /* Setup zlib */
   memset(&zstr, 0, sizeof(zstr));
   err = deflateInit2(&zstr, speed, Z_DEFLATED, MAX_WBITS + 16 /* gzip */, MAX_MEM_LEVEL, Z_DEFAULT_STRATEGY);
-  zstr.avail_in  = orig;
-  zstr.next_in   = (z_const uint8_t *)data;
+  zstr.avail_in = orig;
+  zstr.next_in = (z_const uint8_t *)data;
   zstr.avail_out = alloc;
-  zstr.next_out  = bufout;
+  zstr.next_out = bufout;
 
   /* Compress */
   while (1) {
@@ -133,12 +136,12 @@ int tvh_gzip_deflate_fd ( int fd, const uint8_t *data, size_t orig, size_t *size
         break;
       }
       zstr.avail_out = alloc;
-      zstr.next_out  = bufout;
+      zstr.next_out = bufout;
       continue;
     }
 
     /* Error */
-    if ( (err != Z_STREAM_END && err != Z_OK) || zstr.total_out == 0 ) {
+    if ((err != Z_STREAM_END && err != Z_OK) || zstr.total_out == 0) {
       r = -1;
     } else {
       if (zstr.avail_out != alloc)
@@ -153,9 +156,10 @@ int tvh_gzip_deflate_fd ( int fd, const uint8_t *data, size_t orig, size_t *size
   return r;
 }
 
-int tvh_gzip_deflate_fd_header ( int fd, const uint8_t *data, size_t orig,
-                                 size_t *deflated_size, int speed,
-                                 const char *signature )
+int
+tvh_gzip_deflate_fd_header(int fd, const uint8_t *data, size_t orig,
+                           size_t *deflated_size, int speed,
+                           const char *signature)
 {
   uint8_t data2[6];
   size_t size = 0;

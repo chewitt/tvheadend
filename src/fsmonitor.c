@@ -29,12 +29,12 @@
 #include <sys/stat.h>
 
 /* Global list of monitorer paths (and inotify FD) */
-RB_HEAD(,fsmonitor_path) fsmonitor_paths;
-int                      fsmonitor_fd;
+RB_HEAD(, fsmonitor_path) fsmonitor_paths;
+int fsmonitor_fd;
 
 /* RB tree sorting of paths */
 static int
-fmp_cmp ( fsmonitor_path_t *a, fsmonitor_path_t *b )
+fmp_cmp(fsmonitor_path_t *a, fsmonitor_path_t *b)
 {
   return strcmp(a->fmp_path, b->fmp_path);
 }
@@ -43,7 +43,7 @@ fmp_cmp ( fsmonitor_path_t *a, fsmonitor_path_t *b )
  * Inotify thread for handling events
  */
 static void *
-fsmonitor_thread ( void* p )
+fsmonitor_thread(void *p)
 {
   int fd, c, i;
   uint8_t buf[sizeof(struct inotify_event) * 10];
@@ -67,8 +67,8 @@ fsmonitor_thread ( void* p )
     /* Process */
     tvh_mutex_lock(&global_lock);
     i = 0;
-    while ( i < c ) {
-      ev = (struct inotify_event*)&buf[i];
+    while (i < c) {
+      ev = (struct inotify_event *)&buf[i];
       i += sizeof(struct inotify_event) + ev->len;
       if (i > c)
         break;
@@ -106,7 +106,7 @@ fsmonitor_thread ( void* p )
 pthread_t fsmonitor_tid;
 
 void
-fsmonitor_init ( void )
+fsmonitor_init(void)
 {
   /* Intialise inotify */
   atomic_set(&fsmonitor_fd, inotify_init1(IN_CLOEXEC));
@@ -117,7 +117,7 @@ fsmonitor_init ( void )
  * Stop the fsmonitor subsystem
  */
 void
-fsmonitor_done ( void )
+fsmonitor_done(void)
 {
   int fd = atomic_exchange(&fsmonitor_fd, -1);
   if (fd >= 0) blacklisted_close(fd);
@@ -129,7 +129,7 @@ fsmonitor_done ( void )
  * Add a new path
  */
 int
-fsmonitor_add ( const char *path, fsmonitor_t *fsm )
+fsmonitor_add(const char *path, fsmonitor_t *fsm)
 {
   int fd, mask;
   fsmonitor_path_t *skel;
@@ -139,7 +139,7 @@ fsmonitor_add ( const char *path, fsmonitor_t *fsm )
   lock_assert(&global_lock);
 
   skel = tvh_calloc(1, sizeof(fsmonitor_path_t));
-  skel->fmp_path = (char*)path;
+  skel->fmp_path = (char *)path;
 
   /* Build mask */
   mask = IN_CREATE | IN_DELETE;
@@ -148,7 +148,7 @@ fsmonitor_add ( const char *path, fsmonitor_t *fsm )
   fmp = RB_INSERT_SORTED(&fsmonitor_paths, skel, fmp_link, fmp_cmp);
   if (!fmp) {
     fmp = skel;
-    fd  = atomic_get(&fsmonitor_fd);
+    fd = atomic_get(&fsmonitor_fd);
     if (fd >= 0)
       fmp->fmp_fd = inotify_add_watch(fd, path, mask);
     else
@@ -178,10 +178,10 @@ fsmonitor_add ( const char *path, fsmonitor_t *fsm )
 
   /* Add */
   fml = tvh_calloc(1, sizeof(fsmonitor_link_t));
-  fml->fml_path    = fmp;
+  fml->fml_path = fmp;
   fml->fml_monitor = fsm;
   LIST_INSERT_HEAD(&fmp->fmp_monitors, fml, fml_plink);
-  LIST_INSERT_HEAD(&fsm->fsm_paths,    fml, fml_mlink);
+  LIST_INSERT_HEAD(&fsm->fsm_paths, fml, fml_mlink);
   return 0;
 }
 
@@ -189,7 +189,7 @@ fsmonitor_add ( const char *path, fsmonitor_t *fsm )
  * Remove an existing path
  */
 void
-fsmonitor_del ( const char *path, fsmonitor_t *fsm )
+fsmonitor_del(const char *path, fsmonitor_t *fsm)
 {
   static fsmonitor_path_t skel;
   fsmonitor_path_t *fmp;
@@ -198,7 +198,7 @@ fsmonitor_del ( const char *path, fsmonitor_t *fsm )
 
   lock_assert(&global_lock);
 
-  skel.fmp_path = (char*)path;
+  skel.fmp_path = (char *)path;
 
   /* Find path */
   fmp = RB_FIND(&fsmonitor_paths, &skel, fmp_link, fmp_cmp);
@@ -232,23 +232,23 @@ fsmonitor_del ( const char *path, fsmonitor_t *fsm )
 #else /* ENABLE_INOTIFY */
 
 void
-fsmonitor_init ( void )
+fsmonitor_init(void)
 {
 }
 
 void
-fsmonitor_done ( void )
+fsmonitor_done(void)
 {
 }
 
 int
-fsmonitor_add ( const char *path, fsmonitor_t *fsm )
+fsmonitor_add(const char *path, fsmonitor_t *fsm)
 {
   return 0; // TODO: is this the right value?
 }
 
 void
-fsmonitor_del ( const char *path, fsmonitor_t *fsm )
+fsmonitor_del(const char *path, fsmonitor_t *fsm)
 {
 }
 

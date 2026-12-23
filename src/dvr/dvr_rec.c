@@ -92,9 +92,9 @@ dvr_rec_subscribe(dvr_entry_t *de)
   assert(de->de_chain == NULL);
 
   pri = de->de_pri;
-  if(pri == DVR_PRIO_NOTSET || pri == DVR_PRIO_DEFAULT)
+  if (pri == DVR_PRIO_NOTSET || pri == DVR_PRIO_DEFAULT)
     pri = de->de_config->dvr_pri;
-  if(pri < 0 || pri >= ARRAY_SIZE(prio2weight))
+  if (pri < 0 || pri >= ARRAY_SIZE(prio2weight))
     pri = DVR_PRIO_NORMAL;
   weight = prio2weight[pri];
 
@@ -110,7 +110,7 @@ dvr_rec_subscribe(dvr_entry_t *de)
   if (de->de_owner && de->de_owner[0] != '\0') {
     aa = access_get_by_username(de->de_owner);
   } else if (de->de_creator && de->de_creator[0] != '\0' &&
-           tcp_get_ip_from_str(de->de_creator, &sa) != NULL) {
+             tcp_get_ip_from_str(de->de_creator, &sa) != NULL) {
     aa = access_get_by_addr(&sa);
   } else {
     tvherror(LS_DVR, "unable to find access (owner '%s', creator '%s')",
@@ -128,7 +128,7 @@ dvr_rec_subscribe(dvr_entry_t *de)
     c2 = aa->aa_conn_limit_dvr ? rec_count >= aa->aa_conn_limit_dvr : -1;
     if (c1 && c2) {
       tvherror(LS_DVR, "multiple connections are not allowed for user '%s' from '%s' "
-                      "(limit %u, dvr limit %u, active DVR %u, streaming %u)",
+                       "(limit %u, dvr limit %u, active DVR %u, streaming %u)",
                aa->aa_username ?: "", aa->aa_representative ?: "",
                aa->aa_conn_limit, aa->aa_conn_limit_dvr, rec_count, net_count);
       ret = -EOVERFLOW;
@@ -139,14 +139,14 @@ dvr_rec_subscribe(dvr_entry_t *de)
   stat_ret = stat(de->de_config->dvr_storage, &st);
 
   //If the stat() failed, show the error message.
-  if(stat_ret != 0) {
+  if (stat_ret != 0) {
     tvherror(LS_DVR, "Directory '%s' not accessible: %s", de->de_config->dvr_storage, strerror(errno));
     ret = -EIO;
     goto _return;
   }
 
   //If the stat() worked, but the path is not a directory.
-  if(!S_ISDIR(st.st_mode) && stat_ret == 0) {
+  if (!S_ISDIR(st.st_mode) && stat_ret == 0) {
     tvherror(LS_DVR, "'%s' is not a directory.", de->de_config->dvr_storage);
     ret = -EIO;
     goto _return;
@@ -170,8 +170,8 @@ dvr_rec_subscribe(dvr_entry_t *de)
   }
 
   de->de_s = subscription_create_from_channel(prch, NULL, weight,
-					      buf, prch->prch_flags,
-					      NULL, aa->aa_username ?: "", NULL, NULL);
+                                              buf, prch->prch_flags,
+                                              NULL, aa->aa_username ?: "", NULL, NULL);
   if (de->de_s == NULL) {
     tvherror(LS_DVR, "unable to create new channel subcription for '%s' profile '%s'",
              channel_get_name(de->de_channel, channel_blank_name), profile_get_name(pro));
@@ -266,7 +266,7 @@ cleanup_filename(dvr_config_t *cfg, char *s, int dosubs)
   if (s1 == NULL) {
     tvherror(LS_DVR, "Unsupported charset %s using ASCII", cfg->dvr_charset);
     s1 = intlconv_utf8safestr(intlconv_charset_id("ASCII", 1, 1),
-                             s, len * 2);
+                              s, len * 2);
     if (s1 == NULL)
       return NULL;
   }
@@ -277,7 +277,7 @@ cleanup_filename(dvr_config_t *cfg, char *s, int dosubs)
   if (s1[0] == '\\' && s1[1] == '.')
     s1[1] = '_';
 
-  for (s = s1 ; *s; s++) {
+  for (s = s1; *s; s++) {
 
     if (*s == '\\') {
       s++;
@@ -295,7 +295,7 @@ cleanup_filename(dvr_config_t *cfg, char *s, int dosubs)
 
     else if (cfg->dvr_clean_title &&
              ((*s < 32) || (*s > 122) ||
-             (strchr("/:\\<>|*?\"", *s) != NULL)) &&
+              (strchr("/:\\<>|*?\"", *s) != NULL)) &&
              dosubs)
       *s = '_';
 
@@ -339,7 +339,7 @@ dvr_clean_directory_separator(char *s, char *tmp, size_t tmplen)
         *p = *s;
     *p = '\0';
     return tmp;
-  } else  {
+  } else {
     for (; *s; s++)
       if (*s == '/')
         *s = '-';
@@ -422,10 +422,11 @@ dvr_sub_episode_numeral(const char *id, const char *fmt, const void *aux, char *
 // *id contains the current field format string
 // *fmt contains the whole format string
 
-  enum return_numeral_type { 
-    RETURN_SERIES, RETURN_EPISODE
+  enum return_numeral_type {
+    RETURN_SERIES,
+    RETURN_EPISODE
   };
-  
+
   const dvr_entry_t *de = aux;
   size_t id_len = 0;
   int return_type = RETURN_SERIES;
@@ -437,27 +438,25 @@ dvr_sub_episode_numeral(const char *id, const char *fmt, const void *aux, char *
     return "";
 
   id_len = strlen(id);
-  if (id[id_len-1] == 'B'){
+  if (id[id_len - 1] == 'B') {
     return_type = RETURN_EPISODE;
   }
 
-  if (id_len != 1){
+  if (id_len != 1) {
     output_len = atoi(id);
   }
 
   epg_broadcast_get_epnum(de->de_bcast, &ep_num);
 
   print_val = ep_num.s_num;
-  if(return_type == RETURN_EPISODE){
+  if (return_type == RETURN_EPISODE) {
     print_val = ep_num.e_num;
   }
 
-  if(print_val == 0){
+  if (print_val == 0) {
     snprintf(tmp, tmplen, "%s", _("Unknown"));
-  }
-  else
-  {
-    if(output_len < 1){
+  } else {
+    if (output_len < 1) {
       snprintf(tmp, tmplen, "%d", print_val);
     } else {
       snprintf(tmp, tmplen, "%0*d", output_len, print_val);
@@ -465,7 +464,6 @@ dvr_sub_episode_numeral(const char *id, const char *fmt, const void *aux, char *
   }
 
   return tmp;
-
 }
 
 static const char *
@@ -502,10 +500,10 @@ _dvr_get_tvshows_subdir(const dvr_entry_t *de)
 
 /// Scraper friendly sub-type options bitmask.
 typedef enum {
-  DVR_SF_WITHOUT_SUBDIR         = 0x0, /*< X.ts and Y.ts - movies and tvshows not in subdir */
-  DVR_SF_WITH_GENRE_SUBDIR      = 0x1, /*< tvmovies and tvshows */
+  DVR_SF_WITHOUT_SUBDIR = 0x0, /*< X.ts and Y.ts - movies and tvshows not in subdir */
+  DVR_SF_WITH_GENRE_SUBDIR = 0x1, /*< tvmovies and tvshows */
   DVR_SF_WITH_PER_SEASON_SUBDIR = 0x2, /*< X/Season S/Y.ts - separate dir per-season */
-  DVR_SF_WITH_PER_MOVIE_SUBDIR  = 0x4  /*< X/X.ts - separate dir per-movie */
+  DVR_SF_WITH_PER_MOVIE_SUBDIR = 0x4  /*< X/X.ts - separate dir per-movie */
 } dvr_sf_t;
 
 static const char *
@@ -519,10 +517,10 @@ _dvr_sub_scraper_friendly(const char *id, const char *fmt, const void *aux, char
   epg_broadcast_t *ebc = de->de_bcast;
 
   *tmp = 0;
-  const char *title    = lang_str_get(de->de_title, NULL);
+  const char *title = lang_str_get(de->de_title, NULL);
   const char *subtitle = lang_str_get(de->de_subtitle, NULL);
-  const char *summary  = lang_str_get(de->de_summary, NULL);
-  const char *desc     = lang_str_get(de->de_desc, NULL);
+  const char *summary = lang_str_get(de->de_summary, NULL);
+  const char *desc = lang_str_get(de->de_desc, NULL);
 
   /* Pick summary as subtitle if appropriate */
   if (summary) {
@@ -552,9 +550,9 @@ _dvr_sub_scraper_friendly(const char *id, const char *fmt, const void *aux, char
    * it means we have to remove our const when we call it.
    */
   if (title)
-    dvr_clean_directory_separator((char*)title,    title_buf,    title_buf_size);
+    dvr_clean_directory_separator((char *)title, title_buf, title_buf_size);
   if (subtitle)
-    dvr_clean_directory_separator((char*)subtitle, subtitle_buf, subtitle_buf_size);
+    dvr_clean_directory_separator((char *)subtitle, subtitle_buf, subtitle_buf_size);
 
   int is_movie = 0;
   /* Override options on the format tag. This is useful because my OTA
@@ -582,7 +580,7 @@ _dvr_sub_scraper_friendly(const char *id, const char *fmt, const void *aux, char
          * otherwise we default to movie.
          */
         if (ebc && (ebc->epnum.s_num || ebc->epnum.e_num))
-            is_movie = 0;
+          is_movie = 0;
       }
     }
   }
@@ -797,7 +795,7 @@ static const char *
 dvr_sub_start(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   char buf[16];
-  snprintf(buf, sizeof(buf), "%"PRItime_t, (time_t)dvr_entry_get_start_time((dvr_entry_t *)aux, 0));
+  snprintf(buf, sizeof(buf), "%" PRItime_t, (time_t)dvr_entry_get_start_time((dvr_entry_t *)aux, 0));
   return dvr_do_prefix(id, fmt, buf, tmp, tmplen);
 }
 
@@ -805,7 +803,7 @@ static const char *
 dvr_sub_errors(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   char buf[16];
-  snprintf(buf, sizeof(buf), "%"PRIu32, (uint32_t)((dvr_entry_t *)aux)->de_errors);
+  snprintf(buf, sizeof(buf), "%" PRIu32, (uint32_t)((dvr_entry_t *)aux)->de_errors);
   return dvr_do_prefix(id, fmt, buf, tmp, tmplen);
 }
 
@@ -813,7 +811,7 @@ static const char *
 dvr_sub_data_errors(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   char buf[16];
-  snprintf(buf, sizeof(buf), "%"PRIu32, (uint32_t)((dvr_entry_t *)aux)->de_data_errors);
+  snprintf(buf, sizeof(buf), "%" PRIu32, (uint32_t)((dvr_entry_t *)aux)->de_data_errors);
   return dvr_do_prefix(id, fmt, buf, tmp, tmplen);
 }
 
@@ -821,7 +819,7 @@ static const char *
 dvr_sub_stop(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   char buf[16];
-  snprintf(buf, sizeof(buf), "%"PRItime_t, (time_t)dvr_entry_get_stop_time((dvr_entry_t *)aux));
+  snprintf(buf, sizeof(buf), "%" PRItime_t, (time_t)dvr_entry_get_stop_time((dvr_entry_t *)aux));
   return dvr_do_prefix(id, fmt, buf, tmp, tmplen);
 }
 
@@ -1047,8 +1045,8 @@ dvr_sub_basename(const char *id, const char *fmt, const void *aux, char *tmp, si
 }
 
 static htsstr_substitute_t dvr_subs_postproc_filename[] = {
-  { .id = "f",  .getval = dvr_sub_str },
-  { .id = "b",  .getval = dvr_sub_basename },
+  { .id = "f", .getval = dvr_sub_str },
+  { .id = "b", .getval = dvr_sub_basename },
   { .id = NULL, .getval = NULL }
 };
 
@@ -1075,7 +1073,7 @@ dvr_sub_basic_info(const char *id, const char *fmt, const void *aux, char *tmp, 
 }
 
 static htsstr_substitute_t dvr_subs_postproc_info[] = {
-  { .id = "i",  .getval = dvr_sub_basic_info },
+  { .id = "i", .getval = dvr_sub_basic_info },
   { .id = NULL, .getval = NULL }
 };
 
@@ -1083,7 +1081,8 @@ static htsstr_substitute_t dvr_subs_postproc_info[] = {
  * The directory of an entry is set by its owner, who may not be an admin:
  * a "." or ".." component becomes "_" or "__".
  */
-static void dvr_directory_confine(char *s)
+static void
+dvr_directory_confine(char *s)
 {
   char *c = s, *e;
   size_t n;
@@ -1099,7 +1098,8 @@ static void dvr_directory_confine(char *s)
   }
 }
 
-static char *dvr_find_last_path_component(char *path)
+static char *
+dvr_find_last_path_component(char *path)
 {
   char *res, *p;
   for (p = path, res = NULL; *p; p++) {
@@ -1113,7 +1113,8 @@ static char *dvr_find_last_path_component(char *path)
   return res;
 }
 
-static char *dvr_find_next_path_component(char *path)
+static char *
+dvr_find_next_path_component(char *path)
 {
   char *res, *p;
   for (p = res = path; *p; p++) {
@@ -1161,8 +1162,8 @@ pvr_generate_filename(dvr_entry_t *de, const streaming_start_t *ss)
     return -1;
 
   dir_dosubs = de->de_directory == NULL ||
-              (de->de_directory[0] == '$' &&
-               de->de_directory[1] == '$');
+               (de->de_directory[0] == '$' &&
+                de->de_directory[1] == '$');
 
   localtime_r(&de->de_start, &tm);
 
@@ -1174,7 +1175,7 @@ pvr_generate_filename(dvr_entry_t *de, const streaming_start_t *ss)
   }
 
   /* Remove trailing slash */
-  while (l > 0 && path[l-1] == '/')
+  while (l > 0 && path[l - 1] == '/')
     path[--l] = '\0';
   if (l + 1 >= sizeof(path))
     l--;
@@ -1196,7 +1197,7 @@ pvr_generate_filename(dvr_entry_t *de, const streaming_start_t *ss)
     else
       strcpy(filename, path + l);
     if (dir_dosubs) {
-      htsstr_substitute(de->de_directory+2, ptmp, sizeof(ptmp), '$', dvr_subs_entry, de, tmp, sizeof(tmp));
+      htsstr_substitute(de->de_directory + 2, ptmp, sizeof(ptmp), '$', dvr_subs_entry, de, tmp, sizeof(tmp));
     } else {
       strlcpy(ptmp, de->de_directory, sizeof(ptmp));
     }
@@ -1204,7 +1205,7 @@ pvr_generate_filename(dvr_entry_t *de, const streaming_start_t *ss)
     while (*s == '/')
       s++;
     j = strlen(s);
-    while (j > 0 && s[j-1] == '/')
+    while (j > 0 && s[j - 1] == '/')
       j--;
     s[j] = '\0';
     dvr_directory_confine(s);
@@ -1246,8 +1247,8 @@ pvr_generate_filename(dvr_entry_t *de, const streaming_start_t *ss)
     dirsep++;
   } else {
     if (l > 0) {
-      assert(path[l-1] == '/');
-      path[l-1] = '\0';
+      assert(path[l - 1] == '/');
+      path[l - 1] = '\0';
     }
     dirsep = path + l;
   }
@@ -1320,7 +1321,7 @@ cut1:
 
     if (stat(path, &st) == -1) {
       tvhdebug(LS_DVR, "File \"%s\" -- %s -- Using for recording",
-	       path, strerror(errno));
+               path, strerror(errno));
       break;
     }
 
@@ -1356,7 +1357,7 @@ dvr_rec_fatal_error(dvr_entry_t *de, const char *fmt, ...)
   va_end(ap);
 
   tvherror(LS_DVR, "Recording error: \"%s\": %s",
-	   dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL), msgbuf);
+           dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL), msgbuf);
 }
 
 /**
@@ -1429,17 +1430,17 @@ dvr_rec_start(dvr_entry_t *de, const streaming_start_t *ss)
     muxer = prch->prch_muxer;
   }
 
-  if(!muxer) {
+  if (!muxer) {
     dvr_rec_fatal_error(de, "Unable to create muxer");
     return -1;
   }
 
-  if(pvr_generate_filename(de, ss) != 0) {
+  if (pvr_generate_filename(de, ss) != 0) {
     dvr_rec_fatal_error(de, "Unable to create file");
     return -1;
   }
 
-  if(muxer_open_file(muxer, dvr_get_filename(de))) {
+  if (muxer_open_file(muxer, dvr_get_filename(de))) {
     dvr_rec_fatal_error(de, "Unable to open file");
     return -1;
   }
@@ -1448,87 +1449,87 @@ dvr_rec_start(dvr_entry_t *de, const streaming_start_t *ss)
 
   ss_copy = streaming_start_copy(ss);
 
-  if(muxer_init(muxer, ss_copy, lang_str_get(de->de_title, NULL))) {
+  if (muxer_init(muxer, ss_copy, lang_str_get(de->de_title, NULL))) {
     dvr_rec_fatal_error(de, "Unable to init file");
     goto _err;
   }
 
-  if(cfg->dvr_tag_files) {
-    if(muxer_write_meta(muxer, de->de_bcast, de->de_comment)) {
+  if (cfg->dvr_tag_files) {
+    if (muxer_write_meta(muxer, de->de_bcast, de->de_comment)) {
       dvr_rec_fatal_error(de, "Unable to write meta data");
       goto _err;
     }
   }
 
   tvhinfo(LS_DVR, "%s from "
-	 "adapter: \"%s\", "
-	 "network: \"%s\", mux: \"%s\", provider: \"%s\", "
-	 "service: \"%s\"",
+                  "adapter: \"%s\", "
+                  "network: \"%s\", mux: \"%s\", provider: \"%s\", "
+                  "service: \"%s\"",
 
-	 dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
-	 si->si_adapter  ?: "<N/A>",
-	 si->si_network  ?: "<N/A>",
-	 si->si_mux      ?: "<N/A>",
-	 si->si_provider ?: "<N/A>",
-	 si->si_service  ?: "<N/A>");
+          dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
+          si->si_adapter ?: "<N/A>",
+          si->si_network ?: "<N/A>",
+          si->si_mux ?: "<N/A>",
+          si->si_provider ?: "<N/A>",
+          si->si_service ?: "<N/A>");
 
 
   tvhinfo(LS_DVR,
-	 " #  %-16s  %-4s  %-10s  %-12s  %-11s  %-8s",
-	 "type",
-	 "lang",
-	 "resolution",
-	 "aspect ratio",
-	 "sample rate",
-	 "channels");
+          " #  %-16s  %-4s  %-10s  %-12s  %-11s  %-8s",
+          "type",
+          "lang",
+          "resolution",
+          "aspect ratio",
+          "sample rate",
+          "channels");
 
   info = htsmsg_create_list();
-  for(i = 0; i < ss_copy->ss_num_components; i++) {
+  for (i = 0; i < ss_copy->ss_num_components; i++) {
     ssc = &ss_copy->ss_components[i];
 
-    if(ssc->ssc_muxer_disabled)
+    if (ssc->ssc_muxer_disabled)
       continue;
 
     e = htsmsg_create_map();
     htsmsg_add_str(e, "type", streaming_component_type2txt(ssc->es_type));
     if (ssc->es_lang[0])
-       htsmsg_add_str(e, "language", ssc->es_lang);
+      htsmsg_add_str(e, "language", ssc->es_lang);
 
-    if(SCT_ISAUDIO(ssc->es_type)) {
+    if (SCT_ISAUDIO(ssc->es_type)) {
       htsmsg_add_u32(e, "audio_type", ssc->es_audio_type);
-      if(ssc->es_audio_version)
+      if (ssc->es_audio_version)
         htsmsg_add_u32(e, "audio_version", ssc->es_audio_version);
-      if(ssc->es_sri < 16)
-	snprintf(sr, sizeof(sr), "%d", sri_to_rate(ssc->es_sri));
+      if (ssc->es_sri < 16)
+        snprintf(sr, sizeof(sr), "%d", sri_to_rate(ssc->es_sri));
       else
-	strcpy(sr, "?");
+        strcpy(sr, "?");
 
-      if(ssc->es_channels == 6)
-	snprintf(ch, sizeof(ch), "5.1");
-      else if(ssc->es_channels == 0)
-	strcpy(ch, "?");
+      if (ssc->es_channels == 6)
+        snprintf(ch, sizeof(ch), "5.1");
+      else if (ssc->es_channels == 0)
+        strcpy(ch, "?");
       else
-	snprintf(ch, sizeof(ch), "%d", ssc->es_channels);
+        snprintf(ch, sizeof(ch), "%d", ssc->es_channels);
     } else {
       sr[0] = ch[0] = 0;
     }
 
-    if(SCT_ISVIDEO(ssc->es_type)) {
-      if(ssc->es_width && ssc->es_height)
-	snprintf(res, sizeof(res), "%dx%d",
-		 ssc->es_width, ssc->es_height);
+    if (SCT_ISVIDEO(ssc->es_type)) {
+      if (ssc->es_width && ssc->es_height)
+        snprintf(res, sizeof(res), "%dx%d",
+                 ssc->es_width, ssc->es_height);
       else
-	strcpy(res, "?");
+        strcpy(res, "?");
 
-      if(ssc->es_aspect_num &&  ssc->es_aspect_den)
-	snprintf(asp, sizeof(asp), "%d:%d",
-		 ssc->es_aspect_num, ssc->es_aspect_den);
+      if (ssc->es_aspect_num && ssc->es_aspect_den)
+        snprintf(asp, sizeof(asp), "%d:%d",
+                 ssc->es_aspect_num, ssc->es_aspect_den);
       else
-	strcpy(asp, "?");
+        strcpy(asp, "?");
 
-      htsmsg_add_u32(e, "width",      ssc->es_width);
-      htsmsg_add_u32(e, "height",     ssc->es_height);
-      htsmsg_add_u32(e, "duration",   ssc->es_frame_duration);
+      htsmsg_add_u32(e, "width", ssc->es_width);
+      htsmsg_add_u32(e, "height", ssc->es_height);
+      htsmsg_add_u32(e, "duration", ssc->es_frame_duration);
       htsmsg_add_u32(e, "aspect_num", ssc->es_aspect_num);
       htsmsg_add_u32(e, "aspect_den", ssc->es_aspect_den);
     } else {
@@ -1537,19 +1538,19 @@ dvr_rec_start(dvr_entry_t *de, const streaming_start_t *ss)
 
     if (SCT_ISSUBTITLE(ssc->es_type)) {
       htsmsg_add_u32(e, "composition_id", ssc->es_composition_id);
-      htsmsg_add_u32(e, "ancillary_id",   ssc->es_ancillary_id);
+      htsmsg_add_u32(e, "ancillary_id", ssc->es_ancillary_id);
     }
 
     tvhinfo(LS_DVR,
-	   "%2d  %-16s  %-4s  %-10s  %-12s  %-11s  %-8s  %s",
-	   ssc->es_index,
-	   streaming_component_type2txt(ssc->es_type),
-	   ssc->es_lang,
-	   res,
-	   asp,
-	   sr,
-	   ch,
-	   ssc->ssc_disabled ? "<disabled, no valid input>" : "");
+            "%2d  %-16s  %-4s  %-10s  %-12s  %-11s  %-8s  %s",
+            ssc->es_index,
+            streaming_component_type2txt(ssc->es_type),
+            ssc->es_lang,
+            res,
+            asp,
+            sr,
+            ch,
+            ssc->ssc_disabled ? "<disabled, no valid input>" : "");
     htsmsg_add_msg(info, NULL, e);
   }
 
@@ -1698,7 +1699,7 @@ dvr_thread_rec_start(dvr_entry_t **_de, streaming_start_t *ss,
     de->de_rating_label = NULL;  //Forget the rating label pointer and only rely on the saved values from here on.
     dvr_entry_changed(de);
     htsp_dvr_entry_update(de);
-    if(code == 0) {
+    if (code == 0) {
       ret = 1;
       *started = 1;
     } else {
@@ -1774,7 +1775,7 @@ dvr_thread(void *aux)
   if (!dvr_thread_global_lock(de, &run))
     return NULL;
   comm_skip = de->de_config->dvr_skip_commercials;
-  postproc  = de->de_config->dvr_postproc ? tvh_strdup(de->de_config->dvr_postproc) : NULL;
+  postproc = de->de_config->dvr_postproc ? tvh_strdup(de->de_config->dvr_postproc) : NULL;
   running_disabled = dvr_entry_get_epg_running(de) <= 0;
   real_start = dvr_entry_get_start_time(de, 0);
   tvhtrace(LS_DVR, "%s - recoding thread started for \"%s\"",
@@ -1795,9 +1796,9 @@ dvr_thread(void *aux)
   TAILQ_INIT(&backlog);
 
   tvh_mutex_lock(&sq->sq_mutex);
-  while(run) {
+  while (run) {
     sm = TAILQ_FIRST(&sq->sq_queue);
-    if(sm == NULL) {
+    if (sm == NULL) {
       tvh_cond_wait(&sq->sq_cond, &sq->sq_mutex);
       continue;
     }
@@ -1808,7 +1809,7 @@ dvr_thread(void *aux)
       epg_running = real_start <= gclk();
     } else if (sm->sm_type == SMT_PACKET || sm->sm_type == SMT_MPEGTS) {
       running_start = atomic_get_time_t(&de->de_running_start);
-      running_stop  = atomic_get_time_t(&de->de_running_stop);
+      running_stop = atomic_get_time_t(&de->de_running_stop);
       if (running_start > 0) {
         epg_running = running_start >= running_stop ? 1 : 0;
         if (epg_running && atomic_get_time_t(&de->de_running_pause) >= running_start)
@@ -1832,7 +1833,7 @@ dvr_thread(void *aux)
 
     tvh_mutex_unlock(&sq->sq_mutex);
 
-    switch(sm->sm_type) {
+    switch (sm->sm_type) {
 
     case SMT_PACKET:
       pkt = sm->sm_data;
@@ -1855,7 +1856,7 @@ dvr_thread(void *aux)
 
       if (epg_pause != (epg_running == 2)) {
         epg_pause = epg_running == 2;
-	if (muxing) muxer_add_marker(prch->prch_muxer);
+        if (muxing) muxer_add_marker(prch->prch_muxer);
       } else if (commercial != pkt->pkt_commercial) {
         commercial = pkt->pkt_commercial;
         if (muxing) muxer_add_marker(prch->prch_muxer);
@@ -1867,8 +1868,7 @@ dvr_thread(void *aux)
         break;
 
       if (muxing == 0) {
-        if (!dvr_thread_rec_start(&de, ss, &run, &started, &dts_offset, postproc))
-        {
+        if (!dvr_thread_rec_start(&de, ss, &run, &started, &dts_offset, postproc)) {
           tvherror(LS_DVR, "Recording thread failed to start. (SMT_PACKET)");
           run = 0;
           break;
@@ -1934,14 +1934,13 @@ dvr_thread(void *aux)
 
       if (epg_pause != (epg_running == 2)) {
         epg_pause = epg_running == 2;
-	if (muxing) muxer_add_marker(prch->prch_muxer);
+        if (muxing) muxer_add_marker(prch->prch_muxer);
       } else if (atomic_exchange(&de->de_running_change, 0)) {
         if (muxing) muxer_add_marker(prch->prch_muxer);
       }
 
       if (muxing == 0) {
-        if (!dvr_thread_rec_start(&de, ss, &run, &started, &dts_offset, postproc))
-        {
+        if (!dvr_thread_rec_start(&de, ss, &run, &started, &dts_offset, postproc)) {
           tvherror(LS_DVR, "Recording thread failed to start. (SMT_MPEGTS)");
           run = 0;
           break;
@@ -1968,33 +1967,33 @@ dvr_thread(void *aux)
       start_time = gclk();
       packets = 0;
       if (ss)
-	streaming_start_unref(ss);
+        streaming_start_unref(ss);
       ss = streaming_start_copy((streaming_start_t *)sm->sm_data);
       break;
 
     case SMT_STOP:
-       if (sm->sm_code == SM_CODE_SOURCE_RECONFIGURED) {
-	 // Subscription is restarting, wait for SMT_START
-	 if (muxing)
-           tvhtrace(LS_DVR, "%s - source reconfigured", idnode_uuid_as_str(&de->de_id, ubuf));
-	 muxing = 0; // reconfigure muxer
+      if (sm->sm_code == SM_CODE_SOURCE_RECONFIGURED) {
+  // Subscription is restarting, wait for SMT_START
+        if (muxing)
+          tvhtrace(LS_DVR, "%s - source reconfigured", idnode_uuid_as_str(&de->de_id, ubuf));
+        muxing = 0; // reconfigure muxer
 
-       } else if(sm->sm_code == 0) {
-	 // Recording is completed
+      } else if (sm->sm_code == 0) {
+  // Recording is completed
 
-	dvr_entry_set_state(de, de->de_sched_state, de->de_rec_state, SM_CODE_OK);
-	tvhinfo(LS_DVR, "Recording completed: \"%s\"",
-	        dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL));
+        dvr_entry_set_state(de, de->de_sched_state, de->de_rec_state, SM_CODE_OK);
+        tvhinfo(LS_DVR, "Recording completed: \"%s\"",
+                dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL));
 
         goto fin;
 
       } else if (de->de_last_error != sm->sm_code) {
-	 // Error during recording
+  // Error during recording
 
-	dvr_rec_set_state(de, DVR_RS_ERROR, sm->sm_code);
-	tvherror(LS_DVR, "Recording stopped: \"%s\": %s",
-                dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
-                streaming_code2txt(sm->sm_code));
+        dvr_rec_set_state(de, DVR_RS_ERROR, sm->sm_code);
+        tvherror(LS_DVR, "Recording stopped: \"%s\": %s",
+                 dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
+                 streaming_code2txt(sm->sm_code));
 
 fin:
         streaming_queue_clear(&backlog);
@@ -2002,12 +2001,12 @@ fin:
           break;
         dvr_thread_epilog(de, postproc);
         dvr_thread_global_unlock(de);
-	start_time = 0;
-	started = 0;
-	muxing = 0;
-	if (ss) {
-	  streaming_start_unref(ss);
-	  ss = NULL;
+        start_time = 0;
+        started = 0;
+        muxing = 0;
+        if (ss) {
+          streaming_start_unref(ss);
+          ss = NULL;
         }
       }
       break;
@@ -2017,25 +2016,25 @@ fin:
 
       } else if (sm->sm_code & TSS_ERRORS) {
 
-	int code = tss2errcode(sm->sm_code);
+        int code = tss2errcode(sm->sm_code);
 
-	if(de->de_last_error != code) {
-	  dvr_rec_set_state(de, DVR_RS_ERROR, code);
-	  tvherror(LS_DVR, "Streaming error: \"%s\": %s",
-		   dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
-		   streaming_code2txt(code));
-	}
+        if (de->de_last_error != code) {
+          dvr_rec_set_state(de, DVR_RS_ERROR, code);
+          tvherror(LS_DVR, "Streaming error: \"%s\": %s",
+                   dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
+                   streaming_code2txt(code));
+        }
       }
       break;
 
     case SMT_NOSTART:
 
       if (de->de_last_error != sm->sm_code) {
-	dvr_rec_set_state(de, DVR_RS_PENDING, sm->sm_code);
+        dvr_rec_set_state(de, DVR_RS_PENDING, sm->sm_code);
 
-	tvherror(LS_DVR, "Recording unable to start: \"%s\": %s",
-	         dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
-	         streaming_code2txt(sm->sm_code));
+        tvherror(LS_DVR, "Recording unable to start: \"%s\": %s",
+                 dvr_get_filename(de) ?: lang_str_get(de->de_title, NULL),
+                 streaming_code2txt(sm->sm_code));
       }
       break;
 
@@ -2106,7 +2105,7 @@ dvr_spawn_cmd(dvr_entry_t *de, const char *cmd, const char *filename, int pre)
     htsstr_substitute(buf2, buf1, sizeof(buf1), '%', dvr_subs_postproc_info, info, tmp, sizeof(tmp));
 
   args = htsstr_argsplit(buf1);
-  if(args[0])
+  if (args[0])
     spawnv(args[0], (void *)args, NULL, 1, 1);
 
   htsstr_argsplit_free(args);
@@ -2135,7 +2134,7 @@ dvr_thread_epilog(dvr_entry_t *de, const char *dvr_postproc)
       (e = htsmsg_field_get_map(f)) != NULL)
     htsmsg_set_s64(e, "stop", gclk());
 
-  if(dvr_postproc && dvr_postproc[0])
+  if (dvr_postproc && dvr_postproc[0])
     dvr_spawn_cmd(de, dvr_postproc, NULL, 0);
 
   idnode_changed(&de->de_id);

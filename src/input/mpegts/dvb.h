@@ -37,211 +37,213 @@ struct lang_str;
 
 /* PIDs */
 
-#define DVB_PAT_PID                   0x00
-#define DVB_CAT_PID                   0x01
-#define DVB_TSDT_PID                  0x02
-#define DVB_NIT_PID                   0x10
-#define DVB_SDT_PID                   0x11
-#define DVB_BAT_PID                   0x11
-#define DVB_EIT_PID                   0x12
-#define DVB_RST_PID                   0x13
-#define DVB_TDT_PID                   0x14
-#define DVB_SNC_PID                   0x15
-#define DVB_RNT_PID                   0x16
-#define DVB_INB_PID                   0x1C
-#define DVB_MSR_PID                   0x1D
-#define DVB_DIT_PID                   0x1E
-#define DVB_SIT_PID                   0x1F
-#define DVB_VCT_PID                   0x1FFB
-#define DVB_ATSC_STT_PID              0x1FFB
-#define DVB_ATSC_MGT_PID              0x1FFB
+#define DVB_PAT_PID                       0x00
+#define DVB_CAT_PID                       0x01
+#define DVB_TSDT_PID                      0x02
+#define DVB_NIT_PID                       0x10
+#define DVB_SDT_PID                       0x11
+#define DVB_BAT_PID                       0x11
+#define DVB_EIT_PID                       0x12
+#define DVB_RST_PID                       0x13
+#define DVB_TDT_PID                       0x14
+#define DVB_SNC_PID                       0x15
+#define DVB_RNT_PID                       0x16
+#define DVB_INB_PID                       0x1C
+#define DVB_MSR_PID                       0x1D
+#define DVB_DIT_PID                       0x1E
+#define DVB_SIT_PID                       0x1F
+#define DVB_VCT_PID                       0x1FFB
+#define DVB_ATSC_STT_PID                  0x1FFB
+#define DVB_ATSC_MGT_PID                  0x1FFB
 
 /* Tables */
 
-#define DVB_PAT_BASE                  0x00
-#define DVB_PAT_MASK                  0x00
+#define DVB_PAT_BASE                      0x00
+#define DVB_PAT_MASK                      0x00
 
-#define DVB_CAT_BASE                  0x01
-#define DVB_CAT_MASK                  0xFF
+#define DVB_CAT_BASE                      0x01
+#define DVB_CAT_MASK                      0xFF
 
-#define DVB_PMT_BASE                  0x02
-#define DVB_PMT_MASK                  0xFF
+#define DVB_PMT_BASE                      0x02
+#define DVB_PMT_MASK                      0xFF
 
-#define DVB_NIT_BASE                  0x00
-#define DVB_NIT_MASK                  0x00
+#define DVB_NIT_BASE                      0x00
+#define DVB_NIT_MASK                      0x00
 
-#define DVB_SDT_BASE                  0x40
-#define DVB_SDT_MASK                  0xF8
+#define DVB_SDT_BASE                      0x40
+#define DVB_SDT_MASK                      0xF8
 
-#define DVB_BAT_BASE                  0x48
-#define DVB_BAT_MASK                  0xF8
+#define DVB_BAT_BASE                      0x48
+#define DVB_BAT_MASK                      0xF8
 
-#define DVB_TDT_BASE                  0x70
-#define DVB_TDT_MASK                  0xFF
+#define DVB_TDT_BASE                      0x70
+#define DVB_TDT_MASK                      0xFF
 
-#define DVB_TOT_BASE                  0x73
-#define DVB_TOT_MASK                  0xFF
+#define DVB_TOT_BASE                      0x73
+#define DVB_TOT_MASK                      0xFF
 
-#define DVB_HBBTV_BASE                0x74
-#define DVB_HBBTV_MASK                0xFF
+#define DVB_HBBTV_BASE                    0x74
+#define DVB_HBBTV_MASK                    0xFF
 
-#define DVB_FASTSCAN_NIT_BASE         0xBC
-#define DVB_FASTSCAN_SDT_BASE         0xBD
-#define DVB_FASTSCAN_MASK             0xFF
+#define DVB_FASTSCAN_NIT_BASE             0xBC
+#define DVB_FASTSCAN_SDT_BASE             0xBD
+#define DVB_FASTSCAN_MASK                 0xFF
 
-#define DVB_VCT_T_BASE                0xC8
-#define DVB_VCT_C_BASE                0xC9
-#define DVB_VCT_MASK                  0xFF
+#define DVB_VCT_T_BASE                    0xC8
+#define DVB_VCT_C_BASE                    0xC9
+#define DVB_VCT_MASK                      0xFF
 
-#define DVB_ATSC_MGT_BASE             0xC7
-#define DVB_ATSC_MGT_MASK             0xFF
+#define DVB_ATSC_MGT_BASE                 0xC7
+#define DVB_ATSC_MGT_MASK                 0xFF
 
-#define DVB_ATSC_EIT_BASE             0xCB
-#define DVB_ATSC_EIT_MASK             0xFF
+#define DVB_ATSC_EIT_BASE                 0xCB
+#define DVB_ATSC_EIT_MASK                 0xFF
 
-#define DVB_ATSC_ETT_BASE             0xCC
-#define DVB_ATSC_ETT_MASK             0xFF
+#define DVB_ATSC_ETT_BASE                 0xCC
+#define DVB_ATSC_ETT_MASK                 0xFF
 
-#define DVB_ATSC_STT_BASE             0xCD
-#define DVB_ATSC_STT_MASK             0xFF
+#define DVB_ATSC_STT_BASE                 0xCD
+#define DVB_ATSC_STT_MASK                 0xFF
 
-#define DVB_TELETEXT_BASE             0x2000
+#define DVB_TELETEXT_BASE                 0x2000
 
 /* Descriptors */
 
-#define DVB_DESC_VIDEO_STREAM         0x02
-#define DVB_DESC_REGISTRATION         0x05
-#define DVB_DESC_CA                   0x09
-#define DVB_DESC_LANGUAGE             0x0A
+#define DVB_DESC_VIDEO_STREAM             0x02
+#define DVB_DESC_REGISTRATION             0x05
+#define DVB_DESC_CA                       0x09
+#define DVB_DESC_LANGUAGE                 0x0A
 
 /* Descriptors defined in EN 300 468 */
 
-#define DVB_DESC_NETWORK_NAME         0x40
-#define DVB_DESC_SERVICE_LIST         0x41
-#define DVB_DESC_STUFFING             0x42
-#define DVB_DESC_SAT_DEL              0x43
-#define DVB_DESC_CABLE_DEL            0x44
-#define DVB_DESC_VBI_DATA             0x45
-#define DVB_DESC_VBI_TELETEXT         0x46
-#define DVB_DESC_BOUQUET_NAME         0x47
-#define DVB_DESC_SERVICE              0x48
-#define DVB_DESC_COUNTRY_AVAILABILITY 0x49
-#define DVB_DESC_LINKAGE              0x4A
-#define DVB_DESC_NVOD_REFERENCE       0x4B
-#define DVB_DESC_TIME_SHIFTED_SERVICE 0x4C
-#define DVB_DESC_SHORT_EVENT          0x4D
-#define DVB_DESC_EXT_EVENT            0x4E
-#define DVB_DESC_TIME_SHIFTED_EVENT   0x4F
-#define DVB_DESC_COMPONENT            0x50
-#define DVB_DESC_MOSAIC               0x51
-#define DVB_DESC_STREAM_ID            0x52
-#define DVB_DESC_CA_ID                0x53
-#define DVB_DESC_CONTENT              0x54
-#define DVB_DESC_PARENTAL_RAT         0x55
-#define DVB_DESC_TELETEXT             0x56
-#define DVB_DESC_TELEPHONE            0x57
-#define DVB_DESC_LOCAL_TIME_OFFSET    0x58
-#define DVB_DESC_SUBTITLE             0x59
-#define DVB_DESC_TERR_DEL             0x5A
-#define DVB_DESC_MULTI_NETWORK_NAME   0x5B
-#define DVB_DESC_MULTI_BOUQUET_NAME   0x5C
-#define DVB_DESC_MULTI_SERVICE_NAME   0x5D
-#define DVB_DESC_MULTI_COMPONENT_NAME 0x5E
-#define DVB_DESC_PRIVATE_DATA         0x5F
-#define DVB_DESC_SERVICE_MOVE         0x60
-#define DVB_DESC_SHORT_SMOOTHING_BUF  0x61
-#define DVB_DESC_FREQ_LIST            0x62
+#define DVB_DESC_NETWORK_NAME             0x40
+#define DVB_DESC_SERVICE_LIST             0x41
+#define DVB_DESC_STUFFING                 0x42
+#define DVB_DESC_SAT_DEL                  0x43
+#define DVB_DESC_CABLE_DEL                0x44
+#define DVB_DESC_VBI_DATA                 0x45
+#define DVB_DESC_VBI_TELETEXT             0x46
+#define DVB_DESC_BOUQUET_NAME             0x47
+#define DVB_DESC_SERVICE                  0x48
+#define DVB_DESC_COUNTRY_AVAILABILITY     0x49
+#define DVB_DESC_LINKAGE                  0x4A
+#define DVB_DESC_NVOD_REFERENCE           0x4B
+#define DVB_DESC_TIME_SHIFTED_SERVICE     0x4C
+#define DVB_DESC_SHORT_EVENT              0x4D
+#define DVB_DESC_EXT_EVENT                0x4E
+#define DVB_DESC_TIME_SHIFTED_EVENT       0x4F
+#define DVB_DESC_COMPONENT                0x50
+#define DVB_DESC_MOSAIC                   0x51
+#define DVB_DESC_STREAM_ID                0x52
+#define DVB_DESC_CA_ID                    0x53
+#define DVB_DESC_CONTENT                  0x54
+#define DVB_DESC_PARENTAL_RAT             0x55
+#define DVB_DESC_TELETEXT                 0x56
+#define DVB_DESC_TELEPHONE                0x57
+#define DVB_DESC_LOCAL_TIME_OFFSET        0x58
+#define DVB_DESC_SUBTITLE                 0x59
+#define DVB_DESC_TERR_DEL                 0x5A
+#define DVB_DESC_MULTI_NETWORK_NAME       0x5B
+#define DVB_DESC_MULTI_BOUQUET_NAME       0x5C
+#define DVB_DESC_MULTI_SERVICE_NAME       0x5D
+#define DVB_DESC_MULTI_COMPONENT_NAME     0x5E
+#define DVB_DESC_PRIVATE_DATA             0x5F
+#define DVB_DESC_SERVICE_MOVE             0x60
+#define DVB_DESC_SHORT_SMOOTHING_BUF      0x61
+#define DVB_DESC_FREQ_LIST                0x62
 #define DVB_DESC_PARTIAL_TRANSPORT_STREAM 0x63
-#define DVB_DESC_DATA_BROADCAST       0x64
-#define DVB_DESC_SCRAMBLING           0x65
-#define DVB_DESC_DATA_BROADCAST_ID    0x66
-#define DVB_DESC_TRANSPORT_STREAM     0x67
-#define DVB_DESC_DSNG                 0x68
-#define DVB_DESC_PDC                  0x69
-#define DVB_DESC_AC3                  0x6A
-#define DVB_DESC_ANCILLARY_DATA       0x6B
-#define DVB_DESC_CALL_LIST            0x6C
-#define DVB_DESC_CALL_FREQ_LINK       0x6D
-#define DVB_DESC_ANNOUNCEMENT_SUPPORT 0x6E
-#define DVB_DESC_DEF_AUTHORITY        0x73
-#define DVB_DESC_CRID                 0x76
-#define DVB_DESC_EAC3                 0x7A
-#define DVB_DESC_AAC                  0x7C
-#define DVB_DESC_EXTENSION            0x7F
+#define DVB_DESC_DATA_BROADCAST           0x64
+#define DVB_DESC_SCRAMBLING               0x65
+#define DVB_DESC_DATA_BROADCAST_ID        0x66
+#define DVB_DESC_TRANSPORT_STREAM         0x67
+#define DVB_DESC_DSNG                     0x68
+#define DVB_DESC_PDC                      0x69
+#define DVB_DESC_AC3                      0x6A
+#define DVB_DESC_ANCILLARY_DATA           0x6B
+#define DVB_DESC_CALL_LIST                0x6C
+#define DVB_DESC_CALL_FREQ_LINK           0x6D
+#define DVB_DESC_ANNOUNCEMENT_SUPPORT     0x6E
+#define DVB_DESC_DEF_AUTHORITY            0x73
+#define DVB_DESC_CRID                     0x76
+#define DVB_DESC_EAC3                     0x7A
+#define DVB_DESC_AAC                      0x7C
+#define DVB_DESC_EXTENSION                0x7F
 
-#define DVB_DESC_BSKYB_LCN            0xB1
+#define DVB_DESC_BSKYB_LCN                0xB1
 
-#define DVB_DESC_BSKYB_NVOD           0xC0
+#define DVB_DESC_BSKYB_NVOD               0xC0
 
-#define DVB_DESC_FREESAT_NIT          0xD2
-#define DVB_DESC_FREESAT_LCN          0xD3
-#define DVB_DESC_FREESAT_REGIONS      0xD4
+#define DVB_DESC_FREESAT_NIT              0xD2
+#define DVB_DESC_FREESAT_LCN              0xD3
+#define DVB_DESC_FREESAT_REGIONS          0xD4
 
 /* HBBTV */
-#define DVB_DESC_APP		      0x00
-#define DVB_DESC_APP_NAME             0x01
-#define DVB_DESC_APP_TRANSPORT        0x02
-#define DVB_DESC_APP_EXT_AUTH         0x05
-#define DVB_DESC_APP_REC	      0x06
-#define DVB_DESC_APP_ICONS            0x0B
-#define DVB_DESC_APP_STORAGE          0x10
-#define DVB_DESC_APP_GRAPHICS_CONSTR  0x14
-#define DVB_DESC_APP_SIMPLE_LOCATION  0x15
-#define DVB_DESC_APP_USAGE	      0x16
-#define DVB_DESC_APP_SIMPLE_BOUNDARY  0x17
+#define DVB_DESC_APP                      0x00
+#define DVB_DESC_APP_NAME                 0x01
+#define DVB_DESC_APP_TRANSPORT            0x02
+#define DVB_DESC_APP_EXT_AUTH             0x05
+#define DVB_DESC_APP_REC                  0x06
+#define DVB_DESC_APP_ICONS                0x0B
+#define DVB_DESC_APP_STORAGE              0x10
+#define DVB_DESC_APP_GRAPHICS_CONSTR      0x14
+#define DVB_DESC_APP_SIMPLE_LOCATION      0x15
+#define DVB_DESC_APP_USAGE                0x16
+#define DVB_DESC_APP_SIMPLE_BOUNDARY      0x17
 
 /* Descriptors defined in A/65:2009 */
 
-#define ATSC_DESC_STUFFING            0x80
-#define ATSC_DESC_AC3                 0x81
-#define ATSC_DESC_CAPTION             0x86
-#define ATSC_DESC_CONTENT_ADVISORY    0x87
-#define ATSC_DESC_EXT_CHANNEL_NAME    0xA0
-#define ATSC_DESC_SERVICE_LOCATION    0xA1
-#define ATSC_DESC_TIMESHIFTED_SVC     0xA2
-#define ATSC_DESC_COMPONENT_NAME      0xA3
-#define ATSC_DESC_DCC_DEPARTING       0xA8
-#define ATSC_DESC_DCC_ARRIVING        0xA9
-#define ATSC_DESC_REDISTRIB_CTRL      0xAA
-#define ATSC_DESC_GENRE               0xAB
-#define ATSC_DESC_PRIVATE_INFO        0xAD
+#define ATSC_DESC_STUFFING                0x80
+#define ATSC_DESC_AC3                     0x81
+#define ATSC_DESC_CAPTION                 0x86
+#define ATSC_DESC_CONTENT_ADVISORY        0x87
+#define ATSC_DESC_EXT_CHANNEL_NAME        0xA0
+#define ATSC_DESC_SERVICE_LOCATION        0xA1
+#define ATSC_DESC_TIMESHIFTED_SVC         0xA2
+#define ATSC_DESC_COMPONENT_NAME          0xA3
+#define ATSC_DESC_DCC_DEPARTING           0xA8
+#define ATSC_DESC_DCC_ARRIVING            0xA9
+#define ATSC_DESC_REDISTRIB_CTRL          0xAA
+#define ATSC_DESC_GENRE                   0xAB
+#define ATSC_DESC_PRIVATE_INFO            0xAD
 
 /* Service type lookup */
 
-int dvb_servicetype_lookup ( int t );
+int dvb_servicetype_lookup(int t);
 
 /* String Extraction */
 
-typedef struct dvb_string_conv
-{
+typedef struct dvb_string_conv {
   uint8_t type;
-  size_t  (*func) ( char *dst, size_t *dstlen,
-                    const uint8_t* src, size_t srclen );
+  size_t (*func)(char *dst, size_t *dstlen,
+                 const uint8_t *src, size_t srclen);
 } dvb_string_conv_t;
 
-int dvb_get_string
-  (char *dst, size_t dstlen, const uint8_t *src, const size_t srclen,
-   const char *dvb_charset, dvb_string_conv_t *conv);
+int dvb_get_string(char *dst, size_t dstlen, const uint8_t *src, const size_t srclen,
+                   const char *dvb_charset, dvb_string_conv_t *conv);
 
-int dvb_get_string_with_len
-  (char *dst, size_t dstlen, const uint8_t *buf, size_t buflen,
-   const char *dvb_charset, dvb_string_conv_t *conv);
+int dvb_get_string_with_len(char *dst, size_t dstlen, const uint8_t *buf, size_t buflen,
+                            const char *dvb_charset, dvb_string_conv_t *conv);
 
-struct lang_str *atsc_get_string
-  (const uint8_t *src, size_t srclen);
+struct lang_str *atsc_get_string(const uint8_t *src, size_t srclen);
 
 /* Conversion */
 
-static inline uint32_t bcdtoint(const uint32_t i) {
+static inline uint32_t
+bcdtoint(const uint32_t i)
+{
   return ((((i & 0xf0) >> 4) * 10) + (i & 0x0f));
 }
-static inline uint32_t bcdtoint4(const uint8_t *ptr) {
+static inline uint32_t
+bcdtoint4(const uint8_t *ptr)
+{
   return (bcdtoint(ptr[0]) * 1000000) +
          (bcdtoint(ptr[1]) * 10000) +
          (bcdtoint(ptr[2]) * 100) +
          bcdtoint(ptr[3]);
 }
-static inline uint32_t bcdtoint41(const uint8_t *ptr) {
+static inline uint32_t
+bcdtoint41(const uint8_t *ptr)
+{
   return (bcdtoint(ptr[0]) * 100000) +
          (bcdtoint(ptr[1]) * 1000) +
          (bcdtoint(ptr[2]) * 10) +
@@ -258,30 +260,37 @@ void atsc_utf16_to_utf8(const uint8_t *src, int len, char *buf, int buflen);
  * PSI processing
  */
 
-#define DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen)\
-do {\
-  llen = ((ptr[off] & 0xF) << 8) | ptr[off+1];\
-  lptr = 2 + off + ptr;\
-  ptr += 2 + off + llen;\
-  len -= 2 + off + llen;\
-  if (len < 0) {tvhtrace(mt->mt_subsys, "%s: len < 0", mt->mt_name);goto dvberr;}\
-} while(0)
+#define DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen)       \
+  do {                                                     \
+    llen = ((ptr[off] & 0xF) << 8) | ptr[off + 1];         \
+    lptr = 2 + off + ptr;                                  \
+    ptr += 2 + off + llen;                                 \
+    len -= 2 + off + llen;                                 \
+    if (len < 0) {                                         \
+      tvhtrace(mt->mt_subsys, "%s: len < 0", mt->mt_name); \
+      goto dvberr;                                         \
+    }                                                      \
+  } while (0)
 
-#define DVB_LOOP_EACH(ptr, len, min)\
-  for ( ; len > min ; )\
+#define DVB_LOOP_EACH(ptr, len, min) \
+  for (; len > min;)
 
-#define DVB_LOOP_FOREACH(mt, ptr, len, off, lptr, llen, min)\
-  DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen);\
+#define DVB_LOOP_FOREACH(mt, ptr, len, off, lptr, llen, min) \
+  DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen);              \
   DVB_LOOP_EACH(lptr, llen, min)
 
-#define DVB_DESC_EACH(mt, ptr, len, dtag, dlen, dptr)\
-  DVB_LOOP_EACH(ptr, len, 2) { \
-    dtag = ptr[0], dlen = ptr[1], dptr = ptr+2, ptr += 2+dlen; \
-    if ((len -= 2+dlen) < 0) {tvhtrace(mt->mt_subsys, "%s: dlen < 0", mt->mt_name);goto dvberr;}\
+#define DVB_DESC_EACH(mt, ptr, len, dtag, dlen, dptr)              \
+  DVB_LOOP_EACH(ptr, len, 2)                                       \
+  {                                                                \
+    dtag = ptr[0], dlen = ptr[1], dptr = ptr + 2, ptr += 2 + dlen; \
+    if ((len -= 2 + dlen) < 0) {                                   \
+      tvhtrace(mt->mt_subsys, "%s: dlen < 0", mt->mt_name);        \
+      goto dvberr;                                                 \
+    }
 
-#define DVB_DESC_FOREACH(mt, ptr, len, off, lptr, llen, dtag, dlen, dptr)\
-  DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen);\
-  DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr)\
+#define DVB_DESC_FOREACH(mt, ptr, len, off, lptr, llen, dtag, dlen, dptr) \
+  DVB_LOOP_INIT(mt, ptr, len, off, lptr, llen);                           \
+  DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr)
 
 /*
  * SI typedefs
@@ -290,49 +299,45 @@ do {\
 #define MPEGTS_PSI_SECTION_SIZE 5000
 #define MPEGTS_PSI_VERSION_NONE 255
 
-typedef struct mpegts_psi_section
-{
+typedef struct mpegts_psi_section {
   uint8_t ps_table;  // SI table ID
   uint8_t ps_mask;   // mask
-  int8_t  ps_cc;
-  int8_t  ps_cco;
-  int     ps_offset;
-  int     ps_lock;
+  int8_t ps_cc;
+  int8_t ps_cco;
+  int ps_offset;
+  int ps_lock;
   uint8_t ps_data[MPEGTS_PSI_SECTION_SIZE];
 } mpegts_psi_section_t;
 
-typedef void (*mpegts_psi_section_callback_t)
-  ( const uint8_t *tsb, size_t len, void *opaque );
+typedef void (*mpegts_psi_section_callback_t)(const uint8_t *tsb, size_t len, void *opaque);
 
-typedef struct mpegts_psi_table_state
-{
-  int      tableid;
+typedef struct mpegts_psi_table_state {
+  int tableid;
   uint64_t extraid;
-  int      version;
-  int      last;
-  int      complete;
-  int      working;
+  int version;
+  int last;
+  int complete;
+  int working;
   uint32_t sections[8];
   RB_ENTRY(mpegts_psi_table_state) link;
 } mpegts_psi_table_state_t;
 
-typedef struct mpegts_psi_table
-{
+typedef struct mpegts_psi_table {
   LIST_ENTRY(mpegts_table) mt_link;
-  RB_HEAD(,mpegts_psi_table_state) mt_state;
+  RB_HEAD(, mpegts_psi_table_state) mt_state;
 
-  int     mt_subsys;
-  char   *mt_name;
-  void   *mt_opaque;
+  int mt_subsys;
+  char *mt_name;
+  void *mt_opaque;
 
   uint8_t mt_table; // SI table id (base)
   uint8_t mt_mask;  //              mask
 
-  int     mt_pid;
+  int mt_pid;
 
-  time_t  mt_last_complete;
-  int     mt_complete;
-  int     mt_incomplete;
+  time_t mt_last_complete;
+  int mt_complete;
+  int mt_incomplete;
   uint8_t mt_finished;
 
   mpegts_psi_section_t mt_sect;
@@ -344,45 +349,38 @@ typedef struct mpegts_psi_table
 /*
  * Assemble SI section
  */
-void mpegts_psi_section_reassemble
- ( mpegts_psi_table_t *mt, const char *logpref, const uint8_t *tsb, int crc,
-   mpegts_psi_section_callback_t cb, void *opaque );
+void mpegts_psi_section_reassemble(mpegts_psi_table_t *mt, const char *logpref, const uint8_t *tsb, int crc,
+                                   mpegts_psi_section_callback_t cb, void *opaque);
 
 /* PSI table parser helpers */
 
-int dvb_table_end
-  (mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int sect );
-int dvb_table_begin
-  (mpegts_psi_table_t *mt, const uint8_t *ptr, int len,
-   int tableid, uint64_t extraid, int minlen,
-   mpegts_psi_table_state_t **st, int *sect, int *last, int *ver,
-   time_t interval);
-void dvb_table_reset (mpegts_psi_table_t *mt);
-void dvb_table_release (mpegts_psi_table_t *mt);
+int dvb_table_end(mpegts_psi_table_t *mt, mpegts_psi_table_state_t *st, int sect);
+int dvb_table_begin(mpegts_psi_table_t *mt, const uint8_t *ptr, int len,
+                    int tableid, uint64_t extraid, int minlen,
+                    mpegts_psi_table_state_t **st, int *sect, int *last, int *ver,
+                    time_t interval);
+void dvb_table_reset(mpegts_psi_table_t *mt);
+void dvb_table_release(mpegts_psi_table_t *mt);
 
 /* all-in-one parser */
 
-typedef void (*mpegts_psi_parse_callback_t)
-  ( mpegts_psi_table_t *, const uint8_t *buf, int len );
+typedef void (*mpegts_psi_parse_callback_t)(mpegts_psi_table_t *, const uint8_t *buf, int len);
 
-void dvb_table_parse_init
-  ( mpegts_psi_table_t *mt, const char *name, int subsys, int pid,
-    uint8_t table, uint8_t mask, void *opaque );
+void dvb_table_parse_init(mpegts_psi_table_t *mt, const char *name, int subsys, int pid,
+                          uint8_t table, uint8_t mask, void *opaque);
 
-void dvb_table_parse_reinit_input ( mpegts_psi_table_t *mt );
-void dvb_table_parse_reinit_output ( mpegts_psi_table_t *mt );
+void dvb_table_parse_reinit_input(mpegts_psi_table_t *mt);
+void dvb_table_parse_reinit_output(mpegts_psi_table_t *mt);
 
-void dvb_table_parse_done ( mpegts_psi_table_t *mt);
+void dvb_table_parse_done(mpegts_psi_table_t *mt);
 
-void dvb_table_parse
-  (mpegts_psi_table_t *mt, const char *logprefix,
-   const uint8_t *tsb, int len, int crc, int full,
-   mpegts_psi_parse_callback_t cb);
+void dvb_table_parse(mpegts_psi_table_t *mt, const char *logprefix,
+                     const uint8_t *tsb, int len, int crc, int full,
+                     mpegts_psi_parse_callback_t cb);
 
 int dvb_table_append_crc32(uint8_t *dst, int off, int maxlen);
 
-int dvb_table_remux
-  (mpegts_psi_table_t *mt, const uint8_t *buf, int len, uint8_t **out);
+int dvb_table_remux(mpegts_psi_table_t *mt, const uint8_t *buf, int len, uint8_t **out);
 
 extern htsmsg_t *satellites;
 
@@ -422,11 +420,11 @@ typedef enum dvb_fe_delivery_system {
 
 typedef enum dvb_fe_type {
   DVB_TYPE_NONE = 0,
-  DVB_TYPE_T = 1,		/* terrestrial */
-  DVB_TYPE_C,			/* cable */
-  DVB_TYPE_S,			/* satellite */
-  DVB_TYPE_ATSC_T,		/* terrestrial - north america */
-  DVB_TYPE_ATSC_C,		/* cable - north america */
+  DVB_TYPE_T = 1,  /* terrestrial */
+  DVB_TYPE_C,   /* cable */
+  DVB_TYPE_S,   /* satellite */
+  DVB_TYPE_ATSC_T,  /* terrestrial - north america */
+  DVB_TYPE_ATSC_C,  /* cable - north america */
   DVB_TYPE_CABLECARD, /* CableCARD - North America */
   DVB_TYPE_ISDB_T,              /* terrestrial - japan, brazil */
   DVB_TYPE_ISDB_C,              /* cable - japan, brazil */
@@ -518,27 +516,27 @@ typedef enum dvb_fe_modulation {
 /* clang-format on */
 
 typedef enum dvb_fe_transmit_mode {
-  DVB_TRANSMISSION_MODE_NONE =      0,
+  DVB_TRANSMISSION_MODE_NONE = 0,
   DVB_TRANSMISSION_MODE_AUTO,
-  DVB_TRANSMISSION_MODE_1K    =   100,
+  DVB_TRANSMISSION_MODE_1K = 100,
   DVB_TRANSMISSION_MODE_2K,
   DVB_TRANSMISSION_MODE_4K,
   DVB_TRANSMISSION_MODE_8K,
   DVB_TRANSMISSION_MODE_16K,
   DVB_TRANSMISSION_MODE_32K,
-  DVB_TRANSMISSION_MODE_C1    = 10001,
+  DVB_TRANSMISSION_MODE_C1 = 10001,
   DVB_TRANSMISSION_MODE_C3780 = 13780,
 } dvb_fe_transmit_mode_t;
 
 typedef enum dvb_fe_bandwidth {
-  DVB_BANDWIDTH_NONE          =     0,
+  DVB_BANDWIDTH_NONE = 0,
   DVB_BANDWIDTH_AUTO,
-  DVB_BANDWIDTH_1_712_MHZ     =  1712,
-  DVB_BANDWIDTH_5_MHZ         =  5000,
-  DVB_BANDWIDTH_6_MHZ         =  6000,
-  DVB_BANDWIDTH_7_MHZ         =  7000,
-  DVB_BANDWIDTH_8_MHZ         =  8000,
-  DVB_BANDWIDTH_10_MHZ        = 10000,
+  DVB_BANDWIDTH_1_712_MHZ = 1712,
+  DVB_BANDWIDTH_5_MHZ = 5000,
+  DVB_BANDWIDTH_6_MHZ = 6000,
+  DVB_BANDWIDTH_7_MHZ = 7000,
+  DVB_BANDWIDTH_8_MHZ = 8000,
+  DVB_BANDWIDTH_10_MHZ = 10000,
 } dvb_fe_bandwidth_t;
 
 /* clang-format off */
@@ -559,11 +557,11 @@ typedef enum dvb_fe_guard_interval {
 /* clang-format on */
 
 typedef enum dvb_fe_hierarchy {
-  DVB_HIERARCHY_NONE          =    0,
+  DVB_HIERARCHY_NONE = 0,
   DVB_HIERARCHY_AUTO,
-  DVB_HIERARCHY_1             = 1001,
-  DVB_HIERARCHY_2             = 1002,
-  DVB_HIERARCHY_4             = 1004,
+  DVB_HIERARCHY_1 = 1001,
+  DVB_HIERARCHY_2 = 1002,
+  DVB_HIERARCHY_4 = 1004,
 } dvb_fe_hierarchy_t;
 
 typedef enum dvb_fe_pilot {
@@ -574,14 +572,14 @@ typedef enum dvb_fe_pilot {
 } dvb_fe_pilot_t;
 
 typedef enum dvb_fe_rolloff {
-  DVB_ROLLOFF_NONE       =   0,
+  DVB_ROLLOFF_NONE = 0,
   DVB_ROLLOFF_AUTO,
-  DVB_ROLLOFF_5          = 50,
-  DVB_ROLLOFF_10         = 100,
-  DVB_ROLLOFF_15         = 150,
-  DVB_ROLLOFF_20         = 200,
-  DVB_ROLLOFF_25         = 250,
-  DVB_ROLLOFF_35         = 350,
+  DVB_ROLLOFF_5 = 50,
+  DVB_ROLLOFF_10 = 100,
+  DVB_ROLLOFF_15 = 150,
+  DVB_ROLLOFF_20 = 200,
+  DVB_ROLLOFF_25 = 250,
+  DVB_ROLLOFF_35 = 350,
 } dvb_fe_rolloff_t;
 
 typedef enum dvb_fe_pls_mode {
@@ -591,50 +589,50 @@ typedef enum dvb_fe_pls_mode {
 } dvb_fe_pls_mode_t;
 
 typedef enum dvb_polarisation {
-  DVB_POLARISATION_HORIZONTAL     = 0x00,
-  DVB_POLARISATION_VERTICAL       = 0x01,
-  DVB_POLARISATION_CIRCULAR_LEFT  = 0x02,
+  DVB_POLARISATION_HORIZONTAL = 0x00,
+  DVB_POLARISATION_VERTICAL = 0x01,
+  DVB_POLARISATION_CIRCULAR_LEFT = 0x02,
   DVB_POLARISATION_CIRCULAR_RIGHT = 0x03,
-  DVB_POLARISATION_OFF            = 0x04
+  DVB_POLARISATION_OFF = 0x04
 } dvb_polarisation_t;
 
 #define DVB_NO_STREAM_ID_FILTER (-1)
 
 typedef struct dvb_qpsk_config {
-  dvb_polarisation_t  polarisation;
-  int                 orbital_pos;
-  uint32_t            symbol_rate;
-  dvb_fe_code_rate_t  fec_inner;
+  dvb_polarisation_t polarisation;
+  int orbital_pos;
+  uint32_t symbol_rate;
+  dvb_fe_code_rate_t fec_inner;
 } dvb_qpsk_config_t;
 
 typedef struct dvb_qam_config {
-  uint32_t            symbol_rate;
-  dvb_fe_code_rate_t  fec_inner;
+  uint32_t symbol_rate;
+  dvb_fe_code_rate_t fec_inner;
 } dvb_qam_config_t;
 
 typedef struct dvb_ofdm_config {
-  dvb_fe_bandwidth_t      bandwidth;
-  dvb_fe_code_rate_t      code_rate_HP;
-  dvb_fe_code_rate_t      code_rate_LP;
-  dvb_fe_transmit_mode_t  transmission_mode;
+  dvb_fe_bandwidth_t bandwidth;
+  dvb_fe_code_rate_t code_rate_HP;
+  dvb_fe_code_rate_t code_rate_LP;
+  dvb_fe_transmit_mode_t transmission_mode;
   dvb_fe_guard_interval_t guard_interval;
-  dvb_fe_hierarchy_t      hierarchy_information;
+  dvb_fe_hierarchy_t hierarchy_information;
 } dvb_ofdm_config_t;
 
 typedef struct dvb_isdbt_config {
-  dvb_fe_bandwidth_t      bandwidth;
+  dvb_fe_bandwidth_t bandwidth;
   dvb_fe_guard_interval_t guard_interval;
   struct {
-    dvb_fe_code_rate_t    fec;
-    dvb_fe_modulation_t   modulation;
-    uint32_t              segment_count;
-    uint32_t              time_interleaving;
+    dvb_fe_code_rate_t fec;
+    dvb_fe_modulation_t modulation;
+    uint32_t segment_count;
+    uint32_t time_interleaving;
   } layers[3];
 } dvb_isdbt_config_t;
 
 typedef struct dvb_cablecard_config {
-  uint32_t  vchannel;
-  char     *name;
+  uint32_t vchannel;
+  char *name;
 } dvb_cablecard_config_t;
 
 /* clang-format off */
@@ -666,66 +664,68 @@ typedef struct dvb_mux_conf
 /* clang-format on */
 
 /* conversion routines */
-const char *dvb_rolloff2str ( int rolloff );
-const char *dvb_delsys2str  ( int delsys );
-const char *dvb_fec2str     ( int fec );
-const char *dvb_qam2str     ( int qam );
-const char *dvb_bw2str      ( int bw );
-const char *dvb_mode2str    ( int mode );
-const char *dvb_inver2str   ( int inver );
-const char *dvb_guard2str   ( int guard );
-const char *dvb_hier2str    ( int hier );
-const char *dvb_pol2str     ( int pol );
-const char *dvb_type2str    ( int type );
-const char *dvb_pilot2str   ( int pilot );
-const char *dvb_plsmode2str   ( int pls_mode );
+const char *dvb_rolloff2str(int rolloff);
+const char *dvb_delsys2str(int delsys);
+const char *dvb_fec2str(int fec);
+const char *dvb_qam2str(int qam);
+const char *dvb_bw2str(int bw);
+const char *dvb_mode2str(int mode);
+const char *dvb_inver2str(int inver);
+const char *dvb_guard2str(int guard);
+const char *dvb_hier2str(int hier);
+const char *dvb_pol2str(int pol);
+const char *dvb_type2str(int type);
+const char *dvb_pilot2str(int pilot);
+const char *dvb_plsmode2str(int pls_mode);
 #define dvb_feclo2str dvb_fec2str
 #define dvb_fechi2str dvb_fec2str
 
-int dvb_str2rolloff ( const char *str );
-int dvb_str2delsys  ( const char *str );
-int dvb_str2fec     ( const char *str );
-int dvb_str2qam     ( const char *str );
-int dvb_str2bw      ( const char *str );
-int dvb_str2inver   ( const char *str );
-int dvb_str2mode    ( const char *str );
-int dvb_str2guard   ( const char *str );
-int dvb_str2hier    ( const char *str );
-int dvb_str2pol     ( const char *str );
-int dvb_str2type    ( const char *str );
-int dvb_str2pilot   ( const char *str );
-int dvb_str2plsmode ( const char *str );
+int dvb_str2rolloff(const char *str);
+int dvb_str2delsys(const char *str);
+int dvb_str2fec(const char *str);
+int dvb_str2qam(const char *str);
+int dvb_str2bw(const char *str);
+int dvb_str2inver(const char *str);
+int dvb_str2mode(const char *str);
+int dvb_str2guard(const char *str);
+int dvb_str2hier(const char *str);
+int dvb_str2pol(const char *str);
+int dvb_str2type(const char *str);
+int dvb_str2pilot(const char *str);
+int dvb_str2plsmode(const char *str);
 #define dvb_str2feclo dvb_str2fec
 #define dvb_str2fechi dvb_str2fec
 
-static inline int dvb_bandwidth( dvb_fe_bandwidth_t bw )
+static inline int
+dvb_bandwidth(dvb_fe_bandwidth_t bw)
 {
   return bw < 1000 ? 0 : bw * 1000;
 }
 
-int dvb_delsys2type ( struct mpegts_network *ln, enum dvb_fe_delivery_system ds );
+int dvb_delsys2type(struct mpegts_network *ln, enum dvb_fe_delivery_system ds);
 
-void dvb_mux_conf_init ( struct mpegts_network *ln, dvb_mux_conf_t *dmc,
-                         dvb_fe_delivery_system_t delsys );
+void dvb_mux_conf_init(struct mpegts_network *ln, dvb_mux_conf_t *dmc,
+                       dvb_fe_delivery_system_t delsys);
 
-int dvb_mux_conf_str ( dvb_mux_conf_t *conf, char *buf, size_t bufsize );
+int dvb_mux_conf_str(dvb_mux_conf_t *conf, char *buf, size_t bufsize);
 
-const char *dvb_sat_position_to_str( int position, char *buf, size_t buflen );
+const char *dvb_sat_position_to_str(int position, char *buf, size_t buflen);
 
-int dvb_sat_position_from_str( const char *buf );
+int dvb_sat_position_from_str(const char *buf);
 
-static inline int dvb_modulation_is_none_or_auto ( int modulation )
+static inline int
+dvb_modulation_is_none_or_auto(int modulation)
 {
   return modulation == DVB_MOD_NONE ||
          modulation == DVB_MOD_AUTO ||
          modulation == DVB_MOD_QAM_AUTO;
 }
 
-uint32_t dvb_sat_pls( dvb_mux_conf_t *dmc );
+uint32_t dvb_sat_pls(dvb_mux_conf_t *dmc);
 
 #endif /* ENABLE_MPEGTS_DVB */
 
-void dvb_init       ( void );
-void dvb_done       ( void );
+void dvb_init(void);
+void dvb_done(void);
 
 #endif /* DVB_SUPPORT_H */

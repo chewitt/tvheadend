@@ -40,22 +40,22 @@ static int _psip_ett_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, i
 
 typedef struct psip_table {
   TAILQ_ENTRY(psip_table) pt_link;
-  mpegts_table_t         *pt_table; /* pointer to mpegts_table to receive EIT/ETT tables/sections */
-  uint16_t                pt_pid;  /* packet ID */
-  uint16_t                pt_type; /* EIT/ETT table type */
+  mpegts_table_t *pt_table; /* pointer to mpegts_table to receive EIT/ETT tables/sections */
+  uint16_t pt_pid;  /* packet ID */
+  uint16_t pt_type; /* EIT/ETT table type */
 } psip_table_t;
 
 typedef struct psip_status {
-  epggrab_module_ota_t    *ps_mod;
-  epggrab_ota_map_t       *ps_map;
-  int                      ps_refcount;
-  epggrab_ota_mux_t       *ps_ota;
-  mpegts_mux_t            *ps_mm;
+  epggrab_module_ota_t *ps_mod;
+  epggrab_ota_map_t *ps_map;
+  int ps_refcount;
+  epggrab_ota_mux_t *ps_ota;
+  mpegts_mux_t *ps_mm;
   TAILQ_HEAD(, psip_table) ps_tables;
 } psip_status_t;
 
 static void
-psip_status_destroy ( mpegts_table_t *mt )
+psip_status_destroy(mpegts_table_t *mt)
 {
   psip_status_t *st = mt->mt_opaque;
   psip_table_t *pt;
@@ -126,7 +126,7 @@ psip_activate_table(psip_status_t *ps, psip_table_t *pt)
 
   if (IS_EIT(pt->pt_type)) {
     /* This is an EIT table */
-    mt =  mpegts_table_add(ps->ps_mm, DVB_ATSC_EIT_BASE, DVB_ATSC_EIT_MASK,
+    mt = mpegts_table_add(ps->ps_mm, DVB_ATSC_EIT_BASE, DVB_ATSC_EIT_MASK,
                           _psip_eit_callback, ps, "aeit", LS_PSIP,
                           MT_CRC | MT_RECORD, pt->pt_pid,
                           MPS_WEIGHT_EIT);
@@ -184,8 +184,7 @@ psip_reschedule_tables(psip_status_t *ps)
  * ***********************************************************************/
 
 static int
-_psip_eit_callback_channel
-  (psip_status_t *ps, channel_t *ch, const uint8_t *ptr, int len, int count)
+_psip_eit_callback_channel(psip_status_t *ps, channel_t *ch, const uint8_t *ptr, int len, int count)
 {
   uint16_t eventid;
   uint32_t starttime, length;
@@ -210,7 +209,7 @@ _psip_eit_callback_channel
 
     if (12 + titlelen > len) break;
 
-    dlen = ((ptr[10+titlelen] & 0x0f) << 8) | ptr[11+titlelen];
+    dlen = ((ptr[10 + titlelen] & 0x0f) << 8) | ptr[11 + titlelen];
     size = titlelen + dlen + 12;
     tvhtrace(LS_PSIP, "  %03d: titlelen %d, dlen %d", i, titlelen, dlen);
 
@@ -218,10 +217,10 @@ _psip_eit_callback_channel
 
     if (epg_channel_ignore_broadcast(ch, start)) continue;
 
-    title = atsc_get_string(ptr+10, titlelen);
+    title = atsc_get_string(ptr + 10, titlelen);
     if (title == NULL) continue;
 
-    tvhtrace(LS_PSIP, "  %03d: [%s] eventid 0x%04x at %"PRItime_t", duration %d, etmlocation %x, title: '%s' (%d bytes)",
+    tvhtrace(LS_PSIP, "  %03d: [%s] eventid 0x%04x at %" PRItime_t ", duration %d, etmlocation %x, title: '%s' (%d bytes)",
              i, ch ? channel_get_name(ch, channel_blank_name) : "(null)",
              eventid, start, length, etmlocation,
              lang_str_get(title, NULL), titlelen);
@@ -229,12 +228,12 @@ _psip_eit_callback_channel
     save2 = changes2 = 0;
 
     ebc = epg_broadcast_find_by_time(ch, mod, start, stop, 1, &save2, &changes2);
-    tvhtrace(LS_PSIP, "  eid=%5d, start=%"PRItime_t", stop=%"PRItime_t", ebc=%p",
+    tvhtrace(LS_PSIP, "  eid=%5d, start=%" PRItime_t ", stop=%" PRItime_t ", ebc=%p",
              eventid, start, stop, ebc);
     if (!ebc) goto next;
 
     save2 |= epg_broadcast_set_dvb_eid(ebc, eventid, &changes2);
-    if(etmlocation == 0)
+    if (etmlocation == 0)
       save2 |= epg_broadcast_set_description(ebc, NULL, NULL);
 
     save |= epg_broadcast_set_title(ebc, title, &changes2);
@@ -247,8 +246,7 @@ next:
 }
 
 static int
-_psip_eit_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+_psip_eit_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r;
   int sect, last, ver;
@@ -256,15 +254,15 @@ _psip_eit_callback
   int save = 0;
   uint16_t tsid;
   uint32_t extraid;
-  mpegts_mux_t         *mm  = mt->mt_mux;
-  psip_status_t        *ps  = mt->mt_opaque;
-  epggrab_ota_map_t    *map = ps->ps_map;
-  epggrab_module_t     *mod = (epggrab_module_t *)map->om_module;
-  channel_t            *ch;
-  mpegts_service_t     *svc;
+  mpegts_mux_t *mm = mt->mt_mux;
+  psip_status_t *ps = mt->mt_opaque;
+  epggrab_ota_map_t *map = ps->ps_map;
+  epggrab_module_t *mod = (epggrab_module_t *)map->om_module;
+  channel_t *ch;
+  mpegts_service_t *svc;
   mpegts_psi_table_state_t *st;
   idnode_list_mapping_t *ilm;
-  th_subscription_t    *ths;
+  th_subscription_t *ths;
 
   /* Validate */
   if (tableid != 0xcb) return -1;
@@ -277,7 +275,7 @@ _psip_eit_callback
   }
 
   /* Extra ID - this identified the channel */
-  tsid    = ptr[0] << 8 | ptr[1];
+  tsid = ptr[0] << 8 | ptr[1];
   extraid = tsid;
 
   /* Look up channel based on the source id */
@@ -292,7 +290,7 @@ _psip_eit_callback
 
   /* Register interest */
   if (ps->ps_ota == NULL)
-    ps->ps_ota = epggrab_ota_register((epggrab_module_ota_t*)mod, NULL, mm);
+    ps->ps_ota = epggrab_ota_register((epggrab_module_ota_t *)mod, NULL, mm);
 
   /* Begin */
   r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len, tableid, extraid, 7,
@@ -300,13 +298,13 @@ _psip_eit_callback
   if (r == 0) goto complete;
   if (r != 1) return r;
   tvhtrace(LS_PSIP, "0x%04x: EIT tsid %04X (%s), ver %d",
-		  mt->mt_pid, tsid, svc->s_dvb_svcname, ver);
+           mt->mt_pid, tsid, svc->s_dvb_svcname, ver);
 
   /* # events */
   count = ptr[6];
   tvhtrace(LS_PSIP, "event count %d data len %d", count, len);
-  ptr  += 7;
-  len  -= 7;
+  ptr += 7;
+  len -= 7;
 
   /* Sanity check */
   if (len < 12) goto done;
@@ -333,8 +331,7 @@ complete:
 }
 
 static int
-_psip_ett_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+_psip_ett_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r;
   int sect, last, ver;
@@ -342,17 +339,17 @@ _psip_ett_callback
   uint16_t tsid;
   uint32_t extraid, sourceid, eventid;
   int isevent;
-  mpegts_mux_t         *mm  = mt->mt_mux;
-  psip_status_t        *ps  = mt->mt_opaque;
-  epggrab_ota_map_t    *map = ps->ps_map;
-  epggrab_module_t     *mod = (epggrab_module_t *)map->om_module;
-  mpegts_service_t     *svc;
+  mpegts_mux_t *mm = mt->mt_mux;
+  psip_status_t *ps = mt->mt_opaque;
+  epggrab_ota_map_t *map = ps->ps_map;
+  epggrab_module_t *mod = (epggrab_module_t *)map->om_module;
+  mpegts_service_t *svc;
   mpegts_psi_table_state_t *st;
-  th_subscription_t    *ths;
+  th_subscription_t *ths;
   lang_str_t *description;
   idnode_list_mapping_t *ilm;
-  channel_t            *ch;
-  epg_changes_t         changes;
+  channel_t *ch;
+  epg_changes_t changes;
 
   /* Validate */
   if (tableid != 0xcc) return -1;
@@ -365,7 +362,7 @@ _psip_ett_callback
   }
 
   /* Extra ID */
-  tsid    = ptr[0] << 8 | ptr[1];
+  tsid = ptr[0] << 8 | ptr[1];
   extraid = tsid;
 
   /* Begin */
@@ -396,7 +393,7 @@ _psip_ett_callback
     tvhtrace(LS_PSIP, "0x%04x: channel ETT tableid 0x%04X [%s], ver %d", mt->mt_pid, tsid, svc->s_dvb_svcname, ver);
   } else {
     found = 1;
-    description = atsc_get_string(ptr+10, len-10);
+    description = atsc_get_string(ptr + 10, len - 10);
     LIST_FOREACH(ilm, &svc->s_channels, ilm_in1_link) {
       ch = (channel_t *)ilm->ilm_in2;
       epg_broadcast_t *ebc;
@@ -432,18 +429,17 @@ complete:
 }
 
 static int
-_psip_mgt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+_psip_mgt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r;
   int sect, last, ver;
   int count, i;
   uint16_t tsid;
   uint32_t extraid;
-  mpegts_mux_t         *mm  = mt->mt_mux;
-  psip_status_t        *ps  = mt->mt_opaque;
+  mpegts_mux_t *mm = mt->mt_mux;
+  psip_status_t *ps = mt->mt_opaque;
   mpegts_psi_table_state_t *st;
-  th_subscription_t    *ths;
+  th_subscription_t *ths;
 
   /* Validate */
   if (tableid != 0xc7) return -1;
@@ -456,7 +452,7 @@ _psip_mgt_callback
   }
 
   /* Extra ID */
-  tsid    = ptr[0] << 8 | ptr[1];
+  tsid = ptr[0] << 8 | ptr[1];
   extraid = tsid;
 
   /* Begin */
@@ -466,8 +462,8 @@ _psip_mgt_callback
 
   /* # tables */
   count = ptr[6] << 8 | ptr[7];
-  ptr  += 8;
-  len  -= 8;
+  ptr += 8;
+  len -= 8;
 
   tvhtrace(LS_PSIP, "0x%04x: MGT tsid %04X (%d), ver %d, count %d", mt->mt_pid, tsid, tsid, ver, count);
 
@@ -501,17 +497,17 @@ _psip_mgt_callback
  * Module Setup
  * ***********************************************************************/
 
-static int _psip_start
-  ( epggrab_ota_map_t *map, mpegts_mux_t *dm )
+static int
+_psip_start(epggrab_ota_map_t *map, mpegts_mux_t *dm)
 {
   mpegts_table_t *mt;
   psip_status_t *ps;
 
   ps = tvh_calloc(1, sizeof(*ps));
   TAILQ_INIT(&ps->ps_tables);
-  ps->ps_mod      = map->om_module;
-  ps->ps_map      = map;
-  ps->ps_mm       = dm;
+  ps->ps_mod = map->om_module;
+  ps->ps_map = map;
+  ps->ps_mm = dm;
 
   /* Listen for Master Guide Table */
   mt = mpegts_table_add(dm, DVB_ATSC_MGT_BASE, DVB_ATSC_MGT_MASK,
@@ -529,21 +525,22 @@ static int _psip_start
   return 0;
 }
 
-static int _psip_stop
-  ( epggrab_ota_map_t *map, mpegts_mux_t *dm )
+static int
+_psip_stop(epggrab_ota_map_t *map, mpegts_mux_t *dm)
 {
   tvhdebug(LS_PSIP, "Calling _psip_stop");
 
   return 0;
 }
 
-static void _psip_done (void *x)
+static void
+_psip_done(void *x)
 {
   tvhdebug(LS_PSIP, "Calling _psip_done");
 }
 
-static int _psip_tune
-  ( epggrab_ota_map_t *map, epggrab_ota_mux_t *om, mpegts_mux_t *mm )
+static int
+_psip_tune(epggrab_ota_map_t *map, epggrab_ota_mux_t *om, mpegts_mux_t *mm)
 {
   int r = 0;
   mpegts_service_t *s;
@@ -557,7 +554,7 @@ static int _psip_tune
 
   /* Check if any services are mapped */
   // FIXME: copied from the eit module - is this a good idea here?
-  // TODO: using indirect ref's like this is inefficient, should 
+  // TODO: using indirect ref's like this is inefficient, should
   //       consider changeing it?
   for (osl = RB_FIRST(&map->om_svcs); osl != NULL; osl = nxt) {
     nxt = RB_NEXT(osl, link);
@@ -574,7 +571,8 @@ static int _psip_tune
   return r;
 }
 
-htsmsg_t *psip_module_id_list( const char *lang )
+htsmsg_t *
+psip_module_id_list(const char *lang)
 {
   htsmsg_t *e, *l = htsmsg_create_list();
   e = htsmsg_create_key_val("psip", "PSIP: ATSC Grabber");
@@ -582,23 +580,24 @@ htsmsg_t *psip_module_id_list( const char *lang )
   return l;
 }
 
-const char *psip_check_module_id ( const char *id )
+const char *
+psip_check_module_id(const char *id)
 {
   if (id && strcmp(id, "psip") == 0)
     return "psip";
   return NULL;
 }
 
-void psip_init ( void )
+void
+psip_init(void)
 {
   static epggrab_ota_module_ops_t ops = {
     .start = _psip_start,
-    .stop  = _psip_stop,
-    .done  = _psip_done,
-    .tune  = _psip_tune,
+    .stop = _psip_stop,
+    .done = _psip_done,
+    .tune = _psip_tune,
   };
 
   epggrab_module_ota_create(NULL, "psip", LS_PSIP, NULL, "PSIP: ATSC Grabber",
                             1, NULL, &ops);
 }
-

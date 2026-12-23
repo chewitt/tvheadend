@@ -23,20 +23,21 @@
 
 /* Escape chars */
 static struct {
-  char        chr;
+  char chr;
   const char *esc;
 } html_esc_codes[] = {
-  { '>',  "&gt;"    },
-  { '<',  "&lt;"    },
-  { '&',  "&amp;"   },
-  { '\'', "&apos;"  },
-  { '"',  "&quot;" }
+  { '>', "&gt;" },
+  { '<', "&lt;" },
+  { '&', "&amp;" },
+  { '\'', "&apos;" },
+  { '"', "&quot;" }
 };
 
-static const char *html_escape_char ( const char chr )
+static const char *
+html_escape_char(const char chr)
 {
   int i;
-  for ( i = 0; i < sizeof(html_esc_codes) / sizeof(html_esc_codes[0]); i++ ) {
+  for (i = 0; i < sizeof(html_esc_codes) / sizeof(html_esc_codes[0]); i++) {
     if (html_esc_codes[i].chr == chr) return html_esc_codes[i].esc;
   }
   return NULL;
@@ -65,7 +66,7 @@ html_escaped_len(const char *src)
 /*
  * http (xml) escape a string
  */
-const char*
+const char *
 html_escape(char *dst, const char *src, size_t len)
 {
   const char *esc;
@@ -74,11 +75,14 @@ html_escape(char *dst, const char *src, size_t len)
     if ((esc = html_escape_char(*src))) {
       while (*esc && len) {
         *dst = *esc;
-        len--; dst++; esc++;
+        len--;
+        dst++;
+        esc++;
       }
     } else {
       *dst = *src;
-      dst++; len--;
+      dst++;
+      len--;
     }
     src++;
   }

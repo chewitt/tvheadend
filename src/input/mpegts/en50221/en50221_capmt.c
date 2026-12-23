@@ -21,17 +21,17 @@
 #include "esstream.h"
 #include "input.h"
 
-#define EN50221_CAPMT_CMD_OK       1
-#define EN50221_CAPMT_CMD_OK_MMI   2
-#define EN50221_CAPMT_CMD_QUERY    3
-#define EN50221_CAPMT_CMD_NOTSEL   4
+#define EN50221_CAPMT_CMD_OK     1
+#define EN50221_CAPMT_CMD_OK_MMI 2
+#define EN50221_CAPMT_CMD_QUERY  3
+#define EN50221_CAPMT_CMD_NOTSEL 4
 
-#define EN50221_CAPMT_LM_MORE      0
-#define EN50221_CAPMT_LM_FIRST     1
-#define EN50221_CAPMT_LM_LAST      2
-#define EN50221_CAPMT_LM_ONLY      3
-#define EN50221_CAPMT_LM_ADD       4
-#define EN50221_CAPMT_LM_UPDATE    5
+#define EN50221_CAPMT_LM_MORE    0
+#define EN50221_CAPMT_LM_FIRST   1
+#define EN50221_CAPMT_LM_LAST    2
+#define EN50221_CAPMT_LM_ONLY    3
+#define EN50221_CAPMT_LM_ADD     4
+#define EN50221_CAPMT_LM_UPDATE  5
 
 /*
  *
@@ -74,8 +74,8 @@ put_len12(uint8_t *dst, uint16_t val)
  *
  */
 
-static int en50221_capmt_check_pid
-  (mpegts_service_t *s, uint16_t pid )
+static int
+en50221_capmt_check_pid(mpegts_service_t *s, uint16_t pid)
 {
   elementary_stream_t *st;
 
@@ -84,9 +84,9 @@ static int en50221_capmt_check_pid
   return 0;
 }
 
-static int en50221_capmt_check_caid
-  (mpegts_service_t *s, uint16_t pid, uint16_t caid,
-   const uint16_t *caids, int caids_count)
+static int
+en50221_capmt_check_caid(mpegts_service_t *s, uint16_t pid, uint16_t caid,
+                         const uint16_t *caids, int caids_count)
 {
   elementary_stream_t *st;
   caid_t *c;
@@ -112,11 +112,11 @@ static int en50221_capmt_check_caid
  *
  */
 
-int en50221_capmt_build
-  (mpegts_service_t *s, int bcmd, uint16_t svcid,
-   const uint16_t *caids, int caids_count,
-   const uint8_t *pmt, size_t pmtlen,
-   uint8_t **capmt, size_t *capmtlen)
+int
+en50221_capmt_build(mpegts_service_t *s, int bcmd, uint16_t svcid,
+                    const uint16_t *caids, int caids_count,
+                    const uint8_t *pmt, size_t pmtlen,
+                    uint8_t **capmt, size_t *capmtlen)
 {
   uint8_t *d, *x, *y, dtag, dlen, cmd_id;
   const uint8_t *p;
@@ -132,8 +132,8 @@ int en50221_capmt_build
 
   cmd_id = EN50221_CAPMT_CMD_OK;
   switch (bcmd) {
-  case EN50221_CAPMT_BUILD_ONLY:   d[0] = 3; break;
-  case EN50221_CAPMT_BUILD_ADD:    d[0] = 4; break;
+  case EN50221_CAPMT_BUILD_ONLY: d[0] = 3; break;
+  case EN50221_CAPMT_BUILD_ADD: d[0] = 4; break;
   case EN50221_CAPMT_BUILD_DELETE:
     cmd_id = EN50221_CAPMT_CMD_NOTSEL;
     /* fallthru */
@@ -149,7 +149,7 @@ int en50221_capmt_build
   /* common descriptors */
   x = d + 6;
   l = extract_len12(pmt + 7);
-  p  = pmt + 9;
+  p = pmt + 9;
   tl = pmtlen - 9 - l;
   first = 1;
   if (9 + l > pmtlen)
@@ -159,7 +159,7 @@ int en50221_capmt_build
     dlen = p[1];
     if (dtag == DVB_DESC_CA && dlen >= 4) {
       caid = extract_2byte(p + 2);
-      pid  = extract_pid(p + 4);
+      pid = extract_pid(p + 4);
       if (en50221_capmt_check_caid(s, pid, caid, caids, caids_count)) {
         if (first) {
           *x++ = cmd_id;
@@ -169,8 +169,8 @@ int en50221_capmt_build
         x += dlen + 2;
       }
     }
-    p  += 2 + dlen;
-    l  -= 2 + dlen;
+    p += 2 + dlen;
+    l -= 2 + dlen;
   }
   if (l)
     goto reterr;
@@ -182,7 +182,7 @@ int en50221_capmt_build
     if (l + 5 > tl)
       goto reterr;
     pid = extract_pid(p + 1);
-    p  += 5;
+    p += 5;
     tl -= 5;
     if (en50221_capmt_check_pid(s, pid)) {
       memcpy(y = x, p - 5, 3); /* stream type, PID */
@@ -193,7 +193,7 @@ int en50221_capmt_build
         dlen = p[1];
         if (dtag == DVB_DESC_CA && dlen >= 4) {
           caid = extract_2byte(p + 2);
-          pid  = extract_pid(p + 4);
+          pid = extract_pid(p + 4);
           if (en50221_capmt_check_caid(s, pid, caid, caids, caids_count)) {
             if (first) {
               *x++ = cmd_id;
@@ -203,8 +203,8 @@ int en50221_capmt_build
             x += dlen + 2;
           }
         }
-        p  += 2 + dlen;
-        l  -= 2 + dlen;
+        p += 2 + dlen;
+        l -= 2 + dlen;
         tl -= 2 + dlen;
       }
       if (l)
@@ -212,7 +212,7 @@ int en50221_capmt_build
       y[3] = 0xf0;
       put_len12(y + 3, x - y - 5);
     } else {
-      p  += l;
+      p += l;
       tl -= l;
     }
   }
@@ -232,9 +232,9 @@ reterr:
  * rewrite capmt cmd_id - set it to 'query'
  */
 
-int en50221_capmt_build_query
-  (const uint8_t *capmt, size_t capmtlen,
-   uint8_t **dst, size_t *dstlen)
+int
+en50221_capmt_build_query(const uint8_t *capmt, size_t capmtlen,
+                          uint8_t **dst, size_t *dstlen)
 {
   uint8_t *d, *x;
   uint16_t l;
@@ -249,9 +249,9 @@ int en50221_capmt_build_query
 
   d = tvh_malloc(capmtlen);
   memcpy(d, capmt, capmtlen);
-  
-  p  = capmt + 6;
-  n  = p + l;
+
+  p = capmt + 6;
+  n = p + l;
   tl = capmtlen - l - 6;
 
   if (l > 0) {
@@ -269,7 +269,7 @@ int en50221_capmt_build_query
       x = d + (n - capmt);
       x[5] = EN50221_CAPMT_CMD_QUERY;
     }
-    n  += 5 + l;
+    n += 5 + l;
     tl -= 5 + l;
   }
 
@@ -288,8 +288,8 @@ reterr:
  *
  */
 
-void en50221_capmt_dump
-  (int subsys, const char *prefix, const uint8_t *capmt, size_t capmtlen)
+void
+en50221_capmt_dump(int subsys, const char *prefix, const uint8_t *capmt, size_t capmtlen)
 {
   uint16_t l, caid, pid;
   uint8_t dtag, dlen, stype;
@@ -301,7 +301,7 @@ void en50221_capmt_dump
     return;
   }
   tvhtrace(subsys, "%s: CAPMT list_management %02x sid %04x ver %02x",
-                   prefix, capmt[0], ((int)capmt[1]) << 8 | capmt[2], capmt[3]);
+           prefix, capmt[0], ((int)capmt[1]) << 8 | capmt[2], capmt[3]);
   l = extract_len12(capmt + 4);
   p = capmt + 6;
   capmt = p + l;
@@ -323,9 +323,9 @@ void en50221_capmt_dump
         tvhtrace(subsys, "%s:   CAPMT wrong CA descriptor length %d (2)", prefix, l);
       } else {
         caid = extract_2byte(p + 2);
-        pid  = extract_pid(p + 4);
+        pid = extract_pid(p + 4);
         tvhtrace(subsys, "%s:   CAPMT CA descriptor caid %04X pid %04x length %d (%s)",
-                         prefix, caid, pid, dlen, bin2hex(hbuf, sizeof(hbuf), p + 6, dlen - 4));
+                 prefix, caid, pid, dlen, bin2hex(hbuf, sizeof(hbuf), p + 6, dlen - 4));
       }
       p += dlen + 2;
       l -= dlen + 2;
@@ -333,10 +333,10 @@ void en50221_capmt_dump
   }
   while (capmtlen >= 5) {
     stype = capmt[0];
-    pid   = extract_pid(capmt + 1);
+    pid = extract_pid(capmt + 1);
     tvhtrace(subsys, "%s: CAPMT ES stype %02x pid %04x", prefix, stype, pid);
-    l     = extract_len12(capmt + 3);
-    p     = capmt + 5;
+    l = extract_len12(capmt + 3);
+    p = capmt + 5;
     capmt += l + 5;
     capmtlen -= l + 5;
     if (l > 0) {
@@ -354,9 +354,9 @@ void en50221_capmt_dump
           tvhtrace(subsys, "%s:     CAPMT ES wrong CA descriptor length %d (2)", prefix, l);
         } else {
           caid = extract_2byte(p + 2);
-          pid  = extract_pid(p + 4);
+          pid = extract_pid(p + 4);
           tvhtrace(subsys, "%s:     CAPMT ES CA descriptor caid %04X pid %04x length %d (%s)",
-                           prefix, caid, pid, dlen, bin2hex(hbuf, sizeof(hbuf), p + 6, dlen - 4));
+                   prefix, caid, pid, dlen, bin2hex(hbuf, sizeof(hbuf), p + 6, dlen - 4));
         }
         p += dlen + 2;
         l -= dlen + 2;

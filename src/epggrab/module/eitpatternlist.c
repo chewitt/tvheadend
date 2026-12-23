@@ -22,9 +22,10 @@
 #include "eitpatternlist.h"
 #include "htsmsg.h"
 
-#define MAX_TEXT_LEN    2048
+#define MAX_TEXT_LEN 2048
 
-static char *get_languages_string(htsmsg_field_t *field)
+static char *
+get_languages_string(htsmsg_field_t *field)
 {
   const char *s;
   htsmsg_t *langlist;
@@ -54,7 +55,8 @@ static char *get_languages_string(htsmsg_field_t *field)
   return NULL;
 }
 
-void eit_pattern_compile_list ( eit_pattern_list_t *list, htsmsg_t *l, int flags )
+void
+eit_pattern_compile_list(eit_pattern_list_t *list, htsmsg_t *l, int flags)
 {
   eit_pattern_t *pattern;
   htsmsg_field_t *f;
@@ -92,7 +94,8 @@ void eit_pattern_compile_list ( eit_pattern_list_t *list, htsmsg_t *l, int flags
   }
 }
 
-void eit_pattern_compile_named_list ( eit_pattern_list_t *list, htsmsg_t *m, const char *key)
+void
+eit_pattern_compile_named_list(eit_pattern_list_t *list, htsmsg_t *m, const char *key)
 {
 #if defined(TVHREGEX_TYPE)
   htsmsg_t *m_alt = htsmsg_get_map(m, TVHREGEX_TYPE);
@@ -109,7 +112,8 @@ void eit_pattern_compile_named_list ( eit_pattern_list_t *list, htsmsg_t *m, con
   eit_pattern_compile_list(list, htsmsg_get_list(m, key), TVHREGEX_POSIX);
 }
 
-static void rtrim(char *buf)
+static void
+rtrim(char *buf)
 {
   size_t len = strlen(buf);
   while (len > 0 && isspace(buf[len - 1]))
@@ -117,7 +121,8 @@ static void rtrim(char *buf)
   buf[len] = '\0';
 }
 
-void *eit_pattern_apply_list(char *buf, size_t size_buf, const char *text, const char *lang, eit_pattern_list_t *l)
+void *
+eit_pattern_apply_list(char *buf, size_t size_buf, const char *text, const char *lang, eit_pattern_list_t *l)
 {
   eit_pattern_t *p;
   char textbuf[MAX_TEXT_LEN];
@@ -138,14 +143,14 @@ void *eit_pattern_apply_list(char *buf, size_t size_buf, const char *text, const
     }
     if (!regex_match(&p->compiled, text) &&
         !regex_match_substring(&p->compiled, 1, buf, size_buf)) {
-      for (matchno = 2; ; ++matchno) {
+      for (matchno = 2;; ++matchno) {
         if (regex_match_substring(&p->compiled, matchno, matchbuf, sizeof(matchbuf)))
           break;
         size_t len = strlen(buf);
         strlcat(buf, matchbuf, size_buf - len);
       }
       rtrim(buf);
-      tvhtrace(LS_EPGGRAB,"  pattern \"%s\" matches '%s' from '%s'", p->text, buf, text);
+      tvhtrace(LS_EPGGRAB, "  pattern \"%s\" matches '%s' from '%s'", p->text, buf, text);
       if (p->filter) {
         strlcpy(textbuf, buf, MAX_TEXT_LEN);
         text = textbuf;
@@ -157,7 +162,8 @@ void *eit_pattern_apply_list(char *buf, size_t size_buf, const char *text, const
   return NULL;
 }
 
-void eit_pattern_free_list ( eit_pattern_list_t *l )
+void
+eit_pattern_free_list(eit_pattern_list_t *l)
 {
   eit_pattern_t *p;
 

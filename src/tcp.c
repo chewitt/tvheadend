@@ -67,9 +67,8 @@ socket_set_dscp(int sockfd, uint32_t dscp, char *errbuf, size_t errbufsize)
  *
  */
 int
-ip_check_is_local_address
-  (const struct sockaddr_storage *peer, const struct sockaddr_storage *local,
-   struct sockaddr_storage *used_local)
+ip_check_is_local_address(const struct sockaddr_storage *peer, const struct sockaddr_storage *local,
+                          struct sockaddr_storage *used_local)
 {
   struct ifaddrs *iflist, *ifdev = NULL;
   struct sockaddr_storage *ifaddr, *ifnetmask;
@@ -158,9 +157,9 @@ again:
   }
 
   fd = tvh_socket(rai->ai_family, SOCK_STREAM, 0);
-  if(fd < 0) {
+  if (fd < 0) {
     snprintf(errbuf, errbufsize, "Unable to create socket: %s",
-	     strerror(errno));
+             strerror(errno));
     goto again;
   }
 
@@ -172,20 +171,20 @@ again:
   if (bindip.ss_family != AF_UNSPEC) {
     if (bind(fd, (struct sockaddr *)&bindip, IP_IN_ADDRLEN(bindip)) < 0) {
       snprintf(errbuf, errbufsize, "Cannot bind to IPv%s addr '%s:%i': %s",
-                                   bindip.ss_family == AF_INET6 ? "6" : "4",
-                                   bindaddr, htons(IP_PORT(bindip)),
-                                   strerror(errno));
+               bindip.ss_family == AF_INET6 ? "6" : "4",
+               bindaddr, htons(IP_PORT(bindip)),
+               strerror(errno));
       goto error;
     }
   }
 
   r = connect(fd, rai->ai_addr, rai->ai_addrlen);
 
-  if(r < 0) {
+  if (r < 0) {
     /* timeout < 0 - do not wait at all */
-    if(errno == EINPROGRESS && timeout < 0) {
+    if (errno == EINPROGRESS && timeout < 0) {
       err = 0;
-    } else if(errno == EINPROGRESS) {
+    } else if (errno == EINPROGRESS) {
       tvhpoll_event_t ev;
       tvhpoll_t *efd;
 
@@ -206,20 +205,20 @@ again:
         r = tvhpoll_wait(efd, &ev, 1, timeout * 1000);
         if (r > 0)
           break;
-        
+
         if (r == 0) { /* Timeout */
           snprintf(errbuf, errbufsize, "Connection attempt to '%s' timed out", hostname);
           tvhpoll_destroy(efd);
           goto again;
         }
-      
+
         if (!ERRNO_AGAIN(errno)) {
           snprintf(errbuf, errbufsize, "poll() error: %s", strerror(errno));
           tvhpoll_destroy(efd);
           goto error;
         }
       }
-      
+
       tvhpoll_destroy(efd);
       getsockopt(fd, SOL_SOCKET, SO_ERROR, (void *)&err, &errlen);
     } else {
@@ -229,11 +228,11 @@ again:
     err = 0;
   }
 
-  if(err != 0) {
+  if (err != 0) {
     snprintf(errbuf, errbufsize, "%s", strerror(err));
     goto again;
   }
-  
+
   fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) & ~O_NONBLOCK);
 
   /* Set the keep-alive active */
@@ -261,7 +260,7 @@ tcp_write_queue(int fd, htsbuf_queue_t *q)
   int l, r = 0;
   void *p;
 
-  while((hd = TAILQ_FIRST(&q->hq_q)) != NULL) {
+  while ((hd = TAILQ_FIRST(&q->hq_q)) != NULL) {
     if (!r) {
       l = hd->hd_data_len - hd->hd_data_off;
       p = hd->hd_data + hd->hd_data_off;
@@ -283,33 +282,33 @@ tcp_fill_htsbuf_from_fd(int fd, htsbuf_queue_t *hq)
   htsbuf_data_t *hd = TAILQ_LAST(&hq->hq_q, htsbuf_data_queue);
   int c, r;
 
-  if(hd != NULL) {
+  if (hd != NULL) {
     /* Fill out any previous buffer */
     c = hd->hd_data_size - hd->hd_data_len;
 
-    if(c > 0) {
+    if (c > 0) {
 
       do {
         r = read(fd, hd->hd_data + hd->hd_data_len, c);
       } while (r < 0 && ERRNO_AGAIN(errno));
-      if(r < 1)
-	return -1;
+      if (r < 1)
+        return -1;
 
       hd->hd_data_len += r;
       hq->hq_size += r;
       return 0;
     }
   }
-  
+
   hd = tvh_malloc(sizeof(htsbuf_data_t));
-  
+
   hd->hd_data_size = 1000;
   hd->hd_data = tvh_malloc(hd->hd_data_size);
 
   do {
     r = read(fd, hd->hd_data, hd->hd_data_size);
   } while (r < 0 && ERRNO_AGAIN(errno));
-  if(r < 1) {
+  if (r < 1) {
     free(hd->hd_data);
     free(hd);
     return -1;
@@ -334,17 +333,17 @@ tcp_read_line(int fd, htsbuf_queue_t *spill)
   do {
     len = htsbuf_find(spill, 0xa);
 
-    if(len == -1) {
-      if(tcp_fill_htsbuf_from_fd(fd, spill) < 0)
+    if (len == -1) {
+      if (tcp_fill_htsbuf_from_fd(fd, spill) < 0)
         return NULL;
     }
   } while (len == -1);
 
-  buf = tvh_malloc(len+1);
-  
+  buf = tvh_malloc(len + 1);
+
   htsbuf_read(spill, buf, len);
   buf[len] = 0;
-  while(len > 0 && buf[len - 1] < 32)
+  while (len > 0 && buf[len - 1] < 32)
     buf[--len] = 0;
   htsbuf_drop(spill, 1); /* Drop the \n */
   return buf;
@@ -360,11 +359,11 @@ tcp_read_data(int fd, char *buf, const size_t bufsize, htsbuf_queue_t *spill)
 {
   int x, tot = htsbuf_read(spill, buf, bufsize);
 
-  if(tot == bufsize)
+  if (tot == bufsize)
     return 0;
 
   x = recv(fd, buf + tot, bufsize - tot, MSG_WAITALL);
-  if(x != bufsize - tot)
+  if (x != bufsize - tot)
     return -1;
 
   return 0;
@@ -378,12 +377,11 @@ tcp_read(int fd, void *buf, size_t len)
 {
   int x = recv(fd, buf, len, MSG_WAITALL);
 
-  if(x == -1)
+  if (x == -1)
     return errno;
-  if(x != len)
+  if (x != len)
     return ECONNRESET;
   return 0;
-
 }
 
 /**
@@ -401,12 +399,12 @@ tcp_read_timeout(int fd, void *buf, size_t len, int timeout)
   fds.events = POLLIN;
   fds.revents = 0;
 
-  while(tot != len) {
+  while (tot != len) {
 
     x = poll(&fds, 1, timeout);
-    if(x == 0)
+    if (x == 0)
       return ETIMEDOUT;
-    if(x == -1) {
+    if (x == -1) {
       if (!tvheadend_is_running())
         return ECONNRESET;
       if (ERRNO_AGAIN(errno))
@@ -415,20 +413,19 @@ tcp_read_timeout(int fd, void *buf, size_t len, int timeout)
     }
 
     x = recv(fd, buf + tot, len - tot, MSG_DONTWAIT);
-    if(x == -1) {
-      if(ERRNO_AGAIN(errno))
+    if (x == -1) {
+      if (ERRNO_AGAIN(errno))
         continue;
       return errno;
     }
 
-    if(x == 0)
+    if (x == 0)
       return ECONNRESET;
 
     tot += x;
   }
 
   return 0;
-
 }
 
 /**
@@ -464,17 +461,16 @@ tcp_get_str_from_ip(const struct sockaddr_storage *sa, char *dst, size_t maxlen)
   if (sa == NULL || dst == NULL)
     return NULL;
 
-  switch(sa->ss_family)
-  {
-    case AF_INET:
-      inet_ntop(AF_INET, &(((struct sockaddr_in*)sa)->sin_addr), dst, maxlen);
-      break;
-    case AF_INET6:
-      inet_ntop(AF_INET6, &(((struct sockaddr_in6*)sa)->sin6_addr), dst, maxlen);
-      break;
-    default:
-      strlcpy(dst, "Unknown AF", maxlen);
-      return NULL;
+  switch (sa->ss_family) {
+  case AF_INET:
+    inet_ntop(AF_INET, &(((struct sockaddr_in *)sa)->sin_addr), dst, maxlen);
+    break;
+  case AF_INET6:
+    inet_ntop(AF_INET6, &(((struct sockaddr_in6 *)sa)->sin6_addr), dst, maxlen);
+    break;
+  default:
+    strlcpy(dst, "Unknown AF", maxlen);
+    return NULL;
   }
 
   return dst;
@@ -516,11 +512,11 @@ tcp_get_ip_from_str(const char *src, struct sockaddr_storage *sa)
 
   if (strstr(src, ":")) {
     sa->ss_family = AF_INET6;
-    if (inet_pton(AF_INET6, src, &(((struct sockaddr_in6*)sa)->sin6_addr)) != 1)
+    if (inet_pton(AF_INET6, src, &(((struct sockaddr_in6 *)sa)->sin6_addr)) != 1)
       return NULL;
   } else if (strstr(src, ".")) {
     sa->ss_family = AF_INET;
-    if (inet_pton(AF_INET, src, &(((struct sockaddr_in*)sa)->sin_addr)) != 1)
+    if (inet_pton(AF_INET, src, &(((struct sockaddr_in *)sa)->sin_addr)) != 1)
       return NULL;
   } else {
     return NULL;
@@ -551,7 +547,7 @@ typedef struct tcp_server_launch {
   tcp_server_ops_t ops;
   void *opaque;
   char *representative;
-  void (*status) (void *opaque, htsmsg_t *m);
+  void (*status)(void *opaque, htsmsg_t *m);
   struct sockaddr_storage peer;
   struct sockaddr_storage self;
   time_t started;
@@ -589,8 +585,7 @@ tcp_connection_count(access_t *aa)
  *
  */
 void *
-tcp_connection_launch
-  (int fd, int streaming, void (*status) (void *opaque, htsmsg_t *m), access_t *aa)
+tcp_connection_launch(int fd, int streaming, void (*status)(void *opaque, htsmsg_t *m), access_t *aa)
 {
   tcp_server_launch_t *tsl, *res;
   uint32_t sused, used2;
@@ -648,7 +643,7 @@ try_again:
     if (c1 && c2) {
       if (started + sec2mono(5) < mclk()) {
         tvherror(LS_TCP, "multiple connections are not allowed for user '%s' from '%s' "
-                        "(limit %u, streaming limit %u, active streaming %u, DVR %u)",
+                         "(limit %u, streaming limit %u, active streaming %u, DVR %u)",
                  aa->aa_username ?: "", aa->aa_representative ?: "",
                  aa->aa_conn_limit, aa->aa_conn_limit_streaming,
                  sused, used2);
@@ -737,7 +732,7 @@ tcp_server_start(void *aux)
 
   val = 1;
   setsockopt(tsl->fd, SOL_SOCKET, SO_KEEPALIVE, &val, sizeof(val));
-  
+
 #ifdef TCP_KEEPIDLE
   val = 30;
   setsockopt(tsl->fd, IPPROTO_TCP, TCP_KEEPIDLE, &val, sizeof(val));
@@ -756,8 +751,8 @@ tcp_server_start(void *aux)
   val = 1;
   setsockopt(tsl->fd, IPPROTO_TCP, TCP_NODELAY, &val, sizeof(val));
 
-  to.tv_sec  = 30;
-  to.tv_usec =  0;
+  to.tv_sec = 30;
+  to.tv_usec = 0;
   setsockopt(tsl->fd, SOL_SOCKET, SO_SNDTIMEO, &to, sizeof(to));
 
   /* Start */
@@ -791,9 +786,9 @@ tcp_server_loop(void *aux)
   socklen_t slen;
   char c;
 
-  while(atomic_get(&tcp_server_running)) {
+  while (atomic_get(&tcp_server_running)) {
     r = tvhpoll_wait(tcp_server_poll, &ev, 1, -1);
-    if(r < 0) {
+    if (r < 0) {
       if (ERRNO_AGAIN(errno))
         continue;
       tvherror(LS_TCP, "tcp_server_loop: tvhpoll_wait: %s", strerror(errno));
@@ -825,31 +820,31 @@ next:
 
     ts = ev.ptr;
 
-    if(ev.events & TVHPOLL_HUP) {
+    if (ev.events & TVHPOLL_HUP) {
       close(ts->serverfd);
       free(ts);
       continue;
-    } 
+    }
 
-    if(ev.events & TVHPOLL_IN) {
+    if (ev.events & TVHPOLL_IN) {
       tsl = tvh_malloc(sizeof(tcp_server_launch_t));
-      tsl->ops            = ts->ops;
-      tsl->opaque         = ts->opaque;
-      tsl->status         = NULL;
+      tsl->ops = ts->ops;
+      tsl->opaque = ts->opaque;
+      tsl->status = NULL;
       tsl->representative = NULL;
       slen = sizeof(struct sockaddr_storage);
 
-      tsl->fd = accept(ts->serverfd, 
+      tsl->fd = accept(ts->serverfd,
                        (struct sockaddr *)&tsl->peer, &slen);
-      if(tsl->fd == -1) {
-     	perror("accept");
-     	free(tsl);
-     	sleep(1);
-     	continue;
+      if (tsl->fd == -1) {
+        perror("accept");
+        free(tsl);
+        sleep(1);
+        continue;
       }
 
       slen = sizeof(struct sockaddr_storage);
-      if(getsockname(tsl->fd, (struct sockaddr *)&tsl->self, &slen)) {
+      if (getsockname(tsl->fd, (struct sockaddr *)&tsl->self, &slen)) {
         close(tsl->fd);
         free(tsl);
         continue;
@@ -879,23 +874,23 @@ tcp_server_listen(const struct addrinfo *ai, const char *bindaddr, int port)
   int zero = 0;
 
   fd = tvh_socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
-  if(fd == -1) {
+  if (fd == -1) {
     tvherror(LS_TCP, "socket: %s:%i: %s", addr, port, strerror(errno));
     return -1;
   }
 
-  if(ai->ai_family == AF_INET6)
+  if (ai->ai_family == AF_INET6)
     setsockopt(fd, IPPROTO_IPV6, IPV6_V6ONLY, &zero, sizeof(int));
 
   setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof(int));
 
-  if(bind(fd, ai->ai_addr, ai->ai_addrlen) != 0) {
+  if (bind(fd, ai->ai_addr, ai->ai_addrlen) != 0) {
     tvherror(LS_TCP, "bind: %s:%i: %s", addr, port, strerror(errno));
     close(fd);
     return -1;
   }
 
-  if(listen(fd, 511) != 0) {
+  if (listen(fd, 511) != 0) {
     tvherror(LS_TCP, "listen: %s:%i: %s", addr, port, strerror(errno));
     close(fd);
     return -1;
@@ -908,9 +903,11 @@ tcp_server_listen(const struct addrinfo *ai, const char *bindaddr, int port)
  *
  */
 #if ENABLE_LIBSYSTEMD_DAEMON
-static void *tcp_server_create_new
+static void *
+tcp_server_create_new
 #else
-void *tcp_server_create
+void *
+tcp_server_create
 #endif
   (int subsystem, const char *name, const char *bindaddr,
    int port, tcp_server_ops_t *ops, void *opaque)
@@ -926,30 +923,30 @@ void *tcp_server_create
   memset(&hints, 0, sizeof(struct addrinfo));
   hints.ai_flags = AI_PASSIVE | AI_NUMERICSERV;
   if (bindaddr != NULL)
-      hints.ai_flags |= AI_NUMERICHOST;
+    hints.ai_flags |= AI_NUMERICHOST;
   hints.ai_family = AF_UNSPEC;
   hints.ai_socktype = SOCK_STREAM;
 
   x = getaddrinfo(bindaddr, port_buf, &hints, &res);
 
-  if(x != 0) {
+  if (x != 0) {
     tvherror(LS_TCP, "getaddrinfo: %s: %s", bindaddr != NULL ? bindaddr : "*",
              x == EAI_SYSTEM ? strerror(errno) : gai_strerror(x));
     return NULL;
   }
 
   ressave = res;
-  while(res) {
-    if(res->ai_family == tcp_preferred_address_family) {
+  while (res) {
+    if (res->ai_family == tcp_preferred_address_family) {
       use = res;
       break;
-    } else if(use == NULL) {
+    } else if (use == NULL) {
       use = res;
     }
     res = res->ai_next;
   }
 
-  if(use == NULL) {
+  if (use == NULL) {
     tvherror(LS_TCP, "getaddrinfo: %s: no address", bindaddr != NULL ? bindaddr : "*");
     freeaddrinfo(ressave);
     return NULL;
@@ -959,16 +956,16 @@ void *tcp_server_create
 
   /* The dual-stack socket on [::] can fail while 0.0.0.0 is still free,
    * for example when the port is taken on IPv6 only */
-  if(fd == -1 && use->ai_family == AF_INET6) {
-    for(res = ressave; res != NULL; res = res->ai_next)
-      if(res->ai_family == AF_INET) {
+  if (fd == -1 && use->ai_family == AF_INET6) {
+    for (res = ressave; res != NULL; res = res->ai_next)
+      if (res->ai_family == AF_INET) {
         use = res;
         fd = tcp_server_listen(use, bindaddr, port);
         break;
       }
   }
 
-  if(fd == -1) {
+  if (fd == -1) {
     freeaddrinfo(ressave);
     return NULL;
   }
@@ -980,8 +977,8 @@ void *tcp_server_create
 
   ts = tvh_malloc(sizeof(tcp_server_t));
   ts->serverfd = fd;
-  ts->bound  = bound;
-  ts->ops    = *ops;
+  ts->bound = bound;
+  ts->ops = *ops;
   ts->opaque = opaque;
 
   tcp_get_str_from_ip(&bound, buf, sizeof(buf));
@@ -995,9 +992,8 @@ void *tcp_server_create
  *
  */
 void *
-tcp_server_create
-  (int subsystem, const char *name, const char *bindaddr,
-   int port, tcp_server_ops_t *ops, void *opaque)
+tcp_server_create(int subsystem, const char *name, const char *bindaddr,
+                  int port, tcp_server_ops_t *ops, void *opaque)
 {
   int sd_fds_num, i, fd;
   struct sockaddr_storage bound;
@@ -1021,25 +1017,23 @@ tcp_server_create
     fd = SD_LISTEN_FDS_START + i;
     memset(&bound, 0, sizeof(bound));
     s_len = sizeof(bound);
-    if (getsockname(fd, (struct sockaddr *) &bound, &s_len) != 0) {
+    if (getsockname(fd, (struct sockaddr *)&bound, &s_len) != 0) {
       tvherror(LS_TCP, "getsockname failed: %s", strerror(errno));
       continue;
     }
     switch (bound.ss_family) {
-      case AF_INET:
-        s_addr4 = (struct sockaddr_in *) &bound;
-        if (addr4.s_addr == s_addr4->sin_addr.s_addr
-            && htons(port) == s_addr4->sin_port)
-          found = 1;
-        break;
-      case AF_INET6:
-        s_addr6 = (struct sockaddr_in6 *) &bound;
-        if (memcmp(addr6.s6_addr, s_addr6->sin6_addr.s6_addr, 16) == 0
-            && htons(port) == s_addr6->sin6_port)
-          found = 1;
-        break;
-      default:
-        break;
+    case AF_INET:
+      s_addr4 = (struct sockaddr_in *)&bound;
+      if (addr4.s_addr == s_addr4->sin_addr.s_addr && htons(port) == s_addr4->sin_port)
+        found = 1;
+      break;
+    case AF_INET6:
+      s_addr6 = (struct sockaddr_in6 *)&bound;
+      if (memcmp(addr6.s6_addr, s_addr6->sin6_addr.s6_addr, 16) == 0 && htons(port) == s_addr6->sin6_port)
+        found = 1;
+      break;
+    default:
+      break;
     }
   }
 
@@ -1047,8 +1041,8 @@ tcp_server_create
     /* use the systemd provided socket */
     ts = tvh_malloc(sizeof(tcp_server_t));
     ts->serverfd = fd;
-    ts->bound  = bound;
-    ts->ops    = *ops;
+    ts->bound = bound;
+    ts->ops = *ops;
     ts->opaque = opaque;
     tcp_get_str_from_ip(&bound, buf, sizeof(buf));
     tvhinfo(subsystem, "Starting %s server %s:%d (systemd)", name, buf, htons(IP_PORT(bound)));
@@ -1065,7 +1059,8 @@ tcp_server_create
 /**
  *
  */
-void tcp_server_register(void *server)
+void
+tcp_server_register(void *server)
 {
   tcp_server_t *ts = server;
 
@@ -1098,7 +1093,7 @@ tcp_server_delete(void *server)
  *
  */
 int
-tcp_default_ip_addr ( struct sockaddr_storage *deflt, int family )
+tcp_default_ip_addr(struct sockaddr_storage *deflt, int family)
 {
 
   struct sockaddr_storage ss;
@@ -1110,7 +1105,8 @@ tcp_default_ip_addr ( struct sockaddr_storage *deflt, int family )
   if (inet_pton(ss.ss_family,
                 ss.ss_family == AF_INET ?
                   /* Google name servers */
-                  "8.8.8.8" : "2001:4860:4860::8888",
+                  "8.8.8.8"
+                                        : "2001:4860:4860::8888",
                 IP_IN_ADDR(ss)) <= 0)
     return -1;
 
@@ -1147,7 +1143,7 @@ tcp_default_ip_addr ( struct sockaddr_storage *deflt, int family )
  *
  */
 int
-tcp_server_bound ( void *server, struct sockaddr_storage *bound, int family )
+tcp_server_bound(void *server, struct sockaddr_storage *bound, int family)
 {
   tcp_server_t *ts = server;
   int i, len, port;
@@ -1183,7 +1179,7 @@ tcp_server_bound ( void *server, struct sockaddr_storage *bound, int family )
  *
  */
 int
-tcp_server_onall ( void *server )
+tcp_server_onall(void *server)
 {
   tcp_server_t *ts = server;
   int i, len;
@@ -1203,14 +1199,14 @@ tcp_server_onall ( void *server )
  * Connections status
  */
 htsmsg_t *
-tcp_server_connections ( void )
+tcp_server_connections(void)
 {
   tcp_server_launch_t *tsl;
   lock_assert(&global_lock);
   htsmsg_t *l, *e, *m;
   char buf[128];
   int c = 0;
-  
+
   /* Build list */
   l = htsmsg_create_list();
   LIST_FOREACH(tsl, &tcp_server_launches, link) {
@@ -1241,11 +1237,11 @@ tcp_server_connections ( void )
  * Connections count
  */
 int
-tcp_server_connections_count ( void )
+tcp_server_connections_count(void)
 {
   tcp_server_launch_t *tsl;
   int c = 0;
-  
+
   /* Count connections */
   LIST_FOREACH(tsl, &tcp_server_launches, link) {
     if (!tsl->status) continue;
@@ -1297,7 +1293,7 @@ void
 tcp_server_done(void)
 {
   tcp_server_t *ts;
-  tcp_server_launch_t *tsl;  
+  tcp_server_launch_t *tsl;
   char c = 'E';
   int64_t t;
 
@@ -1317,7 +1313,7 @@ tcp_server_done(void)
   pthread_join(tcp_server_tid, NULL);
   tvh_pipe_close(&tcp_server_pipe);
   tvhpoll_destroy(tcp_server_poll);
-  
+
   tvh_mutex_lock(&global_lock);
   t = mclk();
   while (LIST_FIRST(&tcp_server_active) != NULL) {

@@ -26,11 +26,11 @@
 #include "notify.h"
 #include "webui/webui.h"
 
-static tvh_cond_t             notify_cond;
-static tvh_mutex_t        notify_mutex;
-static htsmsg_t              *notify_queue;
-static pthread_t              notify_tid;
-static void*                  notify_thread(void* p);
+static tvh_cond_t notify_cond;
+static tvh_mutex_t notify_mutex;
+static htsmsg_t *notify_queue;
+static pthread_t notify_tid;
+static void *notify_thread(void *p);
 
 void
 notify_by_msg(const char *class, htsmsg_t *m, int isrestricted, int rewrite)
@@ -81,7 +81,7 @@ skip:
 }
 
 void *
-notify_thread ( void *p )
+notify_thread(void *p)
 {
   htsmsg_t *q = NULL;
   htsmsg_field_t *f;
@@ -95,7 +95,7 @@ notify_thread ( void *p )
       tvh_cond_wait(&notify_cond, &notify_mutex);
       continue;
     }
-    q            = notify_queue;
+    q = notify_queue;
     notify_queue = NULL;
     tvh_mutex_unlock(&notify_mutex);
 
@@ -122,7 +122,8 @@ notify_thread ( void *p )
  *
  */
 
-void notify_init( void )
+void
+notify_init(void)
 {
   notify_queue = NULL;
   tvh_mutex_init(&notify_mutex, NULL);
@@ -130,7 +131,8 @@ void notify_init( void )
   tvh_thread_create(&notify_tid, NULL, notify_thread, NULL, "notify");
 }
 
-void notify_done( void )
+void
+notify_done(void)
 {
   tvh_mutex_lock(&notify_mutex);
   tvh_cond_signal(&notify_cond, 0);

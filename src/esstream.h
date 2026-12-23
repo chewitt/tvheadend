@@ -69,19 +69,19 @@ enum streaming_component_type {
   SCT_LAST = SCT_AC4
 };
 
-#define SCT_MASK(t) (1 << (t))
+#define SCT_MASK(t)    (1 << (t))
 
 #define SCT_ISVIDEO(t) ((t) == SCT_MPEG2VIDEO || (t) == SCT_H264 || \
-			(t) == SCT_VP8 || (t) == SCT_HEVC || \
-			(t) == SCT_VP9 || (t) == SCT_THEORA)
+                        (t) == SCT_VP8 || (t) == SCT_HEVC ||        \
+                        (t) == SCT_VP9 || (t) == SCT_THEORA)
 
 #define SCT_ISAUDIO(t) ((t) == SCT_MPEG2AUDIO || (t) == SCT_AC3 || \
-			(t) == SCT_AAC  || (t) == SCT_MP4A || \
-			(t) == SCT_EAC3 || (t) == SCT_VORBIS || \
-			(t) == SCT_OPUS || (t) == SCT_FLAC || \
-			(t) == SCT_AC4)
+                        (t) == SCT_AAC || (t) == SCT_MP4A ||       \
+                        (t) == SCT_EAC3 || (t) == SCT_VORBIS ||    \
+                        (t) == SCT_OPUS || (t) == SCT_FLAC ||      \
+                        (t) == SCT_AC4)
 
-#define SCT_ISAV(t) (SCT_ISVIDEO(t) || SCT_ISAUDIO(t))
+#define SCT_ISAV(t)       (SCT_ISVIDEO(t) || SCT_ISAUDIO(t))
 
 #define SCT_ISSUBTITLE(t) ((t) == SCT_TEXTSUB || (t) == SCT_DVBSUB)
 
@@ -176,42 +176,38 @@ struct elementary_set {
 /*
  * Prototypes
  */
-void elementary_set_init
-  (elementary_set_t *set, int subsys, const char *nicename, service_t *t);
+void elementary_set_init(elementary_set_t *set, int subsys, const char *nicename, service_t *t);
 void elementary_set_clean(elementary_set_t *set, service_t *t, int keep_nicename);
 void elementary_set_update_nicename(elementary_set_t *set, const char *nicename);
 void elementary_set_clean_streams(elementary_set_t *set);
 void elementary_set_stream_destroy(elementary_set_t *set, elementary_stream_t *es);
 void elementary_set_init_filter_streams(elementary_set_t *set);
 void elementary_set_filter_build(elementary_set_t *set);
-elementary_stream_t *elementary_stream_create_parent
-  (elementary_set_t *set, int pid, int parent_pid, streaming_component_type_t type);
-static inline elementary_stream_t *elementary_stream_create
-  (elementary_set_t *set, int pid, streaming_component_type_t type)
-{ return elementary_stream_create_parent(set, pid, -1, type); }
+elementary_stream_t *elementary_stream_create_parent(elementary_set_t *set, int pid, int parent_pid, streaming_component_type_t type);
+static inline elementary_stream_t *
+elementary_stream_create(elementary_set_t *set, int pid, streaming_component_type_t type)
+{
+  return elementary_stream_create_parent(set, pid, -1, type);
+}
 elementary_stream_t *elementary_stream_find_(elementary_set_t *set, int pid);
-elementary_stream_t *elementary_stream_type_find
-  (elementary_set_t *set, streaming_component_type_t type);
-static inline elementary_stream_t *elementary_stream_find
-  (elementary_set_t *set, int pid)
-  {
-    if (set->set_last_pid != (pid))
-      return elementary_stream_find_(set, pid);
-    else
-      return set->set_last_es;
-  }
+elementary_stream_t *elementary_stream_type_find(elementary_set_t *set, streaming_component_type_t type);
+static inline elementary_stream_t *
+elementary_stream_find(elementary_set_t *set, int pid)
+{
+  if (set->set_last_pid != (pid))
+    return elementary_stream_find_(set, pid);
+  else
+    return set->set_last_es;
+}
 elementary_stream_t *elementary_stream_find_parent(elementary_set_t *set, int pid, int parent_pid);
-elementary_stream_t *elementary_stream_type_modify
-  (elementary_set_t *set, int pid, streaming_component_type_t type);
-void elementary_stream_type_destroy
-  (elementary_set_t *set, streaming_component_type_t type);
+elementary_stream_t *elementary_stream_type_modify(elementary_set_t *set, int pid, streaming_component_type_t type);
+void elementary_stream_type_destroy(elementary_set_t *set, streaming_component_type_t type);
 int elementary_stream_has_audio_or_video(elementary_set_t *set);
 int elementary_stream_has_no_audio(elementary_set_t *set, int filtered);
 int elementary_set_has_streams(elementary_set_t *set, int filtered);
 void elementary_set_sort_streams(elementary_set_t *set);
 streaming_start_t *elementary_stream_build_start(elementary_set_t *set);
-elementary_set_t *elementary_stream_create_from_start
-  (elementary_set_t *set, streaming_start_t *ss, size_t es_size);
+elementary_set_t *elementary_stream_create_from_start(elementary_set_t *set, streaming_start_t *ss, size_t es_size);
 
 
 #endif // ESSTREAM_H__

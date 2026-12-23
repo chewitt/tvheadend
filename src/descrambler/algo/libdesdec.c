@@ -17,32 +17,36 @@ typedef struct des_priv {
 } des_priv_t;
 
 /* even cw represents one 64-bit DES key */
-void des_set_even_control_word(void *priv, const uint8_t *pk)
+void
+des_set_even_control_word(void *priv, const uint8_t *pk)
 {
   DES_set_key_unchecked((const_DES_cblock *)pk, &((des_priv_t *)priv)->sched[0]);
 }
 
 /* odd cw represents one 64-bit DES key */
-void des_set_odd_control_word(void *priv, const uint8_t *pk)
+void
+des_set_odd_control_word(void *priv, const uint8_t *pk)
 {
   DES_set_key_unchecked((const_DES_cblock *)pk, &((des_priv_t *)priv)->sched[1]);
 }
 
 /* set control words */
-void des_set_control_words(void *priv,
-                           const uint8_t *ev,
-                           const uint8_t *od)
+void
+des_set_control_words(void *priv,
+                      const uint8_t *ev,
+                      const uint8_t *od)
 {
   DES_set_key_unchecked((const_DES_cblock *)ev, &((des_priv_t *)priv)->sched[0]);
   DES_set_key_unchecked((const_DES_cblock *)od, &((des_priv_t *)priv)->sched[1]);
 }
 
 /* allocate key structure */
-void * des_get_priv_struct(void)
+void *
+des_get_priv_struct(void)
 {
   des_priv_t *priv;
 
-  priv = (des_priv_t *) malloc(sizeof(des_priv_t));
+  priv = (des_priv_t *)malloc(sizeof(des_priv_t));
   if (priv) {
     static const uint8_t pk[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     des_set_control_words(priv, pk, pk);
@@ -51,13 +55,15 @@ void * des_get_priv_struct(void)
 }
 
 /* free key structure */
-void des_free_priv_struct(void *priv)
+void
+des_free_priv_struct(void *priv)
 {
   free(priv);
 }
 
 /* decrypt */
-void des_decrypt_packet(void *priv, const uint8_t *pkt)
+void
+des_decrypt_packet(void *priv, const uint8_t *pkt)
 {
   uint_fast8_t ev_od = 0;
   uint_fast8_t xc0, offset, offset2, offset3;

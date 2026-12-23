@@ -23,7 +23,7 @@
 #include "htsmsg.h"
 
 #define ACCESS_DEFAULT_COMMENT "Default access entry"
-#define ACCESS_WIZARD_COMMENT "Wizard access entry"
+#define ACCESS_WIZARD_COMMENT  "Wizard access entry"
 
 struct profile;
 struct dvr_config;
@@ -40,7 +40,7 @@ typedef struct ipblock_entry {
 
   TAILQ_ENTRY(ipblock_entry) ib_link;
 
-  int   ib_enabled;
+  int ib_enabled;
   struct access_ipmask_queue ib_ipmasks;
   char *ib_comment;
 } ipblock_entry_t;
@@ -62,9 +62,9 @@ typedef struct passwd_entry {
 
   char *pw_auth;
 
-  int   pw_enabled;
-  int   pw_auth_enabled;
-  int   pw_wizard;
+  int pw_enabled;
+  int pw_auth_enabled;
+  int pw_wizard;
 
   char *pw_comment;
 } passwd_entry_t;
@@ -177,7 +177,7 @@ LIST_HEAD(access_entry_list, access_entry);
 
 extern const idclass_t access_entry_class;
 
-extern htsmsg_t *config_class_default_tab_list ( void *o, const char *lang );
+extern htsmsg_t *config_class_default_tab_list(void *o, const char *lang);
 
 /* clang-format off */
 typedef struct access {
@@ -223,25 +223,25 @@ typedef struct access_ticket {
 } access_ticket_t;
 
 #define ACCESS_ANONYMOUS          0
-#define ACCESS_STREAMING          (1<<0)
-#define ACCESS_ADVANCED_STREAMING (1<<1)
-#define ACCESS_HTSP_STREAMING     (1<<2)
-#define ACCESS_WEB_INTERFACE      (1<<3)
-#define ACCESS_HTSP_INTERFACE     (1<<4)
-#define ACCESS_RECORDER           (1<<5)
-#define ACCESS_HTSP_RECORDER      (1<<6)
-#define ACCESS_ALL_RECORDER       (1<<7)
-#define ACCESS_ALL_RW_RECORDER    (1<<8)
-#define ACCESS_FAILED_RECORDER    (1<<9)
-#define ACCESS_HTSP_ANONYMIZE     (1<<10)
-#define ACCESS_ADMIN              (1<<11)
-#define ACCESS_NO_EMPTY_ARGS      (1<<29)
-#define ACCESS_OR                 (1<<30)
+#define ACCESS_STREAMING          (1 << 0)
+#define ACCESS_ADVANCED_STREAMING (1 << 1)
+#define ACCESS_HTSP_STREAMING     (1 << 2)
+#define ACCESS_WEB_INTERFACE      (1 << 3)
+#define ACCESS_HTSP_INTERFACE     (1 << 4)
+#define ACCESS_RECORDER           (1 << 5)
+#define ACCESS_HTSP_RECORDER      (1 << 6)
+#define ACCESS_ALL_RECORDER       (1 << 7)
+#define ACCESS_ALL_RW_RECORDER    (1 << 8)
+#define ACCESS_FAILED_RECORDER    (1 << 9)
+#define ACCESS_HTSP_ANONYMIZE     (1 << 10)
+#define ACCESS_ADMIN              (1 << 11)
+#define ACCESS_NO_EMPTY_ARGS      (1 << 29)
+#define ACCESS_OR                 (1 << 30)
 
-#define ACCESS_FULL \
+#define ACCESS_FULL                               \
   (ACCESS_STREAMING | ACCESS_ADVANCED_STREAMING | \
    ACCESS_HTSP_STREAMING | ACCESS_WEB_INTERFACE | \
-   ACCESS_RECORDER | ACCESS_HTSP_RECORDER | \
+   ACCESS_RECORDER | ACCESS_HTSP_RECORDER |       \
    ACCESS_ALL_RECORDER | ACCESS_ALL_RW_RECORDER | \
    ACCESS_FAILED_RECORDER | ACCESS_ADMIN)
 
@@ -251,7 +251,7 @@ typedef struct access_ticket {
 /**
  * Create a new ticket for the requested resource and generate a id for it
  */
-const char* access_ticket_create(const char *resource, access_t *a);
+const char *access_ticket_create(const char *resource, access_t *a);
 
 /**
  * Verifies that a given ticket id matches a resource
@@ -293,10 +293,11 @@ access_get_theme(access_t *a);
  *
  * Return 0 if access is granted, -1 otherwise
  */
-static inline int access_verify2(const access_t *a, uint32_t mask)
-  { return a ? ((mask & ACCESS_OR) ?
-      ((a->aa_rights & mask) ? 0 : -1) :
-      ((a->aa_rights & mask) == mask ? 0 : -1)) : -1; }
+static inline int
+access_verify2(const access_t *a, uint32_t mask)
+{
+  return a ? ((mask & ACCESS_OR) ? ((a->aa_rights & mask) ? 0 : -1) : ((a->aa_rights & mask) == mask ? 0 : -1)) : -1;
+}
 
 int access_verify_list(htsmsg_t *list, const char *item);
 
@@ -377,10 +378,10 @@ void access_done(void);
 /**
  *
  */
-htsmsg_t *language_get_list ( void *obj, const char *lang );
-htsmsg_t *language_get_ui_list ( void *obj, const char *lang );
-htsmsg_t *theme_get_ui_list ( void *obj, const char *lang );
-htsmsg_t *page_size_get_ui_list ( void *obj, const char *lang );
-htsmsg_t *user_get_userlist ( void *obj, const char *lang );
+htsmsg_t *language_get_list(void *obj, const char *lang);
+htsmsg_t *language_get_ui_list(void *obj, const char *lang);
+htsmsg_t *theme_get_ui_list(void *obj, const char *lang);
+htsmsg_t *page_size_get_ui_list(void *obj, const char *lang);
+htsmsg_t *user_get_userlist(void *obj, const char *lang);
 
 #endif /* ACCESS_H_ */

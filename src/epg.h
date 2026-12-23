@@ -37,21 +37,21 @@ struct epggrab_module;
 /*
  * Map/List types
  */
-typedef LIST_HEAD(,epg_object)     epg_object_list_t;
-typedef RB_HEAD  (,epg_object)     epg_object_tree_t;
-typedef LIST_HEAD(,epg_broadcast)  epg_broadcast_list_t;
-typedef RB_HEAD  (,epg_broadcast)  epg_broadcast_tree_t;
-typedef RB_HEAD  (,epg_set)        epg_set_tree_t;
-typedef LIST_HEAD(,epg_genre)      epg_genre_list_t;
+typedef LIST_HEAD(, epg_object) epg_object_list_t;
+typedef RB_HEAD(, epg_object) epg_object_tree_t;
+typedef LIST_HEAD(, epg_broadcast) epg_broadcast_list_t;
+typedef RB_HEAD(, epg_broadcast) epg_broadcast_tree_t;
+typedef RB_HEAD(, epg_set) epg_set_tree_t;
+typedef LIST_HEAD(, epg_genre) epg_genre_list_t;
 
 /*
  * Typedefs (most are redundant!)
  */
-typedef struct epg_genre           epg_genre_t;
-typedef struct epg_object          epg_object_t;
-typedef struct epg_broadcast       epg_broadcast_t;
-typedef struct epg_set_item        epg_set_item_t;
-typedef struct epg_set             epg_set_t;
+typedef struct epg_genre epg_genre_t;
+typedef struct epg_object epg_object_t;
+typedef struct epg_broadcast epg_broadcast_t;
+typedef struct epg_set_item epg_set_item_t;
+typedef struct epg_set epg_set_t;
 
 extern int epg_in_load;
 extern epg_set_tree_t epg_episodelinks;
@@ -62,10 +62,10 @@ extern epg_set_tree_t epg_serieslinks;
  */
 typedef enum {
   EPG_RUNNING_NOTSET = 0,
-  EPG_RUNNING_STOP   = 1,
-  EPG_RUNNING_WARM   = 2,
-  EPG_RUNNING_NOW    = 3,
-  EPG_RUNNING_PAUSE  = 4,
+  EPG_RUNNING_STOP = 1,
+  EPG_RUNNING_WARM = 2,
+  EPG_RUNNING_NOW = 3,
+  EPG_RUNNING_PAUSE = 4,
 } epg_running_t;
 
 /* ************************************************************************
@@ -73,40 +73,37 @@ typedef enum {
  * ***********************************************************************/
 
 /* Genre object */
-struct epg_genre
-{
+struct epg_genre {
   LIST_ENTRY(epg_genre) link;
-  uint8_t               code;
+  uint8_t code;
 };
 
 /* Accessors */
-uint8_t epg_genre_get_eit ( const epg_genre_t *genre );
-size_t  epg_genre_get_str ( const epg_genre_t *genre, int major_only,
-                            int major_prefix, char *buf, size_t len,
-                            const char *lang );
+uint8_t epg_genre_get_eit(const epg_genre_t *genre);
+size_t epg_genre_get_str(const epg_genre_t *genre, int major_only,
+                         int major_prefix, char *buf, size_t len,
+                         const char *lang);
 
 /* Delete */
-void epg_genre_list_destroy   ( epg_genre_list_t *list );
+void epg_genre_list_destroy(epg_genre_list_t *list);
 
 /* Add to list */
-int epg_genre_list_add        ( epg_genre_list_t *list, epg_genre_t *genre );
-int epg_genre_list_add_by_eit ( epg_genre_list_t *list, uint8_t eit );
-int epg_genre_list_add_by_str ( epg_genre_list_t *list, const char *str, const char *lang );
+int epg_genre_list_add(epg_genre_list_t *list, epg_genre_t *genre);
+int epg_genre_list_add_by_eit(epg_genre_list_t *list, uint8_t eit);
+int epg_genre_list_add_by_str(epg_genre_list_t *list, const char *str, const char *lang);
 
 /* Search */
-int epg_genre_list_contains
-  ( epg_genre_list_t *list, epg_genre_t *genre, int partial );
+int epg_genre_list_contains(epg_genre_list_t *list, epg_genre_t *genre, int partial);
 
 /* List all available genres */
-htsmsg_t *epg_genres_list_all ( int major_only, int major_prefix, const char *lang );
+htsmsg_t *epg_genres_list_all(int major_only, int major_prefix, const char *lang);
 
 /* ************************************************************************
  * Generic Object
  * ***********************************************************************/
 
 /* Object type */
-typedef enum epg_object_type
-{
+typedef enum epg_object_type {
   EPG_UNDEF,
   EPG_BROADCAST,
 } epg_object_type_t;
@@ -116,42 +113,42 @@ typedef enum epg_object_type
 typedef uint64_t epg_changes_t;
 
 /* Change flags */
-#define EPG_CHANGED_CREATE         (1ULL<<0)
-#define EPG_CHANGED_TITLE          (1ULL<<1)
-#define EPG_CHANGED_SUBTITLE       (1ULL<<2)
-#define EPG_CHANGED_SUMMARY        (1ULL<<3)
-#define EPG_CHANGED_DESCRIPTION    (1ULL<<4)
-#define EPG_CHANGED_IMAGE          (1ULL<<5)
-#define EPG_CHANGED_CREDITS        (1ULL<<6)
-#define EPG_CHANGED_CATEGORY       (1ULL<<7)
-#define EPG_CHANGED_KEYWORD        (1ULL<<8)
-#define EPG_CHANGED_DVB_EID        (1ULL<<9)
-#define EPG_CHANGED_IS_WIDESCREEN  (1ULL<<10)
-#define EPG_CHANGED_IS_HD          (1ULL<<11)
-#define EPG_CHANGED_LINES          (1ULL<<12)
-#define EPG_CHANGED_ASPECT         (1ULL<<13)
-#define EPG_CHANGED_DEAFSIGNED     (1ULL<<14)
-#define EPG_CHANGED_SUBTITLED      (1ULL<<15)
-#define EPG_CHANGED_AUDIO_DESC     (1ULL<<16)
-#define EPG_CHANGED_IS_NEW         (1ULL<<17)
-#define EPG_CHANGED_IS_REPEAT      (1ULL<<18)
-#define EPG_CHANGED_SERIESLINK     (1ULL<<19)
-#define EPG_CHANGED_EPISODE        (1ULL<<20)
-#define EPG_CHANGED_GENRE          (1ULL<<21)
-#define EPG_CHANGED_EPNUM_NUM      (1ULL<<22)
-#define EPG_CHANGED_EPNUM_CNT      (1ULL<<23)
-#define EPG_CHANGED_EPPAR_NUM      (1ULL<<24)
-#define EPG_CHANGED_EPPAR_CNT      (1ULL<<25)
-#define EPG_CHANGED_EPSER_NUM      (1ULL<<26)
-#define EPG_CHANGED_EPSER_CNT      (1ULL<<27)
-#define EPG_CHANGED_EPTEXT         (1ULL<<28)
-#define EPG_CHANGED_IS_BW          (1ULL<<29)
-#define EPG_CHANGED_STAR_RATING    (1ULL<<30)
-#define EPG_CHANGED_AGE_RATING     (1ULL<<31)
-#define EPG_CHANGED_FIRST_AIRED    (1ULL<<32)
-#define EPG_CHANGED_COPYRIGHT_YEAR (1ULL<<33)
-#define EPG_CHANGED_RATING_LABEL   (1ULL<<34)
-#define EPG_CHANGED_TYPED_IMAGE(t) (1ULL<<(35 + (t)))
+#define EPG_CHANGED_CREATE         (1ULL << 0)
+#define EPG_CHANGED_TITLE          (1ULL << 1)
+#define EPG_CHANGED_SUBTITLE       (1ULL << 2)
+#define EPG_CHANGED_SUMMARY        (1ULL << 3)
+#define EPG_CHANGED_DESCRIPTION    (1ULL << 4)
+#define EPG_CHANGED_IMAGE          (1ULL << 5)
+#define EPG_CHANGED_CREDITS        (1ULL << 6)
+#define EPG_CHANGED_CATEGORY       (1ULL << 7)
+#define EPG_CHANGED_KEYWORD        (1ULL << 8)
+#define EPG_CHANGED_DVB_EID        (1ULL << 9)
+#define EPG_CHANGED_IS_WIDESCREEN  (1ULL << 10)
+#define EPG_CHANGED_IS_HD          (1ULL << 11)
+#define EPG_CHANGED_LINES          (1ULL << 12)
+#define EPG_CHANGED_ASPECT         (1ULL << 13)
+#define EPG_CHANGED_DEAFSIGNED     (1ULL << 14)
+#define EPG_CHANGED_SUBTITLED      (1ULL << 15)
+#define EPG_CHANGED_AUDIO_DESC     (1ULL << 16)
+#define EPG_CHANGED_IS_NEW         (1ULL << 17)
+#define EPG_CHANGED_IS_REPEAT      (1ULL << 18)
+#define EPG_CHANGED_SERIESLINK     (1ULL << 19)
+#define EPG_CHANGED_EPISODE        (1ULL << 20)
+#define EPG_CHANGED_GENRE          (1ULL << 21)
+#define EPG_CHANGED_EPNUM_NUM      (1ULL << 22)
+#define EPG_CHANGED_EPNUM_CNT      (1ULL << 23)
+#define EPG_CHANGED_EPPAR_NUM      (1ULL << 24)
+#define EPG_CHANGED_EPPAR_CNT      (1ULL << 25)
+#define EPG_CHANGED_EPSER_NUM      (1ULL << 26)
+#define EPG_CHANGED_EPSER_CNT      (1ULL << 27)
+#define EPG_CHANGED_EPTEXT         (1ULL << 28)
+#define EPG_CHANGED_IS_BW          (1ULL << 29)
+#define EPG_CHANGED_STAR_RATING    (1ULL << 30)
+#define EPG_CHANGED_AGE_RATING     (1ULL << 31)
+#define EPG_CHANGED_FIRST_AIRED    (1ULL << 32)
+#define EPG_CHANGED_COPYRIGHT_YEAR (1ULL << 33)
+#define EPG_CHANGED_RATING_LABEL   (1ULL << 34)
+#define EPG_CHANGED_TYPED_IMAGE(t) (1ULL << (35 + (t)))
 
 /* Typed programme images, in addition to the untyped image */
 typedef enum epg_image_type {
@@ -171,10 +168,10 @@ typedef struct epg_image_type_info {
 extern const epg_image_type_info_t epg_image_types[EPG_IMAGE_TYPE_COUNT];
 
 typedef struct epg_object_ops {
-  void (*getref)  ( void *o );        ///< Get a reference
-  int  (*putref)  ( void *o ); 	      ///< Release a reference
-  void (*destroy) ( void *o );        ///< Delete the object
-  void (*update)  ( void *o );        ///< Updated
+  void (*getref)(void *o);        ///< Get a reference
+  int (*putref)(void *o);        ///< Release a reference
+  void (*destroy)(void *o);        ///< Delete the object
+  void (*update)(void *o);        ///< Updated
 } epg_object_ops_t;
 
 /* Object */
@@ -201,27 +198,26 @@ struct epg_object
 /* clang-format on */
 
 /* Get an object by ID (special case usage) */
-epg_object_t *epg_object_find_by_id  ( uint32_t id, epg_object_type_t type );
-htsmsg_t     *epg_object_serialize   ( epg_object_t *eo );
-epg_object_t *epg_object_deserialize ( htsmsg_t *msg, int create, int *save );
+epg_object_t *epg_object_find_by_id(uint32_t id, epg_object_type_t type);
+htsmsg_t *epg_object_serialize(epg_object_t *eo);
+epg_object_t *epg_object_deserialize(htsmsg_t *msg, int create, int *save);
 
 /* ************************************************************************
  * Episode numbering
  * ***********************************************************************/
 
-typedef struct epg_episode_num
-{
+typedef struct epg_episode_num {
   uint16_t s_num; ///< Series number
   uint16_t s_cnt; ///< Series count
   uint16_t e_num; ///< Episode number
   uint16_t e_cnt; ///< Episode count
   uint16_t p_num; ///< Part number
   uint16_t p_cnt; ///< Part count
-  char     *text; ///< Arbitary text description of episode num
+  char *text; ///< Arbitary text description of episode num
 } epg_episode_num_t;
 
-htsmsg_t *epg_episode_epnum_serialize( epg_episode_num_t *num );
-void epg_episode_epnum_deserialize( htsmsg_t *m, epg_episode_num_t *num );
+htsmsg_t *epg_episode_epnum_serialize(epg_episode_num_t *num);
+void epg_episode_epnum_deserialize(htsmsg_t *m, epg_episode_num_t *num);
 
 /* EpNum format helper */
 // output string will be:
@@ -233,15 +229,12 @@ void epg_episode_epnum_deserialize( htsmsg_t *m, epg_episode_num_t *num );
 //   ret += sprintf(efmt, episode_num)
 //   if (episode_cnt) ret += sprintf(cfmt, episode_cnt)
 // and will return num chars written
-size_t epg_episode_num_format
-  ( epg_episode_num_t *epnum, char *buf, size_t len,
-    const char *pre,  const char *sfmt,
-    const char *sep,  const char *efmt,
-    const char *cfmt );
-int epg_episode_number_cmp
-  ( const epg_episode_num_t *a, const epg_episode_num_t *b );
-int epg_episode_number_cmpfull
-  ( const epg_episode_num_t *a, const epg_episode_num_t *b );
+size_t epg_episode_num_format(epg_episode_num_t *epnum, char *buf, size_t len,
+                              const char *pre, const char *sfmt,
+                              const char *sep, const char *efmt,
+                              const char *cfmt);
+int epg_episode_number_cmp(const epg_episode_num_t *a, const epg_episode_num_t *b);
+int epg_episode_number_cmpfull(const epg_episode_num_t *a, const epg_episode_num_t *b);
 
 /* ************************************************************************
  * Broadcast set
@@ -258,12 +251,9 @@ struct epg_set {
   char uri[0];
 };
 
-epg_set_t *epg_set_broadcast_insert
-  (epg_set_tree_t *tree, epg_broadcast_t *b, const char *uri);
-void epg_set_broadcast_remove
-  (epg_set_tree_t *tree, epg_set_t *set, epg_broadcast_t *b);
-epg_set_t *epg_set_broadcast_find_by_uri
-  (epg_set_tree_t *tree, const char *uri);
+epg_set_t *epg_set_broadcast_insert(epg_set_tree_t *tree, epg_broadcast_t *b, const char *uri);
+void epg_set_broadcast_remove(epg_set_tree_t *tree, epg_set_t *set, epg_broadcast_t *b);
+epg_set_t *epg_set_broadcast_find_by_uri(epg_set_tree_t *tree, const char *uri);
 
 /* ************************************************************************
  * Broadcast - specific airing (channel & time) of an episode
@@ -339,158 +329,113 @@ struct epg_broadcast
 /* clang-format on */
 
 /* Lookup */
-epg_broadcast_t *epg_broadcast_find_by_time
-  ( struct channel *ch, struct epggrab_module *src,
-    time_t start, time_t stop, int create, int *save, epg_changes_t *changes );
-epg_broadcast_t *epg_broadcast_find_by_eid ( struct channel *ch, uint16_t eid );
-epg_broadcast_t *epg_broadcast_find_by_id  ( uint32_t id );
-epg_broadcast_t *epg_broadcast_find_by_xmltv_eid
-  ( struct channel *ch, struct epggrab_module *src,
-    time_t start, time_t stop, int create,
-    int *save, epg_changes_t *changed, const char* xmltv_eid);
+epg_broadcast_t *epg_broadcast_find_by_time(struct channel *ch, struct epggrab_module *src,
+                                            time_t start, time_t stop, int create, int *save, epg_changes_t *changes);
+epg_broadcast_t *epg_broadcast_find_by_eid(struct channel *ch, uint16_t eid);
+epg_broadcast_t *epg_broadcast_find_by_id(uint32_t id);
+epg_broadcast_t *epg_broadcast_find_by_xmltv_eid(struct channel *ch, struct epggrab_module *src,
+                                                 time_t start, time_t stop, int create,
+                                                 int *save, epg_changes_t *changed, const char *xmltv_eid);
 
 /* Post-modify */
-int epg_broadcast_change_finish( epg_broadcast_t *b, epg_changes_t changed, int merge )
+int epg_broadcast_change_finish(epg_broadcast_t *b, epg_changes_t changed, int merge)
   __attribute__((warn_unused_result));
 
 /* Special */
-epg_broadcast_t *epg_broadcast_clone
-  ( struct channel *channel, epg_broadcast_t *src, int *save );
+epg_broadcast_t *epg_broadcast_clone(struct channel *channel, epg_broadcast_t *src, int *save);
 
 /* Mutators */
-int epg_broadcast_set_dvb_eid
-  ( epg_broadcast_t *b, uint16_t dvb_eid, epg_changes_t *changed )
+int epg_broadcast_set_dvb_eid(epg_broadcast_t *b, uint16_t dvb_eid, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_xmltv_eid
-  ( epg_broadcast_t *b, const char *xmltv_eid, epg_changes_t *changed )
+int epg_broadcast_set_xmltv_eid(epg_broadcast_t *b, const char *xmltv_eid, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_running
-  ( epg_broadcast_t *b, epg_running_t running )
+int epg_broadcast_set_running(epg_broadcast_t *b, epg_running_t running)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_widescreen
-  ( epg_broadcast_t *b, uint8_t ws, epg_changes_t *changed )
+int epg_broadcast_set_is_widescreen(epg_broadcast_t *b, uint8_t ws, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_hd
-  ( epg_broadcast_t *b, uint8_t hd, epg_changes_t *changed )
+int epg_broadcast_set_is_hd(epg_broadcast_t *b, uint8_t hd, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_lines
-  ( epg_broadcast_t *b, uint16_t lines, epg_changes_t *changed )
+int epg_broadcast_set_lines(epg_broadcast_t *b, uint16_t lines, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_aspect
-  ( epg_broadcast_t *b, uint16_t aspect, epg_changes_t *changed )
+int epg_broadcast_set_aspect(epg_broadcast_t *b, uint16_t aspect, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_deafsigned
-  ( epg_broadcast_t *b, uint8_t ds, epg_changes_t *changed )
+int epg_broadcast_set_is_deafsigned(epg_broadcast_t *b, uint8_t ds, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_subtitled
-  ( epg_broadcast_t *b, uint8_t st, epg_changes_t *changed )
+int epg_broadcast_set_is_subtitled(epg_broadcast_t *b, uint8_t st, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_audio_desc
-  ( epg_broadcast_t *b, uint8_t ad, epg_changes_t *changed )
+int epg_broadcast_set_is_audio_desc(epg_broadcast_t *b, uint8_t ad, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_new
-  ( epg_broadcast_t *b, uint8_t n, epg_changes_t *changed )
+int epg_broadcast_set_is_new(epg_broadcast_t *b, uint8_t n, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_repeat
-  ( epg_broadcast_t *b, uint8_t r, epg_changes_t *changed )
+int epg_broadcast_set_is_repeat(epg_broadcast_t *b, uint8_t r, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_title
-  ( epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed )
+int epg_broadcast_set_title(epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_subtitle
-  ( epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed )
+int epg_broadcast_set_subtitle(epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_summary
-  ( epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed )
+int epg_broadcast_set_summary(epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_description
-  ( epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed )
+int epg_broadcast_set_description(epg_broadcast_t *b, const lang_str_t *str, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_credits
-( epg_broadcast_t *b, const htsmsg_t *msg, epg_changes_t *changed )
+int epg_broadcast_set_credits(epg_broadcast_t *b, const htsmsg_t *msg, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_category
-( epg_broadcast_t *b, const string_list_t *msg, epg_changes_t *changed )
+int epg_broadcast_set_category(epg_broadcast_t *b, const string_list_t *msg, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_keyword
-( epg_broadcast_t *b, const string_list_t *msg, epg_changes_t *changed )
+int epg_broadcast_set_keyword(epg_broadcast_t *b, const string_list_t *msg, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_serieslink_uri
-  ( epg_broadcast_t *b, const char *uri, epg_changes_t *changed )
+int epg_broadcast_set_serieslink_uri(epg_broadcast_t *b, const char *uri, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_episodelink_uri
-  ( epg_broadcast_t *b, const char *uri, epg_changes_t *changed )
+int epg_broadcast_set_episodelink_uri(epg_broadcast_t *b, const char *uri, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_epnumber
-  ( epg_broadcast_t *b, uint16_t number, epg_changes_t *changed )
+int epg_broadcast_set_epnumber(epg_broadcast_t *b, uint16_t number, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_eppart
-  ( epg_broadcast_t *b, uint16_t number, uint16_t count, epg_changes_t *changed )
+int epg_broadcast_set_eppart(epg_broadcast_t *b, uint16_t number, uint16_t count, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_epnum
-  ( epg_broadcast_t *b, epg_episode_num_t *num, epg_changes_t *changed )
+int epg_broadcast_set_epnum(epg_broadcast_t *b, epg_episode_num_t *num, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_genre
-  ( epg_broadcast_t *b, epg_genre_list_t *g, epg_changes_t *changed )
+int epg_broadcast_set_genre(epg_broadcast_t *b, epg_genre_list_t *g, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_image
-  ( epg_broadcast_t *b, const char *i, epg_changes_t *changed )
+int epg_broadcast_set_image(epg_broadcast_t *b, const char *i, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_typed_image
-  ( epg_broadcast_t *b, epg_image_type_t type, const char *i,
-    epg_changes_t *changed )
+int epg_broadcast_set_typed_image(epg_broadcast_t *b, epg_image_type_t type, const char *i,
+                                  epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_is_bw
-  ( epg_broadcast_t *b, uint8_t bw, epg_changes_t *changed )
+int epg_broadcast_set_is_bw(epg_broadcast_t *b, uint8_t bw, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_first_aired
-  ( epg_broadcast_t *b, time_t aired, epg_changes_t *changed )
+int epg_broadcast_set_first_aired(epg_broadcast_t *b, time_t aired, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_star_rating
-  ( epg_broadcast_t *b, uint8_t stars, epg_changes_t *changed )
+int epg_broadcast_set_star_rating(epg_broadcast_t *b, uint8_t stars, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_copyright_year
-  ( epg_broadcast_t *b, uint16_t stars, epg_changes_t *changed )
+int epg_broadcast_set_copyright_year(epg_broadcast_t *b, uint16_t stars, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_age_rating
-  ( epg_broadcast_t *b, uint8_t age, epg_changes_t *changed )
+int epg_broadcast_set_age_rating(epg_broadcast_t *b, uint8_t age, epg_changes_t *changed)
   __attribute__((warn_unused_result));
-int epg_broadcast_set_rating_label
-  ( epg_broadcast_t *b, ratinglabel_t *rating_label, epg_changes_t *changed )
+int epg_broadcast_set_rating_label(epg_broadcast_t *b, ratinglabel_t *rating_label, epg_changes_t *changed)
   __attribute__((warn_unused_result));
 
 /* Accessors */
-epg_broadcast_t *epg_broadcast_get_prev( epg_broadcast_t *b );
-epg_broadcast_t *epg_broadcast_get_next( epg_broadcast_t *b );
-const char *epg_broadcast_get_title
-  ( const epg_broadcast_t *b, const char *lang );
-const char *epg_broadcast_get_subtitle
-  ( epg_broadcast_t *b, const char *lang );
-const char *epg_broadcast_get_summary
-  ( epg_broadcast_t *b, const char *lang );
-const char *epg_broadcast_get_description
-  ( epg_broadcast_t *b, const char *lang );
+epg_broadcast_t *epg_broadcast_get_prev(epg_broadcast_t *b);
+epg_broadcast_t *epg_broadcast_get_next(epg_broadcast_t *b);
+const char *epg_broadcast_get_title(const epg_broadcast_t *b, const char *lang);
+const char *epg_broadcast_get_subtitle(epg_broadcast_t *b, const char *lang);
+const char *epg_broadcast_get_summary(epg_broadcast_t *b, const char *lang);
+const char *epg_broadcast_get_description(epg_broadcast_t *b, const char *lang);
 /* Get the cached (csv) version for regex searching */
-const char *epg_broadcast_get_credits_cached
-  ( epg_broadcast_t *b, const char *lang );
-const char *epg_broadcast_get_keyword_cached
-  ( epg_broadcast_t *b, const char *lang );
-const ratinglabel_t *epg_broadcast_get_rating_label
-  ( epg_broadcast_t *b );
-char* epg_broadcast_get_merged_text
-  ( epg_broadcast_t *b );
+const char *epg_broadcast_get_credits_cached(epg_broadcast_t *b, const char *lang);
+const char *epg_broadcast_get_keyword_cached(epg_broadcast_t *b, const char *lang);
+const ratinglabel_t *epg_broadcast_get_rating_label(epg_broadcast_t *b);
+char *epg_broadcast_get_merged_text(epg_broadcast_t *b);
 
 /* Episode number heplers */
 // Note: this does NOT strdup the text field
-void epg_broadcast_get_epnum
-  ( const epg_broadcast_t *b, epg_episode_num_t *epnum );
-size_t epg_broadcast_epnumber_format
-  ( epg_broadcast_t *b, char *buf, size_t len,
-    const char *pre,  const char *sfmt,
-    const char *sep,  const char *efmt,
-    const char *cfmt );
+void epg_broadcast_get_epnum(const epg_broadcast_t *b, epg_episode_num_t *epnum);
+size_t epg_broadcast_epnumber_format(epg_broadcast_t *b, char *buf, size_t len,
+                                     const char *pre, const char *sfmt,
+                                     const char *sep, const char *efmt,
+                                     const char *cfmt);
 
-static inline int epg_episode_match(epg_broadcast_t *a, epg_broadcast_t *b)
+static inline int
+epg_episode_match(epg_broadcast_t *a, epg_broadcast_t *b)
 {
   if (a == NULL || b == NULL) return 0;
   if (a->episodelink == NULL || b->episodelink == NULL) return 0;
@@ -498,28 +443,27 @@ static inline int epg_episode_match(epg_broadcast_t *a, epg_broadcast_t *b)
 }
 
 /* Serialization */
-htsmsg_t        *epg_broadcast_serialize   ( epg_broadcast_t *b );
-epg_broadcast_t *epg_broadcast_deserialize
-  ( htsmsg_t *m, int create, int *save );
+htsmsg_t *epg_broadcast_serialize(epg_broadcast_t *b);
+epg_broadcast_t *epg_broadcast_deserialize(htsmsg_t *m, int create, int *save);
 
 /* Register every broadcast's image with the image cache (global_lock held) */
-void epg_broadcast_images_register ( void );
+void epg_broadcast_images_register(void);
 
 /* ************************************************************************
  * Channel - provides mapping from EPG channels to real channels
  * ***********************************************************************/
 
-int epg_channel_ignore_broadcast( struct channel *ch, time_t start );
+int epg_channel_ignore_broadcast(struct channel *ch, time_t start);
 /* Unlink */
-void epg_channel_unlink ( struct channel *ch );
+void epg_channel_unlink(struct channel *ch);
 /* Match now / next events */
-epg_broadcast_t *epg_match_now_next ( struct channel *ch, epg_broadcast_t *ebc );
+epg_broadcast_t *epg_match_now_next(struct channel *ch, epg_broadcast_t *ebc);
 
 /* ************************************************************************
  * Global config
  * ***********************************************************************/
-htsmsg_t        *epg_config_serialize ( void );
-int              epg_config_deserialize ( htsmsg_t *m );
+htsmsg_t *epg_config_serialize(void);
+int epg_config_deserialize(htsmsg_t *m);
 
 /* ************************************************************************
  * Querying
@@ -536,14 +480,14 @@ typedef enum {
 } epg_comp_t;
 
 typedef struct epg_filter_str {
-  char       *str;
+  char *str;
   tvh_regex_t re;
-  epg_comp_t  comp;
+  epg_comp_t comp;
 } epg_filter_str_t;
 
 typedef struct epg_filter_num {
-  int64_t    val1;
-  int64_t    val2;
+  int64_t val1;
+  int64_t val2;
   epg_comp_t comp;
 } epg_filter_num_t;
 
@@ -607,18 +551,18 @@ typedef struct epg_query {
 } epg_query_t;
 /* clang-format on */
 
-epg_broadcast_t  **epg_query(epg_query_t *eq, access_t *perm);
+epg_broadcast_t **epg_query(epg_query_t *eq, access_t *perm);
 void epg_query_free(epg_query_t *eq);
 
 /* ************************************************************************
  * Setup/Shutdown
  * ***********************************************************************/
 
-void epg_init    (void);
-void epg_done    (void);
-void epg_skel_done (void);
-void epg_save    (void);
-void epg_save_callback (void *p);
-void epg_updated (void);
+void epg_init(void);
+void epg_done(void);
+void epg_skel_done(void);
+void epg_save(void);
+void epg_save_callback(void *p);
+void epg_updated(void);
 
 #endif /* EPG_H */

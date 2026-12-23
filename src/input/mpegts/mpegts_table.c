@@ -22,7 +22,7 @@
 #include <assert.h>
 
 void
-mpegts_table_consistency_check ( mpegts_mux_t *mm )
+mpegts_table_consistency_check(mpegts_mux_t *mm)
 {
   int i, c;
   mpegts_table_t *mt;
@@ -45,9 +45,9 @@ mpegts_table_consistency_check ( mpegts_mux_t *mm )
 }
 
 static void
-mpegts_table_fastswitch ( mpegts_mux_t *mm, mpegts_table_t *mtm )
+mpegts_table_fastswitch(mpegts_mux_t *mm, mpegts_table_t *mtm)
 {
-  mpegts_table_t   *mt;
+  mpegts_table_t *mt;
 
   assert(mm == mtm->mt_mux);
 
@@ -79,13 +79,12 @@ mpegts_table_fastswitch ( mpegts_mux_t *mm, mpegts_table_t *mtm )
 }
 
 void
-mpegts_table_dispatch
-  ( const uint8_t *sec, size_t r, void *aux )
+mpegts_table_dispatch(const uint8_t *sec, size_t r, void *aux)
 {
   int tid, len, crc_len, ret;
   mpegts_table_t *mt = aux;
 
-  if(mt->mt_destroyed)
+  if (mt->mt_destroyed)
     return;
 
   tid = sec[0];
@@ -98,22 +97,22 @@ mpegts_table_dispatch
 
   /* Pass with tableid / len in data */
   if (mt->mt_flags & MT_FULL)
-    ret = mt->mt_callback(mt, sec, len+3-crc_len, tid);
+    ret = mt->mt_callback(mt, sec, len + 3 - crc_len, tid);
 
   /* Pass w/out tableid/len in data */
   else
-    ret = mt->mt_callback(mt, sec+3, len-crc_len, tid);
-  
+    ret = mt->mt_callback(mt, sec + 3, len - crc_len, tid);
+
   /* Good */
-  if(ret >= 0)
+  if (ret >= 0)
     mt->mt_count++;
 
-  if(!ret && mt->mt_flags & (MT_QUICKREQ|MT_FASTSWITCH))
+  if (!ret && mt->mt_flags & (MT_QUICKREQ | MT_FASTSWITCH))
     mpegts_table_fastswitch(mt->mt_mux, mt);
 }
 
 void
-mpegts_table_release_ ( mpegts_table_t *mt )
+mpegts_table_release_(mpegts_table_t *mt)
 {
   int mt_size = sizeof(*mt);
   dvb_table_release((mpegts_psi_table_t *)mt);
@@ -128,20 +127,20 @@ mpegts_table_release_ ( mpegts_table_t *mt )
   tprofile_done(&mt->mt_profile);
   if (tvhtrace_enabled()) {
     /* poison */
-    #ifdef __STDC_LIB_EXT1__
+#ifdef __STDC_LIB_EXT1__
     memset_s(mt, sizeof(*mt), 0xa5, sizeof(*mt));
-    #else
-    volatile unsigned char *p = (unsigned char*)mt;
-    while (mt_size--){
+#else
+    volatile unsigned char *p = (unsigned char *)mt;
+    while (mt_size--) {
       *p++ = 0xa5;
     }
-    #endif
+#endif
   }
   free(mt);
 }
 
 static void
-mpegts_table_destroy_ ( mpegts_table_t *mt )
+mpegts_table_destroy_(mpegts_table_t *mt)
 {
   mpegts_mux_t *mm = mt->mt_mux;
 
@@ -158,7 +157,7 @@ mpegts_table_destroy_ ( mpegts_table_t *mt )
 }
 
 void
-mpegts_table_destroy ( mpegts_table_t *mt )
+mpegts_table_destroy(mpegts_table_t *mt)
 {
   mpegts_mux_t *mm = mt->mt_mux;
 
@@ -172,7 +171,7 @@ mpegts_table_destroy ( mpegts_table_t *mt )
  * Determine table type
  */
 int
-mpegts_table_type ( mpegts_table_t *mt )
+mpegts_table_type(mpegts_table_t *mt)
 {
   int type = 0;
   if (mt->mt_flags & MT_FAST) type |= MPS_FTABLE;
@@ -185,8 +184,8 @@ mpegts_table_type ( mpegts_table_t *mt )
 /**
  * Find a table
  */
-mpegts_table_t *mpegts_table_find
-  ( mpegts_mux_t *mm, const char *name, void *opaque )
+mpegts_table_t *
+mpegts_table_find(mpegts_mux_t *mm, const char *name, void *opaque)
 {
   mpegts_table_t *mt;
 
@@ -209,10 +208,9 @@ mpegts_table_t *mpegts_table_find
  * Add a new DVB table
  */
 mpegts_table_t *
-mpegts_table_add
-  ( mpegts_mux_t *mm, int tableid, int mask,
-    mpegts_table_callback_t callback, void *opaque,
-    const char *name, int subsys, int flags, int pid, int weight )
+mpegts_table_add(mpegts_mux_t *mm, int tableid, int mask,
+                 mpegts_table_callback_t callback, void *opaque,
+                 const char *name, int subsys, int flags, int pid, int weight)
 {
   mpegts_table_t *mt;
   int subscribe = 1;
@@ -227,10 +225,10 @@ mpegts_table_add
     if (mt->mt_pid < 0) {
       if (strcmp(mt->mt_name, name))
         continue;
-      mt->mt_callback   = callback;
-      mt->mt_pid        = pid;
-      mt->mt_weight     = weight;
-      mt->mt_table      = tableid;
+      mt->mt_callback = callback;
+      mt->mt_pid = pid;
+      mt->mt_weight = weight;
+      mt->mt_table = tableid;
       mm->mm_open_table(mm, mt, 1);
     } else if (pid >= 0) {
       if (mt->mt_pid != pid)
@@ -254,17 +252,17 @@ mpegts_table_add
 
   /* Create */
   mt = tvh_calloc(1, sizeof(mpegts_table_t));
-  mt->mt_arefcount  = 1;
-  mt->mt_name       = tvh_strdup(name);
-  mt->mt_subsys     = subsys;
-  mt->mt_callback   = callback;
-  mt->mt_opaque     = opaque;
-  mt->mt_pid        = pid;
-  mt->mt_weight     = weight;
-  mt->mt_flags      = flags & ~(MT_SKIPSUBS|MT_SCANSUBS);
-  mt->mt_table      = tableid;
-  mt->mt_mask       = mask;
-  mt->mt_mux        = mm;
+  mt->mt_arefcount = 1;
+  mt->mt_name = tvh_strdup(name);
+  mt->mt_subsys = subsys;
+  mt->mt_callback = callback;
+  mt->mt_opaque = opaque;
+  mt->mt_pid = pid;
+  mt->mt_weight = weight;
+  mt->mt_flags = flags & ~(MT_SKIPSUBS | MT_SCANSUBS);
+  mt->mt_table = tableid;
+  mt->mt_mask = mask;
+  mt->mt_mux = mm;
   mt->mt_sect.ps_cc = -1;
   mt->mt_sect.ps_table = tableid;
   mt->mt_sect.ps_mask = mask;
@@ -290,9 +288,9 @@ mpegts_table_add
  *
  */
 void
-mpegts_table_flush_all ( mpegts_mux_t *mm )
+mpegts_table_flush_all(mpegts_mux_t *mm)
 {
-  mpegts_table_t        *mt;
+  mpegts_table_t *mt;
 
   descrambler_flush_tables(mm);
   tvh_mutex_lock(&mm->mm_tables_lock);

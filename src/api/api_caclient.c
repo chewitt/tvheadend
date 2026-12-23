@@ -27,8 +27,7 @@
  *
  */
 static int
-api_caclient_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_caclient_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   caclient_t *cac;
   htsmsg_t *l, *e;
@@ -50,8 +49,7 @@ api_caclient_list
 }
 
 static int
-api_caclient_builders
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_caclient_builders(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   const idclass_t **r;
   htsmsg_t *l, *e;
@@ -70,8 +68,7 @@ api_caclient_builders
 }
 
 static int
-api_caclient_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_caclient_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int err = 0;
   const char *clazz;
@@ -80,7 +77,7 @@ api_caclient_create
 
   if (!(clazz = htsmsg_get_str(args, "class")))
     return EINVAL;
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
   htsmsg_set_str(conf, "class", clazz);
 
@@ -99,13 +96,13 @@ api_caclient_create
  * Init
  */
 void
-api_caclient_init ( void )
+api_caclient_init(void)
 {
   static api_hook_t ah[] = {
-    { "caclient/list",       ACCESS_ADMIN, api_caclient_list,     NULL },
-    { "caclient/class",      ACCESS_ADMIN, api_idnode_class, (void*)&caclient_class },
-    { "caclient/builders",   ACCESS_ADMIN, api_caclient_builders, NULL },
-    { "caclient/create",     ACCESS_ADMIN, api_caclient_create,   NULL },
+    { "caclient/list", ACCESS_ADMIN, api_caclient_list, NULL },
+    { "caclient/class", ACCESS_ADMIN, api_idnode_class, (void *)&caclient_class },
+    { "caclient/builders", ACCESS_ADMIN, api_caclient_builders, NULL },
+    { "caclient/create", ACCESS_ADMIN, api_caclient_create, NULL },
     { NULL },
   };
 

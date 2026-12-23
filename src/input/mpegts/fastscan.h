@@ -30,7 +30,7 @@ dvb_fastscan_each(void *aux, int position, uint32_t frequency, dvb_polarisation_
 
 #endif
 
-void dvb_fastscan_init ( void );
-void dvb_fastscan_done ( void );
+void dvb_fastscan_init(void);
+void dvb_fastscan_done(void);
 
 #endif /* TVH_DVB_FASTSCAN_H */

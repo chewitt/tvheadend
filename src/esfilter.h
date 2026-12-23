@@ -44,13 +44,13 @@ extern const idclass_t esfilter_class_subtit;
 extern const idclass_t esfilter_class_ca;
 extern const idclass_t esfilter_class_other;
 
-#define ESF_MASK_VIDEO \
+#define ESF_MASK_VIDEO                                                 \
   (SCT_MASK(SCT_MPEG2VIDEO) | SCT_MASK(SCT_H264) | SCT_MASK(SCT_VP8) | \
    SCT_MASK(SCT_HEVC) | SCT_MASK(SCT_VP9) | SCT_MASK(SCT_THEORA))
 
-#define ESF_MASK_AUDIO \
+#define ESF_MASK_AUDIO                                                \
   (SCT_MASK(SCT_MPEG2AUDIO) | SCT_MASK(SCT_AC3) | SCT_MASK(SCT_AAC) | \
-   SCT_MASK(SCT_EAC3) | SCT_MASK(SCT_MP4A) | SCT_MASK(SCT_VORBIS) | \
+   SCT_MASK(SCT_EAC3) | SCT_MASK(SCT_MP4A) | SCT_MASK(SCT_VORBIS) |   \
    SCT_MASK(SCT_OPUS) | SCT_MASK(SCT_FLAC) | SCT_MASK(SCT_AC4))
 
 #define ESF_MASK_TELETEXT \
@@ -73,10 +73,10 @@ extern struct esfilter_entry_queue esfilters[];
 
 typedef enum {
   ESFA_NONE = 0,
-  ESFA_USE,		/* use this stream */
-  ESFA_ONE_TIME,	/* use this stream once per language */
+  ESFA_USE,  /* use this stream */
+  ESFA_ONE_TIME, /* use this stream once per language */
   ESFA_EXCLUSIVE,       /* use this stream exclusively */
-  ESFA_EMPTY,		/* use this stream when no streams were added */
+  ESFA_EMPTY,  /* use this stream when no streams were added */
   ESFA_IGNORE,
   ESFA_LAST = ESFA_IGNORE
 } esfilter_action_t;
@@ -101,11 +101,10 @@ typedef struct esfilter {
   char *esf_comment;
 } esfilter_t;
 
-esfilter_t *esfilter_create
-  (esfilter_class_t esf_class, const char *uuid, htsmsg_t *conf, int save);
+esfilter_t *esfilter_create(esfilter_class_t esf_class, const char *uuid, htsmsg_t *conf, int save);
 
-const char * esfilter_class2txt(int cls);
-const char * esfilter_action2txt(esfilter_action_t a);
+const char *esfilter_class2txt(int cls);
+const char *esfilter_action2txt(esfilter_action_t a);
 
 void esfilter_init(void);
 void esfilter_done(void);

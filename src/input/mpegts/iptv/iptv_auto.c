@@ -30,25 +30,26 @@
 
 typedef struct auto_private {
   iptv_network_t *in_network;
-  download_t      in_download;
-  mtimer_t        in_auto_timer;
+  download_t in_download;
+  mtimer_t in_auto_timer;
 } auto_private_t;
 
 /*
  *
  */
-static int _epgcfg_from_str(const char *str, char *manual, size_t manual_len)
+static int
+_epgcfg_from_str(const char *str, char *manual, size_t manual_len)
 {
   static struct strtab cfgs[] = {
-    { "0",                 MM_EPG_DISABLE },
-    { "none",              MM_EPG_DISABLE },
-    { "disable",           MM_EPG_DISABLE },
-    { "off",               MM_EPG_DISABLE },
-    { "1",                 MM_EPG_ENABLE },
-    { "all",               MM_EPG_ENABLE },
-    { "enable",            MM_EPG_ENABLE },
-    { "on",                MM_EPG_ENABLE },
-    { "force",             MM_EPG_FORCE },
+    { "0", MM_EPG_DISABLE },
+    { "none", MM_EPG_DISABLE },
+    { "disable", MM_EPG_DISABLE },
+    { "off", MM_EPG_DISABLE },
+    { "1", MM_EPG_ENABLE },
+    { "all", MM_EPG_ENABLE },
+    { "enable", MM_EPG_ENABLE },
+    { "on", MM_EPG_ENABLE },
+    { "force", MM_EPG_FORCE },
     { NULL }
   };
   int r = str ? str2val(str, cfgs) : -1;
@@ -212,12 +213,10 @@ iptv_auto_network_process_m3u_item(iptv_network_t *in,
 
 skip_url:
   if (last_url) {
-    if (name[0])
-      {
-        snprintf(n = name2, sizeof(name2), "%s - %s", last_url, name);
-        utf8_validate_inplace(name2);
-      }
-    else
+    if (name[0]) {
+      snprintf(n = name2, sizeof(name2), "%s - %s", last_url, name);
+      utf8_validate_inplace(name2);
+    } else
       n = (char *)last_url;
   } else {
     n = (char *)name;
@@ -365,7 +364,6 @@ iptv_auto_network_process_m3u(iptv_network_t *in, char *data,
       iptv_auto_network_process_m3u_item(in, last_url,
                                          remove_args, ignore_args, ignore_path,
                                          chnum, item, &total, &count);
-      
     }
   }
   htsmsg_destroy(m);
@@ -450,7 +448,7 @@ iptv_auto_network_process(void *aux, const char *last_url,
  *
  */
 static void
-iptv_auto_network_stop( void *aux )
+iptv_auto_network_stop(void *aux)
 {
   auto_private_t *ap = aux;
   mtimer_disarm(&ap->in_auto_timer);
@@ -475,7 +473,7 @@ iptv_auto_network_trigger0(void *aux)
  *
  */
 void
-iptv_auto_network_trigger( iptv_network_t *in )
+iptv_auto_network_trigger(iptv_network_t *in)
 {
   auto_private_t *ap = in->in_auto;
   if (ap) {
@@ -488,7 +486,7 @@ iptv_auto_network_trigger( iptv_network_t *in )
  *
  */
 void
-iptv_auto_network_init( iptv_network_t *in )
+iptv_auto_network_init(iptv_network_t *in)
 {
   auto_private_t *ap = tvh_calloc(1, sizeof(auto_private_t));
   ap->in_network = in;
@@ -503,7 +501,7 @@ iptv_auto_network_init( iptv_network_t *in )
  *
  */
 void
-iptv_auto_network_done( iptv_network_t *in )
+iptv_auto_network_done(iptv_network_t *in)
 {
   auto_private_t *ap = in->in_auto;
   in->in_auto = NULL;

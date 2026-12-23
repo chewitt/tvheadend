@@ -24,8 +24,7 @@
 #include "api.h"
 
 static int
-api_idnode_classes
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_idnode_classes(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   idclass_t const **all, **all2;
   const idclass_t *ic;
@@ -50,14 +49,13 @@ api_idnode_classes
 
 
 static int
-api_idnode_raw_export_by_class0
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_idnode_raw_export_by_class0(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int i;
   const idclass_t *idc;
-  idnode_set_t    *is;
-  idnode_t        *in;
-  htsmsg_t        *l, *e;
+  idnode_set_t *is;
+  idnode_t *in;
+  htsmsg_t *l, *e;
 
   /* Find class */
   idc = opaque;
@@ -90,8 +88,7 @@ api_idnode_raw_export_by_class0
 }
 
 static int
-api_idnode_raw_export
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_idnode_raw_export(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int err = 0, count = 0;
   idnode_t *in;
@@ -105,13 +102,13 @@ api_idnode_raw_export
     tvh_mutex_lock(&global_lock);
     idc = idclass_find(class);
     if (idc)
-      err = api_idnode_raw_export_by_class0(perm, (void*)idc, NULL, args, resp);
+      err = api_idnode_raw_export_by_class0(perm, (void *)idc, NULL, args, resp);
     else
       err = EINVAL;
     tvh_mutex_unlock(&global_lock);
     return err;
   }
-  
+
   /* UUIDs */
   if (!(f = htsmsg_field_find(args, "uuid")))
     return EINVAL;
@@ -127,7 +124,7 @@ api_idnode_raw_export
     const idnodes_rb_t *domain = NULL;
     HTSMSG_FOREACH(f, uuids) {
       if (!(uuid = htsmsg_field_get_str(f))) continue;
-      if (!(in   = idnode_find(uuid, NULL, domain))) continue;
+      if (!(in = idnode_find(uuid, NULL, domain))) continue;
       domain = in->in_domain;
       if (idnode_perm(in, perm, NULL)) {
         err = EPERM;
@@ -173,8 +170,7 @@ api_idnode_raw_export
 }
 
 static int
-api_idnode_raw_import
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_idnode_raw_import(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int err = EINVAL;
   idnode_t *in;
@@ -229,7 +225,6 @@ api_idnode_raw_import
       idnode_loadfn(in, msg);
       idnode_perm_unset(in);
       err = 0;
-
     }
 
   /* Multiple */
@@ -253,7 +248,6 @@ api_idnode_raw_import
     }
     if (count)
       err = 0;
-
   }
 
   // TODO: return updated UUIDs?
@@ -264,15 +258,16 @@ exit:
   return err;
 }
 
-void api_idnode_raw_init ( void )
+void
+api_idnode_raw_init(void)
 {
   /*
    * note: permissions are verified using idnode_perm() calls
    */
   static api_hook_t ah[] = {
-    { "classes",        ACCESS_ANONYMOUS, api_idnode_classes,        NULL },
-    { "raw/export",     ACCESS_ANONYMOUS, api_idnode_raw_export,     NULL },
-    { "raw/import",     ACCESS_ANONYMOUS, api_idnode_raw_import,     NULL },
+    { "classes", ACCESS_ANONYMOUS, api_idnode_classes, NULL },
+    { "raw/export", ACCESS_ANONYMOUS, api_idnode_raw_export, NULL },
+    { "raw/import", ACCESS_ANONYMOUS, api_idnode_raw_import, NULL },
     { NULL },
   };
 

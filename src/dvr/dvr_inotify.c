@@ -28,20 +28,18 @@
 /* inotify limits */
 #define EVENT_SIZE    (sizeof(struct inotify_event))
 #define EVENT_BUF_LEN (5 * EVENT_SIZE + NAME_MAX)
-#define EVENT_MASK    IN_DELETE    | IN_DELETE_SELF | \
-                      IN_MOVE_SELF | IN_MOVED_FROM | IN_MOVED_TO
-                      
-static int                         _inot_fd;
-static RB_HEAD(,dvr_inotify_entry) _inot_tree;
+#define EVENT_MASK    IN_DELETE | IN_DELETE_SELF | \
+                     IN_MOVE_SELF | IN_MOVED_FROM | IN_MOVED_TO
 
-typedef struct dvr_inotify_filename
-{
+static int _inot_fd;
+static RB_HEAD(, dvr_inotify_entry) _inot_tree;
+
+typedef struct dvr_inotify_filename {
   dvr_entry_t *de;
   LIST_ENTRY(dvr_inotify_filename) link;
 } dvr_inotify_filename_t;
 
-typedef struct dvr_inotify_entry
-{
+typedef struct dvr_inotify_entry {
   RB_ENTRY(dvr_inotify_entry) link;
   char *path;
   int fd;
@@ -50,11 +48,12 @@ typedef struct dvr_inotify_entry
 
 static SKEL_DECLARE(dvr_inotify_entry_skel, dvr_inotify_entry_t);
 
-static void* _dvr_inotify_thread ( void *p );
+static void *_dvr_inotify_thread(void *p);
 
-static int _str_cmp ( void *a, void *b )
+static int
+_str_cmp(void *a, void *b)
 {
-  return strcmp(((dvr_inotify_entry_t*)a)->path, ((dvr_inotify_entry_t*)b)->path);
+  return strcmp(((dvr_inotify_entry_t *)a)->path, ((dvr_inotify_entry_t *)b)->path);
 }
 
 
@@ -63,7 +62,8 @@ static int _str_cmp ( void *a, void *b )
  */
 pthread_t dvr_inotify_tid;
 
-void dvr_inotify_init ( void )
+void
+dvr_inotify_init(void)
 {
   atomic_set(&_inot_fd, inotify_init1(IN_CLOEXEC));
   if (atomic_get(&_inot_fd) < 0) {
@@ -77,7 +77,8 @@ void dvr_inotify_init ( void )
 /**
  *
  */
-void dvr_inotify_done ( void )
+void
+dvr_inotify_done(void)
 {
   int fd = atomic_exchange(&_inot_fd, -1);
   if (fd >= 0) blacklisted_close(fd);
@@ -89,7 +90,8 @@ void dvr_inotify_done ( void )
 /**
  *
  */
-static int dvr_inotify_exists ( dvr_inotify_entry_t *die, dvr_entry_t *de )
+static int
+dvr_inotify_exists(dvr_inotify_entry_t *die, dvr_entry_t *de)
 {
   dvr_inotify_filename_t *dif;
 
@@ -102,7 +104,8 @@ static int dvr_inotify_exists ( dvr_inotify_entry_t *die, dvr_entry_t *de )
 /**
  * Add an entry for monitoring
  */
-static void dvr_inotify_add_one ( dvr_entry_t *de, htsmsg_t *m )
+static void
+dvr_inotify_add_one(dvr_entry_t *de, htsmsg_t *m)
 {
   dvr_inotify_filename_t *dif;
   dvr_inotify_entry_t *e;
@@ -124,13 +127,13 @@ static void dvr_inotify_add_one ( dvr_entry_t *de, htsmsg_t *m )
 
   SKEL_ALLOC(dvr_inotify_entry_skel);
   dvr_inotify_entry_skel->path = dirname(path);
-  
+
   e = RB_INSERT_SORTED(&_inot_tree, dvr_inotify_entry_skel, link, _str_cmp);
   if (!e) {
-    e       = dvr_inotify_entry_skel;
+    e = dvr_inotify_entry_skel;
     SKEL_USED(dvr_inotify_entry_skel);
     e->path = tvh_strdup(e->path);
-    e->fd   = inotify_add_watch(fd, e->path, EVENT_MASK);
+    e->fd = inotify_add_watch(fd, e->path, EVENT_MASK);
   }
 
   if (!dvr_inotify_exists(e, de)) {
@@ -148,11 +151,11 @@ static void dvr_inotify_add_one ( dvr_entry_t *de, htsmsg_t *m )
       tvhdebug(LS_DVR, "adding inotify watch to %s (fd=%d)",
                e->path, e->fd);
     }
-
   }
 }
 
-void dvr_inotify_add ( dvr_entry_t *de )
+void
+dvr_inotify_add(dvr_entry_t *de)
 {
   htsmsg_field_t *f;
   htsmsg_t *m;
@@ -168,7 +171,8 @@ void dvr_inotify_add ( dvr_entry_t *de )
 /*
  * Delete an entry from the monitor
  */
-void dvr_inotify_del ( dvr_entry_t *de )
+void
+dvr_inotify_del(dvr_entry_t *de)
 {
   dvr_inotify_filename_t *f = NULL, *f_next;
   dvr_inotify_entry_t *e, *e_next;
@@ -199,7 +203,8 @@ void dvr_inotify_del ( dvr_entry_t *de )
 /*
  * return count of registered entries (for debugging)
  */
-int dvr_inotify_count ( void )
+int
+dvr_inotify_count(void)
 {
   dvr_inotify_filename_t *f;
   dvr_inotify_entry_t *e;
@@ -215,8 +220,7 @@ int dvr_inotify_count ( void )
  * Find inotify entry
  */
 static dvr_inotify_entry_t *
-_dvr_inotify_find
-  ( int fd )
+_dvr_inotify_find(int fd)
 {
   dvr_inotify_entry_t *e = NULL;
   RB_FOREACH(e, &_inot_tree, link)
@@ -229,8 +233,7 @@ _dvr_inotify_find
  * File moved
  */
 static void
-_dvr_inotify_moved
-  ( int from_fd, const char *from, const char *to, int to_fd )
+_dvr_inotify_moved(int from_fd, const char *from, const char *to, int to_fd)
 {
   dvr_inotify_filename_t *dif;
   dvr_inotify_entry_t *die;
@@ -240,7 +243,7 @@ _dvr_inotify_moved
   htsmsg_t *m = NULL;
   htsmsg_field_t *f = NULL;
   char realdir[PATH_MAX];
-  char new_path[PATH_MAX+PATH_MAX+1];
+  char new_path[PATH_MAX + PATH_MAX + 1];
   char ubuf[UUID_HEX_SIZE];
   char *file, *dir = NULL;
 
@@ -248,7 +251,7 @@ _dvr_inotify_moved
     return;
 
   snprintf(path, sizeof(path), "%s/%s", die->path, from);
-  tvhdebug(LS_DVR, "inotify: moved from_fd: %d path: \"%s\" to: \"%s\" to_fd: %d", from_fd, path, to?:"<none>", to_fd);
+  tvhdebug(LS_DVR, "inotify: moved from_fd: %d path: \"%s\" to: \"%s\" to_fd: %d", from_fd, path, to ?: "<none>", to_fd);
 
   de = NULL;
   LIST_FOREACH(dif, &die->entries, link) {
@@ -315,7 +318,7 @@ _dvr_inotify_moved
         dvr_inotify_del(de);
     }
   }
-  
+
   dvr_vfs_refresh_entry(de);
   htsp_dvr_entry_update(de);
   idnode_notify_changed(&de->de_id);
@@ -325,8 +328,7 @@ _dvr_inotify_moved
  * File deleted
  */
 static void
-_dvr_inotify_delete
-  ( int fd, const char *path )
+_dvr_inotify_delete(int fd, const char *path)
 {
   _dvr_inotify_moved(fd, path, NULL, -1);
 }
@@ -335,8 +337,7 @@ _dvr_inotify_delete
  * Directory moved
  */
 static void
-_dvr_inotify_moved_all
-  ( int fd, const char *to )
+_dvr_inotify_moved_all(int fd, const char *to)
 {
   dvr_inotify_filename_t *f;
   dvr_inotify_entry_t *die;
@@ -357,8 +358,7 @@ _dvr_inotify_moved_all
  * Directory deleted
  */
 static void
-_dvr_inotify_delete_all
-  ( int fd )
+_dvr_inotify_delete_all(int fd)
 {
   _dvr_inotify_moved_all(fd, NULL);
 }
@@ -366,7 +366,8 @@ _dvr_inotify_delete_all
 /*
  * Process events
  */
-void* _dvr_inotify_thread ( void *p )
+void *
+_dvr_inotify_thread(void *p)
 {
   int fd, i, len;
   char buf[EVENT_BUF_LEN];
@@ -383,12 +384,12 @@ void* _dvr_inotify_thread ( void *p )
     /* Read events */
     fromfd = 0;
     cookie = 0;
-    from   = NULL;
-    i      = 0;
-    fd     = atomic_get(&_inot_fd);
+    from = NULL;
+    i = 0;
+    fd = atomic_get(&_inot_fd);
     if (fd < 0)
       break;
-    len    = read(fd, buf, EVENT_BUF_LEN);
+    len = read(fd, buf, EVENT_BUF_LEN);
     if (len < 0)
       break;
 
@@ -403,7 +404,7 @@ void* _dvr_inotify_thread ( void *p )
 
       /* Moved */
       if (ev->mask & IN_MOVED_FROM) {
-        from   = ev->name;
+        from = ev->name;
         fromfd = ev->wd;
         cookie = ev->cookie;
         tvhtrace(LS_DVR_INOTIFY, "i=%d len=%d from=%s cookie=%d ", i, len, from, cookie);
@@ -411,24 +412,24 @@ void* _dvr_inotify_thread ( void *p )
 
       } else if (ev->mask & IN_MOVED_TO) {
         tvhtrace(LS_DVR_INOTIFY, "i=%d len=%d to_cookie=%d from_cookie=%d cookie_prev=%d", i, len, ev->cookie, cookie, cookie_prev);
-          if (from && ev->cookie == cookie) {
-            _dvr_inotify_moved(fromfd, from, ev->name, ev->wd);
-            from = NULL;
-	    cookie = 0;
-          } else if (from_prev[0] != '\0' && ev->cookie == cookie_prev) {
-             _dvr_inotify_moved(fromfd_prev, from_prev, ev->name, ev->wd);
-             from_prev[0] = '\0';
-	     cookie_prev = 0;
-	  }
+        if (from && ev->cookie == cookie) {
+          _dvr_inotify_moved(fromfd, from, ev->name, ev->wd);
+          from = NULL;
+          cookie = 0;
+        } else if (from_prev[0] != '\0' && ev->cookie == cookie_prev) {
+          _dvr_inotify_moved(fromfd_prev, from_prev, ev->name, ev->wd);
+          from_prev[0] = '\0';
+          cookie_prev = 0;
+        }
 
       /* Removed */
       } else if (ev->mask & IN_DELETE) {
         _dvr_inotify_delete(ev->wd, ev->name);
-    
+
       /* Moved self */
       } else if (ev->mask & IN_MOVE_SELF) {
         _dvr_inotify_moved_all(ev->wd, NULL);
-    
+
       /* Removed self */
       } else if (ev->mask & IN_DELETE_SELF) {
         _dvr_inotify_delete_all(ev->wd);
@@ -452,4 +453,3 @@ void* _dvr_inotify_thread ( void *p )
 
   return NULL;
 }
-

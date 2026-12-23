@@ -28,10 +28,11 @@ static int watchdog_exiting;    /* 1 if exit has been requested */
 static int watchdog_enabled;    /* 1 if watchdog was enabled for the systemd unit */
 static uint64_t watchdog_interval_usec; /* value from .service divided by 2 */
 
-static void* watchdog_thread(void* aux)
+static void *
+watchdog_thread(void *aux)
 {
   int exiting = 0;
-  (void) aux; /* ignore */
+  (void)aux; /* ignore */
   sd_notify(0, "READY=1");
   tvh_mutex_lock(&watchdog_exiting_mutex);
   while (!exiting) {
@@ -54,7 +55,8 @@ static void* watchdog_thread(void* aux)
   return NULL;
 }
 
-void watchdog_init(void)
+void
+watchdog_init(void)
 {
   /*
    * I doubt MONOCLOCK_RESOLUTION is going to change, but if it does,
@@ -77,7 +79,8 @@ void watchdog_init(void)
   }
 }
 
-void watchdog_done(void)
+void
+watchdog_done(void)
 {
   if (watchdog_enabled) {
     tvh_mutex_lock(&watchdog_exiting_mutex);

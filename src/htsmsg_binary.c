@@ -39,18 +39,18 @@ htsmsg_binary_des0(htsmsg_t *msg, const uint8_t *buf, size_t len)
   uint64_t u64;
   int i, bin = 0;
 
-  while(len > 5) {
+  while (len > 5) {
 
-    type    =  buf[0];
-    namelen =  buf[1];
+    type = buf[0];
+    namelen = buf[1];
     datalen = (((uint_fast32_t)buf[2]) << 24) |
               (((uint_fast32_t)buf[3]) << 16) |
-              (((uint_fast32_t)buf[4]) << 8 ) |
-              (((uint_fast32_t)buf[5])      );
-    
+              (((uint_fast32_t)buf[4]) << 8) |
+              (((uint_fast32_t)buf[5]));
+
     buf += 6;
     len -= 6;
-    
+
     if (namelen > len || datalen > len - namelen)
       return -1;
 
@@ -72,10 +72,10 @@ htsmsg_binary_des0(htsmsg_t *msg, const uint8_t *buf, size_t len)
     f->hmf_edata_size = tlen - sizeof(htsmsg_field_t);
     memoryinfo_alloc(&htsmsg_field_memoryinfo, tlen);
 #endif
-    f->hmf_type  = type;
+    f->hmf_type = type;
     f->hmf_flags = 0;
 
-    if(namelen > 0) {
+    if (namelen > 0) {
       memcpy((char *)f->_hmf_name, buf, namelen);
       ((char *)f->_hmf_name)[namelen] = 0;
 
@@ -85,7 +85,7 @@ htsmsg_binary_des0(htsmsg_t *msg, const uint8_t *buf, size_t len)
       f->hmf_flags = HMF_NONAME;
     }
 
-    switch(type) {
+    switch (type) {
     case HMF_STR:
       f->hmf_str = f->_hmf_name + nlen;
       memcpy((char *)f->hmf_str, buf, datalen);
@@ -106,7 +106,7 @@ htsmsg_binary_des0(htsmsg_t *msg, const uint8_t *buf, size_t len)
 
     case HMF_S64:
       u64 = 0;
-      for(i = datalen - 1; i >= 0; i--)
+      for (i = datalen - 1; i >= 0; i--)
         u64 = (u64 << 8) | buf[i];
       f->hmf_s64 = u64;
       break;
@@ -222,7 +222,7 @@ htsmsg_binary_count(htsmsg_t *msg)
 
     len += 6 + strlen(htsmsg_field_name(f));
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_MAP:
     case HMF_LIST:
       len += htsmsg_binary_count(f->hmf_msg);
@@ -242,7 +242,7 @@ htsmsg_binary_count(htsmsg_t *msg)
 
     case HMF_S64:
       u64 = f->hmf_s64;
-      while(u64 != 0) {
+      while (u64 != 0) {
         len++;
         u64 = u64 >> 8;
       }
@@ -251,7 +251,6 @@ htsmsg_binary_count(htsmsg_t *msg)
     case HMF_BOOL:
       if (f->hmf_bool) len++;
       break;
-
     }
   }
   return len;
@@ -272,7 +271,7 @@ htsmsg_binary_write(htsmsg_t *msg, uint8_t *ptr)
     *ptr++ = f->hmf_type;
     *ptr++ = namelen;
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_MAP:
     case HMF_LIST:
       l = htsmsg_binary_count(f->hmf_msg);
@@ -289,7 +288,7 @@ htsmsg_binary_write(htsmsg_t *msg, uint8_t *ptr)
     case HMF_S64:
       u64 = f->hmf_s64;
       l = 0;
-      while(u64 != 0) {
+      while (u64 != 0) {
         l++;
         u64 = u64 >> 8;
       }
@@ -313,12 +312,12 @@ htsmsg_binary_write(htsmsg_t *msg, uint8_t *ptr)
     *ptr++ = l >> 8;
     *ptr++ = l;
 
-    if(namelen > 0) {
+    if (namelen > 0) {
       memcpy(ptr, f->_hmf_name, namelen);
       ptr += namelen;
     }
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_MAP:
     case HMF_LIST:
       htsmsg_binary_write(f->hmf_msg, ptr);
@@ -334,7 +333,7 @@ htsmsg_binary_write(htsmsg_t *msg, uint8_t *ptr)
 
     case HMF_S64:
       u64 = f->hmf_s64;
-      for(i = 0; i < l; i++) {
+      for (i = 0; i < l; i++) {
         ptr[i] = u64;
         u64 = u64 >> 8;
       }
@@ -363,14 +362,14 @@ htsmsg_binary_serialize0(htsmsg_t *msg, void **datap, size_t *lenp, int maxlen)
   uint8_t *data;
 
   len = htsmsg_binary_count(msg);
-  if(len > maxlen)
+  if (len > maxlen)
     return -1;
 
   data = tvh_malloc(len);
 
   htsmsg_binary_write(msg, data);
   *datap = data;
-  *lenp  = len;
+  *lenp = len;
   return 0;
 }
 
@@ -384,7 +383,7 @@ htsmsg_binary_serialize(htsmsg_t *msg, void **datap, size_t *lenp, int maxlen)
   uint8_t *data;
 
   len = htsmsg_binary_count(msg);
-  if(len + 4 > maxlen)
+  if (len + 4 > maxlen)
     return -1;
 
   data = tvh_malloc(len + 4);
@@ -396,6 +395,6 @@ htsmsg_binary_serialize(htsmsg_t *msg, void **datap, size_t *lenp, int maxlen)
 
   htsmsg_binary_write(msg, data + 4);
   *datap = data;
-  *lenp  = len + 4;
+  *lenp = len + 4;
   return 0;
 }

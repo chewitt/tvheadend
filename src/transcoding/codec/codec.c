@@ -103,10 +103,9 @@ codec_get_title(const AVCodec *self)
     memset(codec_title, 0, sizeof(codec_title));
     if (
         str_snprintf(codec_title, sizeof(codec_title),
-            self->long_name ? "%s: %s%s" : "%s%s%s",
-            self->name, self->long_name ? self->long_name : "",
-            (self->capabilities & AV_CODEC_CAP_EXPERIMENTAL) ? " (Experimental)" : "")
-       ) {
+                     self->long_name ? "%s: %s%s" : "%s%s%s",
+                     self->name, self->long_name ? self->long_name : "",
+                     (self->capabilities & AV_CODEC_CAP_EXPERIMENTAL) ? " (Experimental)" : "")) {
         return NULL;
     }
     return codec_title;
@@ -187,14 +186,14 @@ tvh_codec_init(TVHCodec *self, const AVCodec *codec)
         self->profiles = codec->profiles;
     }
     switch (codec->type) {
-        case AVMEDIA_TYPE_VIDEO:
-            tvh_codec_video_init((TVHVideoCodec *)self, codec);
-            break;
-        case AVMEDIA_TYPE_AUDIO:
-            tvh_codec_audio_init((TVHAudioCodec *)self, codec);
-            break;
-        default:
-            break;
+    case AVMEDIA_TYPE_VIDEO:
+        tvh_codec_video_init((TVHVideoCodec *)self, codec);
+        break;
+    case AVMEDIA_TYPE_AUDIO:
+        tvh_codec_audio_init((TVHAudioCodec *)self, codec);
+        break;
+    default:
+        break;
     }
 }
 
@@ -331,20 +330,19 @@ tvh_codecs_register()
 
 #if ENABLE_VAAPI
     if (vainfo_probe_enabled && !vainfo_init(VAINFO_SHOW_LOGS)) {
-        if (vainfo_encoder_isavailable(VAINFO_H264) || 
+        if (vainfo_encoder_isavailable(VAINFO_H264) ||
             vainfo_encoder_isavailable(VAINFO_H264_LOW_POWER))
             tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_h264);
-        if (vainfo_encoder_isavailable(VAINFO_HEVC) || 
+        if (vainfo_encoder_isavailable(VAINFO_HEVC) ||
             vainfo_encoder_isavailable(VAINFO_HEVC_LOW_POWER))
             tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_hevc);
-        if (vainfo_encoder_isavailable(VAINFO_VP8) || 
+        if (vainfo_encoder_isavailable(VAINFO_VP8) ||
             vainfo_encoder_isavailable(VAINFO_VP8_LOW_POWER))
             tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_vp8);
-        if (vainfo_encoder_isavailable(VAINFO_VP9) || 
+        if (vainfo_encoder_isavailable(VAINFO_VP9) ||
             vainfo_encoder_isavailable(VAINFO_VP9_LOW_POWER))
             tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_vp9);
-    }
-    else {
+    } else {
         tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_h264);
         tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_hevc);
         tvh_codec_register((TVHCodec *)&tvh_codec_vaapi_vp8);

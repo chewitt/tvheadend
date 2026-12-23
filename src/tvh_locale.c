@@ -29,7 +29,7 @@ struct tvh_locale {
 
 #include "tvh_locale_inc.c"
 
-#define ARRAY_SIZE(x) (sizeof(x)/sizeof(x[0]))
+#define ARRAY_SIZE(x) (sizeof(x) / sizeof(x[0]))
 
 tvh_mutex_t tvh_gettext_mutex = TVH_THREAD_MUTEX_INITIALIZER;
 
@@ -60,12 +60,14 @@ static struct lng *lng_last = NULL;
  * Message RB tree
  */
 
-static inline int msg_cmp(const struct msg *a, const struct msg *b)
+static inline int
+msg_cmp(const struct msg *a, const struct msg *b)
 {
   return strcmp(a->src, b->src);
 }
 
-static void msg_add_strings(struct lng *lng, const char **strings)
+static void
+msg_add_strings(struct lng *lng, const char **strings)
 {
   struct msg *m;
   const char **p;
@@ -79,7 +81,8 @@ static void msg_add_strings(struct lng *lng, const char **strings)
   }
 }
 
-static inline const char *msg_find(struct lng *lng, const char *msg)
+static inline const char *
+msg_find(struct lng *lng, const char *msg)
 {
   struct msg *m, ms;
 
@@ -94,12 +97,14 @@ static inline const char *msg_find(struct lng *lng, const char *msg)
  *  Language RB tree
  */
 
-static inline int lng_cmp(const struct lng *a, const struct lng *b)
+static inline int
+lng_cmp(const struct lng *a, const struct lng *b)
 {
   return strcmp(a->tvh_lang, b->tvh_lang);
 }
 
-static struct lng *lng_add(const char *tvh_lang, const char *locale_lang)
+static struct lng *
+lng_add(const char *tvh_lang, const char *locale_lang)
 {
   struct lng *l = tvh_calloc(1, sizeof(*l));
   l->tvh_lang = tvh_lang;
@@ -109,7 +114,8 @@ static struct lng *lng_add(const char *tvh_lang, const char *locale_lang)
   return l;
 }
 
-static void lng_init(struct lng *l)
+static void
+lng_init(struct lng *l)
 {
   struct tvh_locale *tl;
   int i;
@@ -122,7 +128,8 @@ static void lng_init(struct lng *l)
     }
 }
 
-static struct lng *lng_get(const char *tvh_lang)
+static struct lng *
+lng_get(const char *tvh_lang)
 {
   struct lng *l, ls;
   char *s;
@@ -130,7 +137,7 @@ static struct lng *lng_get(const char *tvh_lang)
   if (tvh_lang != NULL && tvh_lang[0] != '\0') {
     s = alloca(strlen(tvh_lang) + 1);
     ls.tvh_lang = s;
-    for ( ; *tvh_lang && *tvh_lang != ','; s++, tvh_lang++)
+    for (; *tvh_lang && *tvh_lang != ','; s++, tvh_lang++)
       *s = *tvh_lang;
     *s = '\0';
     l = RB_FIND(&lngs, &ls, link, lng_cmp);
@@ -143,7 +150,8 @@ static struct lng *lng_get(const char *tvh_lang)
   return lng_get("eng");
 }
 
-static struct lng *lng_get_locale(char *locale_lang)
+static struct lng *
+lng_get_locale(char *locale_lang)
 {
   struct lng *l;
 
@@ -161,7 +169,8 @@ static struct lng *lng_get_locale(char *locale_lang)
 /*
  *
  */
-int tvh_gettext_langcode_valid(const char *code)
+int
+tvh_gettext_langcode_valid(const char *code)
 {
   struct lng ls;
   int ret;
@@ -177,13 +186,15 @@ int tvh_gettext_langcode_valid(const char *code)
  *
  */
 
-const char *tvh_gettext_get_lang(const char *lang)
+const char *
+tvh_gettext_get_lang(const char *lang)
 {
   struct lng *l = lng_get(lang);
   return l->locale_lang;
 }
 
-static void tvh_gettext_default_init(void)
+static void
+tvh_gettext_default_init(void)
 {
   static char dflt[16];
   char *p;
@@ -214,7 +225,8 @@ static void tvh_gettext_default_init(void)
     return;
 }
 
-const char *tvh_gettext_lang(const char *lang, const char *s)
+const char *
+tvh_gettext_lang(const char *lang, const char *s)
 {
   tvh_mutex_lock(&tvh_gettext_mutex);
   if (lang == NULL) {
@@ -237,45 +249,46 @@ const char *tvh_gettext_lang(const char *lang, const char *s)
  *
  */
 
-void tvh_gettext_init(void)
+void
+tvh_gettext_init(void)
 {
   static const char *tbl[] = {
-    "ach",    "ach",
-    "ady",    "ady",
-    "ara",    "ar",
-    "bul",    "bg",
-    "cze",    "cs",
-    "dan",    "da",
-    "ger",    "de",
-    "eng",    "en_US",
+    "ach", "ach",
+    "ady", "ady",
+    "ara", "ar",
+    "bul", "bg",
+    "cze", "cs",
+    "dan", "da",
+    "ger", "de",
+    "eng", "en_US",
     "eng_GB", "en_GB",
     "eng_US", "en_US",
-    "spa",    "es",
-    "est",    "et",
-    "per",    "fa",
-    "fin",    "fi",
-    "fre",    "fr",
-    "heb",    "he",
-    "hrv",    "hr",
-    "hun",    "hu",
-    "ita",    "it",
-    "kor",    "ko",
-    "lav",    "lv",
-    "lit",    "lt",
-    "dut",    "nl",
-    "nor",    "no",
-    "pol",    "pl",
-    "por",    "pt",
-    "rum",    "ro",
-    "rus",    "ru",
-    "slv",    "sl",
-    "slo",    "sk",
-    "srp",    "sr",
-    "alb",    "sq",
-    "swe",    "sv",
-    "tur",    "tr",
-    "ukr",    "uk",
-    "chi",    "zh",
+    "spa", "es",
+    "est", "et",
+    "per", "fa",
+    "fin", "fi",
+    "fre", "fr",
+    "heb", "he",
+    "hrv", "hr",
+    "hun", "hu",
+    "ita", "it",
+    "kor", "ko",
+    "lav", "lv",
+    "lit", "lt",
+    "dut", "nl",
+    "nor", "no",
+    "pol", "pl",
+    "por", "pt",
+    "rum", "ro",
+    "rus", "ru",
+    "slv", "sl",
+    "slo", "sk",
+    "srp", "sr",
+    "alb", "sq",
+    "swe", "sv",
+    "tur", "tr",
+    "ukr", "uk",
+    "chi", "zh",
     "chi_CN", "zh-Hans",
     NULL, NULL
   };
@@ -286,7 +299,8 @@ void tvh_gettext_init(void)
   lng_last = lng_default;
 }
 
-void tvh_gettext_done(void)
+void
+tvh_gettext_done(void)
 {
   struct lng *l;
   struct msg *m;

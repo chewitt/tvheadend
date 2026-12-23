@@ -69,8 +69,8 @@ avahi_required(void)
 }
 
 static void
-entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state, 
-		     void *userdata)
+entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state,
+                     void *userdata)
 {
   assert(g == group || group == NULL);
   group = g;
@@ -78,12 +78,12 @@ entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state,
   /* Called whenever the entry group state changes */
 
   switch (state) {
-  case AVAHI_ENTRY_GROUP_ESTABLISHED :
+  case AVAHI_ENTRY_GROUP_ESTABLISHED:
     /* The entry group has been established successfully */
     tvhinfo(LS_AVAHI, "Service '%s' successfully established.", name);
     break;
 
-  case AVAHI_ENTRY_GROUP_COLLISION : {
+  case AVAHI_ENTRY_GROUP_COLLISION: {
     char *n;
 
     /* A service name collision with a remote service
@@ -91,7 +91,7 @@ entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state,
     n = avahi_alternative_service_name(name);
     if (name != name2) avahi_free(name);
     name = n;
-    
+
     tvherror(LS_AVAHI, "Service name collision, renaming service to '%s'", name);
 
     /* And recreate the services */
@@ -99,15 +99,14 @@ entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state,
     break;
   }
 
-  case AVAHI_ENTRY_GROUP_FAILURE :
-     tvherror(LS_AVAHI,
-	      "Entry group failure: %s", 
-	      avahi_strerror(avahi_client_errno(avahi_entry_group_get_client(g))));
+  case AVAHI_ENTRY_GROUP_FAILURE:
+    tvherror(LS_AVAHI,
+             "Entry group failure: %s",
+             avahi_strerror(avahi_client_errno(avahi_entry_group_get_client(g))));
     break;
 
   case AVAHI_ENTRY_GROUP_UNCOMMITED:
-  case AVAHI_ENTRY_GROUP_REGISTERING:
-    ;
+  case AVAHI_ENTRY_GROUP_REGISTERING:;
   }
 }
 
@@ -115,8 +114,8 @@ entry_group_callback(AvahiEntryGroup *g, AvahiEntryGroupState state,
 /**
  *
  */
-static void 
-create_services(AvahiClient *c) 
+static void
+create_services(AvahiClient *c)
 {
   char *n;
   char *path = NULL;
@@ -129,8 +128,8 @@ create_services(AvahiClient *c)
   if (!group)
     if (!(group = avahi_entry_group_new(c, entry_group_callback, NULL))) {
       tvherror(LS_AVAHI,
-	       "avahi_entry_group_new() failed: %s",
-	        avahi_strerror(avahi_client_errno(c)));
+               "avahi_entry_group_new() failed: %s",
+               avahi_strerror(avahi_client_errno(c)));
       goto fail;
     }
 
@@ -138,7 +137,7 @@ create_services(AvahiClient *c)
    * because it was reset previously, add our entries.  */
 
   if (avahi_entry_group_is_empty(group)) {
-     tvhdebug(LS_AVAHI, "Adding service '%s'", name);
+    tvhdebug(LS_AVAHI, "Adding service '%s'", name);
 
     /* Add the service for HTSP */
     if (tvheadend_htsp_port > 0) {
@@ -186,7 +185,7 @@ create_services(AvahiClient *c)
     /* Tell the server to register the service */
     if ((ret = avahi_entry_group_commit(group)) < 0) {
       tvherror(LS_AVAHI,
-	       "Failed to commit entry group: %s",
+               "Failed to commit entry group: %s",
                avahi_strerror(ret));
       goto fail;
     }
@@ -195,7 +194,7 @@ create_services(AvahiClient *c)
   free(path);
   return;
 
- collision:
+collision:
 
   /* A service name collision with a local service happened. Let's
    * pick a new name */
@@ -210,7 +209,7 @@ create_services(AvahiClient *c)
   create_services(c);
   return;
 
- fail:
+fail:
   free(path);
 }
 
@@ -250,13 +249,12 @@ client_callback(AvahiClient *c, AvahiClientState state, void *userdata)
      * for our own records to register until the host name is
      * properly esatblished. */
 
-    if(group)
+    if (group)
       avahi_entry_group_reset(group);
 
     break;
 
-  case AVAHI_CLIENT_CONNECTING:
-    ;
+  case AVAHI_CLIENT_CONNECTING:;
   }
 }
 
@@ -271,12 +269,12 @@ avahi_thread(void *aux)
 
   do {
     if (avahi_poll)
-        avahi_simple_poll_free((AvahiSimplePoll *)avahi_poll);
+      avahi_simple_poll_free((AvahiSimplePoll *)avahi_poll);
 
     avahi_asp = avahi_simple_poll_new();
     avahi_poll = avahi_simple_poll_get(avahi_asp);
 
-    if(avahi_do_restart) {
+    if (avahi_do_restart) {
       tvhinfo(LS_AVAHI, "Service restarted.");
       avahi_do_restart = 0;
       group = NULL;
@@ -287,8 +285,8 @@ avahi_thread(void *aux)
     ac = avahi_client_new(avahi_poll, AVAHI_CLIENT_NO_FAIL, client_callback, NULL, NULL);
 
     if (ac) {
-      while((avahi_do_restart == 0) &&
-            (avahi_simple_poll_iterate(avahi_asp, -1) == 0));
+      while ((avahi_do_restart == 0) &&
+             (avahi_simple_poll_iterate(avahi_asp, -1) == 0));
 
       avahi_client_free(ac);
     }

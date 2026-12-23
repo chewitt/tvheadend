@@ -94,7 +94,7 @@ caid2name(uint16_t caid)
       break;
     }
   }
-  if(s != NULL)
+  if (s != NULL)
     return s;
   snprintf(buf, sizeof(buf), "0x%x", caid);
   return buf;
@@ -129,46 +129,46 @@ detect_card_type(const uint16_t caid)
 {
   uint8_t c_sys = caid >> 8;
 
-  switch(caid) {
-    case 0x2710:
-      return CARD_DRE;
-    case 0x4a02:
-      return CARD_TONGFANG;
-    case 0x4ae1:
-    case 0x4ae2:
-      return CARD_DRE;
-    case 0x4a30:
-      return CARD_DVN;
-    case 0x4ad2:
-      return CARD_STREAMGUARD;
-    case 0x4aee:
-      return CARD_BULCRYPT;
-    case 0x4b00 ... 0x4bff:
-      return CARD_TONGFANG;
-    case 0x5500 ... 0x551a:
-      return CARD_GRIFFIN;
-    case 0x5581:
-      return CARD_BULCRYPT;
+  switch (caid) {
+  case 0x2710:
+    return CARD_DRE;
+  case 0x4a02:
+    return CARD_TONGFANG;
+  case 0x4ae1:
+  case 0x4ae2:
+    return CARD_DRE;
+  case 0x4a30:
+    return CARD_DVN;
+  case 0x4ad2:
+    return CARD_STREAMGUARD;
+  case 0x4aee:
+    return CARD_BULCRYPT;
+  case 0x4b00 ... 0x4bff:
+    return CARD_TONGFANG;
+  case 0x5500 ... 0x551a:
+    return CARD_GRIFFIN;
+  case 0x5581:
+    return CARD_BULCRYPT;
   }
-  
-  switch(c_sys) {
-    case 0x01:
-      return CARD_SECA;
-    case 0x05:
-      return CARD_VIACCESS;
-    case 0x06:
-      return CARD_IRDETO;
-    case 0x09:
-      return CARD_NDS;
-    case 0x0b:
-      return CARD_CONAX;
-    case 0x0d:
-      return CARD_CRYPTOWORKS;
-    case 0x17:
-      return CARD_BETACRYPT;
-    case 0x18:
-      return CARD_NAGRA;
-    default:
-      return CARD_UNKNOWN;
+
+  switch (c_sys) {
+  case 0x01:
+    return CARD_SECA;
+  case 0x05:
+    return CARD_VIACCESS;
+  case 0x06:
+    return CARD_IRDETO;
+  case 0x09:
+    return CARD_NDS;
+  case 0x0b:
+    return CARD_CONAX;
+  case 0x0d:
+    return CARD_CRYPTOWORKS;
+  case 0x17:
+    return CARD_BETACRYPT;
+  case 0x18:
+    return CARD_NAGRA;
+  default:
+    return CARD_UNKNOWN;
   }
 }

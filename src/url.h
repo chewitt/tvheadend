@@ -39,11 +39,15 @@ typedef struct url
 } url_t;
 /* clang-format on */
 
-static inline void urlinit ( url_t *url ) { memset(url, 0, sizeof(*url)); }
-void urlreset ( url_t *url );
-int urlparse ( const char *str, url_t *url );
-void urlparse_done ( void );
-void urlcopy ( url_t *dst, const url_t *src );
-int urlrecompose ( url_t *url );
+static inline void
+urlinit(url_t *url)
+{
+  memset(url, 0, sizeof(*url));
+}
+void urlreset(url_t *url);
+int urlparse(const char *str, url_t *url);
+void urlparse_done(void);
+void urlcopy(url_t *dst, const url_t *src);
+int urlrecompose(url_t *url);
 
 #endif

@@ -28,10 +28,10 @@
 typedef struct tsdebugcw_service {
   th_descrambler_t;
 
-  int        tdcw_type;
-  uint16_t   tdcw_pid;
-  uint8_t    tdcw_key_even[16];   /* DES or AES key */
-  uint8_t    tdcw_key_odd [16];   /* DES or AES key */
+  int tdcw_type;
+  uint16_t tdcw_pid;
+  uint8_t tdcw_key_even[16];   /* DES or AES key */
+  uint8_t tdcw_key_odd[16];   /* DES or AES key */
 
 } tsdebugcw_service_t;
 
@@ -41,7 +41,7 @@ typedef struct tsdebugcw_request {
 } tsdebugcw_request_t;
 
 tvh_mutex_t tsdebugcw_mutex;
-TAILQ_HEAD(,tsdebugcw_request) tsdebugcw_requests;
+TAILQ_HEAD(, tsdebugcw_request) tsdebugcw_requests;
 
 /*
  *
@@ -96,13 +96,13 @@ tsdebugcw_service_start(service_t *t)
   if (td)
     return;
 
-  ct                   = tvh_calloc(1, sizeof(tsdebugcw_service_t));
-  td                   = (th_descrambler_t *)ct;
+  ct = tvh_calloc(1, sizeof(tsdebugcw_service_t));
+  td = (th_descrambler_t *)ct;
   snprintf(buf, sizeof(buf), "tsdebugcw");
-  td->td_nicename      = tvh_strdup(buf);
-  td->td_service       = t;
-  td->td_stop          = tsdebugcw_service_destroy;
-  td->td_ecm_reset     = tsdebugcw_ecm_reset;
+  td->td_nicename = tvh_strdup(buf);
+  td->td_service = t;
+  td->td_stop = tsdebugcw_service_destroy;
+  td->td_ecm_reset = tsdebugcw_ecm_reset;
   tvh_mutex_lock(&t->s_stream_mutex);
   LIST_INSERT_HEAD(&t->s_descramblers, td, td_service_link);
   descrambler_change_keystate((th_descrambler_t *)td, DS_READY, 0);

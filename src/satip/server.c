@@ -47,7 +47,8 @@ static void satip_server_save(void);
 /*
  *
  */
-int satip_server_match_uuid(const char *uuid)
+int
+satip_server_match_uuid(const char *uuid)
 {
   return strcmp(uuid ?: "", satip_server_conf.satip_uuid ?: "") == 0;
 }
@@ -126,13 +127,13 @@ satip_server_http_xml(http_connection_t *hc)
   struct xml_type_xtab *p;
   http_arg_list_t args;
 
-  struct xml_type_xtab xtab[] =  {
-    { "DVBS",  &satip_server_conf.satip_dvbs,   &dvbs },
-    { "DVBS2", &satip_server_conf.satip_dvbs2,  &dvbs },
-    { "DVBT",  &satip_server_conf.satip_dvbt,   &dvbt },
-    { "DVBT2", &satip_server_conf.satip_dvbt2,  &dvbt },
-    { "DVBC",  &satip_server_conf.satip_dvbc,   &dvbc },
-    { "DVBC2", &satip_server_conf.satip_dvbc2,  &dvbc },
+  struct xml_type_xtab xtab[] = {
+    { "DVBS", &satip_server_conf.satip_dvbs, &dvbs },
+    { "DVBS2", &satip_server_conf.satip_dvbs2, &dvbs },
+    { "DVBT", &satip_server_conf.satip_dvbt, &dvbt },
+    { "DVBT2", &satip_server_conf.satip_dvbt2, &dvbt },
+    { "DVBC", &satip_server_conf.satip_dvbc, &dvbc },
+    { "DVBC2", &satip_server_conf.satip_dvbc2, &dvbc },
     { "ATSCT", &satip_server_conf.satip_atsc_t, &atsc },
     { "ATSCC", &satip_server_conf.satip_atsc_c, &atsc },
     { "ISDBT", &satip_server_conf.satip_isdb_t, &isdbt },
@@ -208,7 +209,7 @@ satip_server_http_xml(http_connection_t *hc)
   if (satip_server_rtsp_port != 554)
     snprintf(buf2, sizeof(buf2), ":%d %s", satip_server_rtsp_port, satip_server_conf.satip_uuid + 26);
   else
-    snprintf(buf2, sizeof(buf2), " %s", satip_server_conf.satip_uuid  + 26);
+    snprintf(buf2, sizeof(buf2), " %s", satip_server_conf.satip_uuid + 26);
 
   if (!hts_settings_buildpath(buf, sizeof(buf), "satip.m3u"))
     satipm3u = access(buf, R_OK) == 0;
@@ -397,8 +398,7 @@ DEVICEID.SES.COM: %d\r\n\r\n"
 }
 
 static void
-satips_upnp_send_discover_reply
-  (struct sockaddr_storage *dst, const char *deviceid, int from_multicast)
+satips_upnp_send_discover_reply(struct sockaddr_storage *dst, const char *deviceid, int from_multicast)
 {
 #define MSG "\
 HTTP/1.1 200 OK\r\n\
@@ -441,9 +441,8 @@ CONFIGID.UPNP.ORG: 0\r\n"
 }
 
 static void
-satips_upnp_discovery_received
-  (uint8_t *data, size_t len, udp_connection_t *conn,
-   struct sockaddr_storage *storage)
+satips_upnp_discovery_received(uint8_t *data, size_t len, udp_connection_t *conn,
+                               struct sockaddr_storage *storage)
 {
 #define MSEARCH "M-SEARCH * HTTP/1.1"
 
@@ -458,12 +457,12 @@ satips_upnp_discovery_received
   if (len < 32 || len > 8191)
     return;
 
-  if (strncmp((char *)data, MSEARCH, sizeof(MSEARCH)-1))
+  if (strncmp((char *)data, MSEARCH, sizeof(MSEARCH) - 1))
     return;
 
 #undef MSEARCH
 
-  buf = alloca(len+1);
+  buf = alloca(len + 1);
   memcpy(buf, data, len);
   buf[len] = '\0';
   ptr = strtok_r(buf, "\r\n", &saveptr);
@@ -560,7 +559,8 @@ satips_upnp_discovery_destroy(upnp_service_t *upnp)
 /*
  *
  */
-static void satips_rtsp_port(int def)
+static void
+satips_rtsp_port(int def)
 {
   int rtsp_port = satip_server_rtsp_port;
   if (!satip_server_rtsp_port_locked)
@@ -570,14 +570,14 @@ static void satips_rtsp_port(int def)
     rtsp_port = 9983;
   }
   satip_server_rtsp_port = rtsp_port;
-
 }
 
 /*
  *
  */
 
-static void satip_server_info(const char *prefix, int descramble, int muxcnf)
+static void
+satip_server_info(const char *prefix, int descramble, int muxcnf)
 {
   int fe, findex;
   const char *ftype;
@@ -588,10 +588,10 @@ static void satip_server_info(const char *prefix, int descramble, int muxcnf)
   }
   tvhinfo(LS_SATIPS, "SAT>IP Server %sinitialized", prefix);
   tvhinfo(LS_SATIPS, "  HTTP %s:%d, RTSP %s:%d",
-              http_server_ip, http_server_port,
-              http_server_ip, satip_server_rtsp_port);
+          http_server_ip, http_server_port,
+          http_server_ip, satip_server_rtsp_port);
   tvhinfo(LS_SATIPS, "  descramble %d, muxcnf %d",
-              descramble, muxcnf);
+          descramble, muxcnf);
   for (fe = 1; fe <= 128; fe++) {
     if (satip_rtsp_delsys(fe, &findex, &ftype) == DVB_TYPE_NONE)
       break;
@@ -610,33 +610,36 @@ struct satip_server_conf satip_server_conf = {
   .satip_iptv_sig_level = 220,
 };
 
-static void satip_server_class_changed(idnode_t *self)
+static void
+satip_server_class_changed(idnode_t *self)
 {
   idnode_changed(&config.idnode);
   satip_server_save();
 }
 
-static htsmsg_t *satip_server_class_muxcfg_list ( void *o, const char *lang )
+static htsmsg_t *
+satip_server_class_muxcfg_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Auto"),               MUXCNF_AUTO },
-    { N_("Keep"),               MUXCNF_KEEP },
-    { N_("Reject"),             MUXCNF_REJECT },
+    { N_("Auto"), MUXCNF_AUTO },
+    { N_("Keep"), MUXCNF_KEEP },
+    { N_("Reject"), MUXCNF_REJECT },
     { N_("Reject exact match"), MUXCNF_REJECT_EXACT_MATCH }
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
-static htsmsg_t *satip_server_class_rtptcpsize_list ( void *o, const char *lang )
+static htsmsg_t *
+satip_server_class_rtptcpsize_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("1316 bytes"),         1316/188 },
-    { N_("2632 bytes"),         2632/188 },
-    { N_("5264 bytes"),         5264/188 },
-    { N_("7896 bytes"),         7896/188 },
-    { N_("16356 bytes"),        16356/188 },
-    { N_("32712 bytes"),        32712/188 },
-    { N_("65424 bytes"),        65424/188 },
+    { N_("1316 bytes"), 1316 / 188 },
+    { N_("2632 bytes"), 2632 / 188 },
+    { N_("5264 bytes"), 5264 / 188 },
+    { N_("7896 bytes"), 7896 / 188 },
+    { N_("16356 bytes"), 16356 / 188 },
+    { N_("32712 bytes"), 32712 / 188 },
+    { N_("65424 bytes"), 65424 / 188 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -983,7 +986,8 @@ const idclass_t satip_server_class = {
 /*
  *
  */
-static void satip_server_init_common(const char *prefix, int announce)
+static void
+satip_server_init_common(const char *prefix, int announce)
 {
   struct sockaddr_storage http;
   char http_ip[128];
@@ -1039,7 +1043,8 @@ static void satip_server_init_common(const char *prefix, int announce)
 /*
  *
  */
-static void satip_server_save(void)
+static void
+satip_server_save(void)
 {
   if (!satip_server_rtsp_port_locked) {
     satips_rtsp_port(0);
@@ -1064,16 +1069,18 @@ static void satip_server_save(void)
  * Initialization
  */
 
-void satip_server_boot(void)
+void
+satip_server_boot(void)
 {
   idclass_register(&satip_server_class);
 
   satip_server_bootid = time(NULL);
   satip_server_conf.satip_deviceid = 1;
-  satip_server_conf.satip_rtptcpsize = 7896/188;
+  satip_server_conf.satip_rtptcpsize = 7896 / 188;
 }
 
-void satip_server_init(const char *bindaddr, int rtsp_port)
+void
+satip_server_init(const char *bindaddr, int rtsp_port)
 {
   tvh_mutex_init(&satip_server_reinit, NULL);
 
@@ -1087,7 +1094,8 @@ void satip_server_init(const char *bindaddr, int rtsp_port)
   satip_server_init_common("", 0);
 }
 
-void satip_server_register(void)
+void
+satip_server_register(void)
 {
   char uu[UUID_HEX_SIZE + 4];
   tvh_uuid_t u;
@@ -1119,11 +1127,16 @@ void satip_server_register(void)
       tvherror(LS_SATIPS, "Unable to create UUID");
       return;
     }
-    bin2hex(uu +  0, 9,  u.bin,      4); uu[ 8] = '-';
-    bin2hex(uu +  9, 5,  u.bin +  4, 2); uu[13] = '-';
-    bin2hex(uu + 14, 5,  u.bin +  6, 2); uu[18] = '-';
-    bin2hex(uu + 19, 5,  u.bin +  8, 2); uu[23] = '-';
-    bin2hex(uu + 24, 13, u.bin + 10, 6); uu[36] = 0;
+    bin2hex(uu + 0, 9, u.bin, 4);
+    uu[8] = '-';
+    bin2hex(uu + 9, 5, u.bin + 4, 2);
+    uu[13] = '-';
+    bin2hex(uu + 14, 5, u.bin + 6, 2);
+    uu[18] = '-';
+    bin2hex(uu + 19, 5, u.bin + 8, 2);
+    uu[23] = '-';
+    bin2hex(uu + 24, 13, u.bin + 10, 6);
+    uu[36] = 0;
     tvh_str_set(&satip_server_conf.satip_uuid, uu);
     save = 1;
   }
@@ -1139,7 +1152,7 @@ void satip_server_register(void)
       tvherror(LS_SATIPS, "unable to create UPnP discovery service");
     } else {
       satips_upnp_discovery->us_received = satips_upnp_discovery_received;
-      satips_upnp_discovery->us_destroy  = satips_upnp_discovery_destroy;
+      satips_upnp_discovery->us_destroy = satips_upnp_discovery_destroy;
     }
   } else {
     satips_upnp_discovery = NULL;
@@ -1150,7 +1163,8 @@ void satip_server_register(void)
   satip_server_registered = 1;
 }
 
-void satip_server_done(void)
+void
+satip_server_done(void)
 {
   satip_server_rtsp_done();
   if (satip_server_rtsp_port > 0)

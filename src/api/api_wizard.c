@@ -26,7 +26,7 @@
 #include "wizard.h"
 
 static int
-wizard_page ( const char *page )
+wizard_page(const char *page)
 {
   tvh_mutex_lock(&global_lock);
   if (strcmp(page, config.wizard ?: "")) {
@@ -39,8 +39,7 @@ wizard_page ( const char *page )
 }
 
 static int
-wizard_idnode_load_simple
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+wizard_idnode_load_simple(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int r;
   wizard_build_fcn_t fcn = opaque;
@@ -52,8 +51,7 @@ wizard_idnode_load_simple
 }
 
 static int
-wizard_idnode_save_simple
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+wizard_idnode_save_simple(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int r;
   wizard_build_fcn_t fcn = opaque;
@@ -67,22 +65,19 @@ wizard_idnode_save_simple
 }
 
 static int
-wizard_cancel
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+wizard_cancel(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return wizard_page("");
 }
 
 static int
-wizard_start
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+wizard_start(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   return wizard_page("hello");
 }
 
 static int
-wizard_status_progress
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+wizard_status_progress(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int64_t active = 0, total = 0, services = 0;
   mpegts_service_t *s;
@@ -107,26 +102,26 @@ wizard_status_progress
 }
 
 void
-api_wizard_init ( void )
+api_wizard_init(void)
 {
   static api_hook_t ah[] = {
-    { "wizard/hello/load",   ACCESS_ADMIN, wizard_idnode_load_simple, wizard_hello },
-    { "wizard/hello/save",   ACCESS_ADMIN, wizard_idnode_save_simple, wizard_hello },
-    { "wizard/login/load",   ACCESS_ADMIN, wizard_idnode_load_simple, wizard_login },
-    { "wizard/login/save",   ACCESS_ADMIN, wizard_idnode_save_simple, wizard_login },
+    { "wizard/hello/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_hello },
+    { "wizard/hello/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_hello },
+    { "wizard/login/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_login },
+    { "wizard/login/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_login },
     { "wizard/network/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_network },
     { "wizard/network/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_network },
-    { "wizard/muxes/load",   ACCESS_ADMIN, wizard_idnode_load_simple, wizard_muxes },
-    { "wizard/muxes/save",   ACCESS_ADMIN, wizard_idnode_save_simple, wizard_muxes },
-    { "wizard/status/load",  ACCESS_ADMIN, wizard_idnode_load_simple, wizard_status },
-    { "wizard/status/save",  ACCESS_ADMIN, wizard_idnode_save_simple, wizard_status },
+    { "wizard/muxes/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_muxes },
+    { "wizard/muxes/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_muxes },
+    { "wizard/status/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_status },
+    { "wizard/status/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_status },
     { "wizard/status/progress", ACCESS_ADMIN, wizard_status_progress, NULL },
     { "wizard/mapping/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_mapping },
     { "wizard/mapping/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_mapping },
     { "wizard/channels/load", ACCESS_ADMIN, wizard_idnode_load_simple, wizard_channels },
     { "wizard/channels/save", ACCESS_ADMIN, wizard_idnode_save_simple, wizard_channels },
-    { "wizard/start",        ACCESS_ADMIN, wizard_start, NULL },
-    { "wizard/cancel",       ACCESS_ADMIN, wizard_cancel, NULL },
+    { "wizard/start", ACCESS_ADMIN, wizard_start, NULL },
+    { "wizard/cancel", ACCESS_ADMIN, wizard_cancel, NULL },
     { NULL },
   };
 

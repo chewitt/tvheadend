@@ -330,7 +330,7 @@ pass_muxer_pat_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   if (buf[0])
     return;
 
-  pm = (pass_muxer_t*)mt->mt_opaque;
+  pm = (pass_muxer_t *)mt->mt_opaque;
 
   /* The PMT PID of the service is not known yet (a service that was never
    * scanned: its PMT is found while it starts): no PAT - one that points
@@ -383,7 +383,7 @@ pass_muxer_pmt_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   if (l > len - 9)
     return;
 
-  pm = (pass_muxer_t*)mt->mt_opaque;
+  pm = (pass_muxer_t *)mt->mt_opaque;
   if (sid != pm->pm_src_sid)
     return;
 
@@ -403,18 +403,18 @@ pass_muxer_pmt_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   out[ol + 5] = (out[ol + 5] & 0xe0) | (pid >> 8);
   out[ol + 6] = pid & 0xff;
 
-  ol  += 9;     /* skip common descriptors */
+  ol += 9;     /* skip common descriptors */
   buf += 9 + l;
   len -= 9 + l;
 
   /* no common descriptors */
-  out[7+3] &= 0xf0;
-  out[8+3] = 0;
+  out[7 + 3] &= 0xf0;
+  out[8 + 3] = 0;
 
   while (len >= 5) {
     pid = (buf[1] & 0x1f) << 8 | buf[2];
     present[pid / 8] |= 1 << (pid % 8);
-    l   = (buf[3] & 0xf) << 8 | buf[4];
+    l = (buf[3] & 0xf) << 8 | buf[4];
 
     if (l > len - 5)
       return;
@@ -489,8 +489,8 @@ pass_muxer_sdt_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   if (buf[0] != 0x42)
     return;
 
-  pm = (pass_muxer_t*)mt->mt_opaque;
-  ol   = 8 + 3;
+  pm = (pass_muxer_t *)mt->mt_opaque;
+  ol = 8 + 3;
   memcpy(out, buf, ol);
   buf += ol;
   len -= ol;
@@ -552,7 +552,7 @@ pass_muxer_nit_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   if (len < 10)
     return;
 
-  pm = (pass_muxer_t*)mt->mt_opaque;
+  pm = (pass_muxer_t *)mt->mt_opaque;
 
   memcpy(out, buf, ol = 10);
   l = (buf[8] & 0x0f) << 8 | buf[9];
@@ -578,7 +578,7 @@ pass_muxer_nit_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
     dlen += 2;
     buf += dlen;
     len -= dlen;
-      l -= dlen;
+    l -= dlen;
   }
   out[8] &= 0xf0;
   out[8] |= ((ol - 10) >> 8) & 0x0f;
@@ -607,8 +607,8 @@ pass_muxer_nit_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   out[ol++] = pm->pm_dst_sid;
   out[ol++] = 0x11;
   /* update section length */
-  out[lptr+0] = 0xf0 | (ol - lptr - 2) >> 8;
-  out[lptr+1] = (ol - lptr - 2) & 0xff;
+  out[lptr + 0] = 0xf0 | (ol - lptr - 2) >> 8;
+  out[lptr + 1] = (ol - lptr - 2) & 0xff;
 
   /* update section length */
   out[1] = (out[1] & 0xf0) | ((ol + 4 - 3) >> 8);
@@ -637,7 +637,7 @@ pass_muxer_eit_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
   if (buf[0] < 0x4e || buf[0] > 0x6f || len < 14)
     return;
 
-  pm = (pass_muxer_t*)mt->mt_opaque;
+  pm = (pass_muxer_t *)mt->mt_opaque;
   sid = (buf[3] << 8) | buf[4];
 
   /* TODO: set free_CA_mode bit to zero */
@@ -670,8 +670,8 @@ pass_muxer_eit_cb(mpegts_psi_table_t *mt, const uint8_t *buf, int len)
 /**
  * Figure out the mime-type for the muxed data stream
  */
-static const char*
-pass_muxer_mime(muxer_t* m, const struct streaming_start *ss)
+static const char *
+pass_muxer_mime(muxer_t *m, const struct streaming_start *ss)
 {
   int i;
   int has_audio;
@@ -687,26 +687,26 @@ pass_muxer_mime(muxer_t* m, const struct streaming_start *ss)
   has_audio = 0;
   has_video = 0;
 
-  for(i=0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     ssc = &ss->ss_components[i];
 
-    if(ssc->ssc_disabled)
+    if (ssc->ssc_disabled)
       continue;
 
     has_video |= SCT_ISVIDEO(ssc->es_type);
     has_audio |= SCT_ISAUDIO(ssc->es_type);
   }
 
-  if(si->si_type == S_MPEG_TS)
+  if (si->si_type == S_MPEG_TS)
     mc = MC_MPEGTS;
-  else if(si->si_type == S_MPEG_PS)
+  else if (si->si_type == S_MPEG_PS)
     mc = MC_MPEGPS;
   else
     mc = MC_UNKNOWN;
 
-  if(has_video)
+  if (has_video)
     return muxer_container_type2mime(mc, 1);
-  else if(has_audio)
+  else if (has_audio)
     return muxer_container_type2mime(mc, 0);
   else
     return muxer_container_type2mime(MC_UNKNOWN, 0);
@@ -717,32 +717,32 @@ pass_muxer_mime(muxer_t* m, const struct streaming_start *ss)
  * Generate the pmt and pat from a streaming start message
  */
 static int
-pass_muxer_reconfigure(muxer_t* m, const struct streaming_start *ss)
+pass_muxer_reconfigure(muxer_t *m, const struct streaming_start *ss)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
   const streaming_start_component_t *ssc;
   int i;
 
-  pm->pm_src_sid     = ss->ss_service_id;
-  pm->pm_src_tsid    = ss->ss_si.si_tsid;
-  pm->pm_src_onid    = ss->ss_si.si_onid;
+  pm->pm_src_sid = ss->ss_service_id;
+  pm->pm_src_tsid = ss->ss_si.si_tsid;
+  pm->pm_src_onid = ss->ss_si.si_onid;
   if (pm->m_config.u.pass.m_rewrite_sid > 0) {
-    pm->pm_dst_sid   = pm->m_config.u.pass.m_rewrite_sid;
-    pm->pm_dst_tsid  = 1;
-    pm->pm_dst_onid  = 1;
+    pm->pm_dst_sid = pm->m_config.u.pass.m_rewrite_sid;
+    pm->pm_dst_tsid = 1;
+    pm->pm_dst_onid = 1;
   } else {
-    pm->pm_dst_sid   = pm->pm_src_sid;
-    pm->pm_dst_tsid  = pm->pm_src_tsid;
-    pm->pm_dst_onid  = pm->pm_src_onid;
+    pm->pm_dst_sid = pm->pm_src_sid;
+    pm->pm_dst_tsid = pm->pm_src_tsid;
+    pm->pm_dst_onid = pm->pm_src_onid;
   }
-  pm->pm_pmt_pid     = ss->ss_pmt_pid;
+  pm->pm_pmt_pid = ss->ss_pmt_pid;
   pm->pm_rewrite_sdt = !!pm->m_config.u.pass.m_rewrite_sdt;
   pm->pm_rewrite_nit = !!pm->m_config.u.pass.m_rewrite_nit;
   pm->pm_rewrite_eit = !!pm->m_config.u.pass.m_rewrite_eit;
 
   pass_muxer_update_pid_map(pm, ss);
 
-  for(i=0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     ssc = &ss->ss_components[i];
     if (!SCT_ISVIDEO(ssc->es_type) && !SCT_ISAUDIO(ssc->es_type))
       continue;
@@ -780,7 +780,7 @@ pass_muxer_reconfigure(muxer_t* m, const struct streaming_start *ss)
  * Init the passthrough muxer with streams
  */
 static int
-pass_muxer_init(muxer_t* m, struct streaming_start *ss, const char *name)
+pass_muxer_init(muxer_t *m, struct streaming_start *ss, const char *name)
 {
   return pass_muxer_reconfigure(m, ss);
 }
@@ -822,10 +822,10 @@ error:
 static int
 pass_muxer_open_stream(muxer_t *m, int fd)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
 
-  pm->pm_off      = 0;
-  pm->pm_ofd      = fd;
+  pm->pm_off = 0;
+  pm->pm_ofd = fd;
   pm->pm_seekable = 0;
   pm->pm_filename = tvh_strdup("Live stream");
 
@@ -840,16 +840,16 @@ static int
 pass_muxer_open_file(muxer_t *m, const char *filename)
 {
   int fd;
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
 
   tvhtrace(LS_PASS, "Creating file \"%s\" with file permissions \"%o\"", filename, pm->m_config.m_file_permissions);
- 
+
   fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, pm->m_config.m_file_permissions);
 
-  if(fd < 0) {
+  if (fd < 0) {
     pm->pm_error = errno;
     tvherror(LS_PASS, "%s: Unable to create file, open failed -- %s",
-	     filename, strerror(errno));
+             filename, strerror(errno));
     pm->m_errors++;
     return -1;
   }
@@ -859,9 +859,9 @@ pass_muxer_open_file(muxer_t *m, const char *filename)
     tvherror(LS_PASS, "%s: Unable to change permissions -- %s",
              filename, strerror(errno));
 
-  pm->pm_off      = 0;
+  pm->pm_off = 0;
   pm->pm_seekable = 1;
-  pm->pm_ofd      = fd;
+  pm->pm_ofd = fd;
   pm->pm_filename = tvh_strdup(filename);
 
   return pass_muxer_open2(pm);
@@ -874,25 +874,25 @@ pass_muxer_open_file(muxer_t *m, const char *filename)
 static void
 pass_muxer_write(muxer_t *m, const void *data, size_t size)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
   int ret;
 
-  if(pm->pm_error) {
+  if (pm->pm_error) {
     pm->m_errors++;
     return;
-  } 
-  
+  }
+
   if (pm->m_config.m_output_chunk > 0) {
     ret = tvh_write_in_chunks(pm->pm_fd, data, size, pm->m_config.m_output_chunk);
   } else {
     ret = tvh_write(pm->pm_fd, data, size);
   }
 
-  if(ret) {
+  if (ret) {
     pm->pm_error = errno;
     if (!MC_IS_EOS_ERROR(errno))
       tvherror(LS_PASS, "%s: Write failed -- %s", pm->pm_filename,
-	       strerror(errno));
+               strerror(errno));
     else
       /* this is an end-of-streaming notification */
       m->m_eos = 1;
@@ -993,7 +993,7 @@ pass_muxer_process_payload(pass_muxer_t *pm, const uint8_t *src, size_t offset,
 static void
 pass_muxer_write_ts(muxer_t *m, pktbuf_t *pb)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
   int len;
   int pid;
   const uint8_t *out;
@@ -1044,12 +1044,12 @@ pass_muxer_write_ts(muxer_t *m, pktbuf_t *pb)
 static int
 pass_muxer_write_pkt(muxer_t *m, streaming_message_type_t smt, void *data)
 {
-  pktbuf_t *pb = (pktbuf_t*)data;
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pktbuf_t *pb = (pktbuf_t *)data;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
 
   assert(smt == SMT_MPEGTS);
 
-  switch(smt) {
+  switch (smt) {
   case SMT_MPEGTS:
     pass_muxer_write_ts(m, pb);
     break;
@@ -1080,15 +1080,15 @@ pass_muxer_write_meta(muxer_t *m, struct epg_broadcast *eb, const char *comment)
 static int
 pass_muxer_close(muxer_t *m)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
 
-  if(pm->pm_spawn_pid > 0)
+  if (pm->pm_spawn_pid > 0)
     spawn_kill(pm->pm_spawn_pid, tvh_kill_to_sig(pm->m_config.u.pass.m_killsig),
                pm->m_config.u.pass.m_killtimeout);
-  if(pm->pm_seekable && close(pm->pm_ofd)) {
+  if (pm->pm_seekable && close(pm->pm_ofd)) {
     pm->pm_error = errno;
     tvherror(LS_PASS, "%s: Unable to close file, close failed -- %s",
-	     pm->pm_filename, strerror(errno));
+             pm->pm_filename, strerror(errno));
     pm->m_errors++;
     return -1;
   }
@@ -1103,9 +1103,9 @@ pass_muxer_close(muxer_t *m)
 static void
 pass_muxer_destroy(muxer_t *m)
 {
-  pass_muxer_t *pm = (pass_muxer_t*)m;
+  pass_muxer_t *pm = (pass_muxer_t *)m;
 
-  if(pm->pm_filename)
+  if (pm->pm_filename)
     free(pm->pm_filename);
 
   if (pm->pm_ss)
@@ -1131,28 +1131,28 @@ pass_muxer_destroy(muxer_t *m)
 /**
  * Create a new passthrough muxer
  */
-muxer_t*
+muxer_t *
 pass_muxer_create(const muxer_config_t *m_cfg,
                   const muxer_hints_t *hints)
 {
   pass_muxer_t *pm;
 
-  if(m_cfg->m_type != MC_PASS && m_cfg->m_type != MC_RAW)
+  if (m_cfg->m_type != MC_PASS && m_cfg->m_type != MC_RAW)
     return NULL;
 
   pm = tvh_calloc(1, sizeof(pass_muxer_t));
-  pm->m_open_stream  = pass_muxer_open_stream;
-  pm->m_open_file    = pass_muxer_open_file;
-  pm->m_init         = pass_muxer_init;
-  pm->m_reconfigure  = pass_muxer_reconfigure;
-  pm->m_mime         = pass_muxer_mime;
-  pm->m_write_meta   = pass_muxer_write_meta;
-  pm->m_write_pkt    = pass_muxer_write_pkt;
-  pm->m_close        = pass_muxer_close;
-  pm->m_destroy      = pass_muxer_destroy;
-  pm->pm_fd          = -1;
-  pm->pm_ofd         = -1;
-  pm->pm_spawn_pid   = -1;
+  pm->m_open_stream = pass_muxer_open_stream;
+  pm->m_open_file = pass_muxer_open_file;
+  pm->m_init = pass_muxer_init;
+  pm->m_reconfigure = pass_muxer_reconfigure;
+  pm->m_mime = pass_muxer_mime;
+  pm->m_write_meta = pass_muxer_write_meta;
+  pm->m_write_pkt = pass_muxer_write_pkt;
+  pm->m_close = pass_muxer_close;
+  pm->m_destroy = pass_muxer_destroy;
+  pm->pm_fd = -1;
+  pm->pm_ofd = -1;
+  pm->pm_spawn_pid = -1;
 
   dvb_table_parse_init(&pm->pm_pat, "pass-pat", LS_TBL_PASS, DVB_PAT_PID,
                        DVB_PAT_BASE, DVB_PAT_MASK, pm);

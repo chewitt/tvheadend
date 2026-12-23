@@ -39,8 +39,7 @@
 #define EV_SIZE sizeof(struct kevent)
 #endif
 
-struct tvhpoll
-{
+struct tvhpoll {
   tvh_mutex_t lock;
 #if ENABLE_TRACE
   int trace_subsys;
@@ -62,14 +61,14 @@ struct tvhpoll
 };
 
 static void
-tvhpoll_alloc_events ( tvhpoll_t *tp, int fd )
+tvhpoll_alloc_events(tvhpoll_t *tp, int fd)
 {
   tp->events = tvh_calloc(1, tp->nevents = 8);
   tp->events_off = fd;
 }
 
 static void
-tvhpoll_realloc_events1 ( tvhpoll_t *tp, int fd )
+tvhpoll_realloc_events1(tvhpoll_t *tp, int fd)
 {
   uint32_t diff = tp->events_off - fd;
   uint8_t *evs = tvh_malloc(tp->nevents + diff);
@@ -82,7 +81,7 @@ tvhpoll_realloc_events1 ( tvhpoll_t *tp, int fd )
 }
 
 static void
-tvhpoll_realloc_events2 ( tvhpoll_t *tp, int fd )
+tvhpoll_realloc_events2(tvhpoll_t *tp, int fd)
 {
   uint32_t size = (fd - tp->events_off) + 4;
   tp->events = tvh_realloc(tp->events, size);
@@ -91,7 +90,7 @@ tvhpoll_realloc_events2 ( tvhpoll_t *tp, int fd )
 }
 
 static inline void
-tvhpoll_set_events ( tvhpoll_t *tp, int fd, uint32_t events )
+tvhpoll_set_events(tvhpoll_t *tp, int fd, uint32_t events)
 {
   if (tp->nevents == 0) {
     tvhpoll_alloc_events(tp, fd);
@@ -105,7 +104,7 @@ tvhpoll_set_events ( tvhpoll_t *tp, int fd, uint32_t events )
 }
 
 static inline uint32_t
-tvhpoll_get_events( tvhpoll_t *tp, int fd )
+tvhpoll_get_events(tvhpoll_t *tp, int fd)
 {
   const uint32_t off = tp->events_off;
   if (fd < off)
@@ -117,11 +116,11 @@ tvhpoll_get_events( tvhpoll_t *tp, int fd )
 }
 
 static void
-tvhpoll_alloc ( tvhpoll_t *tp, uint32_t n )
+tvhpoll_alloc(tvhpoll_t *tp, uint32_t n)
 {
 #if ENABLE_EPOLL || ENABLE_KQUEUE
   if (n > tp->nev) {
-    tp->ev  = tvh_realloc(tp->ev, n * EV_SIZE);
+    tp->ev = tvh_realloc(tp->ev, n * EV_SIZE);
     tp->nev = n;
   }
 #else
@@ -129,7 +128,7 @@ tvhpoll_alloc ( tvhpoll_t *tp, uint32_t n )
 }
 
 tvhpoll_t *
-tvhpoll_create ( size_t n )
+tvhpoll_create(size_t n)
 {
   int fd;
 #if ENABLE_EPOLL
@@ -152,7 +151,8 @@ tvhpoll_create ( size_t n )
   return tp;
 }
 
-void tvhpoll_destroy ( tvhpoll_t *tp )
+void
+tvhpoll_destroy(tvhpoll_t *tp)
 {
   if (tp == NULL)
     return;
@@ -165,7 +165,8 @@ void tvhpoll_destroy ( tvhpoll_t *tp )
   free(tp);
 }
 
-void tvhpoll_set_trace ( tvhpoll_t *tp, int subsys, int type )
+void
+tvhpoll_set_trace(tvhpoll_t *tp, int subsys, int type)
 {
 #if ENABLE_TRACE
   assert(type == 0 || type == 1);
@@ -174,8 +175,8 @@ void tvhpoll_set_trace ( tvhpoll_t *tp, int subsys, int type )
 #endif
 }
 
-static int tvhpoll_add0
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num )
+static int
+tvhpoll_add0(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num)
 {
 #if ENABLE_EPOLL
   int i;
@@ -186,7 +187,7 @@ static int tvhpoll_add0
     const uint32_t oevents = tvhpoll_get_events(tp, fd);
     if (oevents == events) continue;
     ev.data.ptr = evs[i].ptr;
-    if (events & TVHPOLL_IN)  ev.events |= EPOLLIN;
+    if (events & TVHPOLL_IN) ev.events |= EPOLLIN;
     if (events & TVHPOLL_OUT) ev.events |= EPOLLOUT;
     if (events & TVHPOLL_PRI) ev.events |= EPOLLPRI;
     if (events & TVHPOLL_ERR) ev.events |= EPOLLERR;
@@ -195,7 +196,7 @@ static int tvhpoll_add0
 #if ENABLE_TRACE
       if (tp->trace_type == 1)
         tvhtrace(tp->trace_subsys, "epoll mod: fd=%d events=%x oevents=%x ptr=%p",
-                                   fd, events, oevents, evs[i].ptr);
+                 fd, events, oevents, evs[i].ptr);
 #endif
       if (epoll_ctl(tp->fd, EPOLL_CTL_MOD, fd, &ev)) {
         tvherror(LS_TVHPOLL, "epoll mod failed [%s]", strerror(errno));
@@ -205,7 +206,7 @@ static int tvhpoll_add0
 #if ENABLE_TRACE
       if (tp->trace_type == 1)
         tvhtrace(tp->trace_subsys, "epoll add: fd=%d events=%x ptr=%p",
-                                   fd, events, evs[i].ptr);
+                 fd, events, evs[i].ptr);
 #endif
       if (epoll_ctl(tp->fd, EPOLL_CTL_ADD, fd, &ev)) {
         tvherror(LS_TVHPOLL, "epoll add failed [%s]", strerror(errno));
@@ -231,17 +232,17 @@ static int tvhpoll_add0
      * register them separately here.
      */
     if (events & TVHPOLL_OUT) {
-      EV_SET(ev+j, fd, EVFILT_WRITE, EV_ADD, 0, 0, ptr);
+      EV_SET(ev + j, fd, EVFILT_WRITE, EV_ADD, 0, 0, ptr);
       j++;
     } else if (oevents & TVHPOLL_OUT) {
-      EV_SET(ev+j, fd, EVFILT_WRITE, EV_DELETE, 0, 0, NULL);
+      EV_SET(ev + j, fd, EVFILT_WRITE, EV_DELETE, 0, 0, NULL);
       j++;
     }
     if (events & TVHPOLL_IN) {
-      EV_SET(ev+j, fd, EVFILT_READ, EV_ADD, 0, 0, ptr);
+      EV_SET(ev + j, fd, EVFILT_READ, EV_ADD, 0, 0, ptr);
       j++;
     } else if (oevents & TVHPOLL_IN) {
-      EV_SET(ev+j, fd, EVFILT_READ, EV_DELETE, 0, 0, NULL);
+      EV_SET(ev + j, fd, EVFILT_READ, EV_DELETE, 0, 0, NULL);
       j++;
     }
   }
@@ -251,8 +252,8 @@ static int tvhpoll_add0
 #endif
 }
 
-int tvhpoll_add
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num )
+int
+tvhpoll_add(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num)
 {
   int r;
 
@@ -262,8 +263,8 @@ int tvhpoll_add
   return r;
 }
 
-int tvhpoll_add1
-  ( tvhpoll_t *tp, int fd, uint32_t events, void *ptr )
+int
+tvhpoll_add1(tvhpoll_t *tp, int fd, uint32_t events, void *ptr)
 {
   tvhpoll_event_t ev = { 0 };
   ev.fd = fd;
@@ -272,8 +273,8 @@ int tvhpoll_add1
   return tvhpoll_add(tp, &ev, 1);
 }
 
-static int tvhpoll_rem0
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num )
+static int
+tvhpoll_rem0(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num)
 {
   int r = -1;
 #if ENABLE_EPOLL
@@ -284,7 +285,7 @@ static int tvhpoll_rem0
 #if ENABLE_TRACE
       if (tp->trace_type == 1)
         tvhtrace(tp->trace_subsys, "epoll rem: fd=%d events=%x",
-                                   fd, tvhpoll_get_events(tp, fd));
+                 fd, tvhpoll_get_events(tp, fd));
 #endif
       if (epoll_ctl(tp->fd, EPOLL_CTL_DEL, fd, NULL)) {
         /*
@@ -301,7 +302,7 @@ static int tvhpoll_rem0
           break;
         }
         tvhwarn(LS_TVHPOLL, "epoll del: fd %d is not registered any more [%s]",
-                            fd, strerror(errno));
+                fd, strerror(errno));
       }
       tvhpoll_set_events(tp, fd, 0);
     }
@@ -314,7 +315,7 @@ static int tvhpoll_rem0
   for (i = j = 0; i < num; i++) {
     const int fd = evs[i].fd;
     if (tvhpoll_get_events(tp, fd)) {
-      EV_SET(ev+j, fd, 0, EV_DELETE, 0, 0, NULL);
+      EV_SET(ev + j, fd, 0, EV_DELETE, 0, 0, NULL);
       j++;
     }
   }
@@ -328,8 +329,8 @@ static int tvhpoll_rem0
   return r;
 }
 
-int tvhpoll_rem
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num )
+int
+tvhpoll_rem(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num)
 {
   int r;
 
@@ -339,16 +340,16 @@ int tvhpoll_rem
   return r;
 }
 
-int tvhpoll_rem1
-  ( tvhpoll_t *tp, int fd )
+int
+tvhpoll_rem1(tvhpoll_t *tp, int fd)
 {
   tvhpoll_event_t ev = { 0 };
   ev.fd = fd;
   return tvhpoll_rem(tp, &ev, 1);
 }
 
-int tvhpoll_set
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num )
+int
+tvhpoll_set(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num)
 {
   tvhpoll_event_t *lev, *ev;
   int i, j, k, r;
@@ -374,8 +375,8 @@ int tvhpoll_set
   return r;
 }
 
-int tvhpoll_wait
-  ( tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num, int ms )
+int
+tvhpoll_wait(tvhpoll_t *tp, tvhpoll_event_t *evs, size_t num, int ms)
 {
   int nfds = 0, i;
   tvhpoll_alloc(tp, num);
@@ -384,13 +385,13 @@ int tvhpoll_wait
   for (i = 0; i < nfds; i++) {
     uint32_t events1 = tp->ev[i].events;
     uint32_t events2 = 0;
-    if (events1 & EPOLLIN)  events2 |= TVHPOLL_IN;
+    if (events1 & EPOLLIN) events2 |= TVHPOLL_IN;
     if (events1 & EPOLLOUT) events2 |= TVHPOLL_OUT;
     if (events1 & EPOLLERR) events2 |= TVHPOLL_ERR;
     if (events1 & EPOLLPRI) events2 |= TVHPOLL_PRI;
     if (events1 & EPOLLHUP) events2 |= TVHPOLL_HUP;
     evs[i].events = events2;
-    evs[i].fd  = -1;
+    evs[i].fd = -1;
     evs[i].ptr = tp->ev[i].data.ptr;
 #if ENABLE_TRACE
     if (tp->trace_type == 1)
@@ -400,7 +401,7 @@ int tvhpoll_wait
 #elif ENABLE_KQUEUE
   struct timespec tm, *to = NULL;
   if (ms > 0) {
-    tm.tv_sec  = ms / 1000;
+    tm.tv_sec = ms / 1000;
     tm.tv_nsec = (ms % 1000) * 1000000LL;
     to = &tm;
   }
@@ -408,11 +409,12 @@ int tvhpoll_wait
   for (i = 0; i < nfds; i++) {
     uint32_t events2 = 0;
     if (tp->ev[i].filter == EVFILT_WRITE) events2 |= TVHPOLL_OUT;
-    if (tp->ev[i].filter == EVFILT_READ)  events2 |= TVHPOLL_IN;
-    if (tp->ev[i].flags  & EV_ERROR)      events2 |= TVHPOLL_ERR;
-    if (tp->ev[i].flags  & EV_EOF)        events2 |= TVHPOLL_HUP;
+    if (tp->ev[i].filter == EVFILT_READ) events2 |= TVHPOLL_IN;
+    if (tp->ev[i].flags & EV_ERROR) events2 |= TVHPOLL_ERR;
+    if (tp->ev[i].flags & EV_EOF) events2 |= TVHPOLL_HUP;
     evs[i].events = events2;
-    evs[i].fd  = -1; /* tp->ev[i].ident */;
+    evs[i].fd = -1; /* tp->ev[i].ident */
+    ;
     evs[i].ptr = tp->ev[i].udata;
   }
 #else

@@ -25,14 +25,13 @@
 #include "tvhdhomerun.h"
 
 typedef struct tvhdhomerun_device_info tvhdhomerun_device_info_t;
-typedef struct tvhdhomerun_device      tvhdhomerun_device_t;
-typedef struct tvhdhomerun_frontend    tvhdhomerun_frontend_t;
+typedef struct tvhdhomerun_device tvhdhomerun_device_t;
+typedef struct tvhdhomerun_frontend tvhdhomerun_frontend_t;
 
 
-static struct hdhomerun_debug_t* hdhomerun_debug_obj = 0;
+static struct hdhomerun_debug_t *hdhomerun_debug_obj = 0;
 
-struct tvhdhomerun_device_info
-{
+struct tvhdhomerun_device_info {
   struct sockaddr_storage ip_address;         /* IP address */
   char *friendlyname;
   char *deviceModel;
@@ -126,19 +125,22 @@ struct tvhdhomerun_frontend
  * Methods
  */
 
-void tvhdhomerun_device_init ( void );
-void tvhdhomerun_device_done ( void );
-void tvhdhomerun_device_destroy ( tvhdhomerun_device_t *sd );
-void tvhdhomerun_device_destroy_later( tvhdhomerun_device_t *sd, int after_ms );
+void tvhdhomerun_device_init(void);
+void tvhdhomerun_device_done(void);
+void tvhdhomerun_device_destroy(tvhdhomerun_device_t *sd);
+void tvhdhomerun_device_destroy_later(tvhdhomerun_device_t *sd, int after_ms);
 
 tvhdhomerun_frontend_t *
-tvhdhomerun_frontend_create( tvhdhomerun_device_t *hd, struct hdhomerun_discover_device_t *discover_info, htsmsg_t *conf, dvb_fe_type_t type, unsigned int frontend_number );
+tvhdhomerun_frontend_create(tvhdhomerun_device_t *hd, struct hdhomerun_discover_device_t *discover_info, htsmsg_t *conf, dvb_fe_type_t type, unsigned int frontend_number);
 
-void tvhdhomerun_frontend_delete ( tvhdhomerun_frontend_t *lfe );
+void tvhdhomerun_frontend_delete(tvhdhomerun_frontend_t *lfe);
 
-static inline void tvhdhomerun_device_changed ( tvhdhomerun_device_t *sd )
-  { idnode_changed(&sd->th_id); }
+static inline void
+tvhdhomerun_device_changed(tvhdhomerun_device_t *sd)
+{
+  idnode_changed(&sd->th_id);
+}
 
-void tvhdhomerun_frontend_save ( tvhdhomerun_frontend_t *lfe, htsmsg_t *m );
+void tvhdhomerun_frontend_save(tvhdhomerun_frontend_t *lfe, htsmsg_t *m);
 
 #endif

@@ -52,17 +52,17 @@
 
 static void *htsp_server, *htsp_server_2;
 
-#define HTSP_PROTO_VERSION 46
+#define HTSP_PROTO_VERSION      46
 
-#define HTSP_FILE_READ_MAX (128 * 1024 * 1024)
+#define HTSP_FILE_READ_MAX      (128 * 1024 * 1024)
 
-#define HTSP_ASYNC_OFF  0x00
-#define HTSP_ASYNC_ON   0x01
-#define HTSP_ASYNC_EPG  0x02
+#define HTSP_ASYNC_OFF          0x00
+#define HTSP_ASYNC_ON           0x01
+#define HTSP_ASYNC_EPG          0x02
 
 #define HTSP_ASYNC_EPG_INTERVAL 30
 
-#define HTSP_PRIV_MASK (ACCESS_HTSP_STREAMING)
+#define HTSP_PRIV_MASK          (ACCESS_HTSP_STREAMING)
 
 extern char *dvr_storage;
 
@@ -78,11 +78,11 @@ static struct htsp_connection_list htsp_connections;
 
 static void htsp_streaming_input(void *opaque, streaming_message_t *sm);
 static htsmsg_t *htsp_streaming_input_info(void *opaque, htsmsg_t *list);
-const char * _htsp_get_subscription_status(int smcode);
+const char *_htsp_get_subscription_status(int smcode);
 static void htsp_epg_send_waiting(struct htsp_connection *, int64_t mintime);
 
 static streaming_ops_t htsp_streaming_input_ops = {
-  .st_cb   = htsp_streaming_input,
+  .st_cb = htsp_streaming_input,
   .st_info = htsp_streaming_input_info
 };
 
@@ -133,8 +133,8 @@ typedef struct htsp_connection {
   char *htsp_clientname;
   char *htsp_language; // for async updates
 
-  int64_t  htsp_epg_window;      // only send async epg updates within this window (seconds)
-  int64_t  htsp_epg_lastupdate;  // last update time for async epg events
+  int64_t htsp_epg_window;      // only send async epg updates within this window (seconds)
+  int64_t htsp_epg_lastupdate;  // last update time for async epg events
   mtimer_t htsp_epg_timer;       // timer for async epg updates
 
   /**
@@ -182,11 +182,11 @@ typedef struct htsp_subscription {
   int hs_sid;  /* Subscription ID (set by client) */
 
   th_subscription_t *hs_s; // Temporary
-  int                hs_s_bytes_out;
-  mtimer_t           hs_s_bytes_out_timer;
+  int hs_s_bytes_out;
+  mtimer_t hs_s_bytes_out_timer;
 
   streaming_target_t hs_input;
-  profile_chain_t    hs_prch;
+  profile_chain_t hs_prch;
 
   htsp_msg_q_t hs_q;
 
@@ -205,7 +205,7 @@ typedef struct htsp_subscription {
   int64_t hs_rate_at;       /* start of the current measuring second */
   int64_t hs_rate_bytes;    /* payload since then */
 
-#define NUM_FILTERED_STREAMS (64*8)
+#define NUM_FILTERED_STREAMS (64 * 8)
 
   uint64_t hs_filtered_streams[8]; // one bit per stream
 
@@ -224,7 +224,7 @@ typedef struct htsp_file {
   int hf_id;          // ID sent to client
   int hf_fd;          // Our file descriptor
   char *hf_path;      // For logging
-  uint32_t  hf_de_id; // Associated dvr entry
+  uint32_t hf_de_id; // Associated dvr entry
   th_subscription_t *hf_subscription;
 } htsp_file_t;
 
@@ -251,7 +251,7 @@ htsp_trace(htsp_connection_t *htsp, int subsystem,
 static void
 htsp_disable_stream(htsp_subscription_t *hs, unsigned int id)
 {
-  if(id < NUM_FILTERED_STREAMS)
+  if (id < NUM_FILTERED_STREAMS)
     hs->hs_filtered_streams[id / 64] |= 1 << (id & 63);
 }
 
@@ -259,7 +259,7 @@ htsp_disable_stream(htsp_subscription_t *hs, unsigned int id)
 static void
 htsp_enable_stream(htsp_subscription_t *hs, unsigned int id)
 {
-  if(id < NUM_FILTERED_STREAMS)
+  if (id < NUM_FILTERED_STREAMS)
     hs->hs_filtered_streams[id / 64] &= ~(1 << (id & 63));
 }
 
@@ -267,7 +267,7 @@ htsp_enable_stream(htsp_subscription_t *hs, unsigned int id)
 static inline int
 htsp_is_stream_enabled(htsp_subscription_t *hs, unsigned int id)
 {
-  if(id < NUM_FILTERED_STREAMS)
+  if (id < NUM_FILTERED_STREAMS)
     return !(hs->hs_filtered_streams[id / 64] & (1 << (id & 63)));
   return 1;
 }
@@ -287,12 +287,12 @@ htsp_update_logname(htsp_connection_t *htsp)
   char buf[100];
 
   snprintf(buf, sizeof(buf), "%s%s%s%s%s%s",
-	   htsp->htsp_peername,
-	   htsp->htsp_username || htsp->htsp_clientname ? " [ " : "",
-	   htsp->htsp_username ?: "",
-	   htsp->htsp_username && htsp->htsp_clientname ? " | " : "",
-	   htsp->htsp_clientname ?: "",
-	   htsp->htsp_username || htsp->htsp_clientname ? " ]" : "");
+           htsp->htsp_peername,
+           htsp->htsp_username || htsp->htsp_clientname ? " [ " : "",
+           htsp->htsp_username ?: "",
+           htsp->htsp_username && htsp->htsp_clientname ? " | " : "",
+           htsp->htsp_clientname ?: "",
+           htsp->htsp_username || htsp->htsp_clientname ? " ]" : "");
 
   tvh_str_update(&htsp->htsp_logname, buf);
 }
@@ -304,7 +304,7 @@ static void
 htsp_msg_destroy(htsp_msg_t *hm)
 {
   htsmsg_destroy(hm->hm_msg);
-  if(hm->hm_pb != NULL)
+  if (hm->hm_pb != NULL)
     pktbuf_ref_dec(hm->hm_pb);
   free(hm);
 }
@@ -330,10 +330,10 @@ htsp_flush_queue(htsp_connection_t *htsp, htsp_msg_q_t *hmq, int dead)
 
   tvh_mutex_lock(&htsp->htsp_out_mutex);
 
-  if(hmq->hmq_length)
+  if (hmq->hmq_length)
     TAILQ_REMOVE(&htsp->htsp_active_output_queues, hmq, hmq_link);
 
-  while((hm = TAILQ_FIRST(&hmq->hmq_q)) != NULL) {
+  while ((hm = TAILQ_FIRST(&hmq->hmq_q)) != NULL) {
     TAILQ_REMOVE(&hmq->hmq_q, hm, hm_link);
     htsp_msg_destroy(hm);
   }
@@ -362,13 +362,13 @@ htsp_image(htsp_connection_t *htsp, const char *image,
       socklen_t addrlen;
       char abuf[64];
       addrlen = sizeof(addr);
-      getsockname(htsp->htsp_fd, (struct sockaddr*)&addr, &addrlen);
+      getsockname(htsp->htsp_fd, (struct sockaddr *)&addr, &addrlen);
       tcp_get_url_host_from_ip(&addr, abuf, sizeof(abuf));
       snprintf(buf, buflen, "http://%s:%d%s/imagecache/%d",
-                      abuf,
-                      tvheadend_webui_port,
-                      tvheadend_webroot ?: "",
-                      id);
+               abuf,
+               tvheadend_webui_port,
+               tvheadend_webroot ?: "",
+               id);
       ret = buf;
     } else if (htsp->htsp_version < 15) {
       /* older clients expects '/imagecache/' */
@@ -398,7 +398,7 @@ htsp_subscription_destroy(htsp_connection_t *htsp, htsp_subscription_t *hs)
 
   subscription_unsubscribe(ts, UNSUBSCRIBE_FINAL);
 
-  if(hs->hs_prch.prch_st != NULL)
+  if (hs->hs_prch.prch_st != NULL)
     profile_chain_close(&hs->hs_prch);
 
   htsp_flush_queue(htsp, &hs->hs_q, 1);
@@ -420,13 +420,13 @@ htsp_subscription_free(htsp_connection_t *htsp, htsp_subscription_t *hs)
  */
 static void
 htsp_send(htsp_connection_t *htsp, htsmsg_t *m, pktbuf_t *pb,
-	  htsp_msg_q_t *hmq, int payloadsize)
+          htsp_msg_q_t *hmq, int payloadsize)
 {
   htsp_msg_t *hm = tvh_malloc(sizeof(htsp_msg_t));
 
   hm->hm_msg = m;
   hm->hm_pb = pb;
-  if(pb != NULL)
+  if (pb != NULL)
     pktbuf_ref_inc(pb);
   hm->hm_payloadsize = payloadsize;
 
@@ -436,10 +436,10 @@ htsp_send(htsp_connection_t *htsp, htsmsg_t *m, pktbuf_t *pb,
 
   TAILQ_INSERT_TAIL(&hmq->hmq_q, hm, hm_link);
 
-  if(hmq->hmq_length == 0) {
+  if (hmq->hmq_length == 0) {
     /* Activate queue */
 
-    if(hmq->hmq_strict_prio) {
+    if (hmq->hmq_strict_prio) {
       TAILQ_INSERT_HEAD(&htsp->htsp_active_output_queues, hmq, hmq_link);
     } else {
       TAILQ_INSERT_TAIL(&htsp->htsp_active_output_queues, hmq, hmq_link);
@@ -457,7 +457,7 @@ htsp_send(htsp_connection_t *htsp, htsmsg_t *m, pktbuf_t *pb,
  */
 static void
 htsp_send_subscription(htsp_connection_t *htsp, htsmsg_t *m, pktbuf_t *pb,
-	               htsp_subscription_t *hs, int payloadsize)
+                       htsp_subscription_t *hs, int payloadsize)
 {
   if (tvhtrace_enabled()) {
     char buf[64];
@@ -517,7 +517,7 @@ htsp_reply(htsp_connection_t *htsp, htsmsg_t *in, htsmsg_t *out)
 {
   uint32_t seq;
 
-  if(!htsmsg_get_u32(in, "seq", &seq))
+  if (!htsmsg_get_u32(in, "seq", &seq))
     htsmsg_add_u32(out, "seq", seq);
 
   htsp_send_message(htsp, out, NULL);
@@ -531,7 +531,7 @@ htsp_generate_challenge(htsp_connection_t *htsp)
 {
   int fd, n;
 
-  if((fd = tvh_open("/dev/urandom", O_RDONLY, 0)) < 0)
+  if ((fd = tvh_open("/dev/urandom", O_RDONLY, 0)) < 0)
     return -1;
 
   n = read(fd, &htsp->htsp_challenge, 32);
@@ -553,7 +553,7 @@ htsp_user_access_channel(htsp_connection_t *htsp, channel_t *ch)
 }
 
 static const char *
-htsp_dvr_config_name( htsp_connection_t *htsp, const char *config_name )
+htsp_dvr_config_name(htsp_connection_t *htsp, const char *config_name)
 {
   dvr_config_t *cfg = NULL, *cfg2;
   access_t *perm = htsp->htsp_granted_access;
@@ -596,7 +596,7 @@ htsp_dvr_config_name( htsp_connection_t *htsp, const char *config_name )
 static htsmsg_t *
 htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int autorec, int add)
 {
-  htsmsg_t *conf,*days;
+  htsmsg_t *conf, *days;
   uint32_t u32;
   int64_t s64;
   int32_t approx_time, start, start_window, s32;
@@ -622,18 +622,18 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
     if (!(retval = htsmsg_get_u32(in, "broadcastType", &u32)) || add)
       htsmsg_add_u32(conf, "btype", !retval ? u32 : 0); // 0 = all
     if (!(retval = htsmsg_get_s64(in, "startExtra", &s64)) || add)
-      htsmsg_add_s64(conf, "start_extra", !retval ? (s64 < 0 ? 0 : s64)  : 0); // 0 = dvr config
+      htsmsg_add_s64(conf, "start_extra", !retval ? (s64 < 0 ? 0 : s64) : 0); // 0 = dvr config
     if (!(retval = htsmsg_get_s64(in, "stopExtra", &s64)) || add)
       htsmsg_add_s64(conf, "stop_extra", !retval ? (s64 < 0 ? 0 : s64) : 0);   // 0 = dvr config
     if ((str = htsmsg_get_str(in, "serieslinkUri")) || add)
       htsmsg_add_str(conf, "serieslink", str ?: "");
 
     if (add) { // for add, stay compatible with older "approxTime
-      if(htsmsg_get_s32(in, "approxTime", &approx_time))
+      if (htsmsg_get_s32(in, "approxTime", &approx_time))
         approx_time = -1;
-      if(htsmsg_get_s32(in, "start", &start))
+      if (htsmsg_get_s32(in, "start", &start))
         start = -1;
-      if(htsmsg_get_s32(in, "startWindow", &start_window))
+      if (htsmsg_get_s32(in, "startWindow", &start_window))
         start_window = -1;
       if (start < 0 || start_window < 0)
         start = start_window = -1;
@@ -647,15 +647,13 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
       }
       htsmsg_add_s32(conf, "start", start >= 0 ? start : -1); // -1 = any time
       htsmsg_add_s32(conf, "start_window", start_window >= 0 ? start_window : -1); // -1 = any duration
-    }
-    else { // for update, we don't care about "approxTime"
-      if(!htsmsg_get_s32(in, "start", &s32))
+    } else { // for update, we don't care about "approxTime"
+      if (!htsmsg_get_s32(in, "start", &s32))
         htsmsg_add_s32(conf, "start", s32 >= 0 ? s32 : -1);        // -1 = any time
-      if(!htsmsg_get_s32(in, "startWindow", &s32))
+      if (!htsmsg_get_s32(in, "startWindow", &s32))
         htsmsg_add_s32(conf, "start_window", s32 >= 0 ? s32 : -1); // -1 = any duration
     }
-  }
-  else { //timerec specific
+  } else { //timerec specific
     if (!(retval = htsmsg_get_u32(in, "start", &u32)) || add)
       htsmsg_add_u32(conf, "start", !retval ? u32 : 0);
     if (!(retval = htsmsg_get_u32(in, "stop", &u32)) || add)
@@ -668,7 +666,7 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
     htsmsg_add_u32(conf, "retention", !retval ? u32 : DVR_RET_REM_DVRCONFIG);
   if (!(retval = htsmsg_get_u32(in, "removal", &u32)) || add)
     htsmsg_add_u32(conf, "removal", !retval ? u32 : DVR_RET_REM_DVRCONFIG);
-  if(!(retval = htsmsg_get_u32(in, "priority", &u32)) || add)
+  if (!(retval = htsmsg_get_u32(in, "priority", &u32)) || add)
     htsmsg_add_u32(conf, "pri", !retval ? u32 : DVR_PRIO_DEFAULT);
   if ((str = htsmsg_get_str(in, "name")) || add)
     htsmsg_add_str(conf, "name", str ?: "");
@@ -676,14 +674,14 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
     htsmsg_add_str(conf, "comment", str ?: "");
   if ((str = htsmsg_get_str(in, "directory")) || add)
     htsmsg_add_str(conf, "directory", str ?: "");
-  if((str = htsmsg_get_str(in, "title")) || add)
+  if ((str = htsmsg_get_str(in, "title")) || add)
     htsmsg_add_str(conf, "title", str ?: "");
 
   /* Only on creation */
   if (add) {
     str = htsp_dvr_config_name(htsp, htsmsg_get_str(in, "configName"));
     htsmsg_add_str(conf, "config_name", str ?: "");
-    htsmsg_add_str2(conf, "owner",   htsp->htsp_granted_access->aa_username);
+    htsmsg_add_str2(conf, "owner", htsp->htsp_granted_access->aa_username);
     htsmsg_add_str2(conf, "creator", htsp->htsp_granted_access->aa_representative);
   } else {
     str = htsmsg_get_str(in, "configName");
@@ -694,7 +692,7 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
   }
 
   /* Weekdays only if present */
-  if(!(retval = htsmsg_get_u32(in, "daysOfWeek", &u32))) {
+  if (!(retval = htsmsg_get_u32(in, "daysOfWeek", &u32))) {
     days = htsmsg_create_list();
     int i;
     for (i = 0; i < 7; i++)
@@ -714,8 +712,8 @@ htsp_serierec_convert(htsp_connection_t *htsp, htsmsg_t *in, channel_t *ch, int 
 /*
  *
  */
-static void htsp_serialize_epnum
-  (htsmsg_t *out, epg_episode_num_t *epnum, const char *textname)
+static void
+htsp_serialize_epnum(htsmsg_t *out, epg_episode_num_t *epnum, const char *textname)
 {
   if (epnum->s_num) {
     htsmsg_add_u32(out, "seasonNumber", epnum->s_num);
@@ -776,7 +774,7 @@ htsp_file_open(htsp_connection_t *htsp, const char *path, int fd, dvr_entry_t *d
     fd = tvh_open(path, O_RDONLY, 0);
     tvhdebug(LS_HTSP, "Opening file %s -- %s", path, fd < 0 ? strerror(errno) : "OK");
     tvh_mutex_lock(&global_lock);
-    if(fd == -1)
+    if (fd == -1)
       return htsp_error(htsp, N_("Unable to open file"));
   }
 
@@ -801,7 +799,7 @@ htsp_file_open(htsp_connection_t *htsp, const char *path, int fd, dvr_entry_t *d
   htsmsg_t *rep = htsmsg_create_map();
   htsmsg_add_u32(rep, "id", hf->hf_id);
 
-  if(!fstat(hf->hf_fd, &st)) {
+  if (!fstat(hf->hf_fd, &st)) {
     htsmsg_add_s64(rep, "size", st.st_size);
     htsmsg_add_s64(rep, "mtime", st.st_mtime);
   }
@@ -820,7 +818,7 @@ htsp_file_find(const htsp_connection_t *htsp, htsmsg_t *in)
   int id = htsmsg_get_u32_or_default(in, "id", 0);
 
   LIST_FOREACH(hf, &htsp->htsp_files, hf_link) {
-    if(hf->hf_id == id)
+    if (hf->hf_id == id)
       return hf;
   }
   return NULL;
@@ -878,7 +876,7 @@ htsp_build_channel(channel_t *ch, const char *method, htsp_connection_t *htsp)
 
   htsmsg_add_u32(out, "channelId", channel_get_id(ch));
   htsmsg_add_str(out, "channelIdStr", idnode_uuid_as_str(&ch->ch_id, buf));
-  
+
   htsmsg_add_u32(out, "channelNumber", channel_get_major(chnum));
   if (channel_get_minor(chnum))
     htsmsg_add_u32(out, "channelNumberMinor", channel_get_minor(chnum));
@@ -887,14 +885,14 @@ htsp_build_channel(channel_t *ch, const char *method, htsp_connection_t *htsp)
   if ((icon = channel_get_icon(ch)))
     htsmsg_add_str(out, "channelIcon", htsp_image(htsp, icon, buf, sizeof(buf), 8, 0));
 
-  now  = ch->ch_epg_now;
+  now = ch->ch_epg_now;
   next = ch->ch_epg_next;
   htsmsg_add_u32(out, "eventId", now ? now->id : 0);
   htsmsg_add_u32(out, "nextEventId", next ? next->id : 0);
 
   LIST_FOREACH(ilm, &ch->ch_ctms, ilm_in2_link) {
     ct = (channel_tag_t *)ilm->ilm_in1;
-    if(channel_tag_access(ct, htsp->htsp_granted_access, 0))
+    if (channel_tag_access(ct, htsp->htsp_granted_access, 0))
       htsmsg_add_u32(tags, NULL, htsp_channel_tag_get_identifier(ct));
   }
 
@@ -954,7 +952,7 @@ htsp_build_tag(htsp_connection_t *htsp, channel_tag_t *ct, const char *method, i
     htsmsg_add_str(out, "tagIcon", htsp_image(htsp, icon, buf, sizeof(buf), 34, 0));
   htsmsg_add_u32(out, "tagTitledIcon", ct->ct_titled_icon);
 
-  if(members != NULL) {
+  if (members != NULL) {
     LIST_FOREACH(ilm, &ct->ct_ctms, ilm_in1_link)
       htsmsg_add_u32(members, NULL, channel_get_id((channel_t *)ilm->ilm_in2));
     htsmsg_add_msg(out, "members", members);
@@ -992,7 +990,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
       htsmsg_add_str(out, "channelName", de->de_channel_name);
 
     if (de->de_bcast)
-      htsmsg_add_u32(out, "eventId",  de->de_bcast->id);
+      htsmsg_add_u32(out, "eventId", de->de_bcast->id);
 
     if (de->de_autorec)
       htsmsg_add_str(out, "autorecId", idnode_uuid_as_str(&de->de_autorec->dae_id, ubuf));
@@ -1000,39 +998,38 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
     if (de->de_timerec)
       htsmsg_add_str(out, "timerecId", idnode_uuid_as_str(&de->de_timerec->dte_id, ubuf));
 
-    htsmsg_add_s64(out, "start",       de->de_start);
-    htsmsg_add_s64(out, "stop",        de->de_stop);
-    htsmsg_add_s64(out, "startExtra",  dvr_entry_get_extra_time_pre(de)/60);
-    htsmsg_add_s64(out, "stopExtra",   dvr_entry_get_extra_time_post(de)/60);
+    htsmsg_add_s64(out, "start", de->de_start);
+    htsmsg_add_s64(out, "stop", de->de_stop);
+    htsmsg_add_s64(out, "startExtra", dvr_entry_get_extra_time_pre(de) / 60);
+    htsmsg_add_s64(out, "stopExtra", dvr_entry_get_extra_time_post(de) / 60);
 
     if (htsp->htsp_version > 24)
-      htsmsg_add_u32(out, "retention",   dvr_entry_get_retention_days(de));
+      htsmsg_add_u32(out, "retention", dvr_entry_get_retention_days(de));
     else
-      htsmsg_add_u32(out, "retention",   dvr_entry_get_retention_days(de) == DVR_RET_ONREMOVE ?
-          dvr_entry_get_removal_days(de) : dvr_entry_get_retention_days(de));
+      htsmsg_add_u32(out, "retention", dvr_entry_get_retention_days(de) == DVR_RET_ONREMOVE ? dvr_entry_get_removal_days(de) : dvr_entry_get_retention_days(de));
 
-    htsmsg_add_u32(out, "removal",     dvr_entry_get_removal_days(de));
+    htsmsg_add_u32(out, "removal", dvr_entry_get_removal_days(de));
     u32 = de->de_pri;
     if (htsp->htsp_version < 30 && u32 > DVR_PRIO_UNIMPORTANT)
       u32 = de->de_config->dvr_pri;
     else if (u32 == DVR_PRIO_NOTSET)
       u32 = DVR_PRIO_NORMAL;
-    htsmsg_add_u32(out, "priority",    u32);
+    htsmsg_add_u32(out, "priority", u32);
     htsmsg_add_u32(out, "contentType", de->de_content_type);
     htsmsg_add_u32(out, "ageRating", de->de_age_rating);
 
     //Only add the rating label fields if rating labels are enabled.
-    if(epggrab_conf.epgdb_processparentallabels){
+    if (epggrab_conf.epgdb_processparentallabels) {
       //If this is still scheduled (in the future) then send the current values,
       //if not, send the 'saved' values.
 
-      if(de->de_sched_state == DVR_SCHEDULED){
-        if(de->de_rating_label){
-          if(de->de_rating_label->rl_display_label){
+      if (de->de_sched_state == DVR_SCHEDULED) {
+        if (de->de_rating_label) {
+          if (de->de_rating_label->rl_display_label) {
             htsmsg_add_str(out, "ratingLabel", de->de_rating_label->rl_display_label);
           }
           //If the rating icon is not null.
-          if(de->de_rating_label->rl_icon){
+          if (de->de_rating_label->rl_icon) {
             str = de->de_rating_label->rl_icon;
             if (!strempty(str)) {
               str = imagecache_get_propstr(str, buf, sizeof(buf));
@@ -1045,22 +1042,21 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
           //Kodi looks for the authority first and if that is not present, then it uses the country.
           //There could be no label, but there could be an age.  The authority &
           //country could still be useful.
-          if(de->de_rating_label->rl_authority){
+          if (de->de_rating_label->rl_authority) {
             htsmsg_add_str(out, "ratingAuthority", de->de_rating_label->rl_authority);
           }//END authority saved not null
 
-          if(de->de_rating_label->rl_country){
+          if (de->de_rating_label->rl_country) {
             htsmsg_add_str(out, "ratingCountry", de->de_rating_label->rl_country);
           }//END country saved not null
         }//END rating label not null
       }//END this is a scheduled recording.
-      else
-      {
-        if(de->de_rating_label_saved){
-          if(de->de_rating_label_saved){
+      else {
+        if (de->de_rating_label_saved) {
+          if (de->de_rating_label_saved) {
             htsmsg_add_str(out, "ratingLabel", de->de_rating_label_saved);
           }
-          if(de->de_rating_icon_saved){
+          if (de->de_rating_icon_saved) {
             str = de->de_rating_icon_saved;
             if (!strempty(str)) {
               str = imagecache_get_propstr(str, buf, sizeof(buf));
@@ -1069,11 +1065,11 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
             }//END got an imagecache location
           }//END icon not null
 
-          if(de->de_rating_authority_saved){
+          if (de->de_rating_authority_saved) {
             htsmsg_add_str(out, "ratingAuthority", de->de_rating_authority_saved);
           }//END authority saved not null
 
-          if(de->de_rating_country_saved){
+          if (de->de_rating_country_saved) {
             htsmsg_add_str(out, "ratingCountry", de->de_rating_country_saved);
           }//END country saved not null
         }//END got saved rating label
@@ -1081,11 +1077,11 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
     }//END processing rating labels is enabled
 
     if (de->de_sched_state == DVR_RECORDING || de->de_sched_state == DVR_COMPLETED) {
-      htsmsg_add_u32(out, "playcount",    de->de_playcount);
+      htsmsg_add_u32(out, "playcount", de->de_playcount);
       htsmsg_add_u32(out, "playposition", de->de_playposition);
     }
 
-    if(de->de_title && (s = lang_str_get(de->de_title, lang)))
+    if (de->de_title && (s = lang_str_get(de->de_title, lang)))
       htsmsg_add_str(out, "title", s);
     if (htsp->htsp_version < 32) {
       if ((s = lang_str_get(de->de_desc, lang))) {
@@ -1118,7 +1114,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
      * an associated image.
      */
     const char *image = dvr_entry_get_image(de);
-    if(!strempty(image))
+    if (!strempty(image))
       htsmsg_add_str(out, "image", htsp_image(htsp, image, buf, sizeof(buf), 34, 0));
     /* htsmsg camelcase to be compatible with other names */
     image = dvr_entry_get_fanart_image(de);
@@ -1127,12 +1123,10 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
       image = dvr_entry_get_typed_image(de, EPG_IMAGE_BACKDROP);
     /* Full updates must clear cached artwork; absence means no change to
      * clients applying partial updates. Stats-only updates skip this block. */
-    htsmsg_add_str(out, "fanartImage", strempty(image) ? "" :
-                   htsp_image(htsp, image, buf, sizeof(buf), 34, 0));
+    htsmsg_add_str(out, "fanartImage", strempty(image) ? "" : htsp_image(htsp, image, buf, sizeof(buf), 34, 0));
     for (t = 0; t < EPG_IMAGE_TYPE_COUNT; t++) {
       image = dvr_entry_get_typed_image(de, t);
-      htsmsg_add_str(out, epg_image_types[t].api, strempty(image) ? "" :
-                     htsp_image(htsp, image, buf, sizeof(buf), 34, 0));
+      htsmsg_add_str(out, epg_image_types[t].api, strempty(image) ? "" : htsp_image(htsp, image, buf, sizeof(buf), 34, 0));
     }
     if (de->de_copyright_year)
       htsmsg_add_u32(out, "copyrightYear", de->de_copyright_year);
@@ -1163,7 +1157,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
       htsmsg_add_msg(out, "files", l);
     }
 
-    if(last && de->de_config)
+    if (last && de->de_config)
       if ((p = tvh_strbegins(last, de->de_config->dvr_storage)))
         htsmsg_add_str(out, "path", p);
 
@@ -1171,7 +1165,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
       htsmsg_add_str(out, "configId", idnode_uuid_as_str(&de->de_config->dvr_id, ubuf));
   }
 
-  switch(de->de_sched_state) {
+  switch (de->de_sched_state) {
   case DVR_SCHEDULED:
     s = "scheduled";
     break;
@@ -1179,8 +1173,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
     s = "recording";
     fsize = dvr_get_filesize(de, DVR_FILESIZE_UPDATE);
     if (de->de_rec_state == DVR_RS_ERROR ||
-       (de->de_rec_state == DVR_RS_PENDING && de->de_last_error != SM_CODE_OK))
-    {
+        (de->de_rec_state == DVR_RS_PENDING && de->de_last_error != SM_CODE_OK)) {
       error = streaming_code2txt(de->de_last_error);
       subscriptionError = _htsp_get_subscription_status(de->de_last_error);
     }
@@ -1190,7 +1183,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
     fsize = dvr_get_filesize(de, DVR_FILESIZE_UPDATE);
     if (fsize < 0)
       error = "File missing";
-    else if(!dvr_entry_is_completed_ok(de))
+    else if (!dvr_entry_is_completed_ok(de))
       error = streaming_code2txt(de->de_last_error);
     break;
   case DVR_MISSED_TIME:
@@ -1205,7 +1198,7 @@ htsp_build_dvrentry(htsp_connection_t *htsp, dvr_entry_t *de, const char *method
     htsmsg_add_u32(out, "duplicate", dvr_entry_is_upcoming_nodup(de) ? 0 : 1);
 
   htsmsg_add_str(out, "state", s);
-  if(error)
+  if (error)
     htsmsg_add_str(out, "error", error);
   if (subscriptionError)
     htsmsg_add_str(out, "subscriptionError", subscriptionError);
@@ -1229,19 +1222,18 @@ htsp_build_autorecentry(htsp_connection_t *htsp, dvr_autorec_entry_t *dae, const
   char ubuf[UUID_HEX_SIZE];
   int tad;
 
-  htsmsg_add_str(out, "id",          idnode_uuid_as_str(&dae->dae_id, ubuf));
-  htsmsg_add_u32(out, "enabled",     dae->dae_enabled >= 1 ? 1 : 0);
+  htsmsg_add_str(out, "id", idnode_uuid_as_str(&dae->dae_id, ubuf));
+  htsmsg_add_u32(out, "enabled", dae->dae_enabled >= 1 ? 1 : 0);
   htsmsg_add_u32(out, "maxDuration", dae->dae_maxduration);
   htsmsg_add_u32(out, "minDuration", dae->dae_minduration);
 
   if (htsp->htsp_version > 24)
-    htsmsg_add_u32(out, "retention",   dvr_autorec_get_retention_days(dae));
+    htsmsg_add_u32(out, "retention", dvr_autorec_get_retention_days(dae));
   else
-    htsmsg_add_u32(out, "retention",   dvr_autorec_get_retention_days(dae) == DVR_RET_ONREMOVE ?
-        dvr_autorec_get_removal_days(dae) : dvr_autorec_get_retention_days(dae));
+    htsmsg_add_u32(out, "retention", dvr_autorec_get_retention_days(dae) == DVR_RET_ONREMOVE ? dvr_autorec_get_removal_days(dae) : dvr_autorec_get_retention_days(dae));
 
-  htsmsg_add_u32(out, "removal",     dvr_autorec_get_removal_days(dae));
-  htsmsg_add_u32(out, "daysOfWeek",  dae->dae_weekdays);
+  htsmsg_add_u32(out, "removal", dvr_autorec_get_removal_days(dae));
+  htsmsg_add_u32(out, "daysOfWeek", dae->dae_weekdays);
   if (dae->dae_start >= 0 && dae->dae_start_window >= 0) {
     if (dae->dae_start > dae->dae_start_window)
       tad = 24 * 60 - dae->dae_start + dae->dae_start_window;
@@ -1251,34 +1243,33 @@ htsp_build_autorecentry(htsp_connection_t *htsp, dvr_autorec_entry_t *dae, const
     tad = -1;
   }
   htsmsg_add_s32(out, "approxTime",
-                 dae->dae_start >= 0 && tad >= 0 ?
-                   ((dae->dae_start + tad / 2) % (24 * 60)) : -1);
-  htsmsg_add_s32(out, "start",       dae->dae_start >= 0 ? dae->dae_start : -1);
+                 dae->dae_start >= 0 && tad >= 0 ? ((dae->dae_start + tad / 2) % (24 * 60)) : -1);
+  htsmsg_add_s32(out, "start", dae->dae_start >= 0 ? dae->dae_start : -1);
   htsmsg_add_s32(out, "startWindow", dae->dae_start_window >= 0 ? dae->dae_start_window : -1);
-  htsmsg_add_u32(out, "priority",    dae->dae_pri);
-  htsmsg_add_s64(out, "startExtra",  dvr_autorec_get_extra_time_pre(dae));
-  htsmsg_add_s64(out, "stopExtra",   dvr_autorec_get_extra_time_post(dae));
-  htsmsg_add_u32(out, "dupDetect",   dae->dae_record);
-  htsmsg_add_u32(out, "maxCount",    dae->dae_max_count);
+  htsmsg_add_u32(out, "priority", dae->dae_pri);
+  htsmsg_add_s64(out, "startExtra", dvr_autorec_get_extra_time_pre(dae));
+  htsmsg_add_s64(out, "stopExtra", dvr_autorec_get_extra_time_post(dae));
+  htsmsg_add_u32(out, "dupDetect", dae->dae_record);
+  htsmsg_add_u32(out, "maxCount", dae->dae_max_count);
   htsmsg_add_u32(out, "broadcastType", dae->dae_btype);
-  htsmsg_add_str2(out, "comment",    dae->dae_comment);
+  htsmsg_add_str2(out, "comment", dae->dae_comment);
 
-  if(dae->dae_title) {
-    htsmsg_add_str(out, "title",     dae->dae_title);
-    htsmsg_add_u32(out, "fulltext",  dae->dae_fulltext >= 1 ? 1 : 0);
+  if (dae->dae_title) {
+    htsmsg_add_str(out, "title", dae->dae_title);
+    htsmsg_add_u32(out, "fulltext", dae->dae_fulltext >= 1 ? 1 : 0);
     htsmsg_add_u32(out, "mergetext", dae->dae_mergetext >= 1 ? 1 : 0);
   }
-  htsmsg_add_str2(out, "name",       dae->dae_name);
-  if(dae->dae_directory)
+  htsmsg_add_str2(out, "name", dae->dae_name);
+  if (dae->dae_directory)
     htsmsg_add_str(out, "directory", dae->dae_directory);
-  htsmsg_add_str2(out, "owner",      dae->dae_owner);
-  htsmsg_add_str2(out, "creator",    dae->dae_creator);
-  if(dae->dae_channel)
-    htsmsg_add_u32(out, "channel",   channel_get_id(dae->dae_channel));
+  htsmsg_add_str2(out, "owner", dae->dae_owner);
+  htsmsg_add_str2(out, "creator", dae->dae_creator);
+  if (dae->dae_channel)
+    htsmsg_add_u32(out, "channel", channel_get_id(dae->dae_channel));
   if (dae->dae_serieslink_uri)
     htsmsg_add_str(out, "serieslinkUri", dae->dae_serieslink_uri);
   if (dae->dae_config)
-     htsmsg_add_str(out, "configId", idnode_uuid_as_str(&dae->dae_config->dvr_id, ubuf));
+    htsmsg_add_str(out, "configId", idnode_uuid_as_str(&dae->dae_config->dvr_id, ubuf));
 
   htsmsg_add_str(out, "method", method);
 
@@ -1294,32 +1285,31 @@ htsp_build_timerecentry(htsp_connection_t *htsp, dvr_timerec_entry_t *dte, const
   htsmsg_t *out = htsmsg_create_map();
   char ubuf[UUID_HEX_SIZE];
 
-  htsmsg_add_str(out, "id",          idnode_uuid_as_str(&dte->dte_id, ubuf));
-  htsmsg_add_u32(out, "enabled",     dte->dte_enabled >= 1 ? 1 : 0);
-  htsmsg_add_u32(out, "daysOfWeek",  dte->dte_weekdays);
+  htsmsg_add_str(out, "id", idnode_uuid_as_str(&dte->dte_id, ubuf));
+  htsmsg_add_u32(out, "enabled", dte->dte_enabled >= 1 ? 1 : 0);
+  htsmsg_add_u32(out, "daysOfWeek", dte->dte_weekdays);
 
   if (htsp->htsp_version > 24)
-    htsmsg_add_u32(out, "retention",   dvr_timerec_get_retention_days(dte));
+    htsmsg_add_u32(out, "retention", dvr_timerec_get_retention_days(dte));
   else
-    htsmsg_add_u32(out, "retention",   dvr_timerec_get_retention_days(dte) == DVR_RET_ONREMOVE ?
-        dvr_timerec_get_removal_days(dte) : dvr_timerec_get_retention_days(dte));
+    htsmsg_add_u32(out, "retention", dvr_timerec_get_retention_days(dte) == DVR_RET_ONREMOVE ? dvr_timerec_get_removal_days(dte) : dvr_timerec_get_retention_days(dte));
 
-  htsmsg_add_u32(out, "removal",     dvr_timerec_get_removal_days(dte));
-  htsmsg_add_u32(out, "priority",    dte->dte_pri);
-  htsmsg_add_s32(out, "start",       dte->dte_start);
-  htsmsg_add_s32(out, "stop",        dte->dte_stop);
-  htsmsg_add_str2(out, "comment",    dte->dte_comment);
+  htsmsg_add_u32(out, "removal", dvr_timerec_get_removal_days(dte));
+  htsmsg_add_u32(out, "priority", dte->dte_pri);
+  htsmsg_add_s32(out, "start", dte->dte_start);
+  htsmsg_add_s32(out, "stop", dte->dte_stop);
+  htsmsg_add_str2(out, "comment", dte->dte_comment);
 
-  if(dte->dte_title)
-    htsmsg_add_str(out, "title",     dte->dte_title);
-  if(dte->dte_name)
-    htsmsg_add_str(out, "name",      dte->dte_name);
-  if(dte->dte_directory)
+  if (dte->dte_title)
+    htsmsg_add_str(out, "title", dte->dte_title);
+  if (dte->dte_name)
+    htsmsg_add_str(out, "name", dte->dte_name);
+  if (dte->dte_directory)
     htsmsg_add_str(out, "directory", dte->dte_directory);
-  htsmsg_add_str2(out, "owner",      dte->dte_owner);
-  htsmsg_add_str2(out, "creator",    dte->dte_creator);
-  if(dte->dte_channel)
-    htsmsg_add_u32(out, "channel",   channel_get_id(dte->dte_channel));
+  htsmsg_add_str2(out, "owner", dte->dte_owner);
+  htsmsg_add_str2(out, "creator", dte->dte_creator);
+  if (dte->dte_channel)
+    htsmsg_add_u32(out, "channel", channel_get_id(dte->dte_channel));
   if (dte->dte_config)
     htsmsg_add_str(out, "configId", idnode_uuid_as_str(&dte->dte_config->dvr_id, ubuf));
 
@@ -1332,9 +1322,8 @@ htsp_build_timerecentry(htsp_connection_t *htsp, dvr_timerec_entry_t *dte, const
  *
  */
 static htsmsg_t *
-htsp_build_event
-  (epg_broadcast_t *e, const char *method, const char *lang, time_t update,
-   htsp_connection_t *htsp )
+htsp_build_event(epg_broadcast_t *e, const char *method, const char *lang, time_t update,
+                 htsp_connection_t *htsp)
 {
   htsmsg_t *out;
   epg_broadcast_t *n;
@@ -1403,46 +1392,44 @@ htsp_build_event
   if (e->episodelink && strncasecmp(e->episodelink->uri, "tvh://", 6))
     htsmsg_add_str(out, "episodeUri", e->episodelink->uri);
 
-  if((g = LIST_FIRST(&e->genre))) {
+  if ((g = LIST_FIRST(&e->genre))) {
     uint32_t code = g->code;
     if (htsp->htsp_version < 6) code = (code >> 4) & 0xF;
     htsmsg_add_u32(out, "contentType", code);
   }
-  if (e->age_rating){
+  if (e->age_rating) {
     htsmsg_add_u32(out, "ageRating", e->age_rating);
   }
 
   //If processing parental labels is enabled
-  if(epggrab_conf.epgdb_processparentallabels)
-  {
+  if (epggrab_conf.epgdb_processparentallabels) {
     //If this event had a label pointer that is not null
-    if (e->rating_label)
-      {
+    if (e->rating_label) {
         //If there is a 'display label'
         //Do not fall-back to the 'label' because the 'display label'
         //may be intentionally null.
-        if(e->rating_label->rl_display_label){
-          htsmsg_add_str(out, "ratingLabel", e->rating_label->rl_display_label);
-        }
+      if (e->rating_label->rl_display_label) {
+        htsmsg_add_str(out, "ratingLabel", e->rating_label->rl_display_label);
+      }
         //If the rating icon is not null.
-        if(e->rating_label->rl_icon){
-          str = e->rating_label->rl_icon;
-          if (!strempty(str)) {
-            str = imagecache_get_propstr(str, buf, sizeof(buf));
-            if (str)
-              htsmsg_add_str(out, "ratingIcon", str);
-          }//END got an imagecache location
-        }//END icon not null
+      if (e->rating_label->rl_icon) {
+        str = e->rating_label->rl_icon;
+        if (!strempty(str)) {
+          str = imagecache_get_propstr(str, buf, sizeof(buf));
+          if (str)
+            htsmsg_add_str(out, "ratingIcon", str);
+        }//END got an imagecache location
+      }//END icon not null
 
-        if(e->rating_label->rl_authority){
-          htsmsg_add_str(out, "ratingAuthority", e->rating_label->rl_authority);
-        }//END authority saved not null
+      if (e->rating_label->rl_authority) {
+        htsmsg_add_str(out, "ratingAuthority", e->rating_label->rl_authority);
+      }//END authority saved not null
 
-        if(e->rating_label->rl_country){
-          htsmsg_add_str(out, "ratingCountry", e->rating_label->rl_country);
-        }//END country saved not null
+      if (e->rating_label->rl_country) {
+        htsmsg_add_str(out, "ratingCountry", e->rating_label->rl_country);
+      }//END country saved not null
 
-      }//END rating label not null
+    }//END rating label not null
   }//END parental labels enabled.
 
   if (e->star_rating)
@@ -1458,13 +1445,10 @@ htsp_build_event
   epg_broadcast_get_epnum(e, &epnum);
   htsp_serialize_epnum(out, &epnum, NULL);
   if (!strempty(e->image))
-    htsmsg_add_str(out, "image", htsp_image(htsp, e->image, buf, sizeof(buf), 34,
-                                              (int64_t)e->start));
+    htsmsg_add_str(out, "image", htsp_image(htsp, e->image, buf, sizeof(buf), 34, (int64_t)e->start));
   for (t = 0; t < EPG_IMAGE_TYPE_COUNT; t++) {
     htsmsg_add_str(out, epg_image_types[t].api,
-                   strempty(e->typed_image[t]) ? "" :
-                   htsp_image(htsp, e->typed_image[t], buf, sizeof(buf), 34,
-                              (int64_t)e->start));
+                   strempty(e->typed_image[t]) ? "" : htsp_image(htsp, e->typed_image[t], buf, sizeof(buf), 34, (int64_t)e->start));
   }
 
   if (e->channel) {
@@ -1498,10 +1482,10 @@ htsp_method_hello(htsp_connection_t *htsp, htsmsg_t *in)
   uint32_t v;
   const char *name, *lang;
 
-  if(htsmsg_get_u32(in, "htspversion", &v))
+  if (htsmsg_get_u32(in, "htspversion", &v))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((name = htsmsg_get_str(in, "clientname")) == NULL)
+  if ((name = htsmsg_get_str(in, "clientname")) == NULL)
     return htsp_error(htsp, N_("Invalid arguments"));
 
   r = htsmsg_create_map();
@@ -1509,7 +1493,7 @@ htsp_method_hello(htsp_connection_t *htsp, htsmsg_t *in)
   tvh_str_update(&htsp->htsp_clientname, htsmsg_get_str(in, "clientname"));
 
   tvhinfo(LS_HTSP, "%s: Welcomed client software: %s (HTSPv%d)",
-	  htsp->htsp_logname, name, v);
+          htsp->htsp_logname, name, v);
 
   htsmsg_add_u32(r, "htspversion", HTSP_PROTO_VERSION);
   htsmsg_add_str(r, "servername", config_get_server_name());
@@ -1540,21 +1524,19 @@ htsp_method_authenticate(htsp_connection_t *htsp, htsmsg_t *in)
 {
   htsmsg_t *r = htsmsg_create_map();
 
-  if(!(htsp->htsp_granted_access->aa_rights & HTSP_PRIV_MASK))
+  if (!(htsp->htsp_granted_access->aa_rights & HTSP_PRIV_MASK))
     htsmsg_add_u32(r, "noaccess", 1);
   else if (htsp->htsp_version > 25) {
-    htsmsg_add_u32(r, "admin",          htsp->htsp_granted_access->aa_rights & ACCESS_ADMIN ? 1 : 0);
-    htsmsg_add_u32(r, "streaming",      htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_STREAMING ? 1 : 0);
-    htsmsg_add_u32(r, "dvr",            htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_RECORDER ? 1 : 0);
-    htsmsg_add_u32(r, "faileddvr",      htsp->htsp_granted_access->aa_rights & ACCESS_FAILED_RECORDER ? 1 : 0);
-    htsmsg_add_u32(r, "anonymous",      htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_ANONYMIZE ? 1 : 0);
-    htsmsg_add_u32(r, "limitall",       htsp->htsp_granted_access->aa_conn_limit);
-    htsmsg_add_u32(r, "limitdvr",       htsp->htsp_granted_access->aa_conn_limit_dvr);
+    htsmsg_add_u32(r, "admin", htsp->htsp_granted_access->aa_rights & ACCESS_ADMIN ? 1 : 0);
+    htsmsg_add_u32(r, "streaming", htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_STREAMING ? 1 : 0);
+    htsmsg_add_u32(r, "dvr", htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_RECORDER ? 1 : 0);
+    htsmsg_add_u32(r, "faileddvr", htsp->htsp_granted_access->aa_rights & ACCESS_FAILED_RECORDER ? 1 : 0);
+    htsmsg_add_u32(r, "anonymous", htsp->htsp_granted_access->aa_rights & ACCESS_HTSP_ANONYMIZE ? 1 : 0);
+    htsmsg_add_u32(r, "limitall", htsp->htsp_granted_access->aa_conn_limit);
+    htsmsg_add_u32(r, "limitdvr", htsp->htsp_granted_access->aa_conn_limit_dvr);
     htsmsg_add_u32(r, "limitstreaming", htsp->htsp_granted_access->aa_conn_limit_streaming);
-    htsmsg_add_u32(r, "uilevel",        htsp->htsp_granted_access->aa_uilevel == UILEVEL_DEFAULT ?
-        config.uilevel : htsp->htsp_granted_access->aa_uilevel);
-    htsmsg_add_str(r, "uilanguage",     htsp->htsp_granted_access->aa_lang_ui ?
-        htsp->htsp_granted_access->aa_lang_ui : (config.language_ui ? config.language_ui : ""));
+    htsmsg_add_u32(r, "uilevel", htsp->htsp_granted_access->aa_uilevel == UILEVEL_DEFAULT ? config.uilevel : htsp->htsp_granted_access->aa_uilevel);
+    htsmsg_add_str(r, "uilanguage", htsp->htsp_granted_access->aa_lang_ui ? htsp->htsp_granted_access->aa_lang_ui : (config.language_ui ? config.language_ui : ""));
   }
 
   return r;
@@ -1573,7 +1555,7 @@ htsp_method_api(htsp_connection_t *htsp, htsmsg_t *in)
 
   tvh_mutex_unlock(&global_lock);
 
-  args   = htsmsg_get_map(in, "args");
+  args = htsmsg_get_map(in, "args");
   remain = htsmsg_get_str(in, "path");
 
   if (args == NULL)
@@ -1586,18 +1568,18 @@ htsp_method_api(htsp_connection_t *htsp, htsmsg_t *in)
   if (r) {
     htsmsg_destroy(resp);
     switch (r) {
-      case EPERM:
-      case EACCES:
-        htsmsg_add_u32(ret, "noaccess", 1);
-        break;
-      case ENOENT:
-      case ENOSYS:
-        break;
-      default:
-        htsmsg_destroy(args2);
-        htsmsg_destroy(ret);
-        tvh_mutex_lock(&global_lock);
-        return htsp_error(htsp, N_("Bad request"));
+    case EPERM:
+    case EACCES:
+      htsmsg_add_u32(ret, "noaccess", 1);
+      break;
+    case ENOENT:
+    case ENOSYS:
+      break;
+    default:
+      htsmsg_destroy(args2);
+      htsmsg_destroy(ret);
+      tvh_mutex_lock(&global_lock);
+      return htsp_error(htsp, N_("Bad request"));
     }
   } else if (resp) {
     /* Output response */
@@ -1641,13 +1623,13 @@ htsp_method_getSysTime(htsp_connection_t *htsp, htsmsg_t *in)
   int tz_offset;
   struct tm serverLocalTime;
 
-  if(gettimeofday(&tv, &tz) == -1)
+  if (gettimeofday(&tv, &tz) == -1)
     return htsp_error(htsp, N_("Unable to get system time"));
 
   if (!localtime_r(&tv.tv_sec, &serverLocalTime))
     return htsp_error(htsp, N_("Unable to get system local time"));
 #if defined(HAS_GMTOFF)
-  tz_offset = - serverLocalTime.tm_gmtoff / (60);
+  tz_offset = -serverLocalTime.tm_gmtoff / (60);
 #else
   // NB: This will be a day out when GMT offsets >= 13hrs or <11 hrs apply
   struct tm serverGmTime;
@@ -1663,7 +1645,7 @@ htsp_method_getSysTime(htsp_connection_t *htsp, htsmsg_t *in)
 
   out = htsmsg_create_map();
   htsmsg_add_s32(out, "time", tv.tv_sec);
-  htsmsg_add_s32(out, "timezone", tz_offset/60);
+  htsmsg_add_s32(out, "timezone", tz_offset / 60);
   htsmsg_add_s32(out, "gmtoffset", -tz_offset);
   return out;
 }
@@ -1696,9 +1678,9 @@ htsp_method_async(htsp_connection_t *htsp, htsmsg_t *in)
     if (htsp->htsp_async_mode & HTSP_ASYNC_EPG) {
       /* Only allow to change the window in the correct range */
       if (htsp->htsp_epg_window && epgMaxTime > htsp->htsp_epg_lastupdate)
-        htsp->htsp_epg_window = epgMaxTime-gclk();
+        htsp->htsp_epg_window = epgMaxTime - gclk();
     } else if (epgMaxTime > gclk()) {
-      htsp->htsp_epg_window = epgMaxTime-gclk();
+      htsp->htsp_epg_window = epgMaxTime - gclk();
     } else {
       htsp->htsp_epg_window = 0;
     }
@@ -1718,12 +1700,12 @@ htsp_method_async(htsp_connection_t *htsp, htsmsg_t *in)
   htsp_reply(htsp, in, htsmsg_create_map());
 
   /* Set epg */
-  if(epg)
+  if (epg)
     htsp->htsp_async_mode |= HTSP_ASYNC_EPG;
   else
     htsp->htsp_async_mode &= ~HTSP_ASYNC_EPG;
 
-  if(htsp->htsp_async_mode & HTSP_ASYNC_ON) {
+  if (htsp->htsp_async_mode & HTSP_ASYNC_ON) {
     /* Sync epg on demand */
     if (epg)
       htsp_epg_send_waiting(htsp, lastUpdate);
@@ -1734,17 +1716,17 @@ htsp_method_async(htsp_connection_t *htsp, htsmsg_t *in)
 
   /* Send all enabled and external tags */
   TAILQ_FOREACH(ct, &channel_tags, ct_link)
-    if(channel_tag_access(ct, htsp->htsp_granted_access, 0))
+    if (channel_tag_access(ct, htsp->htsp_granted_access, 0))
       htsp_send_message(htsp, htsp_build_tag(htsp, ct, "tagAdd", 0), NULL);
 
   /* Send all channels */
   CHANNEL_FOREACH(ch)
-    if (htsp_user_access_channel(htsp,ch))
+    if (htsp_user_access_channel(htsp, ch))
       htsp_send_message(htsp, htsp_build_channel(ch, "channelAdd", htsp), NULL);
 
   /* Send all enabled and external tags (now with channel mappings) */
   TAILQ_FOREACH(ct, &channel_tags, ct_link)
-    if(channel_tag_access(ct, htsp->htsp_granted_access, 0))
+    if (channel_tag_access(ct, htsp->htsp_granted_access, 0))
       htsp_send_message(htsp, htsp_build_tag(htsp, ct, "tagUpdate", 1), NULL);
 
   /* Send all autorecs */
@@ -1804,11 +1786,11 @@ htsp_method_getEvent(htsp_connection_t *htsp, htsmsg_t *in)
   epg_broadcast_t *e;
   const char *lang;
 
-  if(htsmsg_get_u32(in, "eventId", &eventId))
+  if (htsmsg_get_u32(in, "eventId", &eventId))
     return htsp_error(htsp, N_("Invalid arguments"));
   lang = htsmsg_get_str(in, "language") ?: htsp->htsp_language;
 
-  if((e = epg_broadcast_find_by_id(eventId)) == NULL)
+  if ((e = epg_broadcast_find_by_id(eventId)) == NULL)
     return htsp_error(htsp, N_("Event does not exist"));
 
   return htsp_build_event(e, NULL, lang, 0, htsp);
@@ -1839,8 +1821,8 @@ htsp_method_getEvents(htsp_connection_t *htsp, htsmsg_t *in)
   /* Check access */
 
   numFollowing = htsmsg_get_u32_or_default(in, "numFollowing", 0);
-  maxTime      = htsmsg_get_s64_or_default(in, "maxTime", 0);
-  lang         = htsmsg_get_str(in, "language") ?: htsp->htsp_language;
+  maxTime = htsmsg_get_s64_or_default(in, "maxTime", 0);
+  lang = htsmsg_get_str(in, "language") ?: htsp->htsp_language;
 
   /* Use event as starting point */
   if (e || ch) {
@@ -1875,7 +1857,6 @@ htsp_method_getEvents(htsp_connection_t *htsp, htsmsg_t *in)
         if (num) num--;
       }
     }
-
   }
 
   /* Send */
@@ -1904,37 +1885,37 @@ htsp_method_epgQuery(htsp_connection_t *htsp, htsmsg_t *in)
   char ubuf[UUID_HEX_SIZE];
 
   /* Required */
-  if( (query = htsmsg_get_str(in, "query")) == NULL )
+  if ((query = htsmsg_get_str(in, "query")) == NULL)
     return htsp_error(htsp, N_("Invalid arguments"));
 
   memset(&eq, 0, sizeof(eq));
 
-  if(htsmsg_get_bool_or_default(in, "fulltext", 0))
+  if (htsmsg_get_bool_or_default(in, "fulltext", 0))
     eq.fulltext = 1;
-  if(htsmsg_get_bool_or_default(in, "mergetext", 0))
+  if (htsmsg_get_bool_or_default(in, "mergetext", 0))
     eq.mergetext = 1;
 
   eq.stitle = tvh_strdup(query);
 
   /* Optional */
-  if(!(htsmsg_get_u32(in, "channelId", &u32))) {
+  if (!(htsmsg_get_u32(in, "channelId", &u32))) {
     if (!(ch = channel_find_by_id(u32))) {
-	  epg_query_free(&eq);
+      epg_query_free(&eq);
       return htsp_error(htsp, N_("Channel does not exist"));
-	} else {
+    } else {
       eq.channel = tvh_strdup(idnode_uuid_as_str(&ch->ch_id, ubuf));
-	}
+    }
   }
-  if(!(htsmsg_get_u32(in, "tagId", &u32))) {
+  if (!(htsmsg_get_u32(in, "tagId", &u32))) {
     if (!(ct = htsp_channel_tag_find_by_id(htsp, u32))) {
-	  epg_query_free(&eq);
+      epg_query_free(&eq);
       return htsp_error(htsp, N_("Channel tag does not exist"));
-	} else {
+    } else {
       eq.channel_tag = tvh_strdup(idnode_uuid_as_str(&ct->ct_id, ubuf));
-	}
+    }
   }
   if (!htsmsg_get_u32(in, "contentType", &u32)) {
-    if(htsp->htsp_version < 6) u32 <<= 4;
+    if (htsp->htsp_version < 6) u32 <<= 4;
     eq.genre_count = 1;
     eq.genre = eq.genre_static;
     eq.genre[0] = u32;
@@ -1961,9 +1942,9 @@ htsp_method_epgQuery(htsp_connection_t *htsp, htsmsg_t *in)
 
   /* Create Reply */
   out = htsmsg_create_map();
-  if( eq.entries ) {
+  if (eq.entries) {
     array = htsmsg_create_list();
-    for(i = 0; i < eq.entries; ++i) {
+    for (i = 0; i < eq.entries; ++i) {
       if (full)
         htsmsg_add_msg(array, NULL,
                        htsp_build_event(eq.result[i], NULL, lang, 0, htsp));
@@ -2068,9 +2049,9 @@ htsp_method_addDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   uint32_t u32;
   channel_t *ch = NULL;
 
-  if(!htsmsg_get_u32(in, "channelId", &u32))
+  if (!htsmsg_get_u32(in, "channelId", &u32))
     ch = channel_find_by_id(u32);
-  if(!htsmsg_get_u32(in, "eventId", &eventid)) {
+  if (!htsmsg_get_u32(in, "eventId", &eventid)) {
     e = epg_broadcast_find_by_id(eventid);
     ch = e ? e->channel : ch;
   }
@@ -2086,11 +2067,10 @@ htsp_method_addDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   htsmsg_copy_field(conf, "enabled", in, NULL);
   s = htsmsg_get_str(in, "configName");
   dvr_conf = dvr_config_find_by_list(htsp->htsp_granted_access->aa_dvrcfgs, s);
-    if (dvr_conf)
-  {
-      htsmsg_add_uuid(conf, "config_name", &dvr_conf->dvr_id.in_uuid);
+  if (dvr_conf) {
+    htsmsg_add_uuid(conf, "config_name", &dvr_conf->dvr_id.in_uuid);
   }
-  
+
   htsmsg_copy_field(conf, "start_extra", in, "startExtra");
   htsmsg_copy_field(conf, "stop_extra", in, "stopExtra");
   htsmsg_copy_field(conf, "pri", in, "priority");
@@ -2098,7 +2078,7 @@ htsp_method_addDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   htsmsg_copy_field(conf, "removal", in, NULL);
   htsmsg_copy_field(conf, "comment", in, NULL);
 
-  if (!(lang  = htsmsg_get_str(in, "language")))
+  if (!(lang = htsmsg_get_str(in, "language")))
     lang = htsp->htsp_language;
 
   /* Auth */
@@ -2135,7 +2115,7 @@ htsp_method_addDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
     if (s)
       lang_str_serialize_one(conf, "description", s, lang);
     u32 = htsmsg_get_u32_or_default(in, "ageRating", 0);
-    if(u32)
+    if (u32)
       htsmsg_add_u32(conf, "age_rating", u32);
   }
 
@@ -2149,7 +2129,7 @@ htsp_method_addDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   /* Create response */
   out = htsmsg_create_map();
 
-  switch(dvr_status) {
+  switch (dvr_status) {
   case DVR_SCHEDULED:
   case DVR_RECORDING:
   case DVR_MISSED_TIME:
@@ -2174,17 +2154,17 @@ htsp_findDvrEntry(htsp_connection_t *htsp, htsmsg_t *in, htsmsg_t **out, int rea
   uint32_t dvrEntryId;
   dvr_entry_t *de;
 
-  if(htsmsg_get_u32(in, "id", &dvrEntryId)) {
+  if (htsmsg_get_u32(in, "id", &dvrEntryId)) {
     *out = htsp_error(htsp, N_("Invalid arguments"));
     return NULL;
   }
 
-  if((de = dvr_entry_find_by_id(dvrEntryId)) == NULL) {
+  if ((de = dvr_entry_find_by_id(dvrEntryId)) == NULL) {
     *out = htsp_error(htsp, N_("DVR entry not found"));
     return NULL;
   }
 
-  if(dvr_entry_verify(de, htsp->htsp_granted_access, readonly)) {
+  if (dvr_entry_verify(de, htsp->htsp_granted_access, readonly)) {
     *out = htsp_error(htsp, N_("User does not have access"));
     return NULL;
   }
@@ -2213,7 +2193,7 @@ htsp_method_updateDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (de == NULL)
     return out;
 
-  if(!htsmsg_get_u32(in, "channelId", &u32))
+  if (!htsmsg_get_u32(in, "channelId", &u32))
     channel = channel_find_by_id(u32);
   if (!channel)
     channel = de->de_channel;
@@ -2222,46 +2202,46 @@ htsp_method_updateDvrEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (channel && !htsp_user_access_channel(htsp, channel))
     return htsp_error(htsp, N_("User does not have access to channel"));
 
-  enabled     = htsmsg_get_s64_or_default(in, "enabled",    -1);
+  enabled = htsmsg_get_s64_or_default(in, "enabled", -1);
   dvr_config_name = htsp_dvr_config_name(htsp, htsmsg_get_str(in, "configName"));
-  start       = htsmsg_get_s64_or_default(in, "start",      0);
-  stop        = htsmsg_get_s64_or_default(in, "stop",       0);
+  start = htsmsg_get_s64_or_default(in, "start", 0);
+  stop = htsmsg_get_s64_or_default(in, "stop", 0);
   start_extra = htsmsg_get_s64_or_default(in, "startExtra", 0);
-  stop_extra  = htsmsg_get_s64_or_default(in, "stopExtra",  0);
-  retention   = htsmsg_get_u32_or_default(in, "retention",  DVR_RET_REM_DVRCONFIG);
-  removal     = htsmsg_get_u32_or_default(in, "removal",    DVR_RET_REM_DVRCONFIG);
-  priority    = htsmsg_get_u32_or_default(in, "priority",   DVR_PRIO_NOTSET);
-  age_rating  = htsmsg_get_u32_or_default(in, "ageRating",  0);
+  stop_extra = htsmsg_get_s64_or_default(in, "stopExtra", 0);
+  retention = htsmsg_get_u32_or_default(in, "retention", DVR_RET_REM_DVRCONFIG);
+  removal = htsmsg_get_u32_or_default(in, "removal", DVR_RET_REM_DVRCONFIG);
+  priority = htsmsg_get_u32_or_default(in, "priority", DVR_PRIO_NOTSET);
+  age_rating = htsmsg_get_u32_or_default(in, "ageRating", 0);
   rating_label = NULL;  //Rating labels not supported for manually created DVR entries
-  title       = htsmsg_get_str(in, "title");
-  subtitle    = htsmsg_get_str(in, "subtitle");
-  summary     = htsmsg_get_str(in, "summary");
-  desc        = htsmsg_get_str(in, "description");
-  lang        = htsmsg_get_str(in, "language") ?: htsp->htsp_language;
-  comment     = htsmsg_get_str(in, "comment");
+  title = htsmsg_get_str(in, "title");
+  subtitle = htsmsg_get_str(in, "subtitle");
+  summary = htsmsg_get_str(in, "summary");
+  desc = htsmsg_get_str(in, "description");
+  lang = htsmsg_get_str(in, "language") ?: htsp->htsp_language;
+  comment = htsmsg_get_str(in, "comment");
 
-  if(!htsmsg_get_u32(in, "playcount", &u32)) {
+  if (!htsmsg_get_u32(in, "playcount", &u32)) {
     if (u32 > INT_MAX)
       u32 = HTSP_DVR_PLAYCOUNT_INCR;
     switch (u32) {
-      case HTSP_DVR_PLAYCOUNT_INCR:
-        playcount = de->de_playcount + 1;
-        break;
-      case HTSP_DVR_PLAYCOUNT_SET:
-        if (!de->de_playcount)
-          playcount = 1;
-        break;
-      case HTSP_DVR_PLAYCOUNT_RESET:
-        playcount = 0;
-        break;
-      case HTSP_DVR_PLAYCOUNT_KEEP:
-        break;
-      default:
-        playcount = u32;
-        break;
+    case HTSP_DVR_PLAYCOUNT_INCR:
+      playcount = de->de_playcount + 1;
+      break;
+    case HTSP_DVR_PLAYCOUNT_SET:
+      if (!de->de_playcount)
+        playcount = 1;
+      break;
+    case HTSP_DVR_PLAYCOUNT_RESET:
+      playcount = 0;
+      break;
+    case HTSP_DVR_PLAYCOUNT_KEEP:
+      break;
+    default:
+      playcount = u32;
+      break;
     }
   }
-  if(!htsmsg_get_u32(in, "playposition", &u32))
+  if (!htsmsg_get_u32(in, "playposition", &u32))
     playposition = u32 > INT_MAX ? INT_MAX : u32;
 
   de = dvr_entry_update(de, enabled, dvr_config_name, channel, title, subtitle,
@@ -2341,7 +2321,7 @@ htsp_method_addAutorecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   char ubuf[UUID_HEX_SIZE];
 
   /* Options */
-  if(!(str = htsmsg_get_str(in, "title")))
+  if (!(str = htsmsg_get_str(in, "title")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   if (htsp->htsp_version > 24) {
@@ -2349,8 +2329,7 @@ htsp_method_addAutorecEntry(htsp_connection_t *htsp, htsmsg_t *in)
       if (s64 >= 0)
         ch = channel_find_by_id((uint32_t)s64);
     }
-  }
-  else {
+  } else {
     if (!htsmsg_get_u32(in, "channelId", &u32))   // not sending = any channel
       ch = channel_find_by_id(u32);
   }
@@ -2368,8 +2347,7 @@ htsp_method_addAutorecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (dae) {
     htsmsg_add_str(out, "id", idnode_uuid_as_str(&dae->dae_id, ubuf));
     htsmsg_add_u32(out, "success", 1);
-  }
-  else {
+  } else {
     htsmsg_add_str(out, "error", "Could not add autorec entry");
     htsmsg_add_u32(out, "success", 0);
   }
@@ -2391,10 +2369,10 @@ htsp_method_updateAutorecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (!(daeId = htsmsg_get_str(in, "id")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((dae = dvr_autorec_find_by_uuid(daeId)) == NULL)
+  if ((dae = dvr_autorec_find_by_uuid(daeId)) == NULL)
     return htsp_error(htsp, N_("Automatic schedule entry not found"));
 
-  if(dvr_autorec_entry_verify(dae, htsp->htsp_granted_access, 0))
+  if (dvr_autorec_entry_verify(dae, htsp->htsp_granted_access, 0))
     return htsp_error(htsp, N_("User does not have access"));
 
   /* Do we have a channel? No = keep old one */
@@ -2427,10 +2405,10 @@ htsp_method_deleteAutorecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (!(daeId = htsmsg_get_str(in, "id")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((dae = dvr_autorec_find_by_uuid(daeId)) == NULL)
+  if ((dae = dvr_autorec_find_by_uuid(daeId)) == NULL)
     return htsp_error(htsp, N_("Automatic schedule entry not found"));
 
-  if(dvr_autorec_entry_verify(dae, htsp->htsp_granted_access, 0))
+  if (dvr_autorec_entry_verify(dae, htsp->htsp_granted_access, 0))
     return htsp_error(htsp, N_("User does not have access"));
 
   autorec_destroy_by_id(daeId, 1);
@@ -2453,7 +2431,7 @@ htsp_method_addTimerecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   char ubuf[UUID_HEX_SIZE];
 
   /* Options */
-  if(!(str = htsmsg_get_str(in, "title")))
+  if (!(str = htsmsg_get_str(in, "title")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   if (htsp->htsp_version > 24) {
@@ -2461,8 +2439,7 @@ htsp_method_addTimerecEntry(htsp_connection_t *htsp, htsmsg_t *in)
       if (s64 >= 0)
         ch = channel_find_by_id((uint32_t)s64);
     }
-  }
-  else {
+  } else {
     if (!htsmsg_get_u32(in, "channelId", &u32))   // not sending = any channel
       ch = channel_find_by_id(u32);
   }
@@ -2480,8 +2457,7 @@ htsp_method_addTimerecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (dte) {
     htsmsg_add_str(out, "id", idnode_uuid_as_str(&dte->dte_id, ubuf));
     htsmsg_add_u32(out, "success", 1);
-  }
-  else {
+  } else {
     htsmsg_add_str(out, "error", "Could not add timerec entry");
     htsmsg_add_u32(out, "success", 0);
   }
@@ -2502,10 +2478,10 @@ htsp_method_updateTimerecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (!(dteId = htsmsg_get_str(in, "id")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((dte = dvr_timerec_find_by_uuid(dteId)) == NULL)
+  if ((dte = dvr_timerec_find_by_uuid(dteId)) == NULL)
     return htsp_error(htsp, N_("Automatic time scheduler entry not found"));
 
-  if(dvr_timerec_entry_verify(dte, htsp->htsp_granted_access, 0))
+  if (dvr_timerec_entry_verify(dte, htsp->htsp_granted_access, 0))
     return htsp_error(htsp, N_("User does not have access"));
 
   /* Do we have a channel? No = keep old one */
@@ -2537,10 +2513,10 @@ htsp_method_deleteTimerecEntry(htsp_connection_t *htsp, htsmsg_t *in)
   if (!(dteId = htsmsg_get_str(in, "id")))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((dte = dvr_timerec_find_by_uuid(dteId)) == NULL)
+  if ((dte = dvr_timerec_find_by_uuid(dteId)) == NULL)
     return htsp_error(htsp, N_("Automatic time scheduler entry not found"));
 
-  if(dvr_timerec_entry_verify(dte, htsp->htsp_granted_access, 0))
+  if (dvr_timerec_entry_verify(dte, htsp->htsp_granted_access, 0))
     return htsp_error(htsp, N_("User does not have access"));
 
   timerec_destroy_by_id(dteId, 1);
@@ -2573,10 +2549,10 @@ htsp_method_getDvrCutpoints(htsp_connection_t *htsp, htsmsg_t *in)
   if (htsmsg_get_u32(in, "id", &dvrEntryId))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if((de = dvr_entry_find_by_id(dvrEntryId)) == NULL)
+  if ((de = dvr_entry_find_by_id(dvrEntryId)) == NULL)
     return htsp_error(htsp, N_("DVR schedule not found"));
 
-  if(dvr_entry_verify(de, htsp->htsp_granted_access, 1))
+  if (dvr_entry_verify(de, htsp->htsp_granted_access, 1))
     return htsp_error(htsp, N_("User does not have access"));
 
   htsmsg_t *msg = htsmsg_create_map();
@@ -2616,7 +2592,7 @@ htsp_method_getTicket(htsp_connection_t *htsp, htsmsg_t *in)
   channel_t *ch;
   dvr_entry_t *de;
 
-  if(!htsmsg_get_u32(in, "channelId", &id)) {
+  if (!htsmsg_get_u32(in, "channelId", &id)) {
     if (!(ch = channel_find_by_id(id)))
       return htsp_error(htsp, N_("Channel not found"));
     if (!htsp_user_access_channel(htsp, ch))
@@ -2624,7 +2600,7 @@ htsp_method_getTicket(htsp_connection_t *htsp, htsmsg_t *in)
 
     snprintf(path, sizeof(path), "/stream/channelid/%d", id);
     ticket = access_ticket_create(path, htsp->htsp_granted_access);
-  } else if(!htsmsg_get_u32(in, "dvrId", &id)) {
+  } else if (!htsmsg_get_u32(in, "dvrId", &id)) {
     if (!(de = dvr_entry_find_by_id(id)))
       return htsp_error(htsp, N_("DVR schedule does not exist"));
     if (!htsp_user_access_channel(htsp, de->de_channel))
@@ -2647,7 +2623,8 @@ htsp_method_getTicket(htsp_connection_t *htsp, htsmsg_t *in)
 /*
  *
  */
-static void _bytes_out_cb(void *aux)
+static void
+_bytes_out_cb(void *aux)
 {
   htsp_subscription_t *hs = aux;
   if (hs->hs_s) {
@@ -2668,14 +2645,14 @@ htsp_method_subscribe(htsp_connection_t *htsp, htsmsg_t *in)
   htsp_subscription_t *hs;
   profile_t *pro;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
-  if(!htsmsg_get_u32(in, "channelId", &chid)) {
-    if((ch = channel_find_by_id(chid)) == NULL)
+  if (!htsmsg_get_u32(in, "channelId", &chid)) {
+    if ((ch = channel_find_by_id(chid)) == NULL)
       return htsp_error(htsp, N_("Channel does not exist"));
-  } else if((str = htsmsg_get_str(in, "channelName")) != NULL) {
-    if((ch = channel_find_by_name(str)) == NULL)
+  } else if ((str = htsmsg_get_str(in, "channelName")) != NULL) {
+    if ((ch = channel_find_by_name(str)) == NULL)
       return htsp_error(htsp, N_("Channel does not exist"));
   } else {
     return htsp_error(htsp, N_("Invalid arguments"));
@@ -2703,7 +2680,7 @@ htsp_method_subscribe(htsp_connection_t *htsp, htsmsg_t *in)
   hs->hs_htsp = htsp;
   hs->hs_90khz = req90khz;
   hs->hs_queue_depth = htsmsg_get_u32_or_default(in, "queueDepth",
-						 HTSP_DEFAULT_QUEUE_DEPTH);
+                                                 HTSP_DEFAULT_QUEUE_DEPTH);
   htsp_init_queue(&hs->hs_q, 0);
 
   hs->hs_sid = sid;
@@ -2715,7 +2692,7 @@ htsp_method_subscribe(htsp_connection_t *htsp, htsmsg_t *in)
       tvhdebug(LS_HTSP, "using timeshift buffer (unlimited)");
     else
       tvhdebug(LS_HTSP, "using timeshift buffer (%u mins)",
-          timeshiftPeriod / 60);
+               timeshiftPeriod / 60);
   }
 #endif
 
@@ -2738,11 +2715,11 @@ htsp_method_subscribe(htsp_connection_t *htsp, htsmsg_t *in)
    *
    */
   htsmsg_t *rep = htsmsg_create_map();
-  if(req90khz)
+  if (req90khz)
     htsmsg_add_u32(rep, "90khz", 1);
-  if(hs->hs_prch.prch_sharer->prsh_tsfix)
+  if (hs->hs_prch.prch_sharer->prsh_tsfix)
     htsmsg_add_u32(rep, "normts", 1);
-  if(hs->hs_s)
+  if (hs->hs_s)
     htsmsg_add_u32(rep, "weight", hs->hs_s->ths_weight >= 0 ? hs->hs_s->ths_weight : 0);
 
 #if ENABLE_TIMESHIFT
@@ -2761,13 +2738,13 @@ htsp_method_subscribe(htsp_connection_t *htsp, htsmsg_t *in)
            htsp->htsp_logname, channel_get_name(ch, channel_blank_name),
            profile_get_name(pro));
   hs->hs_s = subscription_create_from_channel(&hs->hs_prch, NULL, weight,
-					      htsp->htsp_logname,
-					      SUBSCRIPTION_PACKET |
-					      SUBSCRIPTION_STREAMING,
-					      htsp->htsp_peername,
-					      htsp->htsp_granted_access->aa_representative,
-					      htsp->htsp_clientname,
-					      NULL);
+                                              htsp->htsp_logname,
+                                              SUBSCRIPTION_PACKET |
+                                                SUBSCRIPTION_STREAMING,
+                                              htsp->htsp_peername,
+                                              htsp->htsp_granted_access->aa_representative,
+                                              htsp->htsp_clientname,
+                                              NULL);
   if (hs->hs_s)
     mtimer_arm_rel(&hs->hs_s_bytes_out_timer, _bytes_out_cb, hs, ms2mono(200));
   return NULL;
@@ -2782,11 +2759,11 @@ htsp_method_unsubscribe(htsp_connection_t *htsp, htsmsg_t *in)
   htsp_subscription_t *s;
   uint32_t sid;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   LIST_FOREACH(s, &htsp->htsp_subscriptions, hs_link)
-    if(s->hs_sid == sid)
+    if (s->hs_sid == sid)
       break;
 
   /*
@@ -2795,7 +2772,7 @@ htsp_method_unsubscribe(htsp_connection_t *htsp, htsmsg_t *in)
    */
   htsp_reply(htsp, in, htsmsg_create_map());
 
-  if(s == NULL)
+  if (s == NULL)
     return NULL; /* Subscription did not exist, but we don't really care */
 
   htsp_subscription_destroy(htsp, s);
@@ -2811,16 +2788,16 @@ htsp_method_change_weight(htsp_connection_t *htsp, htsmsg_t *in)
   htsp_subscription_t *hs;
   uint32_t sid, weight;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   weight = htsmsg_get_u32_or_default(in, "weight", 0);
 
   LIST_FOREACH(hs, &htsp->htsp_subscriptions, hs_link)
-    if(hs->hs_sid == sid)
+    if (hs->hs_sid == sid)
       break;
 
-  if(hs == NULL)
+  if (hs == NULL)
     return htsp_error(htsp, N_("Subscription does not exist"));
 
   htsp_reply(htsp, in, htsmsg_create_map());
@@ -2840,28 +2817,28 @@ htsp_method_skip(htsp_connection_t *htsp, htsmsg_t *in)
   int64_t s64;
   streaming_skip_t skip;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   LIST_FOREACH(hs, &htsp->htsp_subscriptions, hs_link)
-    if(hs->hs_sid == sid)
+    if (hs->hs_sid == sid)
       break;
 
-  if(hs == NULL)
+  if (hs == NULL)
     return htsp_error(htsp, N_("Subscription does not exist"));
 
   abs = htsmsg_get_u32_or_default(in, "absolute", 0);
 
   memset(&skip, 0, sizeof(skip));
-  if(!htsmsg_get_s64(in, "time", &s64)) {
+  if (!htsmsg_get_s64(in, "time", &s64)) {
     skip.type = abs ? SMT_SKIP_ABS_TIME : SMT_SKIP_REL_TIME;
     skip.time = hs->hs_90khz ? s64 : ts_rescale_inv(s64, 1000000);
-    tvhtrace(LS_HTSP_SUB, "skip: %s %"PRId64" (%s)", abs ? "abs" : "rel",
+    tvhtrace(LS_HTSP_SUB, "skip: %s %" PRId64 " (%s)", abs ? "abs" : "rel",
              skip.time, hs->hs_90khz ? "90kHz" : "1MHz");
   } else if (!htsmsg_get_s64(in, "size", &s64)) {
     skip.type = abs ? SMT_SKIP_ABS_SIZE : SMT_SKIP_REL_SIZE;
     skip.size = s64;
-    tvhtrace(LS_HTSP_SUB, "skip: %s by size %"PRId64, abs ? "abs" : "rel", s64);
+    tvhtrace(LS_HTSP_SUB, "skip: %s by size %" PRId64, abs ? "abs" : "rel", s64);
   } else {
     return htsp_error(htsp, N_("Invalid arguments"));
   }
@@ -2882,16 +2859,16 @@ htsp_method_speed(htsp_connection_t *htsp, htsmsg_t *in)
   uint32_t sid;
   int32_t speed;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
-  if(htsmsg_get_s32(in, "speed", &speed))
+  if (htsmsg_get_s32(in, "speed", &speed))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   LIST_FOREACH(hs, &htsp->htsp_subscriptions, hs_link)
-    if(hs->hs_sid == sid)
+    if (hs->hs_sid == sid)
       break;
 
-  if(hs == NULL)
+  if (hs == NULL)
     return htsp_error(htsp, N_("Subscription does not exist"));
 
   tvhtrace(LS_HTSP_SUB, "speed: %d", speed);
@@ -2911,14 +2888,14 @@ htsp_method_live(htsp_connection_t *htsp, htsmsg_t *in)
   uint32_t sid;
   streaming_skip_t skip;
 
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   LIST_FOREACH(hs, &htsp->htsp_subscriptions, hs_link)
-    if(hs->hs_sid == sid)
+    if (hs->hs_sid == sid)
       break;
 
-  if(hs == NULL)
+  if (hs == NULL)
     return htsp_error(htsp, N_("Subscription does not exist"));
 
   memset(&skip, 0, sizeof(skip));
@@ -2939,28 +2916,28 @@ htsp_method_filter_stream(htsp_connection_t *htsp, htsmsg_t *in)
   htsp_subscription_t *hs;
   uint32_t sid;
   htsmsg_t *l;
-  if(htsmsg_get_u32(in, "subscriptionId", &sid))
+  if (htsmsg_get_u32(in, "subscriptionId", &sid))
     return htsp_error(htsp, N_("Invalid arguments"));
 
   LIST_FOREACH(hs, &htsp->htsp_subscriptions, hs_link)
-    if(hs->hs_sid == sid)
+    if (hs->hs_sid == sid)
       break;
 
-  if(hs == NULL)
+  if (hs == NULL)
     return htsp_error(htsp, N_("Subscription does not exist"));
 
-  if((l = htsmsg_get_list(in, "enable")) != NULL) {
+  if ((l = htsmsg_get_list(in, "enable")) != NULL) {
     htsmsg_field_t *f;
     HTSMSG_FOREACH(f, l) {
-      if(f->hmf_type == HMF_S64)
+      if (f->hmf_type == HMF_S64)
         htsp_enable_stream(hs, f->hmf_s64);
     }
   }
 
-  if((l = htsmsg_get_list(in, "disable")) != NULL) {
+  if ((l = htsmsg_get_list(in, "disable")) != NULL) {
     htsmsg_field_t *f;
     HTSMSG_FOREACH(f, l) {
-      if(f->hmf_type == HMF_S64)
+      if (f->hmf_type == HMF_S64)
         htsp_disable_stream(hs, f->hmf_s64);
     }
   }
@@ -2978,17 +2955,17 @@ htsp_method_file_open(htsp_connection_t *htsp, htsmsg_t *in)
   const char *filename = NULL;
   char buf[PATH_MAX];
 
-  if((str = htsmsg_get_str(in, "file")) == NULL)
+  if ((str = htsmsg_get_str(in, "file")) == NULL)
     return htsp_error(htsp, N_("Invalid arguments"));
 
   // optional leading slash
   if (*str == '/')
     str++;
 
-  if((s2 = tvh_strbegins(str, "dvr/")) != NULL ||
-     (s2 = tvh_strbegins(str, "dvrfile/")) != NULL) {
+  if ((s2 = tvh_strbegins(str, "dvr/")) != NULL ||
+      (s2 = tvh_strbegins(str, "dvrfile/")) != NULL) {
     dvr_entry_t *de = dvr_entry_find_by_id(atoi(s2));
-    if(de == NULL)
+    if (de == NULL)
       return htsp_error(htsp, N_("DVR schedule does not exist"));
 
     if (dvr_entry_verify(de, htsp->htsp_granted_access, 1))
@@ -3030,14 +3007,14 @@ htsp_method_file_read(htsp_connection_t *htsp, htsmsg_t *in)
   int64_t size;
   int fd;
 
-  if(hf == NULL)
+  if (hf == NULL)
     return htsp_error(htsp, N_("Invalid file"));
 
-  if(htsmsg_get_s64(in, "size", &size) || size < 0)
+  if (htsmsg_get_s64(in, "size", &size) || size < 0)
     return htsp_error(htsp, N_("Invalid parameters"));
 
   if (size > HTSP_FILE_READ_MAX) {
-    tvhwarn(LS_HTSP, "%s: fileRead size %"PRId64" exceeds the limit, reading %d bytes",
+    tvhwarn(LS_HTSP, "%s: fileRead size %" PRId64 " exceeds the limit, reading %d bytes",
             htsp->htsp_logname, size, HTSP_FILE_READ_MAX);
     size = HTSP_FILE_READ_MAX;
   }
@@ -3048,20 +3025,20 @@ htsp_method_file_read(htsp_connection_t *htsp, htsmsg_t *in)
 
   /* Seek (optional) */
   if (!htsmsg_get_s64(in, "offset", &off))
-    if(lseek(fd, off, SEEK_SET) != off) {
+    if (lseek(fd, off, SEEK_SET) != off) {
       e = "Seek error";
       goto error;
     }
 
   /* Read */
   void *m = malloc(size);
-  if(m == NULL) {
+  if (m == NULL) {
     e = N_("Not enough memory");
     goto error;
   }
 
   int r = read(fd, m, size);
-  if(r < 0) {
+  if (r < 0) {
     free(m);
     e = N_("Read error");
     goto error;
@@ -3087,18 +3064,17 @@ htsp_method_file_close(htsp_connection_t *htsp, htsmsg_t *in)
   uint32_t u32;
   dvr_entry_t *de;
 
-  if(hf == NULL)
+  if (hf == NULL)
     return htsp_error(htsp, N_("Invalid file"));
 
-  if (hf->hf_de_id > 0 && (de = dvr_entry_find_by_id(hf->hf_de_id)))
-  {
+  if (hf->hf_de_id > 0 && (de = dvr_entry_find_by_id(hf->hf_de_id))) {
     int save = 0;
     /* Only allow incrementing playcount on file close, the rest can be done with "updateDvrEntry" */
     if (htsp->htsp_version < 27 || htsmsg_get_u32_or_default(in, "playcount", HTSP_DVR_PLAYCOUNT_INCR) == HTSP_DVR_PLAYCOUNT_INCR) {
       dvr_entry_incr_playcount(de);
       save = 1;
     }
-    if(htsp->htsp_version >= 27 && !htsmsg_get_u32(in, "playposition", &u32)) {
+    if (htsp->htsp_version >= 27 && !htsmsg_get_u32(in, "playposition", &u32)) {
       de->de_playposition = u32;
       save = 1;
     }
@@ -3123,14 +3099,14 @@ htsp_method_file_stat(htsp_connection_t *htsp, htsmsg_t *in)
   struct stat st;
   int fd;
 
-  if(hf == NULL)
+  if (hf == NULL)
     return htsp_error(htsp, N_("Invalid file"));
 
   fd = hf->hf_fd;
 
   tvh_mutex_unlock(&global_lock);
   rep = htsmsg_create_map();
-  if(!fstat(fd, &st)) {
+  if (!fstat(fd, &st)) {
     htsmsg_add_s64(rep, "size", st.st_size);
     htsmsg_add_s64(rep, "mtime", st.st_mtime);
   }
@@ -3151,7 +3127,7 @@ htsp_method_file_seek(htsp_connection_t *htsp, htsmsg_t *in)
   int64_t off;
   int fd, whence;
 
-  if(hf == NULL)
+  if (hf == NULL)
     return htsp_error(htsp, N_("Invalid file"));
 
   if (htsmsg_get_s64(in, "offset", &off))
@@ -3211,45 +3187,45 @@ struct {
   htsmsg_t *(*fn)(htsp_connection_t *htsp, htsmsg_t *in);
   int privmask;
 } htsp_methods[] = {
-  { "hello",                    htsp_method_hello,              ACCESS_ANONYMOUS},
-  { "authenticate",             htsp_method_authenticate,       ACCESS_ANONYMOUS},
-  { "api",                      htsp_method_api,                ACCESS_ANONYMOUS},
-  { "getDiskSpace",             htsp_method_getDiskSpace,       ACCESS_HTSP_STREAMING},
-  { "getSysTime",               htsp_method_getSysTime,         ACCESS_HTSP_STREAMING},
-  { "enableAsyncMetadata",      htsp_method_async,              ACCESS_HTSP_STREAMING},
-  { "getChannel",               htsp_method_getChannel,         ACCESS_HTSP_STREAMING},
-  { "getEvent",                 htsp_method_getEvent,           ACCESS_HTSP_STREAMING},
-  { "getEvents",                htsp_method_getEvents,          ACCESS_HTSP_STREAMING},
-  { "epgQuery",                 htsp_method_epgQuery,           ACCESS_HTSP_STREAMING},
-  { "getEpgObject",             htsp_method_getEpgObject,       ACCESS_HTSP_STREAMING},
-  { "getDvrConfigs",            htsp_method_getDvrConfigs,      ACCESS_HTSP_RECORDER},
-  { "addDvrEntry",              htsp_method_addDvrEntry,        ACCESS_HTSP_RECORDER},
-  { "updateDvrEntry",           htsp_method_updateDvrEntry,     ACCESS_HTSP_RECORDER},
-  { "stopDvrEntry",             htsp_method_stopDvrEntry,       ACCESS_HTSP_RECORDER},
-  { "cancelDvrEntry",           htsp_method_cancelDvrEntry,     ACCESS_HTSP_RECORDER},
-  { "deleteDvrEntry",           htsp_method_deleteDvrEntry,     ACCESS_HTSP_RECORDER},
-  { "addAutorecEntry",          htsp_method_addAutorecEntry,    ACCESS_HTSP_RECORDER},
-  { "updateAutorecEntry",       htsp_method_updateAutorecEntry, ACCESS_HTSP_RECORDER},
-  { "deleteAutorecEntry",       htsp_method_deleteAutorecEntry, ACCESS_HTSP_RECORDER},
-  { "addTimerecEntry",          htsp_method_addTimerecEntry,    ACCESS_HTSP_RECORDER},
-  { "updateTimerecEntry",       htsp_method_updateTimerecEntry, ACCESS_HTSP_RECORDER},
-  { "deleteTimerecEntry",       htsp_method_deleteTimerecEntry, ACCESS_HTSP_RECORDER},
-  { "getDvrCutpoints",          htsp_method_getDvrCutpoints,    ACCESS_HTSP_RECORDER},
-  { "getTicket",                htsp_method_getTicket,          ACCESS_HTSP_STREAMING},
-  { "subscribe",                htsp_method_subscribe,          ACCESS_HTSP_STREAMING},
-  { "unsubscribe",              htsp_method_unsubscribe,        ACCESS_HTSP_STREAMING},
-  { "subscriptionChangeWeight", htsp_method_change_weight,      ACCESS_HTSP_STREAMING},
-  { "subscriptionSeek",         htsp_method_skip,               ACCESS_HTSP_STREAMING},
-  { "subscriptionSkip",         htsp_method_skip,               ACCESS_HTSP_STREAMING},
-  { "subscriptionSpeed",        htsp_method_speed,              ACCESS_HTSP_STREAMING},
-  { "subscriptionLive",         htsp_method_live,               ACCESS_HTSP_STREAMING},
-  { "subscriptionFilterStream", htsp_method_filter_stream,      ACCESS_HTSP_STREAMING},
-  { "getProfiles",              htsp_method_getProfiles,        ACCESS_HTSP_STREAMING},
-  { "fileOpen",                 htsp_method_file_open,          ACCESS_HTSP_RECORDER},
-  { "fileRead",                 htsp_method_file_read,          ACCESS_HTSP_RECORDER},
-  { "fileClose",                htsp_method_file_close,         ACCESS_HTSP_RECORDER},
-  { "fileStat",                 htsp_method_file_stat,          ACCESS_HTSP_RECORDER},
-  { "fileSeek",                 htsp_method_file_seek,          ACCESS_HTSP_RECORDER},
+  { "hello", htsp_method_hello, ACCESS_ANONYMOUS },
+  { "authenticate", htsp_method_authenticate, ACCESS_ANONYMOUS },
+  { "api", htsp_method_api, ACCESS_ANONYMOUS },
+  { "getDiskSpace", htsp_method_getDiskSpace, ACCESS_HTSP_STREAMING },
+  { "getSysTime", htsp_method_getSysTime, ACCESS_HTSP_STREAMING },
+  { "enableAsyncMetadata", htsp_method_async, ACCESS_HTSP_STREAMING },
+  { "getChannel", htsp_method_getChannel, ACCESS_HTSP_STREAMING },
+  { "getEvent", htsp_method_getEvent, ACCESS_HTSP_STREAMING },
+  { "getEvents", htsp_method_getEvents, ACCESS_HTSP_STREAMING },
+  { "epgQuery", htsp_method_epgQuery, ACCESS_HTSP_STREAMING },
+  { "getEpgObject", htsp_method_getEpgObject, ACCESS_HTSP_STREAMING },
+  { "getDvrConfigs", htsp_method_getDvrConfigs, ACCESS_HTSP_RECORDER },
+  { "addDvrEntry", htsp_method_addDvrEntry, ACCESS_HTSP_RECORDER },
+  { "updateDvrEntry", htsp_method_updateDvrEntry, ACCESS_HTSP_RECORDER },
+  { "stopDvrEntry", htsp_method_stopDvrEntry, ACCESS_HTSP_RECORDER },
+  { "cancelDvrEntry", htsp_method_cancelDvrEntry, ACCESS_HTSP_RECORDER },
+  { "deleteDvrEntry", htsp_method_deleteDvrEntry, ACCESS_HTSP_RECORDER },
+  { "addAutorecEntry", htsp_method_addAutorecEntry, ACCESS_HTSP_RECORDER },
+  { "updateAutorecEntry", htsp_method_updateAutorecEntry, ACCESS_HTSP_RECORDER },
+  { "deleteAutorecEntry", htsp_method_deleteAutorecEntry, ACCESS_HTSP_RECORDER },
+  { "addTimerecEntry", htsp_method_addTimerecEntry, ACCESS_HTSP_RECORDER },
+  { "updateTimerecEntry", htsp_method_updateTimerecEntry, ACCESS_HTSP_RECORDER },
+  { "deleteTimerecEntry", htsp_method_deleteTimerecEntry, ACCESS_HTSP_RECORDER },
+  { "getDvrCutpoints", htsp_method_getDvrCutpoints, ACCESS_HTSP_RECORDER },
+  { "getTicket", htsp_method_getTicket, ACCESS_HTSP_STREAMING },
+  { "subscribe", htsp_method_subscribe, ACCESS_HTSP_STREAMING },
+  { "unsubscribe", htsp_method_unsubscribe, ACCESS_HTSP_STREAMING },
+  { "subscriptionChangeWeight", htsp_method_change_weight, ACCESS_HTSP_STREAMING },
+  { "subscriptionSeek", htsp_method_skip, ACCESS_HTSP_STREAMING },
+  { "subscriptionSkip", htsp_method_skip, ACCESS_HTSP_STREAMING },
+  { "subscriptionSpeed", htsp_method_speed, ACCESS_HTSP_STREAMING },
+  { "subscriptionLive", htsp_method_live, ACCESS_HTSP_STREAMING },
+  { "subscriptionFilterStream", htsp_method_filter_stream, ACCESS_HTSP_STREAMING },
+  { "getProfiles", htsp_method_getProfiles, ACCESS_HTSP_STREAMING },
+  { "fileOpen", htsp_method_file_open, ACCESS_HTSP_RECORDER },
+  { "fileRead", htsp_method_file_read, ACCESS_HTSP_RECORDER },
+  { "fileClose", htsp_method_file_close, ACCESS_HTSP_RECORDER },
+  { "fileStat", htsp_method_file_stat, ACCESS_HTSP_RECORDER },
+  { "fileSeek", htsp_method_file_seek, ACCESS_HTSP_RECORDER },
 };
 
 #define NUM_METHODS (sizeof(htsp_methods) / sizeof(htsp_methods[0]))
@@ -3290,10 +3266,10 @@ htsp_authenticate(htsp_connection_t *htsp, htsmsg_t *m)
   access_t *rights;
   int privgain = 0;
 
-  if((username = htsmsg_get_str(m, "username")) == NULL)
+  if ((username = htsmsg_get_str(m, "username")) == NULL)
     return 0;
 
-  if(!htsmsg_get_bin(m, "digest", &digest, &digestlen)) {
+  if (!htsmsg_get_bin(m, "digest", &digest, &digestlen)) {
 
     vs.digest = digest;
     vs.challenge = htsp->htsp_challenge;
@@ -3309,13 +3285,13 @@ htsp_authenticate(htsp_connection_t *htsp, htsmsg_t *m)
     rights->aa_rights |= ACCESS_HTSP_INTERFACE;
     privgain = (rights->aa_rights |
                 htsp->htsp_granted_access->aa_rights) !=
-                  htsp->htsp_granted_access->aa_rights;
+               htsp->htsp_granted_access->aa_rights;
 
     tvhinfo(LS_HTSP, "%s: Identified as user '%s'",
-	    htsp->htsp_logname, username);
+            htsp->htsp_logname, username);
     tvh_str_update(&htsp->htsp_username, username);
     htsp_update_logname(htsp);
-    if(privgain)
+    if (privgain)
       tvhinfo(LS_HTSP, "%s: Privileges updated", htsp->htsp_logname);
 
     access_destroy(htsp->htsp_granted_access);
@@ -3327,10 +3303,9 @@ htsp_authenticate(htsp_connection_t *htsp, htsmsg_t *m)
   } else {
 
     tvhinfo(LS_HTSP, "%s: Identified as user '%s' (unverified)",
-	    htsp->htsp_logname, username);
+            htsp->htsp_logname, username);
     tvh_str_update(&htsp->htsp_username, username);
     htsp_update_logname(htsp);
-
   }
 
   notify_reload("connections");
@@ -3349,22 +3324,20 @@ htsp_read_message(htsp_connection_t *htsp, htsmsg_t **mp, int timeout)
   uint8_t data[4];
   void *buf;
 
-  v = timeout ? tcp_read_timeout(htsp->htsp_fd, data, 4, timeout) :
-                tcp_read(htsp->htsp_fd, data, 4);
+  v = timeout ? tcp_read_timeout(htsp->htsp_fd, data, 4, timeout) : tcp_read(htsp->htsp_fd, data, 4);
 
-  if(v != 0)
+  if (v != 0)
     return v;
 
   len = (data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3];
-  if(len > 1024 * 1024)
+  if (len > 1024 * 1024)
     return EMSGSIZE;
-  if((buf = malloc(len)) == NULL)
+  if ((buf = malloc(len)) == NULL)
     return ENOMEM;
 
-  v = timeout ? tcp_read_timeout(htsp->htsp_fd, buf, len, timeout) :
-                tcp_read(htsp->htsp_fd, buf, len);
+  v = timeout ? tcp_read_timeout(htsp->htsp_fd, buf, len, timeout) : tcp_read(htsp->htsp_fd, buf, len);
 
-  if(v != 0) {
+  if (v != 0) {
     free(buf);
     return v;
   }
@@ -3372,7 +3345,7 @@ htsp_read_message(htsp_connection_t *htsp, htsmsg_t **mp, int timeout)
   /* buf will be tied to the message (on success) */
   /* bellow fcn calls free(buf) (on failure) */
   *mp = htsmsg_binary_deserialize0(buf, len, buf);
-  if(*mp == NULL)
+  if (*mp == NULL)
     return EBADMSG;
 
   return 0;
@@ -3382,7 +3355,7 @@ htsp_read_message(htsp_connection_t *htsp, htsmsg_t **mp, int timeout)
  * Status callback
  */
 static void
-htsp_server_status ( void *opaque, htsmsg_t *m )
+htsp_server_status(void *opaque, htsmsg_t *m)
 {
   htsp_connection_t *htsp = opaque;
   access_t *aa;
@@ -3431,11 +3404,12 @@ htsp_read_loop(htsp_connection_t *htsp)
   htsmsg_t *m = NULL, *reply;
   int run = 1, r = 0, i, streaming = 0;
   const char *method;
-  void *tcp_id = NULL;;
+  void *tcp_id = NULL;
+  ;
 
-  if(htsp_generate_challenge(htsp)) {
+  if (htsp_generate_challenge(htsp)) {
     tvherror(LS_HTSP, "%s: Unable to generate challenge",
-	     htsp->htsp_logname);
+             htsp->htsp_logname);
     return 1;
   }
 
@@ -3456,11 +3430,11 @@ htsp_read_loop(htsp_connection_t *htsp)
 
   /* Session main loop */
 
-  while(run && tvheadend_is_running()) {
+  while (run && tvheadend_is_running()) {
 readmsg:
     reply = NULL;
 
-    if((r = htsp_read_message(htsp, &m, 0)) != 0)
+    if ((r = htsp_read_message(htsp, &m, 0)) != 0)
       break;
 
     tvh_mutex_lock(&global_lock);
@@ -3477,18 +3451,18 @@ readmsg:
       }
     }
 
-    if((method = htsmsg_get_str(m, "method")) != NULL) {
+    if ((method = htsmsg_get_str(m, "method")) != NULL) {
       tvhtrace(LS_HTSP, "%s - method %s", htsp->htsp_logname, method);
       if (tvhtrace_enabled())
         htsp_trace(htsp, LS_HTSP_REQ, "request", m);
-      for(i = 0; i < NUM_METHODS; i++) {
-        if(!strcmp(method, htsp_methods[i].name)) {
+      for (i = 0; i < NUM_METHODS; i++) {
+        if (!strcmp(method, htsp_methods[i].name)) {
 
-          if((htsp->htsp_granted_access->aa_rights &
-              htsp_methods[i].privmask) !=
-                htsp_methods[i].privmask) {
+          if ((htsp->htsp_granted_access->aa_rights &
+               htsp_methods[i].privmask) !=
+              htsp_methods[i].privmask) {
 
-      	    tvh_mutex_unlock(&global_lock);
+            tvh_mutex_unlock(&global_lock);
             /* Classic authentication failed delay */
             tvh_safe_usleep(250000);
 
@@ -3518,7 +3492,7 @@ readmsg:
         }
       }
 
-      if(i == NUM_METHODS) {
+      if (i == NUM_METHODS) {
         reply = htsp_error(htsp, N_("Method not found"));
       }
 
@@ -3529,7 +3503,7 @@ readmsg:
 send_reply_with_unlock:
     tvh_mutex_unlock(&global_lock);
 
-    if(reply != NULL) /* Methods can do all the replying inline */
+    if (reply != NULL) /* Methods can do all the replying inline */
       htsp_reply(htsp, m, reply);
 
     htsmsg_destroy(m);
@@ -3556,9 +3530,9 @@ htsp_write_scheduler(void *aux)
 
   tvh_mutex_lock(&htsp->htsp_out_mutex);
 
-  while(htsp->htsp_writer_run) {
+  while (htsp->htsp_writer_run) {
 
-    if((hmq = TAILQ_FIRST(&htsp->htsp_active_output_queues)) == NULL) {
+    if ((hmq = TAILQ_FIRST(&htsp->htsp_active_output_queues)) == NULL) {
       /* Nothing to be done, go to sleep */
       tvh_cond_wait(&htsp->htsp_out_cond, &htsp->htsp_out_mutex);
       continue;
@@ -3570,9 +3544,9 @@ htsp_write_scheduler(void *aux)
     hmq->hmq_payload -= hm->hm_payloadsize;
 
     TAILQ_REMOVE(&htsp->htsp_active_output_queues, hmq, hmq_link);
-    if(hmq->hmq_length) {
+    if (hmq->hmq_length) {
       /* Still messages to be sent, put back in active queues */
-      if(hmq->hmq_strict_prio) {
+      if (hmq->hmq_strict_prio) {
         TAILQ_INSERT_HEAD(&htsp->htsp_active_output_queues, hmq, hmq_link);
       } else {
         TAILQ_INSERT_TAIL(&htsp->htsp_active_output_queues, hmq, hmq_link);
@@ -3612,7 +3586,7 @@ htsp_write_scheduler(void *aux)
  */
 static void
 htsp_serve(int fd, void **opaque, struct sockaddr_storage *source,
-	   struct sockaddr_storage *self)
+           struct sockaddr_storage *self)
 {
   htsp_connection_t htsp;
   char buf[50];
@@ -3664,7 +3638,7 @@ htsp_serve(int fd, void **opaque, struct sockaddr_storage *source,
   tvh_mutex_lock(&global_lock);
 
   /* no async notifications from now */
-  if(htsp.htsp_async_mode)
+  if (htsp.htsp_async_mode)
     LIST_REMOVE(&htsp, htsp_async_link);
 
   mtimer_disarm(&htsp.htsp_epg_timer);
@@ -3675,7 +3649,7 @@ htsp_serve(int fd, void **opaque, struct sockaddr_storage *source,
   /* Beware! Closing subscriptions will invoke a lot of callbacks
      down in the streaming code. So we do this as early as possible
      to avoid any weird lockups */
-  while((s = LIST_FIRST(&htsp.htsp_subscriptions)) != NULL)
+  while ((s = LIST_FIRST(&htsp.htsp_subscriptions)) != NULL)
     htsp_subscription_destroy(&htsp, s);
 
   tvh_mutex_unlock(&global_lock);
@@ -3687,21 +3661,21 @@ htsp_serve(int fd, void **opaque, struct sockaddr_storage *source,
 
   pthread_join(htsp.htsp_writer_thread, NULL);
 
-  while((s = LIST_FIRST(&htsp.htsp_dead_subscriptions)) != NULL)
+  while ((s = LIST_FIRST(&htsp.htsp_dead_subscriptions)) != NULL)
     htsp_subscription_free(&htsp, s);
 
   htsp_msg_q_t *hmq;
 
   TAILQ_FOREACH(hmq, &htsp.htsp_active_output_queues, hmq_link) {
     htsp_msg_t *hm;
-    while((hm = TAILQ_FIRST(&hmq->hmq_q)) != NULL) {
+    while ((hm = TAILQ_FIRST(&hmq->hmq_q)) != NULL) {
       TAILQ_REMOVE(&hmq->hmq_q, hm, hm_link);
       htsp_msg_destroy(hm);
     }
   }
 
   htsp_file_t *hf;
-  while((hf = LIST_FIRST(&htsp.htsp_files)) != NULL)
+  while ((hf = LIST_FIRST(&htsp.htsp_files)) != NULL)
     htsp_file_destroy(hf);
 
   close(fd);
@@ -3721,7 +3695,7 @@ htsp_serve(int fd, void **opaque, struct sockaddr_storage *source,
  * Cancel callback
  */
 static void
-htsp_server_cancel ( void *opaque )
+htsp_server_cancel(void *opaque)
 {
   htsp_connection_t *htsp = opaque;
 
@@ -3737,8 +3711,8 @@ htsp_init(const char *bindaddr)
 {
   extern int tvheadend_htsp_port_extra;
   static tcp_server_ops_t ops = {
-    .start  = htsp_serve,
-    .stop   = NULL,
+    .start = htsp_serve,
+    .stop = NULL,
     .cancel = htsp_server_cancel
   };
   if (tvheadend_htsp_port > 0)
@@ -3821,9 +3795,9 @@ _htsp_channel_update(channel_t *ch, const char *method, htsmsg_t *msg)
   htsp_connection_t *htsp;
   LIST_FOREACH(htsp, &htsp_async_connections, htsp_async_link) {
     if (htsp->htsp_async_mode & HTSP_ASYNC_ON)
-      if (htsp_user_access_channel(htsp,ch)) {
+      if (htsp_user_access_channel(htsp, ch)) {
         htsmsg_t *m = msg ? htsmsg_copy(msg)
-                        : htsp_build_channel(ch, method, htsp);
+                          : htsp_build_channel(ch, method, htsp);
         htsp_send_message(htsp, m, NULL);
       }
   }
@@ -3846,9 +3820,9 @@ htsp_channel_update_nownext(channel_t *ch)
   htsmsg_add_str(m, "method", "channelUpdate");
   htsmsg_add_u32(m, "channelId", channel_get_id(ch));
 
-  now  = ch->ch_epg_now;
+  now = ch->ch_epg_now;
   next = ch->ch_epg_next;
-  htsmsg_add_u32(m, "eventId",     now  ? now->id : 0);
+  htsmsg_add_u32(m, "eventId", now ? now->id : 0);
   htsmsg_add_u32(m, "nextEventId", next ? next->id : 0);
   _htsp_channel_update(ch, NULL, m);
 }
@@ -3939,7 +3913,7 @@ _htsp_dvr_entry_update(dvr_entry_t *de, const char *method, htsmsg_t *msg)
     if (htsp->htsp_async_mode & HTSP_ASYNC_ON)
       if (!dvr_entry_verify(de, htsp->htsp_granted_access, 1)) {
         htsmsg_t *m = msg ? htsmsg_copy(msg)
-                        : htsp_build_dvrentry(htsp, de, method, htsp->htsp_language, 0);
+                          : htsp_build_dvrentry(htsp, de, method, htsp->htsp_language, 0);
         htsp_send_message(htsp, m, NULL);
       }
   }
@@ -3972,7 +3946,7 @@ htsp_dvr_entry_update_stats(dvr_entry_t *de)
 {
   htsp_connection_t *htsp;
   LIST_FOREACH(htsp, &htsp_async_connections, htsp_async_link) {
-    if (htsp->htsp_async_mode & HTSP_ASYNC_ON){
+    if (htsp->htsp_async_mode & HTSP_ASYNC_ON) {
       if (!dvr_entry_verify(de, htsp->htsp_granted_access, 1)) {
         htsmsg_t *m = htsp_build_dvrentry(htsp, de, "dvrEntryUpdate", htsp->htsp_language, htsp->htsp_version <= 25 ? 0 : 1);
         htsp_send_message(htsp, m, NULL);
@@ -4038,7 +4012,7 @@ htsp_autorec_entry_delete(dvr_autorec_entry_t *dae)
 {
   char ubuf[UUID_HEX_SIZE];
 
-  if(dae == NULL)
+  if (dae == NULL)
     return;
 
   htsmsg_t *m = htsmsg_create_map();
@@ -4092,7 +4066,7 @@ htsp_timerec_entry_delete(dvr_timerec_entry_t *dte)
 {
   char ubuf[UUID_HEX_SIZE];
 
-  if(dte == NULL)
+  if (dte == NULL)
     return;
 
   htsmsg_t *m = htsmsg_create_map();
@@ -4154,9 +4128,9 @@ _htsp_event_update(epg_broadcast_t *ebc, const char *method, htsmsg_t *msg)
       /* Use last update instead of window time as we do not want to push an update
        * for an event we still have to send with "htsp_epg_window_cb" */
       if (!htsp->htsp_epg_window || ebc->start <= htsp->htsp_epg_lastupdate) {
-        if (htsp_user_access_channel(htsp,ebc->channel)) {
+        if (htsp_user_access_channel(htsp, ebc->channel)) {
           htsmsg_t *m = msg ? htsmsg_copy(msg)
-                          : htsp_build_event(ebc, method, htsp->htsp_language, 0, htsp);
+                            : htsp_build_event(ebc, method, htsp->htsp_language, 0, htsp);
           htsp_send_message(htsp, m, NULL);
         }
       }
@@ -4219,11 +4193,11 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
 
   if (pkt->pkt_err)
     hs->hs_data_errors += pkt->pkt_err;
-  if(pkt->pkt_payload == NULL) {
+  if (pkt->pkt_payload == NULL) {
     return;
   }
 
-  if(!htsp_is_stream_enabled(hs, pkt->pkt_componentindex)) {
+  if (!htsp_is_stream_enabled(hs, pkt->pkt_componentindex)) {
     pkt_ref_dec(pkt);
     return;
   }
@@ -4252,10 +4226,10 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
   if (hs->hs_rate * 3 / 2 > depth)
     depth = hs->hs_rate * 3 / 2;
 
-  if(video &&
-     ((qlen > depth     && pkt->v.pkt_frametype == PKT_B_FRAME) ||
-      (qlen > depth * 2 && pkt->v.pkt_frametype == PKT_P_FRAME) ||
-      (qlen > depth * 3))) {
+  if (video &&
+      ((qlen > depth && pkt->v.pkt_frametype == PKT_B_FRAME) ||
+       (qlen > depth * 2 && pkt->v.pkt_frametype == PKT_P_FRAME) ||
+       (qlen > depth * 3))) {
 
     hs->hs_dropstats[pkt->v.pkt_frametype]++;
 
@@ -4274,12 +4248,12 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
   htsmsg_add_u32(m, "stream", pkt->pkt_componentindex);
   htsmsg_add_u32(m, "com", pkt->pkt_commercial);
 
-  if(pkt->pkt_pts != PTS_UNSET) {
+  if (pkt->pkt_pts != PTS_UNSET) {
     int64_t pts = hs->hs_90khz ? pkt->pkt_pts : ts_rescale(pkt->pkt_pts, 1000000);
     htsmsg_add_s64(m, "pts", pts);
   }
 
-  if(pkt->pkt_dts != PTS_UNSET) {
+  if (pkt->pkt_dts != PTS_UNSET) {
     int64_t dts = hs->hs_90khz ? pkt->pkt_dts : ts_rescale(pkt->pkt_dts, 1000000);
     htsmsg_add_s64(m, "dts", dts);
   }
@@ -4296,7 +4270,7 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
   htsp_send_subscription(htsp, m, pkt->pkt_payload, hs, payloadlen);
   atomic_add(&hs->hs_s_bytes_out, payloadlen);
 
-  if(mono2sec(hs->hs_last_report) != mono2sec(mclk())) {
+  if (mono2sec(hs->hs_last_report) != mono2sec(mclk())) {
 
     /* Send a queue and signal status report every second */
 
@@ -4319,22 +4293,22 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
     int64_t min_dts = PTS_UNSET;
     int64_t max_dts = PTS_UNSET;
     TAILQ_FOREACH(hm, &hs->hs_q.hmq_q, hm_link) {
-      if(!hm->hm_msg)
-	continue;
-      if(htsmsg_get_s64(hm->hm_msg, "dts", &ts))
-	continue;
-      if(ts == PTS_UNSET)
-	continue;
+      if (!hm->hm_msg)
+        continue;
+      if (htsmsg_get_s64(hm->hm_msg, "dts", &ts))
+        continue;
+      if (ts == PTS_UNSET)
+        continue;
 
-      if(min_dts == PTS_UNSET)
-	min_dts = ts;
+      if (min_dts == PTS_UNSET)
+        min_dts = ts;
       else
-	min_dts = MIN(ts, min_dts);
+        min_dts = MIN(ts, min_dts);
 
-      if(max_dts == PTS_UNSET)
-	max_dts = ts;
+      if (max_dts == PTS_UNSET)
+        max_dts = ts;
       else
-	max_dts = MAX(ts, max_dts);
+        max_dts = MAX(ts, max_dts);
     }
 
     htsmsg_add_s64(m, "delay", max_dts - min_dts);
@@ -4359,7 +4333,7 @@ htsp_stream_deliver(htsp_subscription_t *hs, th_pkt_t *pkt)
 static void
 htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
 {
-  htsmsg_t *m,*streams, *c, *sourceinfo;
+  htsmsg_t *m, *streams, *c, *sourceinfo;
   const char *type;
   char ubuf[UUID_HEX_SIZE];
   int i;
@@ -4367,7 +4341,7 @@ htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
 
   tvhdebug(LS_HTSP, "%s - subscription start", hs->hs_htsp->htsp_logname);
 
-  for(i = 0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     const streaming_start_component_t *ssc = &ss->ss_components[i];
     if (ssc->ssc_disabled) continue;
     if (SCT_ISVIDEO(ssc->es_type)) {
@@ -4383,9 +4357,9 @@ htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
   m = htsmsg_create_map();
   streams = htsmsg_create_list();
   sourceinfo = htsmsg_create_map();
-  for(i = 0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     const streaming_start_component_t *ssc = &ss->ss_components[i];
-    if(ssc->ssc_disabled) continue;
+    if (ssc->ssc_disabled) continue;
 
     c = htsmsg_create_map();
     htsmsg_add_u32(c, "index", ssc->es_index);
@@ -4394,50 +4368,48 @@ htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
     else
       type = streaming_component_type2txt(ssc->es_type);
     htsmsg_add_str(c, "type", type);
-    if(ssc->es_lang[0])
+    if (ssc->es_lang[0])
       htsmsg_add_str(c, "language", ssc->es_lang);
 
     /* DVB stream identifier: e.g. HbbTV selects components by it */
-    if(ssc->es_component_tag_set)
+    if (ssc->es_component_tag_set)
       htsmsg_add_u32(c, "component_tag", ssc->es_component_tag);
 
-    if(ssc->es_type == SCT_DVBSUB) {
+    if (ssc->es_type == SCT_DVBSUB) {
       htsmsg_add_u32(c, "composition_id", ssc->es_composition_id);
       htsmsg_add_u32(c, "ancillary_id", ssc->es_ancillary_id);
       /* subtitling descriptor: 0x10.. normal, 0x20.. hard of hearing */
-      if(ssc->es_subtitle_type)
+      if (ssc->es_subtitle_type)
         htsmsg_add_u32(c, "subtitling_type", ssc->es_subtitle_type);
     }
 
     /* the full teletext: its initial page (e.g. 100) */
-    if(ssc->es_type == SCT_TELETEXT && ssc->es_teletext_initial_page)
+    if (ssc->es_type == SCT_TELETEXT && ssc->es_teletext_initial_page)
       htsmsg_add_u32(c, "teletext_initial_page", ssc->es_teletext_initial_page);
 
     /* teletext subtitles: the page (e.g. 777) and the teletext type
      * (2 subtitle page, 5 for the hearing impaired) */
-    if(ssc->es_type == SCT_TEXTSUB) {
-      if(ssc->es_pid >= DVB_TELETEXT_BASE)
+    if (ssc->es_type == SCT_TEXTSUB) {
+      if (ssc->es_pid >= DVB_TELETEXT_BASE)
         htsmsg_add_u32(c, "teletext_page", ssc->es_pid - DVB_TELETEXT_BASE);
-      if(ssc->es_subtitle_type)
+      if (ssc->es_subtitle_type)
         htsmsg_add_u32(c, "teletext_type", ssc->es_subtitle_type);
     }
 
-    if(SCT_ISVIDEO(ssc->es_type)) {
-      if(ssc->es_width)
+    if (SCT_ISVIDEO(ssc->es_type)) {
+      if (ssc->es_width)
         htsmsg_add_u32(c, "width", ssc->es_width);
-      if(ssc->es_height)
+      if (ssc->es_height)
         htsmsg_add_u32(c, "height", ssc->es_height);
-      if(ssc->es_frame_duration)
-        htsmsg_add_u32(c, "duration", hs->hs_90khz ? ssc->es_frame_duration :
-                       ts_rescale(ssc->es_frame_duration, 1000000));
+      if (ssc->es_frame_duration)
+        htsmsg_add_u32(c, "duration", hs->hs_90khz ? ssc->es_frame_duration : ts_rescale(ssc->es_frame_duration, 1000000));
       if (ssc->es_aspect_num)
         htsmsg_add_u32(c, "aspect_num", ssc->es_aspect_num);
       if (ssc->es_aspect_den)
         htsmsg_add_u32(c, "aspect_den", ssc->es_aspect_den);
     }
 
-    if (SCT_ISAUDIO(ssc->es_type))
-    {
+    if (SCT_ISAUDIO(ssc->es_type)) {
       htsmsg_add_u32(c, "audio_type", ssc->es_audio_type);
       /* supplementary audio to be mixed with the main audio (e.g. a
        * receiver-mix audio description), not for playing alone */
@@ -4454,7 +4426,7 @@ htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
 
     if (ssc->ssc_gh)
       htsmsg_add_bin_ptr(m, "meta", pktbuf_ptr(ssc->ssc_gh),
-		         pktbuf_len(ssc->ssc_gh));
+                         pktbuf_len(ssc->ssc_gh));
 
     htsmsg_add_msg(streams, NULL, c);
   }
@@ -4462,23 +4434,23 @@ htsp_subscription_start(htsp_subscription_t *hs, const streaming_start_t *ss)
   htsmsg_add_msg(m, "streams", streams);
 
   si = &ss->ss_si;
-  if(!uuid_empty(&si->si_adapter_uuid))
+  if (!uuid_empty(&si->si_adapter_uuid))
     htsmsg_add_str(sourceinfo, "adapter_uuid",
                    uuid_get_hex(&si->si_adapter_uuid, ubuf));
-  if(!uuid_empty(&si->si_mux_uuid))
+  if (!uuid_empty(&si->si_mux_uuid))
     htsmsg_add_str(sourceinfo, "mux_uuid",
                    uuid_get_hex(&si->si_mux_uuid, ubuf));
-  if(!uuid_empty(&si->si_network_uuid))
+  if (!uuid_empty(&si->si_network_uuid))
     htsmsg_add_str(sourceinfo, "network_uuid",
                    uuid_get_hex(&si->si_network_uuid, ubuf));
   if (!htsp_anonymize(hs->hs_htsp)) {
-    htsmsg_add_str2(sourceinfo, "adapter",      si->si_adapter     );
-    htsmsg_add_str2(sourceinfo, "mux",          si->si_mux         );
-    htsmsg_add_str2(sourceinfo, "network",      si->si_network     );
+    htsmsg_add_str2(sourceinfo, "adapter", si->si_adapter);
+    htsmsg_add_str2(sourceinfo, "mux", si->si_mux);
+    htsmsg_add_str2(sourceinfo, "network", si->si_network);
     htsmsg_add_str2(sourceinfo, "network_type", si->si_network_type);
-    htsmsg_add_str2(sourceinfo, "provider",     si->si_provider    );
-    htsmsg_add_str2(sourceinfo, "service",      si->si_service     );
-    htsmsg_add_str2(sourceinfo, "satpos",       si->si_satpos      );
+    htsmsg_add_str2(sourceinfo, "provider", si->si_provider);
+    htsmsg_add_str2(sourceinfo, "service", si->si_service);
+    htsmsg_add_str2(sourceinfo, "satpos", si->si_satpos);
   }
 
   htsmsg_add_msg(m, "sourceinfo", sourceinfo);
@@ -4499,10 +4471,10 @@ htsp_subscription_stop(htsp_subscription_t *hs, const char *err, const char *sub
   htsmsg_add_u32(m, "subscriptionId", hs->hs_sid);
   tvhdebug(LS_HTSP, "%s - subscription stop", hs->hs_htsp->htsp_logname);
 
-  if(err != NULL)
+  if (err != NULL)
     htsmsg_add_str(m, "status", err);
 
-  if(subscriptionErr != NULL)
+  if (subscriptionErr != NULL)
     htsmsg_add_str(m, "subscriptionError", subscriptionErr);
 
   htsp_send_subscription(hs->hs_htsp, m, NULL, hs, 0);
@@ -4533,10 +4505,10 @@ htsp_subscription_status(htsp_subscription_t *hs, const char *err, const char *s
   htsmsg_add_str(m, "method", "subscriptionStatus");
   htsmsg_add_u32(m, "subscriptionId", hs->hs_sid);
 
-  if(err != NULL)
+  if (err != NULL)
     htsmsg_add_str(m, "status", err);
 
-  if(subscriptionErr != NULL)
+  if (subscriptionErr != NULL)
     htsmsg_add_str(m, "subscriptionError", subscriptionErr);
 
   htsp_send_subscription(hs->hs_htsp, m, NULL, hs, 0);
@@ -4548,8 +4520,7 @@ htsp_subscription_status(htsp_subscription_t *hs, const char *err, const char *s
 const char *
 _htsp_get_subscription_status(int smcode)
 {
-  switch (smcode)
-  {
+  switch (smcode) {
   case SM_CODE_NOT_FREE:
   case SM_CODE_NO_FREE_ADAPTER:
   case SM_CODE_NO_ADAPTERS:
@@ -4587,9 +4558,9 @@ _htsp_get_subscription_status(int smcode)
 static void
 htsp_subscription_service_status(htsp_subscription_t *hs, int status)
 {
-  if(status & TSS_PACKETS) {
+  if (status & TSS_PACKETS) {
     htsp_subscription_status(hs, NULL, NULL);
-  } else if(status & TSS_ERRORS) {
+  } else if (status & TSS_ERRORS) {
     htsp_subscription_status(hs, service_tss2text(status), NULL);
   }
 }
@@ -4604,19 +4575,19 @@ htsp_subscription_signal_status(htsp_subscription_t *hs, signal_status_t *sig)
   htsmsg_add_str(m, "method", "signalStatus");
   htsmsg_add_u32(m, "subscriptionId", hs->hs_sid);
   if (!htsp_anonymize(hs->hs_htsp)) {
-    htsmsg_add_str(m, "feStatus",   sig->status_text);
-    if((sig->snr != -2) && (sig->snr_scale == SIGNAL_STATUS_SCALE_RELATIVE))
+    htsmsg_add_str(m, "feStatus", sig->status_text);
+    if ((sig->snr != -2) && (sig->snr_scale == SIGNAL_STATUS_SCALE_RELATIVE))
       htsmsg_add_u32(m, "feSNR", sig->snr);
-    else if((sig->snr != -2) && (sig->snr_scale == SIGNAL_STATUS_SCALE_DECIBEL))
+    else if ((sig->snr != -2) && (sig->snr_scale == SIGNAL_STATUS_SCALE_DECIBEL))
       htsmsg_add_s64(m, "feAbsoluteSNR", sig->snr);
-    if((sig->signal != -2) && (sig->signal_scale == SIGNAL_STATUS_SCALE_RELATIVE))
+    if ((sig->signal != -2) && (sig->signal_scale == SIGNAL_STATUS_SCALE_RELATIVE))
       htsmsg_add_u32(m, "feSignal", sig->signal);
-    else if((sig->signal != -2) && (sig->signal_scale == SIGNAL_STATUS_SCALE_DECIBEL))
+    else if ((sig->signal != -2) && (sig->signal_scale == SIGNAL_STATUS_SCALE_DECIBEL))
       htsmsg_add_s64(m, "feAbsoluteSignal", sig->signal);
-    if(sig->ber != -2)
-      htsmsg_add_u32(m, "feBER",    sig->ber);
-    if(sig->unc != -2)
-      htsmsg_add_u32(m, "feUNC",    sig->unc);
+    if (sig->ber != -2)
+      htsmsg_add_u32(m, "feBER", sig->ber);
+    if (sig->unc != -2)
+      htsmsg_add_u32(m, "feUNC", sig->unc);
   } else {
     htsmsg_add_str(m, "feStatus", "");
   }
@@ -4681,9 +4652,9 @@ htsp_subscription_timeshift_status(htsp_subscription_t *hs, timeshift_status_t *
   htsmsg_add_u32(m, "full", status->full);
   htsmsg_add_s64(m, "shift", hs->hs_90khz ? status->shift : ts_rescale(status->shift, 1000000));
   if (status->pts_start != PTS_UNSET)
-    htsmsg_add_s64(m, "start", hs->hs_90khz ? status->pts_start : ts_rescale(status->pts_start, 1000000)) ;
+    htsmsg_add_s64(m, "start", hs->hs_90khz ? status->pts_start : ts_rescale(status->pts_start, 1000000));
   if (status->pts_end != PTS_UNSET)
-    htsmsg_add_s64(m, "end", hs->hs_90khz ? status->pts_end : ts_rescale(status->pts_end, 1000000)) ;
+    htsmsg_add_s64(m, "end", hs->hs_90khz ? status->pts_end : ts_rescale(status->pts_end, 1000000));
   htsp_send_subscription(hs->hs_htsp, m, NULL, hs, 0);
 }
 #endif
@@ -4726,7 +4697,7 @@ htsp_streaming_input(void *opaque, streaming_message_t *sm)
 {
   htsp_subscription_t *hs = opaque;
 
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_PACKET:
     if (hs->hs_wait_for_video)
       break;
@@ -4744,7 +4715,7 @@ htsp_streaming_input(void *opaque, streaming_message_t *sm)
 
   case SMT_STOP:
     htsp_subscription_stop(hs, streaming_code2txt(sm->sm_code),
-        sm->sm_code ? _htsp_get_subscription_status(sm->sm_code) : NULL);
+                           sm->sm_code ? _htsp_get_subscription_status(sm->sm_code) : NULL);
     break;
 
   case SMT_GRACE:
@@ -4765,8 +4736,8 @@ htsp_streaming_input(void *opaque, streaming_message_t *sm)
 
   case SMT_NOSTART:
   case SMT_NOSTART_WARN:
-    htsp_subscription_status(hs,  streaming_code2txt(sm->sm_code),
-        sm->sm_code ? _htsp_get_subscription_status(sm->sm_code) : NULL);
+    htsp_subscription_status(hs, streaming_code2txt(sm->sm_code),
+                             sm->sm_code ? _htsp_get_subscription_status(sm->sm_code) : NULL);
     break;
 
   case SMT_MPEGTS:

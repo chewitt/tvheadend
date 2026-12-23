@@ -24,7 +24,7 @@
 /* utils ==================================================================== */
 
 static htsmsg_t *
-strlist2htsmsg(const char * const *values)
+strlist2htsmsg(const char *const *values)
 {
     htsmsg_t *list = NULL, *map = NULL;
     int i;
@@ -148,8 +148,7 @@ tvh_codec_profile_libx264_open(tvh_codec_profile_libx26x_t *self,
     // bit_rate or crf
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_LIBX26X, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_CRF(LST_LIBX26X, opts, self->crf, 15);
     }
     // params
@@ -249,8 +248,7 @@ tvh_codec_profile_libx265_open(tvh_codec_profile_libx26x_t *self,
     // bit_rate or crf
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_LIBX26X, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_CRF(LST_LIBX26X, opts, self->crf, 18);
     }
     // params
@@ -326,8 +324,8 @@ static const codec_profile_class_t codec_profile_libx265_class = {
 
 
 TVHVideoCodec tvh_codec_libx265 = {
-    .name    = "libx265",
-    .size    = sizeof(tvh_codec_profile_libx26x_t),
+    .name = "libx265",
+    .size = sizeof(tvh_codec_profile_libx26x_t),
     .idclass = &codec_profile_libx265_class,
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_libx265_destroy,

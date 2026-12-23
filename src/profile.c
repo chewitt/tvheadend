@@ -39,7 +39,7 @@ extern const idclass_t profile_htsp_class;
 profile_builders_queue profile_builders;
 
 struct profile_entry_queue profiles;
-static LIST_HEAD(,profile_chain) profile_chains;
+static LIST_HEAD(, profile_chain) profile_chains;
 
 static profile_t *profile_default;
 
@@ -77,8 +77,7 @@ profile_class_find(const char *name)
 }
 
 profile_t *
-profile_create
-  (const char *uuid, htsmsg_t *conf, int save)
+profile_create(const char *uuid, htsmsg_t *conf, int save)
 {
   profile_t *pro = NULL;
   profile_build_t *pb = NULL;
@@ -151,7 +150,7 @@ profile_delete(profile_t *pro, int delconf)
 }
 
 static htsmsg_t *
-profile_class_save ( idnode_t *in, char *filename, size_t fsize )
+profile_class_save(idnode_t *in, char *filename, size_t fsize)
 {
   profile_t *pro = (profile_t *)in;
   htsmsg_t *c = htsmsg_create_map();
@@ -169,8 +168,7 @@ profile_class_save ( idnode_t *in, char *filename, size_t fsize )
 }
 
 static void
-profile_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+profile_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
   profile_t *pro = (profile_t *)in;
   if (pro->pro_name && pro->pro_name[0]) {
@@ -248,31 +246,34 @@ profile_class_name_opts(void *o, uint32_t opts)
 }
 
 static htsmsg_t *
-profile_class_priority_list ( void *o, const char *lang )
+profile_class_priority_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Unset (default)"),          PROFILE_SPRIO_NOTSET },
-    { N_("Important"),                PROFILE_SPRIO_IMPORTANT },
-    { N_("High"),                     PROFILE_SPRIO_HIGH, },
-    { N_("Normal"),                   PROFILE_SPRIO_NORMAL },
-    { N_("Low"),                      PROFILE_SPRIO_LOW },
-    { N_("Unimportant"),              PROFILE_SPRIO_UNIMPORTANT },
-    { N_("DVR override: important"),   PROFILE_SPRIO_DVR_IMPORTANT },
-    { N_("DVR override: high"),        PROFILE_SPRIO_DVR_HIGH },
-    { N_("DVR override: normal"),      PROFILE_SPRIO_DVR_NORMAL },
-    { N_("DVR override: low"),         PROFILE_SPRIO_DVR_LOW },
+    { N_("Unset (default)"), PROFILE_SPRIO_NOTSET },
+    { N_("Important"), PROFILE_SPRIO_IMPORTANT },
+    {
+      N_("High"),
+      PROFILE_SPRIO_HIGH,
+    },
+    { N_("Normal"), PROFILE_SPRIO_NORMAL },
+    { N_("Low"), PROFILE_SPRIO_LOW },
+    { N_("Unimportant"), PROFILE_SPRIO_UNIMPORTANT },
+    { N_("DVR override: important"), PROFILE_SPRIO_DVR_IMPORTANT },
+    { N_("DVR override: high"), PROFILE_SPRIO_DVR_HIGH },
+    { N_("DVR override: normal"), PROFILE_SPRIO_DVR_NORMAL },
+    { N_("DVR override: low"), PROFILE_SPRIO_DVR_LOW },
     { N_("DVR override: unimportant"), PROFILE_SPRIO_DVR_UNIMPORTANT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-profile_class_svfilter_list ( void *o, const char *lang )
+profile_class_svfilter_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("None"),                       PROFILE_SVF_NONE },
-    { N_("SD: standard definition"),    PROFILE_SVF_SD },
-    { N_("HD: high definition"),        PROFILE_SVF_HD },
+    { N_("None"), PROFILE_SVF_NONE },
+    { N_("SD: standard definition"), PROFILE_SVF_SD },
+    { N_("HD: high definition"), PROFILE_SVF_HD },
     { N_("FHD: full high definition"), PROFILE_SVF_FHD },
     { N_("UHD: ultra high definition"), PROFILE_SVF_UHD },
   };
@@ -524,7 +525,7 @@ profile_verify(profile_t *pro, int sflags)
   if ((sflags & SUBSCRIPTION_HTSP) == 0 && !pro->pro_open)
     return 0;
   sflags &= pro->pro_sflags;
-  sflags &= SUBSCRIPTION_PACKET|SUBSCRIPTION_MPEGTS;
+  sflags &= SUBSCRIPTION_PACKET | SUBSCRIPTION_MPEGTS;
   return sflags ? 1 : 0;
 }
 
@@ -532,8 +533,7 @@ profile_verify(profile_t *pro, int sflags)
  *
  */
 profile_t *
-profile_find_by_list
-  (htsmsg_t *uuids, const char *name, const char *alt, int sflags)
+profile_find_by_list(htsmsg_t *uuids, const char *name, const char *alt, int sflags)
 {
   profile_t *pro, *res = NULL;
   htsmsg_field_t *f;
@@ -597,10 +597,10 @@ profile_class_get_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "profile/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "profile/list");
   htsmsg_add_str(m, "event", "profile");
-  htsmsg_add_u32(p, "all",  1);
+  htsmsg_add_u32(p, "all", 1);
   htsmsg_add_msg(m, "params", p);
   return m;
 }
@@ -653,7 +653,7 @@ profile_deliver(profile_chain_t *prch, streaming_message_t *sm)
       return;
     }
     sm2 = streaming_msg_create_data(SMT_START,
-                                   streaming_start_copy(prsh->prsh_start_msg));
+                                    streaming_start_copy(prsh->prsh_start_msg));
     streaming_target_deliver(prch->prch_post_share, sm2);
     prch->prch_start_pending = 0;
   }
@@ -726,7 +726,7 @@ profile_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t profile_input_ops = {
-  .st_cb   = profile_input,
+  .st_cb = profile_input,
   .st_info = profile_input_info
 };
 
@@ -761,7 +761,7 @@ profile_input_queue_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t profile_input_queue_ops = {
-  .st_cb   = profile_input_queue,
+  .st_cb = profile_input_queue,
   .st_info = profile_input_queue_info
 };
 
@@ -790,7 +790,7 @@ profile_sharer_deliver(profile_chain_t *prch, streaming_message_t *sm)
       n->pkt_pcr -= prch->prch_ts_delta;
       sm->sm_data = n;
     } else {
-      pkt_trace(LS_PROFILE, pkt, "packet drop (delta %"PRId64")", prch->prch_ts_delta);
+      pkt_trace(LS_PROFILE, pkt, "packet drop (delta %" PRId64 ")", prch->prch_ts_delta);
       streaming_msg_free(sm);
       return;
     }
@@ -852,7 +852,7 @@ profile_sharer_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t profile_sharer_input_ops = {
-  .st_cb   = profile_sharer_input,
+  .st_cb = profile_sharer_input,
   .st_info = profile_sharer_input_info
 };
 
@@ -977,7 +977,7 @@ profile_sharer_destroy(profile_chain_t *prch)
       tvh_mutex_lock(&prsh->prsh_queue_mutex);
       prsh->prsh_queue_run = 0;
       tvh_cond_signal(&prsh->prsh_queue_cond, 0);
-	    prch->prch_sharer = NULL;
+      prch->prch_sharer = NULL;
       prch->prch_post_share = NULL;
       tvh_mutex_unlock(&prsh->prsh_queue_mutex);
       pthread_join(prsh->prsh_queue_thread, NULL);
@@ -1022,7 +1022,7 @@ profile_sharer_destroy(profile_chain_t *prch)
       if (prsh->prsh_master == prch)
         prsh->prsh_master = NULL;
       tvh_mutex_unlock(&prsh->prsh_queue_mutex);
-	  } 
+    }
   }
 }
 
@@ -1036,7 +1036,7 @@ profile_chain_init(profile_chain_t *prch, profile_t *pro, void *id, int queue)
   if (pro)
     profile_grab(pro);
   prch->prch_pro = pro;
-  prch->prch_id  = id;
+  prch->prch_id = id;
   if (queue) {
     streaming_queue_init(&prch->prch_sq, 0, 0);
     prch->prch_sq_used = 1;
@@ -1097,11 +1097,11 @@ profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer)
   muxer_config_t c;
 
   memset(prch, 0, sizeof(*prch));
-  prch->prch_id    = id;
+  prch->prch_id = id;
   prch->prch_flags = SUBSCRIPTION_MPEGTS;
   streaming_queue_init(&prch->prch_sq, SMT_PACKET, qsize);
   prch->prch_sq_used = 1;
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st = &prch->prch_sq.sq_st;
   if (muxer) {
     memset(&c, 0, sizeof(c));
     c.m_type = MC_RAW;
@@ -1130,7 +1130,8 @@ static const int prio2weight[] = {
 };
 /* clang-format on */
 
-int profile_chain_weight(profile_chain_t *prch, int custom)
+int
+profile_chain_weight(profile_chain_t *prch, int custom)
 {
   int w, w2;
 
@@ -1142,7 +1143,7 @@ int profile_chain_weight(profile_chain_t *prch, int custom)
       w = 150;
     w2 = prch->prch_pro->pro_prio;
     if (w2 > 0 && w2 < ARRAY_SIZE(prio2weight))
-       w = prio2weight[w2];
+      w = prio2weight[w2];
   } else {
     if (custom > 0)
       return custom;
@@ -1243,8 +1244,7 @@ profile_htsp_work(profile_chain_t *prch,
 
   prch->prch_flags = SUBSCRIPTION_PACKET;
   streaming_target_init(&prch->prch_input,
-                        prsh->prsh_do_queue ?
-                          &profile_input_queue_ops : &profile_input_ops, prch,
+                        prsh->prsh_do_queue ? &profile_input_queue_ops : &profile_input_ops, prch,
                         0);
   prch->prch_st = &prch->prch_input;
   if (profile_sharer_postinit(prsh))
@@ -1261,7 +1261,7 @@ profile_htsp_builder(void)
 {
   profile_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_work   = profile_htsp_work;
+  pro->pro_work = profile_htsp_work;
   return pro;
 }
 
@@ -1279,7 +1279,7 @@ typedef struct profile_mpegts {
 } profile_mpegts_t;
 
 static int
-profile_pass_rewrite_sid_set (void *in, const void *v)
+profile_pass_rewrite_sid_set(void *in, const void *v)
 {
   profile_mpegts_t *pro = (profile_mpegts_t *)in;
   const uint16_t *val = v;
@@ -1298,7 +1298,7 @@ profile_pass_rewrite_sid_set (void *in, const void *v)
 }
 
 static int
-profile_pass_int_set (void *in, const void *v, int *prop)
+profile_pass_int_set(void *in, const void *v, int *prop)
 {
   profile_mpegts_t *pro = (profile_mpegts_t *)in;
   int val = *(int *)v;
@@ -1311,31 +1311,31 @@ profile_pass_int_set (void *in, const void *v, int *prop)
 }
 
 static int
-profile_pass_rewrite_pmt_set (void *in, const void *v)
+profile_pass_rewrite_pmt_set(void *in, const void *v)
 {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_pmt);
 }
 
 static int
-profile_pass_rewrite_pat_set (void *in, const void *v)
+profile_pass_rewrite_pat_set(void *in, const void *v)
 {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_pat);
 }
 
 static int
-profile_pass_rewrite_sdt_set (void *in, const void *v)
+profile_pass_rewrite_sdt_set(void *in, const void *v)
 {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_sdt);
 }
 
 static int
-profile_pass_rewrite_nit_set (void *in, const void *v)
+profile_pass_rewrite_nit_set(void *in, const void *v)
 {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_nit);
 }
 
 static int
-profile_pass_rewrite_eit_set (void *in, const void *v)
+profile_pass_rewrite_eit_set(void *in, const void *v)
 {
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_eit);
 }
@@ -1487,7 +1487,7 @@ profile_mpegts_pass_open(profile_chain_t *prch,
   prch->prch_sq.sq_st.st_reject_filter = SMT_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st = &prch->prch_sq.sq_st;
 
   return profile_mpegts_pass_reopen(prch, m_cfg, hints, flags);
 }
@@ -1498,7 +1498,7 @@ profile_mpegts_pass_builder(void)
   profile_mpegts_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_MPEGTS;
   pro->pro_reopen = profile_mpegts_pass_reopen;
-  pro->pro_open   = profile_mpegts_pass_open;
+  pro->pro_open = profile_mpegts_pass_open;
   pro->pro_rewrite_sid = 1;
   pro->pro_rewrite_pat = 1;
   pro->pro_rewrite_pmt = 1;
@@ -1515,8 +1515,8 @@ typedef struct profile_mpegts_spawn {
   profile_t;
   char *pro_cmdline;
   char *pro_mime;
-  int   pro_killsig;
-  int   pro_killtimeout;
+  int pro_killsig;
+  int pro_killtimeout;
   uint16_t pro_rewrite_sid;
   int pro_rewrite_pmt;
   int pro_rewrite_pat;
@@ -1526,7 +1526,7 @@ typedef struct profile_mpegts_spawn {
 } profile_mpegts_spawn_t;
 
 static int
-profile_spawn_rewrite_sid_set (void *in, const void *v)
+profile_spawn_rewrite_sid_set(void *in, const void *v)
 {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)in;
   const uint16_t *val = v;
@@ -1545,7 +1545,7 @@ profile_spawn_rewrite_sid_set (void *in, const void *v)
 }
 
 static int
-profile_spawn_int_set (void *in, const void *v, int *prop)
+profile_spawn_int_set(void *in, const void *v, int *prop)
 {
   profile_mpegts_spawn_t *pro = (profile_mpegts_spawn_t *)in;
   int val = *(int *)v;
@@ -1558,31 +1558,31 @@ profile_spawn_int_set (void *in, const void *v, int *prop)
 }
 
 static int
-profile_spawn_rewrite_pmt_set (void *in, const void *v)
+profile_spawn_rewrite_pmt_set(void *in, const void *v)
 {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_pmt);
 }
 
 static int
-profile_spawn_rewrite_pat_set (void *in, const void *v)
+profile_spawn_rewrite_pat_set(void *in, const void *v)
 {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_pat);
 }
 
 static int
-profile_spawn_rewrite_sdt_set (void *in, const void *v)
+profile_spawn_rewrite_sdt_set(void *in, const void *v)
 {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_sdt);
 }
 
 static int
-profile_spawn_rewrite_nit_set (void *in, const void *v)
+profile_spawn_rewrite_nit_set(void *in, const void *v)
 {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_nit);
 }
 
 static int
-profile_spawn_rewrite_eit_set (void *in, const void *v)
+profile_spawn_rewrite_eit_set(void *in, const void *v)
 {
   return profile_spawn_int_set(in, v, &((profile_mpegts_spawn_t *)in)->pro_rewrite_eit);
 }
@@ -1784,7 +1784,7 @@ profile_mpegts_spawn_open(profile_chain_t *prch,
   prch->prch_sq.sq_st.st_reject_filter = SMT_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
-  prch->prch_st    = &prch->prch_sq.sq_st;
+  prch->prch_st = &prch->prch_sq.sq_st;
 
   return profile_mpegts_spawn_reopen(prch, m_cfg, hints, flags);
 }
@@ -1802,9 +1802,9 @@ profile_mpegts_spawn_builder(void)
 {
   profile_mpegts_spawn_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_MPEGTS;
-  pro->pro_free   = profile_mpegts_spawn_free;
+  pro->pro_free = profile_mpegts_spawn_free;
   pro->pro_reopen = profile_mpegts_spawn_reopen;
-  pro->pro_open   = profile_mpegts_spawn_open;
+  pro->pro_open = profile_mpegts_spawn_open;
   pro->pro_rewrite_sid = 1;
   pro->pro_rewrite_pat = 1;
   pro->pro_rewrite_pmt = 1;
@@ -1903,9 +1903,9 @@ profile_matroska_open(profile_chain_t *prch,
   prch->prch_flags = SUBSCRIPTION_PACKET;
   prch->prch_sq.sq_maxsize = qsize;
 
-  dst = prch->prch_gh    = globalheaders_create(&prch->prch_sq.sq_st);
+  dst = prch->prch_gh = globalheaders_create(&prch->prch_sq.sq_st);
   dst = prch->prch_tsfix = tsfix_create(dst);
-  prch->prch_st    = dst;
+  prch->prch_st = dst;
 
   return profile_matroska_reopen(prch, m_cfg, hints, flags);
 }
@@ -1916,7 +1916,7 @@ profile_matroska_builder(void)
   profile_matroska_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_reopen = profile_matroska_reopen;
-  pro->pro_open   = profile_matroska_open;
+  pro->pro_open = profile_matroska_open;
   pro->pro_dvbsub_reorder = 1;
   return (profile_t *)pro;
 }
@@ -1932,16 +1932,25 @@ typedef struct profile_audio {
 } profile_audio_t;
 
 static htsmsg_t *
-profile_class_mc_audio_list ( void *o, const char *lang )
+profile_class_mc_audio_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Any"),                          MC_UNKNOWN },
-    { N_("MPEG-2 audio"),                 MC_MPEG2AUDIO, },
-    { N_("AC3 audio"),                    MC_AC3, },
-    { N_("AAC audio"),                    MC_AAC },
-    { N_("MP4 audio"),                    MC_MP4A },
-    { N_("Vorbis audio"),                 MC_VORBIS },
-    { N_("AC-4 audio"),                   MC_AC4, },
+    { N_("Any"), MC_UNKNOWN },
+    {
+      N_("MPEG-2 audio"),
+      MC_MPEG2AUDIO,
+    },
+    {
+      N_("AC3 audio"),
+      MC_AC3,
+    },
+    { N_("AAC audio"), MC_AAC },
+    { N_("MP4 audio"), MC_MP4A },
+    { N_("Vorbis audio"), MC_VORBIS },
+    {
+      N_("AC-4 audio"),
+      MC_AC4,
+    },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -2024,7 +2033,7 @@ profile_audio_builder(void)
   profile_audio_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_reopen = profile_audio_reopen;
-  pro->pro_open   = profile_audio_open;
+  pro->pro_open = profile_audio_open;
   return (profile_t *)pro;
 }
 
@@ -2094,7 +2103,7 @@ profile_libav_mpegts_builder(void)
   profile_libav_mpegts_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_reopen = profile_libav_mpegts_reopen;
-  pro->pro_open   = profile_libav_mpegts_open;
+  pro->pro_open = profile_libav_mpegts_open;
   return (profile_t *)pro;
 }
 
@@ -2187,7 +2196,7 @@ profile_libav_matroska_builder(void)
   profile_libav_matroska_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_reopen = profile_libav_matroska_reopen;
-  pro->pro_open   = profile_libav_matroska_open;
+  pro->pro_open = profile_libav_matroska_open;
   return (profile_t *)pro;
 }
 
@@ -2252,7 +2261,7 @@ profile_libav_mp4_builder(void)
   profile_libav_mp4_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
   pro->pro_reopen = profile_libav_mp4_reopen;
-  pro->pro_open   = profile_libav_mp4_open;
+  pro->pro_open = profile_libav_mp4_open;
   return (profile_t *)pro;
 }
 
@@ -2262,11 +2271,11 @@ profile_libav_mp4_builder(void)
 
 typedef struct profile_transcode {
   profile_t;
-  int   pro_mc;
+  int pro_mc;
 #if ENABLE_LIBAV
   uint16_t pro_rewrite_sid;
-  int   pro_rewrite_pmt;
-  int   pro_rewrite_nit;
+  int pro_rewrite_pmt;
+  int pro_rewrite_nit;
 #endif
   char *pro_vcodec;
   char *pro_src_vcodec;
@@ -2278,7 +2287,7 @@ typedef struct profile_transcode {
 
 #if ENABLE_LIBAV
 static int
-profile_transcode_rewrite_sid_set (void *in, const void *v)
+profile_transcode_rewrite_sid_set(void *in, const void *v)
 {
   profile_transcode_t *pro = (profile_transcode_t *)in;
   const uint16_t *val = v;
@@ -2294,7 +2303,7 @@ profile_transcode_rewrite_sid_set (void *in, const void *v)
 }
 
 static int
-profile_transcode_int_set (void *in, const void *v, int *prop)
+profile_transcode_int_set(void *in, const void *v, int *prop)
 {
   profile_transcode_t *pro = (profile_transcode_t *)in;
   int val = *(int *)v;
@@ -2307,31 +2316,37 @@ profile_transcode_int_set (void *in, const void *v, int *prop)
 }
 
 static int
-profile_transcode_rewrite_pmt_set (void *in, const void *v)
+profile_transcode_rewrite_pmt_set(void *in, const void *v)
 {
   return profile_transcode_int_set(in, v, &((profile_transcode_t *)in)->pro_rewrite_pmt);
 }
 
 static int
-profile_transcode_rewrite_nit_set (void *in, const void *v)
+profile_transcode_rewrite_nit_set(void *in, const void *v)
 {
   return profile_transcode_int_set(in, v, &((profile_transcode_t *)in)->pro_rewrite_nit);
 }
 #endif
 
 static htsmsg_t *
-profile_class_mc_list ( void *o, const char *lang )
+profile_class_mc_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Not set"),                      MC_UNKNOWN },
-    { N_("Matroska (mkv)/built-in"),      MC_MATROSKA, },
-    { N_("WEBM/built-in"),                MC_WEBM, },
-    { N_("MPEG-TS/av-lib"),               MC_MPEGTS },
-    { N_("MPEG-PS (DVD)/av-lib"),         MC_MPEGPS },
-    { N_("Raw Audio Stream"),             MC_MPEG2AUDIO },
-    { N_("Matroska (mkv)/av-lib"),        MC_AVMATROSKA },
-    { N_("WEBM/av-lib"),                  MC_AVWEBM },
-    { N_("MP4/av-lib"),                   MC_AVMP4 },
+    { N_("Not set"), MC_UNKNOWN },
+    {
+      N_("Matroska (mkv)/built-in"),
+      MC_MATROSKA,
+    },
+    {
+      N_("WEBM/built-in"),
+      MC_WEBM,
+    },
+    { N_("MPEG-TS/av-lib"), MC_MPEGTS },
+    { N_("MPEG-PS (DVD)/av-lib"), MC_MPEGPS },
+    { N_("Raw Audio Stream"), MC_MPEG2AUDIO },
+    { N_("Matroska (mkv)/av-lib"), MC_AVMATROSKA },
+    { N_("WEBM/av-lib"), MC_AVWEBM },
+    { N_("MP4/av-lib"), MC_AVMP4 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -2357,7 +2372,7 @@ profile_class_codec_profile_make_list(const char *lang)
 
   if ((list = htsmsg_create_list())) {
     if (htsmsg_add_entry(list, "", tvh_gettext_lang(lang, N_("Disabled"))) ||
-      htsmsg_add_entry(list, "copy", tvh_gettext_lang(lang, N_("Copy")))) {
+        htsmsg_add_entry(list, "copy", tvh_gettext_lang(lang, N_("Copy")))) {
       htsmsg_destroy(list);
       list = NULL;
     }
@@ -2427,21 +2442,21 @@ static const struct strtab_str profile_class_src_vcodec_tab[] = {
 /* clang-format on */
 
 static int
-profile_class_src_vcodec_set ( void *obj, const void *p )
+profile_class_src_vcodec_set(void *obj, const void *p)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_vcodec, p);
 }
 
 static const void *
-profile_class_src_vcodec_get ( void *obj )
+profile_class_src_vcodec_get(void *obj)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_vcodec);
 }
 
 static htsmsg_t *
-profile_class_src_vcodec_list ( void *o, const char *lang )
+profile_class_src_vcodec_list(void *o, const char *lang)
 {
   return strtab2htsmsg_str(profile_class_src_vcodec_tab, 1, lang);
 }
@@ -2466,21 +2481,21 @@ static const struct strtab_str profile_class_src_acodec_tab[] = {
 /* clang-format on */
 
 static int
-profile_class_src_acodec_set ( void *obj, const void *p )
+profile_class_src_acodec_set(void *obj, const void *p)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_acodec, p);
 }
 
 static const void *
-profile_class_src_acodec_get ( void *obj )
+profile_class_src_acodec_get(void *obj)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_acodec);
 }
 
 static htsmsg_t *
-profile_class_src_acodec_list ( void *o, const char *lang )
+profile_class_src_acodec_list(void *o, const char *lang)
 {
   return strtab2htsmsg_str(profile_class_src_acodec_tab, 1, lang);
 }
@@ -2492,26 +2507,26 @@ profile_class_pro_scodec_list(void *o, const char *lang)
 }
 
 static const struct strtab_str profile_class_src_scodec_tab[] = {
-  { "DVBSUB",                "DVBSUB" },
-  { "TEXTSUB",               "TEXTSUB" },
+  { "DVBSUB", "DVBSUB" },
+  { "TEXTSUB", "TEXTSUB" },
 };
 
 static int
-profile_class_src_scodec_set ( void *obj, const void *p )
+profile_class_src_scodec_set(void *obj, const void *p)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_set(pro, &pro->pro_src_scodec, p);
 }
 
 static const void *
-profile_class_src_scodec_get ( void *obj )
+profile_class_src_scodec_get(void *obj)
 {
   profile_transcode_t *pro = (profile_transcode_t *)obj;
   return profile_class_src_codec_get(pro, pro->pro_src_scodec);
 }
 
 static htsmsg_t *
-profile_class_src_scodec_list ( void *o, const char *lang )
+profile_class_src_scodec_list(void *o, const char *lang)
 {
   return strtab2htsmsg_str(profile_class_src_scodec_tab, 1, lang);
 }
@@ -2738,8 +2753,7 @@ profile_transcode_work(profile_chain_t *prch,
   }
   prch->prch_share = prsh->prsh_tsfix;
   streaming_target_init(&prch->prch_input,
-                        prsh->prsh_do_queue ?
-                          &profile_input_queue_ops : &profile_input_ops, prch,
+                        prsh->prsh_do_queue ? &profile_input_queue_ops : &profile_input_ops, prch,
                         0);
   prch->prch_st = &prch->prch_input;
   if (profile_sharer_postinit(prsh))
@@ -2788,11 +2802,11 @@ profile_transcode_reopen(profile_chain_t *prch,
     if (!profile_transcode_mc_valid(c.m_type))
       c.m_type = MC_MATROSKA;
   }
-  #if ENABLE_LIBAV
+#if ENABLE_LIBAV
   c.u.transcode.m_rewrite_sid = pro->pro_rewrite_sid;
   c.u.transcode.m_rewrite_pmt = pro->pro_rewrite_pmt;
   c.u.transcode.m_rewrite_nit = pro->pro_rewrite_nit;
-  #endif
+#endif
 
   assert(!prch->prch_muxer);
   prch->prch_muxer = muxer_create(&c, hints);
@@ -2838,10 +2852,10 @@ profile_transcode_builder(void)
 {
   profile_transcode_t *pro = tvh_calloc(1, sizeof(*pro));
   pro->pro_sflags = SUBSCRIPTION_PACKET;
-  pro->pro_free   = profile_transcode_free;
-  pro->pro_work   = profile_transcode_work;
+  pro->pro_free = profile_transcode_free;
+  pro->pro_work = profile_transcode_work;
   pro->pro_reopen = profile_transcode_reopen;
-  pro->pro_open   = profile_transcode_open;
+  pro->pro_open = profile_transcode_open;
   return (profile_t *)pro;
 }
 

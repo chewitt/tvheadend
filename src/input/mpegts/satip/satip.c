@@ -43,7 +43,7 @@ static void satip_discovery_timer_cb(void *aux);
  */
 
 static void
-satip_device_dbus_notify( satip_device_t *sd, const char *sig_name )
+satip_device_dbus_notify(satip_device_t *sd, const char *sig_name)
 {
 #if ENABLE_DBUS_1
   char buf[256], ubuf[UUID_HEX_SIZE];
@@ -59,7 +59,7 @@ satip_device_dbus_notify( satip_device_t *sd, const char *sig_name )
 }
 
 static void
-satip_device_block( const char *addr, int block )
+satip_device_block(const char *addr, int block)
 {
   extern const idclass_t satip_device_class;
   tvh_hardware_t *th;
@@ -86,7 +86,7 @@ satip_device_block( const char *addr, int block )
 }
 
 static char *
-satip_device_addr( void *aux, const char *path, char *value )
+satip_device_addr(void *aux, const char *path, char *value)
 {
   if (strcmp(path, "/stop") == 0) {
     satip_device_block(value, -1);
@@ -105,7 +105,7 @@ satip_device_addr( void *aux, const char *path, char *value )
  *
  */
 char *
-satip_device_nicename( satip_device_t *sd, char *buf, int len )
+satip_device_nicename(satip_device_t *sd, char *buf, int len)
 {
   if (sd->sd_info.rtsp_port != 554)
     snprintf(buf, len, "%s:%d", sd->sd_info.addr, sd->sd_info.rtsp_port);
@@ -119,7 +119,7 @@ satip_device_nicename( satip_device_t *sd, char *buf, int len )
  */
 
 static htsmsg_t *
-satip_device_class_save ( idnode_t *in, char *filename, size_t fsize )
+satip_device_class_save(idnode_t *in, char *filename, size_t fsize)
 {
   satip_device_t *sd = (satip_device_t *)in;
   satip_frontend_t *lfe;
@@ -146,7 +146,7 @@ satip_device_class_save ( idnode_t *in, char *filename, size_t fsize )
 }
 
 static const void *
-satip_device_class_active_get ( void * obj )
+satip_device_class_active_get(void *obj)
 {
   static int active;
   satip_device_t *sd = (satip_device_t *)obj;
@@ -161,7 +161,7 @@ satip_device_class_active_get ( void * obj )
 }
 
 static idnode_set_t *
-satip_device_class_get_childs ( idnode_t *in )
+satip_device_class_get_childs(idnode_t *in)
 {
   satip_device_t *sd = (satip_device_t *)in;
   idnode_set_t *is = idnode_set_create(0);
@@ -173,8 +173,7 @@ satip_device_class_get_childs ( idnode_t *in )
 }
 
 static void
-satip_device_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+satip_device_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
   satip_device_t *sd = (satip_device_t *)in;
   snprintf(dst, dstsize, "%s - %s", sd->sd_info.friendlyname, sd->sd_info.addr);
@@ -213,7 +212,7 @@ static const char *satip_tunercfg_tab[] = {
 };
 
 static htsmsg_t *
-satip_device_class_tunercfg_list ( void *o, const char *lang )
+satip_device_class_tunercfg_list(void *o, const char *lang)
 {
   htsmsg_t *l = htsmsg_create_list();
   const char **p;
@@ -224,7 +223,7 @@ satip_device_class_tunercfg_list ( void *o, const char *lang )
 }
 
 static void
-satip_device_class_tunercfg_notify ( void *o, const char *lang )
+satip_device_class_tunercfg_notify(void *o, const char *lang)
 {
   satip_device_t *sd = (satip_device_t *)o;
   if (!sd->sd_inload)
@@ -232,13 +231,13 @@ satip_device_class_tunercfg_notify ( void *o, const char *lang )
 }
 
 static htsmsg_t *
-satip_device_class_default_rolloff_list ( void *o, const char *lang )
+satip_device_class_default_rolloff_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Auto"),  SATIP_DEFAULT_ROLLOFF_AUTO },
-    { N_("0.35"),  SATIP_DEFAULT_ROLLOFF_35 },
-    { N_("0.25"),  SATIP_DEFAULT_ROLLOFF_25 },
-    { N_("0.20"),  SATIP_DEFAULT_ROLLOFF_20 }
+    { N_("Auto"), SATIP_DEFAULT_ROLLOFF_AUTO },
+    { N_("0.35"), SATIP_DEFAULT_ROLLOFF_35 },
+    { N_("0.25"), SATIP_DEFAULT_ROLLOFF_25 },
+    { N_("0.20"), SATIP_DEFAULT_ROLLOFF_20 }
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -568,17 +567,17 @@ const idclass_t satip_device_class =
  * Create entry
  */
 static void
-satip_device_calc_bin_uuid( uint8_t *uuid, const char *satip_uuid )
+satip_device_calc_bin_uuid(uint8_t *uuid, const char *satip_uuid)
 {
   SHA_CTX sha1;
 
   SHA1_Init(&sha1);
-  SHA1_Update(&sha1, (void*)satip_uuid, strlen(satip_uuid));
+  SHA1_Update(&sha1, (void *)satip_uuid, strlen(satip_uuid));
   SHA1_Final(uuid, &sha1);
 }
 
 static void
-satip_device_calc_uuid( char *uuid, const char *satip_uuid )
+satip_device_calc_uuid(char *uuid, const char *satip_uuid)
 {
   uint8_t uuidbin[20];
 
@@ -587,10 +586,10 @@ satip_device_calc_uuid( char *uuid, const char *satip_uuid )
 }
 
 static void
-satip_device_hack( satip_device_t *sd )
+satip_device_hack(satip_device_t *sd)
 {
-  if(sd->sd_disable_workarounds)
-      return;
+  if (sd->sd_disable_workarounds)
+    return;
 #if 0
   /* V1.24.0.156 cannot be distinguished from V1.13.0.105 :-( */
   /* hopefully, all users have V1.16.0.120+ now */
@@ -610,38 +609,38 @@ satip_device_hack( satip_device_t *sd )
     /* OctopusNet requires pids in the SETUP RTSP command */
   } else if (strstr(sd->sd_info.manufacturer, "Triax") &&
              strstr(sd->sd_info.modelname, "TSS400")) {
-    sd->sd_fullmux_ok  = 0;
-    sd->sd_pids_max    = 64;
-    sd->sd_pids_len    = 255;
-    sd->sd_pilot_on    = 1;
+    sd->sd_fullmux_ok = 0;
+    sd->sd_pids_max = 64;
+    sd->sd_pids_len = 255;
+    sd->sd_pilot_on = 1;
     sd->sd_default_rolloff = SATIP_DEFAULT_ROLLOFF_35;
   } else if (strstr(sd->sd_info.manufacturer, "KATHREIN") &&
-            (strstr(sd->sd_info.modelname, "EXIP-4124") ||
-             strstr(sd->sd_info.modelname, "EXIP-418") ||
-             strstr(sd->sd_info.modelname, "EXIP-414"))) {
-    sd->sd_fullmux_ok  = 0;
-    sd->sd_pids_max    = 64;
-    sd->sd_pids_len    = 255;
-    sd->sd_pilot_on    = 1;
+             (strstr(sd->sd_info.modelname, "EXIP-4124") ||
+              strstr(sd->sd_info.modelname, "EXIP-418") ||
+              strstr(sd->sd_info.modelname, "EXIP-414"))) {
+    sd->sd_fullmux_ok = 0;
+    sd->sd_pids_max = 64;
+    sd->sd_pids_len = 255;
+    sd->sd_pilot_on = 1;
     sd->sd_default_rolloff = SATIP_DEFAULT_ROLLOFF_35;
-  } else if (strcmp(sd->sd_info.modelname, "TVHeadend SAT>IP") == 0)  {
-    sd->sd_pids_max    = 128;
-    sd->sd_pids_len    = 2048;
+  } else if (strcmp(sd->sd_info.modelname, "TVHeadend SAT>IP") == 0) {
+    sd->sd_pids_max = 128;
+    sd->sd_pids_len = 2048;
     sd->sd_no_univ_lnb = 1;
     if (strcmp(sd->sd_info.modelnum ?: "", "1.0"))
-      sd->sd_can_weight  = 1;
+      sd->sd_can_weight = 1;
   } else if (strstr(sd->sd_info.manufacturer, "AVM Berlin") &&
              strstr(sd->sd_info.modelname, "FRITZ!")) {
-    sd->sd_fullmux_ok  = 0;
+    sd->sd_fullmux_ok = 0;
     sd->sd_pids_deladd = 0;
-    sd->sd_pids21      = 1;
+    sd->sd_pids21 = 1;
   } else if (strstr(sd->sd_info.modelname, "EyeTV Netstream 4C")) {
-    sd->sd_fe  = 0;
+    sd->sd_fe = 0;
   }
 }
 
 static satip_device_t *
-satip_device_create( satip_device_info_t *info )
+satip_device_create(satip_device_info_t *info)
 {
   satip_device_t *sd = tvh_calloc(1, sizeof(satip_device_t));
   char uhex[UUID_HEX_SIZE];
@@ -659,16 +658,16 @@ satip_device_create( satip_device_info_t *info )
 
   /* some sane defaults */
   sd->sd_fast_switch = 1;
-  sd->sd_fullmux_ok  = 1;
-  sd->sd_pids_len    = 127;
-  sd->sd_pids_max    = 32;
+  sd->sd_fullmux_ok = 1;
+  sd->sd_pids_len = 127;
+  sd->sd_pids_max = 32;
   sd->sd_pids_deladd = 1;
-  sd->sd_fe          = 1;
-  sd->sd_sig_scale   = 240;
+  sd->sd_fe = 1;
+  sd->sd_sig_scale = 240;
   sd->sd_sig_tunerno = 1;
-  sd->sd_dbus_allow  = 1;
+  sd->sd_dbus_allow = 1;
 
-  if (!tvh_hardware_create0((tvh_hardware_t*)sd, &satip_device_class,
+  if (!tvh_hardware_create0((tvh_hardware_t *)sd, &satip_device_class,
                             uhex, conf)) {
     /* Note: sd is freed in above fcn */
     return NULL;
@@ -685,7 +684,9 @@ satip_device_create( satip_device_info_t *info )
   if (sd->sd_info.uuid)
     free(sd->sd_info.uuid);
 
-#define ASSIGN(x) sd->sd_info.x = info->x; info->x = NULL
+#define ASSIGN(x)          \
+  sd->sd_info.x = info->x; \
+  info->x = NULL
   ASSIGN(myaddr);
   ASSIGN(addr);
   ASSIGN(uuid);
@@ -788,7 +789,7 @@ satip_device_create( satip_device_info_t *info )
 }
 
 static satip_device_t *
-satip_device_find( const char *satip_uuid )
+satip_device_find(const char *satip_uuid)
 {
   tvh_hardware_t *th;
   uint8_t binuuid[20];
@@ -803,7 +804,7 @@ satip_device_find( const char *satip_uuid )
 }
 
 static satip_device_t *
-satip_device_find_by_descurl( const char *descurl )
+satip_device_find_by_descurl(const char *descurl)
 {
   tvh_hardware_t *th;
 
@@ -816,7 +817,7 @@ satip_device_find_by_descurl( const char *descurl )
 }
 
 void
-satip_device_destroy( satip_device_t *sd )
+satip_device_destroy(satip_device_t *sd)
 {
   satip_frontend_t *lfe;
 
@@ -853,19 +854,19 @@ satip_device_destroy( satip_device_t *sd )
   free(sd->sd_bindaddr);
   free(sd->sd_tunercfg);
 
-  tvh_hardware_delete((tvh_hardware_t*)sd);
+  tvh_hardware_delete((tvh_hardware_t *)sd);
   free(sd);
 }
 
 static void
-satip_device_destroy_cb( void *aux )
+satip_device_destroy_cb(void *aux)
 {
   satip_device_destroy((satip_device_t *)aux);
   satip_device_discovery_start();
 }
 
 void
-satip_device_destroy_later( satip_device_t *sd, int after )
+satip_device_destroy_later(satip_device_t *sd, int after)
 {
   mtimer_arm_rel(&sd->sd_destroy_timer, satip_device_destroy_cb, sd, ms2mono(after));
 }
@@ -991,17 +992,17 @@ satip_discovery_http_closed(http_client_t *hc, int errn)
     tvherror(LS_SATIP, "satip_discovery_desc htsmsg_xml_deserialize error %s", errbuf);
     goto finish;
   }
-  if ((tags         = htsmsg_get_map(xml, "tags")) == NULL)
+  if ((tags = htsmsg_get_map(xml, "tags")) == NULL)
     goto finish;
-  if ((root         = htsmsg_get_map(tags, "root")) == NULL)
+  if ((root = htsmsg_get_map(tags, "root")) == NULL)
     goto finish;
-  if ((device       = htsmsg_get_map(root, "tags")) == NULL)
+  if ((device = htsmsg_get_map(root, "tags")) == NULL)
     goto finish;
-  if ((device       = htsmsg_get_map(device, "device")) == NULL)
+  if ((device = htsmsg_get_map(device, "device")) == NULL)
     goto finish;
-  if ((device       = htsmsg_get_map(device, "tags")) == NULL)
+  if ((device = htsmsg_get_map(device, "tags")) == NULL)
     goto finish;
-  if ((cs           = htsmsg_xml_get_cdata_str(device, "deviceType")) == NULL)
+  if ((cs = htsmsg_xml_get_cdata_str(device, "deviceType")) == NULL)
     goto finish;
   if (strcmp(cs, "urn:ses-com:device:SatIPServer:1"))
     goto finish;
@@ -1011,24 +1012,24 @@ satip_discovery_http_closed(http_client_t *hc, int errn)
     manufacturer = "";
   if ((manufacturerURL = htsmsg_xml_get_cdata_str(device, "manufacturerURL")) == NULL)
     manufacturerURL = "";
-  if ((modeldesc    = htsmsg_xml_get_cdata_str(device, "modelDescription")) == NULL)
+  if ((modeldesc = htsmsg_xml_get_cdata_str(device, "modelDescription")) == NULL)
     modeldesc = "";
-  if ((modelname    = htsmsg_xml_get_cdata_str(device, "modelName")) == NULL)
+  if ((modelname = htsmsg_xml_get_cdata_str(device, "modelName")) == NULL)
     goto finish;
-  if ((modelnum     = htsmsg_xml_get_cdata_str(device, "modelNumber")) == NULL)
+  if ((modelnum = htsmsg_xml_get_cdata_str(device, "modelNumber")) == NULL)
     modelnum = "";
-  if ((serialnum    = htsmsg_xml_get_cdata_str(device, "serialNumber")) == NULL)
+  if ((serialnum = htsmsg_xml_get_cdata_str(device, "serialNumber")) == NULL)
     serialnum = "";
   if ((presentation = htsmsg_xml_get_cdata_str(device, "presentationURL")) == NULL)
     presentation = "";
-  if ((udn          = htsmsg_xml_get_cdata_str(device, "UDN")) == NULL)
+  if ((udn = htsmsg_xml_get_cdata_str(device, "UDN")) == NULL)
     goto finish;
-  if ((tunercfg     = htsmsg_xml_get_cdata_str(device, "urn:ses-com:satipX_SATIPCAP")) == NULL)
+  if ((tunercfg = htsmsg_xml_get_cdata_str(device, "urn:ses-com:satipX_SATIPCAP")) == NULL)
     tunercfg = "";
 
   uuid = NULL;
   n = http_tokenize((char *)udn, argv, ARRAY_SIZE(argv), ':');
-  for (i = 0; i < n+1; i++)
+  for (i = 0; i < n + 1; i++)
     if (argv[i] && strcmp(argv[i], "uuid") == 0) {
       uuid = argv[++i];
       break;
@@ -1132,9 +1133,8 @@ satip_discovery_timerq_cb(void *aux)
 }
 
 static void
-satip_discovery_service_received
-  (uint8_t *data, size_t len, udp_connection_t *conn,
-   struct sockaddr_storage *storage)
+satip_discovery_service_received(uint8_t *data, size_t len, udp_connection_t *conn,
+                                 struct sockaddr_storage *storage)
 {
   char *buf, *ptr, *saveptr;
   char *argv[10];
@@ -1151,7 +1151,7 @@ satip_discovery_service_received
 
   if (len > 8191 || atomic_get(&satip_discoveries_count) > 100)
     return;
-  buf = alloca(len+1);
+  buf = alloca(len + 1);
   memcpy(buf, data, len);
   buf[len] = '\0';
   ptr = strtok_r(buf, "\r\n", &saveptr);
@@ -1193,7 +1193,7 @@ satip_discovery_service_received
         deviceid = argv[1];
       else if (strcasecmp(argv[0], "USN") == 0) {
         n = http_tokenize(argv[1], argv, ARRAY_SIZE(argv), ':');
-        for (i = 0; i < n-1; i++)
+        for (i = 0; i < n - 1; i++)
           if (argv[i] && strcmp(argv[i], "uuid") == 0) {
             uuid = argv[++i];
             break;
@@ -1220,11 +1220,11 @@ satip_discovery_service_received
     satip_discovery_destroy(d, 0);
     return;
   }
-  d->myaddr   = tvh_strdup(sockbuf);
+  d->myaddr = tvh_strdup(sockbuf);
   d->location = tvh_strdup(location);
-  d->server   = tvh_strdup(server);
-  d->uuid     = tvh_strdup(uuid);
-  d->bootid   = tvh_strdup(bootid ?: "");
+  d->server = tvh_strdup(server);
+  d->uuid = tvh_strdup(uuid);
+  d->bootid = tvh_strdup(bootid ?: "");
   d->configid = tvh_strdup(configid ?: "");
   d->deviceid = tvh_strdup(deviceid ?: "");
   if (urlparse(d->location, &d->url)) {
@@ -1232,7 +1232,7 @@ satip_discovery_service_received
     return;
   }
 
-  tvh_mutex_lock(&global_lock);  
+  tvh_mutex_lock(&global_lock);
   i = 1;
   if (!satip_discovery_find(d) && !satip_device_find(d->uuid)) {
     TAILQ_INSERT_TAIL(&satip_discoveries, d, disc_link);
@@ -1270,11 +1270,11 @@ satip_discovery_static(const char *descurl)
     satip_discovery_destroy(d, 0);
     return;
   }
-  d->myaddr   = tvh_strdup("");
+  d->myaddr = tvh_strdup("");
   d->location = tvh_strdup(descurl);
-  d->server   = tvh_strdup("");
-  d->uuid     = tvh_strdup("");
-  d->bootid   = tvh_strdup("");
+  d->server = tvh_strdup("");
+  d->uuid = tvh_strdup("");
+  d->bootid = tvh_strdup("");
   d->configid = tvh_strdup("");
   d->deviceid = tvh_strdup("");
   TAILQ_INSERT_TAIL(&satip_discoveries, d, disc_link);
@@ -1307,7 +1307,7 @@ ST: urn:ses-com:device:SatIPServer:1\r\n"
     return;
 
   htsbuf_queue_init(&q, 0);
-  htsbuf_append(&q, MSG, sizeof(MSG)-1);
+  htsbuf_append(&q, MSG, sizeof(MSG) - 1);
   htsbuf_qprintf(&q, "USER-AGENT: unix/1.0 UPnP/1.1 tvheadend/%s\r\n", tvheadend_version);
   htsbuf_append(&q, "\r\n", 2);
   upnp_send(&q, NULL, 0, 0);
@@ -1347,10 +1347,10 @@ satip_discovery_timer_cb(void *aux)
     return;
   }
   if (satip_discovery_service == NULL) {
-    satip_discovery_service              = upnp_service_create(upnp_service);
+    satip_discovery_service = upnp_service_create(upnp_service);
     if (satip_discovery_service) {
       satip_discovery_service->us_received = satip_discovery_service_received;
-      satip_discovery_service->us_destroy  = satip_discovery_service_destroy;
+      satip_discovery_service->us_destroy = satip_discovery_service_destroy;
     }
   }
   if (satip_discovery_service)
@@ -1362,7 +1362,7 @@ satip_discovery_timer_cb(void *aux)
 }
 
 void
-satip_device_discovery_start( void )
+satip_device_discovery_start(void)
 {
   if (!satip_enabled)
     return;
@@ -1376,7 +1376,8 @@ satip_device_discovery_start( void )
  * Initialization
  */
 
-void satip_init ( int nosatip, str_list_t *clients )
+void
+satip_init(int nosatip, str_list_t *clients)
 {
   idclass_register(&satip_device_class);
 
@@ -1399,7 +1400,8 @@ void satip_init ( int nosatip, str_list_t *clients )
   }
 }
 
-void satip_done ( void )
+void
+satip_done(void)
 {
   tvh_hardware_t *th, *n;
   satip_discovery_t *d, *nd;

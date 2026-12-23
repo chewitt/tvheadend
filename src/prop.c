@@ -57,8 +57,8 @@ static const struct strtab typetab[] = {
 const property_t *
 prop_find(const property_t *p, const char *id)
 {
-  for(; p->id; p++)
-    if(!strcmp(id, p->id))
+  for (; p->id; p++)
+    if (!strcmp(id, p->id))
       return p;
   return NULL;
 }
@@ -71,9 +71,8 @@ prop_find(const property_t *p, const char *id)
  *
  */
 int
-prop_write_values
-  (void *obj, const property_t *pl, htsmsg_t *m, int optmask,
-   htsmsg_t *updated)
+prop_write_values(void *obj, const property_t *pl, htsmsg_t *m, int optmask,
+                  htsmsg_t *updated)
 {
   int save, save2 = 0;
   htsmsg_field_t *f;
@@ -82,19 +81,20 @@ prop_write_values
   const void *snew;
   void *dnew;
   double dbl;
-   int i;
+  int i;
   int64_t s64;
   int32_t s32;
   uint32_t u32, opts;
   uint16_t u16;
   time_t tm;
   int dyn_i;
-#define PROP_UPDATE(v, t)\
-  snew = &v;\
-  if (!p->set && (*((t*)cur) != *((t*)snew))) {\
-    save = 1;\
-    *((t*)cur) = *((t*)snew);\
-  } (void)0
+#define PROP_UPDATE(v, t)                         \
+  snew = &v;                                      \
+  if (!p->set && (*((t *)cur) != *((t *)snew))) { \
+    save = 1;                                     \
+    *((t *)cur) = *((t *)snew);                   \
+  }                                               \
+  (void)0
 
   if (!pl) return 0;
 
@@ -107,21 +107,19 @@ prop_write_values
 
     /* Ignore */
     opts = p->get_opts ? p->get_opts(obj, p->opts) : p->opts;
-    if(opts & optmask) continue;
+    if (opts & optmask) continue;
 
     /* Sanity check */
     assert(p->set || p->off);
 
     /* Write */
     save = 0;
-    cur  = obj + p->off;
+    cur = obj + p->off;
     snew = dnew = NULL;
 
     /* List */
     if (p->islist)
-      snew = (f->hmf_type == HMF_MAP) ?
-              htsmsg_field_get_map(f) :
-              htsmsg_field_get_list(f);
+      snew = (f->hmf_type == HMF_MAP) ? htsmsg_field_get_map(f) : htsmsg_field_get_list(f);
 
     /* Singular */
     else {
@@ -183,7 +181,7 @@ prop_write_values
         if (!(snew = htsmsg_field_get_str(f)))
           continue;
         if (opts & PO_TRIM) {
-          if (*(char *)snew <= ' ' || ((char *)snew)[strlen(snew)-1] <= ' ') {
+          if (*(char *)snew <= ' ' || ((char *)snew)[strlen(snew) - 1] <= ' ') {
             const char *x = snew;
             char *y;
             while (*x && *x <= ' ') x++;
@@ -223,7 +221,7 @@ prop_write_values
       }
       case PT_LANGSTR: {
         lang_str_t **lstr1 = cur;
-        lang_str_t  *lstr2;
+        lang_str_t *lstr2;
         snew = htsmsg_field_get_map(f);
         if (!snew)
           continue;
@@ -284,9 +282,8 @@ prop_write_values
  *
  */
 static void
-prop_read_value
-  (void *obj, const property_t *p, htsmsg_t *m, const char *name,
-   int optmask, const char *lang)
+prop_read_value(void *obj, const property_t *p, htsmsg_t *m, const char *name,
+                int optmask, const char *lang)
 {
   const char *s;
   const void *val = obj + p->off;
@@ -310,11 +307,11 @@ prop_read_value
   if (p->islist) {
     assert(p->get); /* requirement */
     if (val)
-      htsmsg_add_msg(m, name, (htsmsg_t*)val);
+      htsmsg_add_msg(m, name, (htsmsg_t *)val);
 
   /* Single */
   } else {
-    switch(p->type) {
+    switch (p->type) {
     case PT_BOOL:
       htsmsg_add_bool(m, name, *(int *)val);
       break;
@@ -353,11 +350,10 @@ prop_read_value
       break;
     case PT_STR:
       if ((s = *(const char **)val))
-        htsmsg_add_str(m, name, (optmask & PO_LOCALE) != 0 && lang ?
-                                tvh_gettext_lang(lang, s) : s);
+        htsmsg_add_str(m, name, (optmask & PO_LOCALE) != 0 && lang ? tvh_gettext_lang(lang, s) : s);
       break;
     case PT_DBL:
-      htsmsg_add_dbl(m, name, *(double*)val);
+      htsmsg_add_dbl(m, name, *(double *)val);
       break;
     case PT_TIME:
       htsmsg_add_s64(m, name, *(time_t *)val);
@@ -385,14 +381,13 @@ prop_read_value
  *
  */
 void
-prop_read_values
-  (void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
-   int optmask, const char *lang)
+prop_read_values(void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
+                 int optmask, const char *lang)
 {
-  if(pl == NULL)
+  if (pl == NULL)
     return;
 
-  if(list == NULL) {
+  if (list == NULL) {
     for (; pl->id; pl++)
       prop_read_value(obj, pl, m, pl->id, optmask, lang);
   } else {
@@ -427,8 +422,7 @@ prop_read_values
  *
  */
 static void
-prop_serialize_value
-  (void *obj, const property_t *pl, htsmsg_t *msg, int optmask, const char *lang)
+prop_serialize_value(void *obj, const property_t *pl, htsmsg_t *msg, int optmask, const char *lang)
 {
   htsmsg_field_t *f;
   char buf[16];
@@ -454,11 +448,11 @@ prop_serialize_value
   htsmsg_t *m = htsmsg_create_map();
 
   /* ID / type */
-  htsmsg_add_str(m, "id",       pl->id);
-  htsmsg_add_str(m, "type",     val2str(pl->type, typetab) ?: "none");
+  htsmsg_add_str(m, "id", pl->id);
+  htsmsg_add_str(m, "type", val2str(pl->type, typetab) ?: "none");
 
   /* Metadata */
-  htsmsg_add_str(m, "caption",  tvh_gettext_lang(lang, pl->name));
+  htsmsg_add_str(m, "caption", tvh_gettext_lang(lang, pl->name));
   if ((optmask & PO_DOC) && pl->doc) {
     char *s = pl->doc(pl, lang);
     if (s) {
@@ -475,44 +469,44 @@ prop_serialize_value
   } else {
     /* Default */
     switch (pl->type) {
-      case PT_BOOL:
-        htsmsg_add_bool(m, "default", pl->def.i);
-        break;
-      case PT_INT:
-        htsmsg_add_s32(m, "default", pl->def.i);
-        break;
-      case PT_U16:
-        htsmsg_add_u32(m, "default", pl->def.u16);
-        break;
-      case PT_U32:
-        htsmsg_add_u32(m, "default", pl->def.u32);
-        break;
-      case PT_S64:
-      case PT_S64_ATOMIC:
-        htsmsg_add_s64(m, "default", pl->def.s64);
-        break;
-      case PT_DBL:
-        htsmsg_add_dbl(m, "default", pl->def.d);
-        break;
-      case PT_STR:
-        htsmsg_add_str(m, "default", pl->def.s ?: "");
-        break;
-      case PT_TIME:
-        htsmsg_add_s64(m, "default", pl->def.tm);
-        break;
-      case PT_DYN_INT:
-        htsmsg_add_s32(m, "default", pl->def.dyn_i());
-        break;
-      case PT_LANGSTR:
+    case PT_BOOL:
+      htsmsg_add_bool(m, "default", pl->def.i);
+      break;
+    case PT_INT:
+      htsmsg_add_s32(m, "default", pl->def.i);
+      break;
+    case PT_U16:
+      htsmsg_add_u32(m, "default", pl->def.u16);
+      break;
+    case PT_U32:
+      htsmsg_add_u32(m, "default", pl->def.u32);
+      break;
+    case PT_S64:
+    case PT_S64_ATOMIC:
+      htsmsg_add_s64(m, "default", pl->def.s64);
+      break;
+    case PT_DBL:
+      htsmsg_add_dbl(m, "default", pl->def.d);
+      break;
+    case PT_STR:
+      htsmsg_add_str(m, "default", pl->def.s ?: "");
+      break;
+    case PT_TIME:
+      htsmsg_add_s64(m, "default", pl->def.tm);
+      break;
+    case PT_DYN_INT:
+      htsmsg_add_s32(m, "default", pl->def.dyn_i());
+      break;
+    case PT_LANGSTR:
         /* TODO? */
-        break;
-      case PT_PERM:
+      break;
+    case PT_PERM:
         /* Same explicit octal marker as the value serializer. */
-        snprintf(buf, sizeof(buf), "0%03o", pl->def.u32);
-        htsmsg_add_str(m, "default", buf);
-        break;
-      case PT_NONE:
-        break;
+      snprintf(buf, sizeof(buf), "0%03o", pl->def.u32);
+      htsmsg_add_str(m, "default", buf);
+      break;
+    case PT_NONE:
+      break;
     }
   }
 
@@ -591,14 +585,13 @@ prop_serialize_value
  *
  */
 void
-prop_serialize
-  (void *obj, const property_t *pl, htsmsg_t *msg, htsmsg_t *list,
-   int optmask, const char *lang)
+prop_serialize(void *obj, const property_t *pl, htsmsg_t *msg, htsmsg_t *list,
+               int optmask, const char *lang)
 {
-  if(pl == NULL)
+  if (pl == NULL)
     return;
 
-  if(list == NULL) {
+  if (list == NULL) {
     for (; pl->id; pl++)
       prop_serialize_value(obj, pl, msg, optmask, lang);
   } else {

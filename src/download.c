@@ -50,7 +50,7 @@ download_file(download_t *dn, const char *filename)
     close(fd);
     return -1;
   }
-  data = tvh_malloc(st.st_size+1);
+  data = tvh_malloc(st.st_size + 1);
   off = 0;
   do {
     r = read(fd, data + off, st.st_size - off);
@@ -166,7 +166,7 @@ download_pipe_read(void *aux)
     return;
 
   while (1) {
-    if (dn->pipe_sbuf.sb_ptr > 50*1024*1024) {
+    if (dn->pipe_sbuf.sb_ptr > 50 * 1024 * 1024) {
       errno = EMSGSIZE;
       goto failed;
     }
@@ -275,7 +275,7 @@ download_fetch(void *aux)
     goto stop;
   }
   hc->hc_handle_location = 1;
-  hc->hc_data_limit = 1024*1024;
+  hc->hc_data_limit = 1024 * 1024;
   hc->hc_data_complete = download_fetch_complete;
   http_client_register(hc);
   http_client_ssl_peer_verify(hc, dn->ssl_peer_verify);
@@ -299,7 +299,7 @@ done:
  *
  */
 void
-download_init( download_t *dn, int subsys )
+download_init(download_t *dn, int subsys)
 {
   memset(dn, 0, sizeof(*dn));
   dn->subsys = subsys;
@@ -311,7 +311,7 @@ download_init( download_t *dn, int subsys )
  *
  */
 void
-download_start( download_t *dn, const char *url, void *aux )
+download_start(download_t *dn, const char *url, void *aux)
 {
   if (dn->http_client) {
     http_client_close(dn->http_client);
@@ -329,7 +329,7 @@ download_start( download_t *dn, const char *url, void *aux )
  *
  */
 void
-download_done( download_t *dn )
+download_done(download_t *dn)
 {
   if (dn->http_client) {
     http_client_close(dn->http_client);
@@ -338,5 +338,6 @@ download_done( download_t *dn )
   download_pipe_close(dn);
   mtimer_disarm(&dn->fetch_timer);
   mtimer_disarm(&dn->pipe_read_timer);
-  free(dn->url); dn->url = NULL;
+  free(dn->url);
+  dn->url = NULL;
 }

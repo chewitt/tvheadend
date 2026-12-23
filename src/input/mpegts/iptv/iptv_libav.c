@@ -28,7 +28,7 @@
 #include <libavcodec/avcodec.h>
 #endif
 
-#define WRITE_BUFFER_SIZE (188*500)
+#define WRITE_BUFFER_SIZE (188 * 500)
 
 typedef struct {
   const char *url;
@@ -58,7 +58,7 @@ iptv_libav_write_packet(void *opaque, uint8_t *buf, int buf_size)
 
   if (buf_size > 0) {
     tvh_mutex_lock(&la->lock);
-    if (la->sbuf.sb_ptr < 5*1024*1024) {
+    if (la->sbuf.sb_ptr < 5 * 1024 * 1024) {
       while (atomic_get(&la->pause)) {
         if (!atomic_get(&la->running))
           goto fin;
@@ -164,11 +164,11 @@ iptv_libav_thread(void *aux)
     if ((pkt.dts != AV_NOPTS_VALUE && pkt.dts < 0) ||
         (pkt.pts != AV_NOPTS_VALUE && pkt.pts < 0))
       goto unref;
-    in_stream  = la->ictx->streams[pkt.stream_index];
+    in_stream = la->ictx->streams[pkt.stream_index];
     out_stream = la->octx->streams[pkt.stream_index];
     /* copy packet */
-    pkt.pts = av_rescale_q_rnd(pkt.pts, in_stream->time_base, out_stream->time_base, AV_ROUND_NEAR_INF|AV_ROUND_PASS_MINMAX);
-    pkt.dts = av_rescale_q_rnd(pkt.dts, in_stream->time_base, out_stream->time_base, AV_ROUND_NEAR_INF|AV_ROUND_PASS_MINMAX);
+    pkt.pts = av_rescale_q_rnd(pkt.pts, in_stream->time_base, out_stream->time_base, AV_ROUND_NEAR_INF | AV_ROUND_PASS_MINMAX);
+    pkt.dts = av_rescale_q_rnd(pkt.dts, in_stream->time_base, out_stream->time_base, AV_ROUND_NEAR_INF | AV_ROUND_PASS_MINMAX);
     pkt.duration = av_rescale_q(pkt.duration, in_stream->time_base, out_stream->time_base);
     pkt.pos = -1;
     ret = av_interleaved_write_frame(la->octx, &pkt);
@@ -190,8 +190,7 @@ fail:
  * Start new thread
  */
 static int
-iptv_libav_start
-  ( iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url )
+iptv_libav_start(iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url)
 {
   iptv_libav_priv_t *la = tvh_calloc(1, sizeof(*la));
 
@@ -215,8 +214,7 @@ iptv_libav_start
 }
 
 static void
-iptv_libav_stop
-  ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_libav_stop(iptv_input_t *mi, iptv_mux_t *im)
 {
   iptv_libav_priv_t *la = im->im_opaque;
 
@@ -234,7 +232,7 @@ iptv_libav_stop
 }
 
 static ssize_t
-iptv_libav_read ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_libav_read(iptv_input_t *mi, iptv_mux_t *im)
 {
   iptv_libav_priv_t *la = im->im_opaque;
   char buf[8192];
@@ -252,7 +250,7 @@ iptv_libav_read ( iptv_input_t *mi, iptv_mux_t *im )
 }
 
 static void
-iptv_libav_pause ( iptv_input_t *mi, iptv_mux_t *im, int pause )
+iptv_libav_pause(iptv_input_t *mi, iptv_mux_t *im, int pause)
 {
   iptv_libav_priv_t *la = im->im_opaque;
 
@@ -264,16 +262,16 @@ iptv_libav_pause ( iptv_input_t *mi, iptv_mux_t *im, int pause )
  * Initialise libav handler
  */
 void
-iptv_libav_init ( void )
+iptv_libav_init(void)
 {
   static iptv_handler_t ih[] = {
     {
       .scheme = "libav",
       .buffer_limit = 5000,
-      .start  = iptv_libav_start,
-      .stop   = iptv_libav_stop,
-      .read   = iptv_libav_read,
-      .pause  = iptv_libav_pause,
+      .start = iptv_libav_start,
+      .stop = iptv_libav_stop,
+      .read = iptv_libav_read,
+      .pause = iptv_libav_pause,
     },
   };
   iptv_handler_register(ih, ARRAY_SIZE(ih));

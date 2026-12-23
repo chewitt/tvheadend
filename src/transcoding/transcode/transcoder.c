@@ -100,7 +100,7 @@ tvh_transcoder_handle(TVHTranscoder *self, th_pkt_t *pkt)
                     snprintf(averr_buf, sizeof(averr_buf), "unknown error");
                 }
                 tvh_context_log(stream->context, LOG_WARNING,
-                               "failed to transcode packet at pts: %"PRId64" error %d: %s",
+                                "failed to transcode packet at pts: %" PRId64 " error %d: %s",
                                 pkt->pkt_pts, err, averr_buf);
                 if (tvhtrace_enabled()) {
                     pkt_trace(LS_TRANSCODE, pkt, "packet details");
@@ -150,7 +150,7 @@ tvh_transcoder_start(TVHTranscoder *self, tvh_ss_t *ss_src)
             }
             break;
         case AVMEDIA_TYPE_SUBTITLE:
-           if (subtitle_index < 0)
+            if (subtitle_index < 0)
                 subtitle_index = i;
             break;
         default:
@@ -225,10 +225,10 @@ tvh_transcoder_start(TVHTranscoder *self, tvh_ss_t *ss_src)
             *ssc = *ssc_src;
             if ((stream = tvh_stream_create(self, profile, ssc, codecs))) {
                 if (stream->is_copy)
-                  tvh_ssc_log(ssc_src, LOG_INFO, "==> Copy", self);
+                    tvh_ssc_log(ssc_src, LOG_INFO, "==> Copy", self);
                 else
-                  tvh_ssc_log(ssc_src, LOG_INFO, "==> Using profile %s", self,
-                              tvh_codec_profile_get_name(profile));
+                    tvh_ssc_log(ssc_src, LOG_INFO, "==> Using profile %s", self,
+                                tvh_codec_profile_get_name(profile));
                 SLIST_INSERT_HEAD(&self->streams, stream, link);
                 k++;
             } else {
@@ -278,28 +278,28 @@ tvh_transcoder_stream(void *opaque, tvh_sm_t *msg)
     tvh_ss_t *ss = NULL;
 
     switch (msg->sm_type) {
-        case SMT_PACKET:
-            if(msg->sm_data) {
-                tvh_transcoder_handle(self, msg->sm_data);
-                TVHPKT_CLEAR(msg->sm_data);
-            }
-            streaming_msg_free(msg);
-            break;
-        case SMT_START:
-            if (msg->sm_data) {
-                ss = tvh_transcoder_start(self, msg->sm_data);
-                streaming_start_unref(msg->sm_data);
-                msg->sm_data = ss;
-            }
-            streaming_target_deliver2(self->output, msg);
-            break;
-        case SMT_STOP:
+    case SMT_PACKET:
+        if (msg->sm_data) {
+            tvh_transcoder_handle(self, msg->sm_data);
+            TVHPKT_CLEAR(msg->sm_data);
+        }
+        streaming_msg_free(msg);
+        break;
+    case SMT_START:
+        if (msg->sm_data) {
+            ss = tvh_transcoder_start(self, msg->sm_data);
+            streaming_start_unref(msg->sm_data);
+            msg->sm_data = ss;
+        }
+        streaming_target_deliver2(self->output, msg);
+        break;
+    case SMT_STOP:
             // this will trigger tvh_context_close_meth()
-            tvh_transcoder_stop(self, 1);
+        tvh_transcoder_stop(self, 1);
             /* !!! FALLTHROUGH !!! */
-        default:
-            streaming_target_deliver2(self->output, msg);
-            break;
+    default:
+        streaming_target_deliver2(self->output, msg);
+        break;
     }
 }
 
@@ -330,10 +330,10 @@ tvh_transcoder_setup(TVHTranscoder *self,
 static htsmsg_t *
 tvh_transcoder_info(void *opaque, htsmsg_t *list)
 {
-  TVHTranscoder *self = opaque;
-  streaming_target_t *st = self->output;
-  htsmsg_add_str(list, NULL, "transcoder input");
-  return st->st_ops.st_info(st->st_opaque, list);
+    TVHTranscoder *self = opaque;
+    streaming_target_t *st = self->output;
+    htsmsg_add_str(list, NULL, "transcoder input");
+    return st->st_ops.st_info(st->st_opaque, list);
 }
 
 
@@ -355,8 +355,8 @@ tvh_transcoder_deliver(TVHTranscoder *self, th_pkt_t *pkt)
 
 
 static streaming_ops_t tvh_transcoder_ops = {
-  .st_cb   = tvh_transcoder_stream,
-  .st_info = tvh_transcoder_info
+    .st_cb = tvh_transcoder_stream,
+    .st_info = tvh_transcoder_info
 };
 
 
@@ -402,7 +402,7 @@ tvh_transcoder_destroy(TVHTranscoder *self)
             tvh_stream_destroy(stream);
         }
         for (i = 0; i < AVMEDIA_TYPE_NB; i++)
-          free(self->src_codecs[i]);
+            free(self->src_codecs[i]);
         free(self);
         self = NULL;
     }

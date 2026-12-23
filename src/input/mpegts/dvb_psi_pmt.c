@@ -52,9 +52,8 @@ extract_svcid(const uint8_t *ptr)
  * Add a CA descriptor
  */
 static int
-psi_desc_add_ca
-  (mpegts_table_t *mt, elementary_set_t *set,
-   uint16_t caid, uint32_t provid, uint16_t pid)
+psi_desc_add_ca(mpegts_table_t *mt, elementary_set_t *set,
+                uint16_t caid, uint32_t provid, uint16_t pid)
 {
   elementary_stream_t *st;
   caid_t *c;
@@ -74,13 +73,13 @@ psi_desc_add_ca
   st->es_position = 0x40000;
 
   LIST_FOREACH(c, &st->es_caids, link) {
-    if(c->caid == caid) {
+    if (c->caid == caid) {
       if (c->pid > 0 && c->pid != pid)
         r |= PMT_UPDATE_CAID_PID;
       c->pid = pid;
       c->delete_me = 0;
 
-      if(c->providerid != provid) {
+      if (c->providerid != provid) {
         c->providerid = provid;
         r |= PMT_UPDATE_CA_PROVIDER_CHANGE;
       }
@@ -104,9 +103,8 @@ psi_desc_add_ca
 /**
  * Parser for CA descriptors
  */
-static int 
-psi_desc_ca
-  (mpegts_table_t *mt, elementary_set_t *set, const uint8_t *buffer, int size)
+static int
+psi_desc_ca(mpegts_table_t *mt, elementary_set_t *set, const uint8_t *buffer, int size)
 {
   int r = 0;
   int i;
@@ -126,7 +124,7 @@ psi_desc_ca
     provid = extract_2byte(buffer + 4);
 
     //Add extra providers, if any
-    for (i = 17; i < size; i += 15){
+    for (i = 17; i < size; i += 15) {
       uint16_t xpid = extract_pid(buffer + i);
       uint16_t xprovid = extract_2byte(buffer + i + 2);
 
@@ -135,7 +133,7 @@ psi_desc_ca
     break;
   case 0x0500:// Viaccess
     for (i = 4; i + 5 <= size;) {
-      uint8_t nano    = buffer[i++];
+      uint8_t nano = buffer[i++];
       uint8_t nanolen = buffer[i++];
 
       if (nano == 0x14) {
@@ -148,9 +146,9 @@ psi_desc_ca
     break;
   case 0x4a00:
     if (caid == 0x4ad2)//streamguard
-       provid=0;
+      provid = 0;
     if (caid != 0x4aee && caid != 0x4ad2) { // Bulcrypt
-       provid = size < 5 ? 0 : buffer[4];
+      provid = size < 5 ? 0 : buffer[4];
     }
     break;
   case 0x1800: // Nagra
@@ -181,22 +179,22 @@ psi_desc_teletext(elementary_set_t *set, const uint8_t *ptr, int size,
   const char *lang;
   elementary_stream_t *st;
 
-  while(size >= 5) {
+  while (size >= 5) {
     int page = (ptr[3] & 0x7 ?: 8) * 100 + (ptr[4] >> 4) * 10 + (ptr[4] & 0xf);
     int type = ptr[3] >> 3;
 
     /* 1 = initial page (the first one, if one per language); the page
      * number 0xff is reserved (no page) */
-    if(type == 1 && page > 0 && ptr[4] != 0xff && *initial_page == 0)
+    if (type == 1 && page > 0 && ptr[4] != 0xff && *initial_page == 0)
       *initial_page = page;
 
-    if(page > 0 && (type == 2 || type == 5)) {
+    if (page > 0 && (type == 2 || type == 5)) {
       // 2 = subtitle page, 5 = subtitle page [hearing impaired]
 
       // We put the teletext subtitle driven streams on a list of pids
       // higher than normal MPEG TS (0x2000 ++)
       int pid = DVB_TELETEXT_BASE + page;
-    
+
       st = elementary_stream_find_parent(set, pid, parent_pid);
       /* first entry of this page in this PMT (es_delete_me: not seen yet) */
       first = st == NULL || st->es_type != SCT_TEXTSUB || st->es_delete_me;
@@ -205,8 +203,8 @@ psi_desc_teletext(elementary_set_t *set, const uint8_t *ptr, int size,
         st = elementary_stream_create_parent(set, pid, parent_pid, SCT_TEXTSUB);
       }
 
-      lang = lang_code_get2((const char*)ptr, 3);
-      if(memcmp(st->es_lang,lang,3)) {
+      lang = lang_code_get2((const char *)ptr, 3);
+      if (memcmp(st->es_lang, lang, 3)) {
         r |= PMT_UPDATE_LANGUAGE;
         memcpy(st->es_lang, lang, 4);
       }
@@ -214,13 +212,13 @@ psi_desc_teletext(elementary_set_t *set, const uint8_t *ptr, int size,
       /* a page listed twice (as 2 and as 5) keeps the type of its first
        * entry - taking each in turn changed it on every PMT and restarted
        * the service */
-      if(first && st->es_subtitle_type != type) {
+      if (first && st->es_subtitle_type != type) {
         r |= PMT_UPDATE_SUBTITLE_TYPE;
         st->es_subtitle_type = type;
       }
 
       // Check es_delete_me so we only compute position once per PMT update
-      if(st->es_position != *position && st->es_delete_me) {
+      if (st->es_position != *position && st->es_delete_me) {
         st->es_position = *position;
         r |= PMT_REORDERED;
       }
@@ -328,7 +326,7 @@ psi_desc_supplementary_audio(const uint8_t *ptr, int size,
 
   /* language_code_present, overrides the ISO 639 descriptor */
   if ((ptr[1] & 0x01) && size >= 5)
-    *lang = lang_code_get2((const char*)ptr + 2, 3);
+    *lang = lang_code_get2((const char *)ptr + 2, 3);
 }
 
 /**
@@ -346,9 +344,8 @@ dvb_pmt_hbbtv_table_remove(mpegts_mux_t *mm, elementary_stream_t *st)
  * PMT parser, from ISO 13818-1 and ETSI EN 300 468
  */
 uint32_t
-dvb_psi_parse_pmt
-  (mpegts_table_t *mt, const char *nicename, elementary_set_t *set,
-   const uint8_t *ptr, int len)
+dvb_psi_parse_pmt(mpegts_table_t *mt, const char *nicename, elementary_set_t *set,
+                  const uint8_t *ptr, int len)
 {
   uint16_t pcr_pid, pid;
   uint8_t estype;
@@ -382,9 +379,9 @@ dvb_psi_parse_pmt
 
   version = (ptr[2] >> 1) & 0x1f;
   pcr_pid = extract_pid(ptr + 5);
-  dllen   = (ptr[7] & 0xf) << 8 | ptr[8];
-  
-  if(set->set_pcr_pid != pcr_pid) {
+  dllen = (ptr[7] & 0xf) << 8 | ptr[8];
+
+  if (set->set_pcr_pid != pcr_pid) {
     set->set_pcr_pid = pcr_pid;
     update |= PMT_UPDATE_PCR;
   }
@@ -402,16 +399,18 @@ dvb_psi_parse_pmt
   }
 
   // Common descriptors
-  while(dllen > 1) {
+  while (dllen > 1) {
     dtag = ptr[0];
     dlen = ptr[1];
 
     tvhlog_hexdump(mt->mt_subsys, ptr, dlen + 2);
-    len -= 2; ptr += 2; dllen -= 2; 
-    if(dlen > len)
+    len -= 2;
+    ptr += 2;
+    dllen -= 2;
+    if (dlen > len)
       break;
 
-    switch(dtag) {
+    switch (dtag) {
     case DVB_DESC_CA:
       update |= psi_desc_ca(mt, set, ptr, dlen);
       break;
@@ -419,14 +418,16 @@ dvb_psi_parse_pmt
     default:
       break;
     }
-    len -= dlen; ptr += dlen; dllen -= dlen;
+    len -= dlen;
+    ptr += dlen;
+    dllen -= dlen;
   }
 
   position = 0;
-  while(len >= 5) {
-    estype  = ptr[0];
-    pid     = extract_pid(ptr + 1);
-    dllen   = (ptr[3] & 0xf) << 8 | ptr[4];
+  while (len >= 5) {
+    estype = ptr[0];
+    pid = extract_pid(ptr + 1);
+    dllen = (ptr[3] & 0xf) << 8 | ptr[4];
     tvhdebug(mt->mt_subsys, "%s:  pid %04X estype %d", mt->mt_name, pid, estype);
     tvhlog_hexdump(mt->mt_subsys, ptr, 5);
 
@@ -452,7 +453,7 @@ dvb_psi_parse_pmt
     audio_version = 0;
     video_stream = 0;
 
-    switch(estype) {
+    switch (estype) {
     case 0x01:
     case 0x02:
       hts_stream_type = SCT_MPEG2VIDEO;
@@ -492,7 +493,7 @@ dvb_psi_parse_pmt
       hts_stream_type = SCT_HEVC;
       break;
 
-    case 0x80:	/* DigiCipher II (North American cable) encrypted MPEG-2 */
+    case 0x80: /* DigiCipher II (North American cable) encrypted MPEG-2 */
       hts_stream_type = SCT_MPEG2VIDEO;
       break;
 
@@ -500,7 +501,7 @@ dvb_psi_parse_pmt
       hts_stream_type = SCT_AC3;
       break;
 
-    case 0x87:	/* ATSC */
+    case 0x87: /* ATSC */
       hts_stream_type = SCT_EAC3;
       break;
 
@@ -508,16 +509,18 @@ dvb_psi_parse_pmt
       break;
     }
 
-    while(dllen > 1) {
+    while (dllen > 1) {
       dtag = ptr[0];
       dlen = ptr[1];
 
       tvhlog_hexdump(mt->mt_subsys, ptr, dlen + 2);
-      len -= 2; ptr += 2; dllen -= 2; 
-      if(dlen > len)
+      len -= 2;
+      ptr += 2;
+      dllen -= 2;
+      if (dlen > len)
         break;
 
-      switch(dtag) {
+      switch (dtag) {
       case DVB_DESC_CA:
         update |= psi_desc_ca(mt, set, ptr, dlen);
         break;
@@ -531,20 +534,20 @@ dvb_psi_parse_pmt
         break;
 
       case DVB_DESC_REGISTRATION:
-        if(mux->mm_pmt_ac3 != MM_AC3_PMT_N05 && dlen == 4 &&
-           ptr[0] == 'A' && ptr[1] == 'C' && ptr[2] == '-' &&  ptr[3] == '3')
+        if (mux->mm_pmt_ac3 != MM_AC3_PMT_N05 && dlen == 4 &&
+            ptr[0] == 'A' && ptr[1] == 'C' && ptr[2] == '-' && ptr[3] == '3')
           hts_stream_type = SCT_AC3;
         /* seen also these formats: */
         /* LU-A, ADV1 */
         break;
 
       case DVB_DESC_LANGUAGE:
-        lang = lang_code_get2((const char*)ptr, 3);
+        lang = lang_code_get2((const char *)ptr, 3);
         audio_type = ptr[3];
         break;
 
       case DVB_DESC_TELETEXT:
-        if(estype == 0x06) {
+        if (estype == 0x06) {
           hts_stream_type = SCT_TELETEXT;
           update |= psi_desc_teletext(set, ptr, dlen, pid, &tt_position,
                                       &tt_initial_page);
@@ -552,44 +555,44 @@ dvb_psi_parse_pmt
         break;
 
       case DVB_DESC_AC3:
-        if(estype == 0x06 || estype == 0x81)
+        if (estype == 0x06 || estype == 0x81)
           hts_stream_type = SCT_AC3;
         psi_desc_ac3_component(ptr, dlen, &codec_audio_type, &codec_receiver_mix);
         break;
 
       case DVB_DESC_AAC:
-        if(estype == 0x0f)
+        if (estype == 0x0f)
           hts_stream_type = SCT_MP4A;
-        else if(estype == 0x11)
+        else if (estype == 0x11)
           hts_stream_type = SCT_AAC;
         psi_desc_aac_type(ptr, dlen, &codec_audio_type, &codec_receiver_mix);
         break;
 
       case DVB_DESC_SUBTITLE:
-        if(dlen < 8 || video_stream)
+        if (dlen < 8 || video_stream)
           break;
 
-        lang = lang_code_get2((const char*)ptr, 3);
+        lang = lang_code_get2((const char *)ptr, 3);
         subtitling_type = ptr[3];
         composition_id = extract_2byte(ptr + 4);
-        ancillary_id   = extract_2byte(ptr + 6);
+        ancillary_id = extract_2byte(ptr + 6);
         hts_stream_type = SCT_DVBSUB;
         break;
 
       case DVB_DESC_EAC3:
-        if(estype == 0x06 || estype == 0x81)
+        if (estype == 0x06 || estype == 0x81)
           hts_stream_type = SCT_EAC3;
         psi_desc_ac3_component(ptr, dlen, &codec_audio_type, &codec_receiver_mix);
         break;
 
       case DVB_DESC_EXTENSION:
-        if(dlen < 1)
+        if (dlen < 1)
           break;
 
-        if(ptr[0] == 0x15) /* descriptor_tag_extension : AC-4 */
+        if (ptr[0] == 0x15) /* descriptor_tag_extension : AC-4 */
           ac4 = 1;
 
-        if((estype == 0x06 || estype == 0x81) && ac4)
+        if ((estype == 0x06 || estype == 0x81) && ac4)
           hts_stream_type = SCT_AC4;
 
         psi_desc_supplementary_audio(ptr, dlen, &supp_audio_type, &supp_lang,
@@ -597,20 +600,22 @@ dvb_psi_parse_pmt
         break;
 
       case DVB_DESC_ANCILLARY_DATA:
-        if(dlen < 1)
+        if (dlen < 1)
           break;
 
-        if((ptr[0] & 0x40) == 0x40) /* ancillary_data_id : RDS via UECP */
+        if ((ptr[0] & 0x40) == 0x40) /* ancillary_data_id : RDS via UECP */
           rds_uecp = 1;
 
-        if(rds_uecp && hts_stream_type == SCT_UNKNOWN && estype == 0x89)
+        if (rds_uecp && hts_stream_type == SCT_UNKNOWN && estype == 0x89)
           hts_stream_type = SCT_RDS;
         break;
 
       default:
         break;
       }
-      len -= dlen; ptr += dlen; dllen -= dlen;
+      len -= dlen;
+      ptr += dlen;
+      dllen -= dlen;
     }
 
     if (supp_lang)
@@ -652,23 +657,23 @@ dvb_psi_parse_pmt
       if (ancillary_id != -1)
         tvhdebug(mt->mt_subsys, "%s:    ancillary_id %d", mt->mt_name, ancillary_id);
 
-      if(st->es_position != position) {
+      if (st->es_position != position) {
         update |= PMT_REORDERED;
         st->es_position = position;
       }
 
-      if(lang && memcmp(st->es_lang, lang, 3)) {
+      if (lang && memcmp(st->es_lang, lang, 3)) {
         update |= PMT_UPDATE_LANGUAGE;
         memcpy(st->es_lang, lang, 4);
       }
 
-      if(st->es_audio_type != audio_type) {
+      if (st->es_audio_type != audio_type) {
         update |= PMT_UPDATE_AUDIO_TYPE;
         st->es_audio_type = audio_type;
         st->es_audio_version = audio_version;
       }
 
-      if(st->es_receiver_mix != receiver_mix) {
+      if (st->es_receiver_mix != receiver_mix) {
         update |= PMT_UPDATE_AUDIO_TYPE;
         st->es_receiver_mix = receiver_mix;
       }
@@ -676,40 +681,38 @@ dvb_psi_parse_pmt
       /* FIXME: it might make sense that PMT info has greater priority */
       /*        but we use this field only for MPEG1/2/3 audio which */
       /*        is detected in the parser code */
-      if(audio_version && !st->es_audio_version) {
+      if (audio_version && !st->es_audio_version) {
         update |= PMT_UPDATE_AUDIO_VERSION;
         st->es_audio_version = audio_version;
       }
 
-      if(composition_id != -1 && st->es_composition_id != composition_id) {
+      if (composition_id != -1 && st->es_composition_id != composition_id) {
         st->es_composition_id = composition_id;
         update |= PMT_UPDATE_COMPOSITION_ID;
       }
 
-      if(ancillary_id != -1 && st->es_ancillary_id != ancillary_id) {
+      if (ancillary_id != -1 && st->es_ancillary_id != ancillary_id) {
         st->es_ancillary_id = ancillary_id;
         update |= PMT_UPDATE_ANCILLARY_ID;
       }
 
-      if(subtitling_type != -1 && st->es_subtitle_type != subtitling_type) {
+      if (subtitling_type != -1 && st->es_subtitle_type != subtitling_type) {
         st->es_subtitle_type = subtitling_type;
         update |= PMT_UPDATE_SUBTITLE_TYPE;
       }
 
-      if(st->es_type == SCT_TELETEXT &&
-         st->es_teletext_initial_page != tt_initial_page) {
+      if (st->es_type == SCT_TELETEXT &&
+          st->es_teletext_initial_page != tt_initial_page) {
         st->es_teletext_initial_page = tt_initial_page;
         update |= PMT_UPDATE_TELETEXT_PAGE;
       }
 
-      if(st->es_rds_uecp != rds_uecp) {
+      if (st->es_rds_uecp != rds_uecp) {
         st->es_rds_uecp = rds_uecp;
         update |= PMT_UPDATE_RDS_UECP;
       }
 
-      if(component_tag >= 0 ?
-           !st->es_component_tag_set || st->es_component_tag != component_tag :
-           st->es_component_tag_set) {
+      if (component_tag >= 0 ? !st->es_component_tag_set || st->es_component_tag != component_tag : st->es_component_tag_set) {
         st->es_component_tag = component_tag >= 0 ? component_tag : 0;
         st->es_component_tag_set = component_tag >= 0;
         update |= PMT_UPDATE_COMPONENT_TAG;
@@ -728,10 +731,10 @@ dvb_psi_parse_pmt
   }
 
   /* Scan again to see if any streams should be deleted */
-  for(st = TAILQ_FIRST(&set->set_all); st != NULL; st = next) {
+  for (st = TAILQ_FIRST(&set->set_all); st != NULL; st = next) {
     next = TAILQ_NEXT(st, es_link);
 
-    for(c = LIST_FIRST(&st->es_caids); c != NULL; c = cn) {
+    for (c = LIST_FIRST(&st->es_caids); c != NULL; c = cn) {
       cn = LIST_NEXT(c, link);
       if (c->delete_me) {
         LIST_REMOVE(c, link);
@@ -740,7 +743,7 @@ dvb_psi_parse_pmt
       }
     }
 
-    if(st->es_delete_me) {
+    if (st->es_delete_me) {
       if (st->es_type == SCT_HBBTV)
         dvb_pmt_hbbtv_table_remove(mt->mt_mux, st);
       elementary_set_stream_destroy(set, st);
@@ -750,57 +753,56 @@ dvb_psi_parse_pmt
 
   /* teletext subtitles belong to the component of their teletext stream */
   TAILQ_FOREACH(st, &set->set_all, es_link) {
-    if(st->es_type != SCT_TEXTSUB || st->es_parent_pid == 0)
+    if (st->es_type != SCT_TEXTSUB || st->es_parent_pid == 0)
       continue;
     TAILQ_FOREACH(next, &set->set_all, es_link)
-      if(next->es_pid == st->es_parent_pid && next->es_type == SCT_TELETEXT)
+      if (next->es_pid == st->es_parent_pid && next->es_type == SCT_TELETEXT)
         break;
-    if(next == NULL)
+    if (next == NULL)
       continue;
-    if(st->es_component_tag_set != next->es_component_tag_set ||
-       st->es_component_tag != next->es_component_tag) {
+    if (st->es_component_tag_set != next->es_component_tag_set ||
+        st->es_component_tag != next->es_component_tag) {
       st->es_component_tag = next->es_component_tag;
       st->es_component_tag_set = next->es_component_tag_set;
       update |= PMT_UPDATE_COMPONENT_TAG;
     }
   }
 
-  if(update & PMT_REORDERED)
+  if (update & PMT_REORDERED)
     elementary_set_sort_streams(set);
 
   if (update) {
     tvhdebug(mt->mt_subsys, "%s: Service \"%s\" PMT (version %d) updated"
-     "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
-     mt->mt_name,
-     nicename, version,
-     update&PMT_UPDATE_PCR               ? ", PCR PID changed":"",
-     update&PMT_UPDATE_NEW_STREAM        ? ", New elementary stream":"",
-     update&PMT_UPDATE_STREAM_CHANGE     ? ", Changed elementary stream":"",
-     update&PMT_UPDATE_STREAM_DELETED    ? ", Stream deleted":"",
-     update&PMT_UPDATE_LANGUAGE          ? ", Language changed":"",
-     update&PMT_UPDATE_AUDIO_TYPE        ? ", Audio type changed":"",
-     update&PMT_UPDATE_AUDIO_VERSION     ? ", Audio version changed":"",
-     update&PMT_UPDATE_FRAME_DURATION    ? ", Frame duration changed":"",
-     update&PMT_UPDATE_COMPOSITION_ID    ? ", Composition ID changed":"",
-     update&PMT_UPDATE_ANCILLARY_ID      ? ", Ancillary ID changed":"",
-     update&PMT_UPDATE_NEW_CA_STREAM     ? ", New CA stream":"",
-     update&PMT_UPDATE_NEW_CAID          ? ", New CAID":"",
-     update&PMT_UPDATE_CA_PROVIDER_CHANGE? ", CA provider changed":"",
-     update&PMT_UPDATE_CAID_DELETED      ? ", CAID deleted":"",
-     update&PMT_UPDATE_CAID_PID          ? ", CAID PID changed":"",
-     update&PMT_UPDATE_RDS_UECP          ? ", RDS UECP flag changed":"",
-     update&PMT_UPDATE_COMPONENT_TAG     ? ", Component tag changed":"",
-     update&PMT_UPDATE_SUBTITLE_TYPE     ? ", Subtitle type changed":"",
-     update&PMT_UPDATE_TELETEXT_PAGE     ? ", Teletext initial page changed":"",
-     update&PMT_REORDERED                ? ", PIDs reordered":"");
+                            "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
+             mt->mt_name,
+             nicename, version,
+             update & PMT_UPDATE_PCR ? ", PCR PID changed" : "",
+             update & PMT_UPDATE_NEW_STREAM ? ", New elementary stream" : "",
+             update & PMT_UPDATE_STREAM_CHANGE ? ", Changed elementary stream" : "",
+             update & PMT_UPDATE_STREAM_DELETED ? ", Stream deleted" : "",
+             update & PMT_UPDATE_LANGUAGE ? ", Language changed" : "",
+             update & PMT_UPDATE_AUDIO_TYPE ? ", Audio type changed" : "",
+             update & PMT_UPDATE_AUDIO_VERSION ? ", Audio version changed" : "",
+             update & PMT_UPDATE_FRAME_DURATION ? ", Frame duration changed" : "",
+             update & PMT_UPDATE_COMPOSITION_ID ? ", Composition ID changed" : "",
+             update & PMT_UPDATE_ANCILLARY_ID ? ", Ancillary ID changed" : "",
+             update & PMT_UPDATE_NEW_CA_STREAM ? ", New CA stream" : "",
+             update & PMT_UPDATE_NEW_CAID ? ", New CAID" : "",
+             update & PMT_UPDATE_CA_PROVIDER_CHANGE ? ", CA provider changed" : "",
+             update & PMT_UPDATE_CAID_DELETED ? ", CAID deleted" : "",
+             update & PMT_UPDATE_CAID_PID ? ", CAID PID changed" : "",
+             update & PMT_UPDATE_RDS_UECP ? ", RDS UECP flag changed" : "",
+             update & PMT_UPDATE_COMPONENT_TAG ? ", Component tag changed" : "",
+             update & PMT_UPDATE_SUBTITLE_TYPE ? ", Subtitle type changed" : "",
+             update & PMT_UPDATE_TELETEXT_PAGE ? ", Teletext initial page changed" : "",
+             update & PMT_REORDERED ? ", PIDs reordered" : "");
   }
 
   return update;
 }
 
 int
-dvb_pmt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_pmt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver, restart;
   uint32_t update;
@@ -808,13 +810,13 @@ dvb_pmt_callback
   mpegts_mux_t *mm = mt->mt_mux;
   mpegts_service_t *s;
   elementary_stream_t *es;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_psi_table_state_t *st = NULL;
 
   /* Start */
   if (len < 2) return -1;
   sid = extract_svcid(ptr);
-  r   = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
-                        tableid, sid, 9, &st, &sect, &last, &ver, 0);
+  r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
+                      tableid, sid, 9, &st, &sect, &last, &ver, 0);
   if (r != 1) return r;
   if (mm->mm_sid_filter > 0 && sid != mm->mm_sid_filter)
     goto end;
@@ -836,7 +838,7 @@ dvb_pmt_callback
   if (update) {
     if (s->s_status == SERVICE_RUNNING)
       elementary_set_filter_build(&s->s_components);
-    service_request_save((service_t*)s);
+    service_request_save((service_t *)s);
   }
   /* Only restart if something that our clients worry about did change */
   restart = 0;
@@ -856,9 +858,9 @@ dvb_pmt_callback
   }
   tvh_mutex_unlock(&s->s_stream_mutex);
   if (restart)
-    service_restart((service_t*)s);
-  if (update & (PMT_UPDATE_NEW_CA_STREAM|PMT_UPDATE_NEW_CAID|
-                PMT_UPDATE_CAID_DELETED|PMT_UPDATE_CAID_PID))
+    service_restart((service_t *)s);
+  if (update & (PMT_UPDATE_NEW_CA_STREAM | PMT_UPDATE_NEW_CAID |
+                PMT_UPDATE_CAID_DELETED | PMT_UPDATE_CAID_PID))
     descrambler_caid_changed((service_t *)s);
 
   TAILQ_FOREACH(es, &s->s_components.set_filter, es_filter_link) {
@@ -869,7 +871,6 @@ dvb_pmt_callback
                      dvb_hbbtv_callback, es, "hbbtv", LS_TBL_BASE,
                      MT_CRC | MT_FULL | MT_QUICKREQ | MT_ONESHOT,
                      es->es_pid, MPS_WEIGHT_HBBTV_SCAN);
-
   }
 
 #if ENABLE_LINUXDVB_CA

@@ -29,8 +29,7 @@ tvh_codec_profile_mpeg2video_open(TVHCodecProfile *self, AVDictionary **opts)
     // bit_rate or global_quality
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_MPEG2VIDEO, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_GLOBAL_QUALITY(LST_MPEG2VIDEO, opts, self->qscale, 5);
     }
     return 0;
@@ -74,8 +73,8 @@ static const codec_profile_class_t codec_profile_mpeg2video_class = {
 
 
 TVHVideoCodec tvh_codec_mpeg2video = {
-    .name    = "mpeg2video",
-    .size    = sizeof(TVHVideoCodecProfile),
+    .name = "mpeg2video",
+    .size = sizeof(TVHVideoCodecProfile),
     .idclass = &codec_profile_mpeg2video_class,
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,

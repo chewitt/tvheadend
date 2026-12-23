@@ -40,8 +40,7 @@ tvh_codec_profile_libfdk_aac_open(tvh_codec_profile_libfdk_aac_t *self,
     // bit_rate or vbr
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_LIBFDKAAC, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_INT(LST_LIBFDKAAC, opts, "vbr", self->vbr ? self->vbr : 3, 0);
     }
     AV_DICT_SET_INT(LST_LIBFDKAAC, opts, "afterburner", self->afterburner, 0);
@@ -55,10 +54,10 @@ static htsmsg_t *
 codec_profile_libfdk_aac_class_signaling_list(void *obj, const char *lang)
 {
     static const struct strtab tab[] = {
-        {N_("default"),                                               -1},
-        {N_("implicit: Implicit backwards compatible signaling"),      0},
-        {N_("explicit_sbr: Explicit SBR, implicit PS signaling"),      1},
-        {N_("explicit_hierarchical: Explicit hierarchical signaling"), 2}
+        { N_("default"), -1 },
+        { N_("implicit: Implicit backwards compatible signaling"), 0 },
+        { N_("explicit_sbr: Explicit SBR, implicit PS signaling"), 1 },
+        { N_("explicit_hierarchical: Explicit hierarchical signaling"), 2 }
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -135,8 +134,8 @@ static const codec_profile_class_t codec_profile_libfdk_aac_class = {
 
 
 TVHAudioCodec tvh_codec_libfdk_aac = {
-    .name    = "libfdk_aac",
-    .size    = sizeof(tvh_codec_profile_libfdk_aac_t),
+    .name = "libfdk_aac",
+    .size = sizeof(tvh_codec_profile_libfdk_aac_t),
     .idclass = &codec_profile_libfdk_aac_class,
     .profile_init = tvh_codec_profile_audio_init,
     .profile_destroy = tvh_codec_profile_audio_destroy,

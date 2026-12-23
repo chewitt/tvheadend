@@ -50,7 +50,8 @@ gtimer_t iptv_tpool_manage_timer;
 
 static void iptv_input_thread_manage_cb(void *aux);
 
-static inline int iptv_tpool_safe_count(void)
+static inline int
+iptv_tpool_safe_count(void)
 {
   return MINMAX(config.iptv_tpool_count, 1, 128);
 }
@@ -59,16 +60,16 @@ static inline int iptv_tpool_safe_count(void)
  * IPTV handlers
  * *************************************************************************/
 
-static RB_HEAD(,iptv_handler) iptv_handlers;
+static RB_HEAD(, iptv_handler) iptv_handlers;
 
 static int
-ih_cmp ( iptv_handler_t *a, iptv_handler_t *b )
+ih_cmp(iptv_handler_t *a, iptv_handler_t *b)
 {
   return strcasecmp(a->scheme ?: "", b->scheme ?: "");
 }
 
 void
-iptv_handler_register ( iptv_handler_t *ih, int num )
+iptv_handler_register(iptv_handler_t *ih, int num)
 {
   iptv_handler_t *r;
   while (num) {
@@ -82,7 +83,7 @@ iptv_handler_register ( iptv_handler_t *ih, int num )
 }
 
 static iptv_handler_t *
-iptv_handler_find ( const char *scheme )
+iptv_handler_find(const char *scheme)
 {
   iptv_handler_t ih;
   ih.scheme = scheme;
@@ -95,7 +96,7 @@ iptv_handler_find ( const char *scheme )
  * *************************************************************************/
 
 static int
-iptv_input_thread_number ( iptv_input_t *mi )
+iptv_input_thread_number(iptv_input_t *mi)
 {
   iptv_thread_pool_t *pool;
   int num = 1;
@@ -109,8 +110,7 @@ iptv_input_thread_number ( iptv_input_t *mi )
 }
 
 static void
-iptv_input_class_get_title
-  ( idnode_t *self, const char *lang, char *dst, size_t dstsize )
+iptv_input_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   int num = iptv_input_thread_number((iptv_input_t *)self);
   snprintf(dst, dstsize, "%s%d", tvh_gettext_lang(lang, N_("IPTV thread #")), num);
@@ -136,8 +136,8 @@ typedef struct {
 } iptv_is_free_t;
 
 static mpegts_mux_instance_t *
-iptv_input_is_free ( mpegts_input_t *mi, mpegts_mux_t *mm,
-                     iptv_is_free_t *conf, int weight, int *lweight )
+iptv_input_is_free(mpegts_input_t *mi, mpegts_mux_t *mm,
+                   iptv_is_free_t *conf, int weight, int *lweight)
 {
   int h = 0, l = 0, mux_running = 0, w, rw = INT_MAX;
   mpegts_mux_instance_t *mmi, *rmmi = NULL;
@@ -156,7 +156,8 @@ iptv_input_is_free ( mpegts_input_t *mi, mpegts_mux_t *mm,
           rmmi = mmi;
           rw = w;
         }
-        if (w >= weight) h++; else l++;
+        if (w >= weight) h++;
+        else l++;
       }
     tvh_mutex_unlock(&mi2->mi_output_lock);
   }
@@ -179,7 +180,7 @@ iptv_input_is_free ( mpegts_input_t *mi, mpegts_mux_t *mm,
   if (in->in_max_streams && w >= in->in_max_streams)
     if (rmmi->mmi_mux != mm)
       return rmmi;
-  
+
   /* Bandwidth reached */
   if (in->in_bw_limited && l == 0)
     if (rmmi->mmi_mux != mm)
@@ -203,8 +204,7 @@ iptv_input_thread_balance(iptv_input_t *mi)
 }
 
 static int
-iptv_input_is_enabled
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+iptv_input_is_enabled(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   int r;
   mpegts_mux_instance_t *mmi;
@@ -225,8 +225,7 @@ iptv_input_is_enabled
 }
 
 static int
-iptv_input_get_weight
-  ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight )
+iptv_input_get_weight(mpegts_input_t *mi, mpegts_mux_t *mm, int flags, int weight)
 {
   int w;
   mpegts_mux_instance_t *mmi;
@@ -236,11 +235,10 @@ iptv_input_get_weight
   mmi = iptv_input_is_free(mi, mm, &conf, weight, &w);
   tvhtrace(LS_IPTV_SUB, "get weight[%p]: %p (%d)", mm, mmi, w);
   return mmi == NULL ? 0 : w;
-
 }
 
 static int
-iptv_input_get_grace ( mpegts_input_t *mi, mpegts_mux_t *mm )
+iptv_input_get_grace(mpegts_input_t *mi, mpegts_mux_t *mm)
 {
   iptv_mux_t *im = (iptv_mux_t *)mm;
   iptv_network_t *in = (iptv_network_t *)im->mm_network;
@@ -248,7 +246,7 @@ iptv_input_get_grace ( mpegts_input_t *mi, mpegts_mux_t *mm )
 }
 
 static int
-iptv_input_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
+iptv_input_get_priority(mpegts_input_t *mi, mpegts_mux_t *mm, int flags)
 {
   iptv_mux_t *im = (iptv_mux_t *)mm;
   iptv_network_t *in = (iptv_network_t *)im->mm_network;
@@ -262,9 +260,9 @@ iptv_input_get_priority ( mpegts_input_t *mi, mpegts_mux_t *mm, int flags )
 }
 
 static int
-iptv_input_warm_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+iptv_input_warm_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
-  iptv_mux_t *im = (iptv_mux_t*)mmi->mmi_mux;
+  iptv_mux_t *im = (iptv_mux_t *)mmi->mmi_mux;
   mpegts_mux_instance_t *lmmi;
   iptv_is_free_t conf = { .active = 1, .weight = 0, .warm = 1 };
 
@@ -300,7 +298,7 @@ static const char *
 iptv_sub_mux_name(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   const mpegts_mux_instance_t *mmi = aux;
-  iptv_mux_t *im = (iptv_mux_t*)mmi->mmi_mux;
+  iptv_mux_t *im = (iptv_mux_t *)mmi->mmi_mux;
   return iptv_sub_url_encode(im, im->mm_iptv_muxname, tmp, tmplen);
 }
 
@@ -308,7 +306,7 @@ static const char *
 iptv_sub_service_name(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
 {
   const mpegts_mux_instance_t *mmi = aux;
-  iptv_mux_t *im = (iptv_mux_t*)mmi->mmi_mux;
+  iptv_mux_t *im = (iptv_mux_t *)mmi->mmi_mux;
   return iptv_sub_url_encode(im, im->mm_iptv_svcname, tmp, tmplen);
 }
 
@@ -330,10 +328,10 @@ static htsstr_substitute_t iptv_input_subst[] = {
 /* clang-format on */
 
 static int
-iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight )
+iptv_input_start_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight)
 {
   int ret = SM_CODE_TUNING_FAILED;
-  iptv_mux_t *im = (iptv_mux_t*)mmi->mmi_mux;
+  iptv_mux_t *im = (iptv_mux_t *)mmi->mmi_mux;
   iptv_handler_t *ih;
   iptv_thread_pool_t *pool = ((iptv_input_t *)mi)->mi_tpool;
   char buf[256], rawbuf[512], *raw = im->mm_iptv_url, *s;
@@ -344,7 +342,7 @@ iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weigh
   if (im->mm_active) {
     return 0;
   }
-  
+
   /* Substitute things */
   if (im->mm_iptv_substitute && raw) {
     htsstr_substitute(raw, rawbuf, sizeof(rawbuf), '$', iptv_input_subst, mmi, buf, sizeof(buf));
@@ -362,7 +360,7 @@ iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weigh
 
   } else
 #endif
-  if (raw && !strncmp(raw, "pipe://", 7)) {
+    if (raw && !strncmp(raw, "pipe://", 7)) {
 
     scheme = "pipe";
 
@@ -384,7 +382,6 @@ iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weigh
       return ret;
     }
     scheme = url.scheme;
-
   }
 
   /* Find scheme handler */
@@ -414,7 +411,7 @@ iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weigh
       im->im_handler = ih;
       pool->streams++;
     } else {
-      im->mm_active  = NULL;
+      im->mm_active = NULL;
     }
   }
   tvh_mutex_unlock(&iptv_lock);
@@ -426,7 +423,7 @@ iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weigh
 }
 
 void
-iptv_input_close_fds ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_input_close_fds(iptv_input_t *mi, iptv_mux_t *im)
 {
   iptv_thread_pool_t *pool = mi->mi_tpool;
 
@@ -436,7 +433,7 @@ iptv_input_close_fds ( iptv_input_t *mi, iptv_mux_t *im )
   /* Close file */
   if (im->mm_iptv_fd > 0) {
     tvhpoll_rem1(pool->poll, im->mm_iptv_fd);
-    if(im->mm_iptv_connection == NULL)
+    if (im->mm_iptv_connection == NULL)
       close(im->mm_iptv_fd);
     else
       udp_close(im->mm_iptv_connection);
@@ -447,7 +444,7 @@ iptv_input_close_fds ( iptv_input_t *mi, iptv_mux_t *im )
   /* Close file2 */
   if (im->im_rtcp_info.connection_fd > 0) {
     tvhpoll_rem1(pool->poll, im->im_rtcp_info.connection_fd);
-    if(im->im_rtcp_info.connection == NULL)
+    if (im->im_rtcp_info.connection == NULL)
       close(im->im_rtcp_info.connection_fd);
     else
       udp_close(im->im_rtcp_info.connection);
@@ -457,9 +454,9 @@ iptv_input_close_fds ( iptv_input_t *mi, iptv_mux_t *im )
 }
 
 static void
-iptv_input_stop_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+iptv_input_stop_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
-  iptv_mux_t *im = (iptv_mux_t*)mmi->mmi_mux;
+  iptv_mux_t *im = (iptv_mux_t *)mmi->mmi_mux;
   iptv_thread_pool_t *pool = ((iptv_input_t *)mi)->mi_tpool;
   uint32_t u32;
 
@@ -488,13 +485,13 @@ iptv_input_stop_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
 }
 
 static void
-iptv_input_display_name ( mpegts_input_t *mi, char *buf, size_t len )
+iptv_input_display_name(mpegts_input_t *mi, char *buf, size_t len)
 {
   snprintf(buf, len, "IPTV #%d", iptv_input_thread_number((iptv_input_t *)mi));
 }
 
 int
-iptv_input_pause_check ( iptv_mux_t *im )
+iptv_input_pause_check(iptv_mux_t *im)
 {
   int64_t old, s64, limit;
 
@@ -511,7 +508,7 @@ iptv_input_pause_check ( iptv_mux_t *im )
   im->im_pcr += (((s64 / 10LL) * 9LL) + 4LL) / 10LL;
   im->im_pcr &= PTS_MASK;
   if (old != im->im_pcr)
-    tvhtrace(LS_IPTV_PCR, "updated %"PRId64", time start %"PRId64", limit %"PRId64", diff %"PRId64,
+    tvhtrace(LS_IPTV_PCR, "updated %" PRId64 ", time start %" PRId64 ", limit %" PRId64 ", diff %" PRId64,
              im->im_pcr, im->im_pcr_start, limit, im->im_pcr_end - im->im_pcr_start);
 
   /* queued more than threshold? trigger the pause */
@@ -519,7 +516,7 @@ iptv_input_pause_check ( iptv_mux_t *im )
 }
 
 void
-iptv_input_unpause ( void *aux )
+iptv_input_unpause(void *aux)
 {
   iptv_mux_t *im = aux;
   iptv_input_t *mi;
@@ -542,7 +539,7 @@ iptv_input_unpause ( void *aux )
 }
 
 static void *
-iptv_input_thread ( void *aux )
+iptv_input_thread(void *aux)
 {
   iptv_thread_pool_t *pool = aux;
   int nfds, r;
@@ -551,16 +548,16 @@ iptv_input_thread ( void *aux )
   iptv_input_t *mi;
   tvhpoll_event_t ev;
 
-  while ( tvheadend_is_running() ) {
+  while (tvheadend_is_running()) {
     nfds = tvhpoll_wait(pool->poll, &ev, 1, -1);
-    if ( nfds < 0 ) {
+    if (nfds < 0) {
       if (tvheadend_is_running() && !ERRNO_AGAIN(errno)) {
         tvherror(LS_IPTV, "poll() error %s, sleeping 1 second",
                  strerror(errno));
         sleep(1);
       }
       continue;
-    } else if ( nfds == 0 ) {
+    } else if (nfds == 0) {
       continue;
     }
 
@@ -568,7 +565,7 @@ iptv_input_thread ( void *aux )
       break;
 
     im = ev.ptr;
-    r  = 0;
+    r = 0;
 
     tvh_mutex_lock(&iptv_lock);
 
@@ -600,7 +597,7 @@ iptv_input_thread ( void *aux )
 }
 
 void
-iptv_input_pause_handler ( iptv_input_t *mi, iptv_mux_t *im, int pause )
+iptv_input_pause_handler(iptv_input_t *mi, iptv_mux_t *im, int pause)
 {
   iptv_thread_pool_t *tpool = mi->mi_tpool;
 
@@ -611,7 +608,7 @@ iptv_input_pause_handler ( iptv_input_t *mi, iptv_mux_t *im, int pause )
 }
 
 void
-iptv_input_recv_flush ( iptv_mux_t *im )
+iptv_input_recv_flush(iptv_mux_t *im)
 {
   mpegts_mux_instance_t *mmi = im->mm_active;
 
@@ -622,17 +619,17 @@ iptv_input_recv_flush ( iptv_mux_t *im )
 }
 
 int
-iptv_input_recv_packets ( iptv_mux_t *im, ssize_t len )
+iptv_input_recv_packets(iptv_mux_t *im, ssize_t len)
 {
-  iptv_network_t *in = (iptv_network_t*)im->mm_network;
+  iptv_network_t *in = (iptv_network_t *)im->mm_network;
   mpegts_mux_instance_t *mmi;
   mpegts_pcr_t pcr;
   char buf[384];
   int64_t s64;
 
   pcr.pcr_first = PTS_UNSET;
-  pcr.pcr_last  = PTS_UNSET;
-  pcr.pcr_pid   = im->im_pcr_pid;
+  pcr.pcr_last = PTS_UNSET;
+  pcr.pcr_pid = im->im_pcr_pid;
   in->in_bps += len * 8;
   s64 = mclk();
   if (mono2sec(in->in_bandwidth_clock) != mono2sec(s64)) {
@@ -656,8 +653,7 @@ iptv_input_recv_packets ( iptv_mux_t *im, ssize_t len )
       return 1;
     }
     mpegts_input_recv_packets(mmi, &im->mm_iptv_buffer,
-                              in->in_remove_scrambled_bits ?
-                                MPEGTS_DATA_REMOVE_SCRAMBLED : 0, &pcr);
+                              in->in_remove_scrambled_bits ? MPEGTS_DATA_REMOVE_SCRAMBLED : 0, &pcr);
     if (pcr.pcr_first != PTS_UNSET && pcr.pcr_last != PTS_UNSET) {
       im->im_pcr_pid = pcr.pcr_pid;
       if (im->im_pcr == PTS_UNSET) {
@@ -666,14 +662,14 @@ iptv_input_recv_packets ( iptv_mux_t *im, ssize_t len )
           im->im_pcr = pcr.pcr_first;
           im->im_pcr_start = getfastmonoclock();
           im->im_pcr_end = im->im_pcr_start + ((s64 * 100LL) + 50LL) / 9LL;
-          tvhtrace(LS_IPTV_PCR, "first %"PRId64" last %"PRId64", time start %"PRId64", end %"PRId64,
+          tvhtrace(LS_IPTV_PCR, "first %" PRId64 " last %" PRId64 ", time start %" PRId64 ", end %" PRId64,
                    pcr.pcr_first, pcr.pcr_last, im->im_pcr_start, im->im_pcr_end);
         }
       } else {
         s64 = pts_diff(im->im_pcr, pcr.pcr_last);
         if (s64 != PTS_UNSET) {
           im->im_pcr_end = im->im_pcr_start + ((s64 * 100LL) + 50LL) / 9LL;
-          tvhtrace(LS_IPTV_PCR, "last %"PRId64", time end %"PRId64, pcr.pcr_last, im->im_pcr_end);
+          tvhtrace(LS_IPTV_PCR, "last %" PRId64 ", time end %" PRId64, pcr.pcr_last, im->im_pcr_end);
         }
       }
       if (iptv_input_pause_check(im)) {
@@ -686,7 +682,7 @@ iptv_input_recv_packets ( iptv_mux_t *im, ssize_t len )
 }
 
 int
-iptv_input_fd_started ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_input_fd_started(iptv_input_t *mi, iptv_mux_t *im)
 {
   iptv_thread_pool_t *tpool = mi->mi_tpool;
 
@@ -715,7 +711,7 @@ iptv_input_fd_started ( iptv_input_t *mi, iptv_mux_t *im )
 }
 
 void
-iptv_input_mux_started ( iptv_input_t *mi, iptv_mux_t *im, int reset )
+iptv_input_mux_started(iptv_input_t *mi, iptv_mux_t *im, int reset)
 {
   /* Allocate input buffer */
   if (reset)
@@ -728,14 +724,14 @@ iptv_input_mux_started ( iptv_input_t *mi, iptv_mux_t *im, int reset )
     return;
 
   /* Install table handlers */
-  mpegts_mux_t *mm = (mpegts_mux_t*)im;
+  mpegts_mux_t *mm = (mpegts_mux_t *)im;
   if (mm->mm_active)
     psi_tables_install((mpegts_input_t *)mi, mm,
                        im->mm_iptv_atsc ? DVB_SYS_ATSC_ALL : DVB_SYS_DVBT);
 }
 
 static int
-iptv_network_bouquet_source (mpegts_network_t *mn, char *source, size_t len)
+iptv_network_bouquet_source(mpegts_network_t *mn, char *source, size_t len)
 {
   iptv_network_t *in = (iptv_network_t *)mn;
   char ubuf[UUID_HEX_SIZE];
@@ -744,7 +740,7 @@ iptv_network_bouquet_source (mpegts_network_t *mn, char *source, size_t len)
 }
 
 static int
-iptv_network_bouquet_comment (mpegts_network_t *mn, char *comment, size_t len)
+iptv_network_bouquet_comment(mpegts_network_t *mn, char *comment, size_t len)
 {
   iptv_network_t *in = (iptv_network_t *)mn;
   if (in->in_url == NULL || in->in_url[0] == '\0')
@@ -754,9 +750,9 @@ iptv_network_bouquet_comment (mpegts_network_t *mn, char *comment, size_t len)
 }
 
 static void
-iptv_network_delete ( mpegts_network_t *mn, int delconf )
+iptv_network_delete(mpegts_network_t *mn, int delconf)
 {
-  iptv_network_t *in = (iptv_network_t*)mn;
+  iptv_network_t *in = (iptv_network_t *)mn;
   char *url = in->in_url;
   char *sane_url = in->in_url_sane;
   char *icon_url = in->in_icon_url;
@@ -790,13 +786,13 @@ iptv_network_delete ( mpegts_network_t *mn, int delconf )
  * *************************************************************************/
 
 static void
-iptv_network_class_delete ( idnode_t *in )
+iptv_network_class_delete(idnode_t *in)
 {
   return iptv_network_delete((mpegts_network_t *)in, 1);
 }
 
 static int
-iptv_network_class_icon_url_set( void *in, const void *v )
+iptv_network_class_icon_url_set(void *in, const void *v)
 {
   iptv_network_t *mn = in;
   return iptv_url_set(&mn->in_icon_url, &mn->in_icon_url_sane, v, 1, 0);
@@ -924,14 +920,14 @@ const idclass_t iptv_network_class = {
 /* clang-format on */
 
 static int
-iptv_auto_network_class_url_set( void *in, const void *v )
+iptv_auto_network_class_url_set(void *in, const void *v)
 {
   iptv_network_t *mn = in;
   return iptv_url_set(&mn->in_url, &mn->in_url_sane, v, 1, 1);
 }
 
 static void
-iptv_auto_network_class_notify_url( void *in, const char *lang )
+iptv_auto_network_class_notify_url(void *in, const char *lang)
 {
   iptv_auto_network_trigger(in);
 }
@@ -940,8 +936,8 @@ static htsmsg_t *
 iptv_auto_network_class_charset_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "intlconv/charsets");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "intlconv/charsets");
   return m;
 }
 
@@ -1044,37 +1040,35 @@ const idclass_t iptv_auto_network_class = {
 /* clang-format on */
 
 static mpegts_mux_t *
-iptv_network_create_mux2
-  ( mpegts_network_t *mn, htsmsg_t *conf )
+iptv_network_create_mux2(mpegts_network_t *mn, htsmsg_t *conf)
 {
-  iptv_mux_t *im = iptv_mux_create0((iptv_network_t*)mn, NULL, conf);
+  iptv_mux_t *im = iptv_mux_create0((iptv_network_t *)mn, NULL, conf);
   return mpegts_mux_post_create((mpegts_mux_t *)im);
 }
 
 static void
-iptv_network_auto_scan ( mpegts_network_t *mn )
+iptv_network_auto_scan(mpegts_network_t *mn)
 {
   iptv_auto_network_trigger((iptv_network_t *)mn);
   mpegts_network_scan(mn);
 }
 
 static mpegts_service_t *
-iptv_network_create_service
-  ( mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid )
+iptv_network_create_service(mpegts_mux_t *mm, uint16_t sid, uint16_t pmt_pid)
 {
-  return (mpegts_service_t*)
-    iptv_service_create0((iptv_mux_t*)mm, sid, pmt_pid, NULL, NULL);
+  return (mpegts_service_t *)
+    iptv_service_create0((iptv_mux_t *)mm, sid, pmt_pid, NULL, NULL);
 }
 
 static const idclass_t *
-iptv_network_mux_class ( mpegts_network_t *mm )
+iptv_network_mux_class(mpegts_network_t *mm)
 {
   extern const idclass_t iptv_mux_class;
   return &iptv_mux_class;
 }
 
 static htsmsg_t *
-iptv_network_config_save ( mpegts_network_t *mn, char *filename, size_t fsize )
+iptv_network_config_save(mpegts_network_t *mn, char *filename, size_t fsize)
 {
   htsmsg_t *c = htsmsg_create_map();
   char ubuf[UUID_HEX_SIZE];
@@ -1086,8 +1080,7 @@ iptv_network_config_save ( mpegts_network_t *mn, char *filename, size_t fsize )
 }
 
 iptv_network_t *
-iptv_network_create0
-  ( const char *uuid, htsmsg_t *conf, const idclass_t *idc )
+iptv_network_create0(const char *uuid, htsmsg_t *conf, const idclass_t *idc)
 {
   iptv_network_t *in = tvh_calloc(1, sizeof(*in));
   iptv_mux_t *im;
@@ -1095,8 +1088,8 @@ iptv_network_create0
   char ubuf[UUID_HEX_SIZE];
 
   /* Init Network */
-  in->in_scan_create        = 1;
-  in->in_priority           = 1;
+  in->in_scan_create = 1;
+  in->in_priority = 1;
   in->in_streaming_priority = 1;
   if (idc == &iptv_auto_network_class)
     in->in_remove_args = tvh_strdup("ticket");
@@ -1107,28 +1100,28 @@ iptv_network_create0
     return NULL;
   }
   in->mn_bouquet_source = iptv_network_bouquet_source;
-  in->mn_bouquet_comment= iptv_network_bouquet_comment;
-  in->mn_delete         = iptv_network_delete;
+  in->mn_bouquet_comment = iptv_network_bouquet_comment;
+  in->mn_delete = iptv_network_delete;
   in->mn_create_service = iptv_network_create_service;
-  in->mn_mux_class      = iptv_network_mux_class;
-  in->mn_mux_create2    = iptv_network_create_mux2;
-  in->mn_config_save    = iptv_network_config_save;
+  in->mn_mux_class = iptv_network_mux_class;
+  in->mn_mux_create2 = iptv_network_create_mux2;
+  in->mn_config_save = iptv_network_config_save;
   if (idc == &iptv_auto_network_class)
-    in->mn_scan         = iptv_network_auto_scan;
- 
+    in->mn_scan = iptv_network_auto_scan;
+
   /* Defaults */
-  in->mn_autodiscovery  = 0;
+  in->mn_autodiscovery = 0;
   if (!conf) {
     in->mn_skipinitscan = 1;
   }
 
   /* Load muxes */
   if ((c = hts_settings_load_r(1, "input/iptv/networks/%s/muxes",
-                                idnode_uuid_as_str(&in->mn_id, ubuf)))) {
+                               idnode_uuid_as_str(&in->mn_id, ubuf)))) {
     htsmsg_field_t *f;
     htsmsg_t *e;
     HTSMSG_FOREACH(f, c) {
-      if (!(e = htsmsg_get_map_by_field(f)))  continue;
+      if (!(e = htsmsg_get_map_by_field(f))) continue;
       if (!(e = htsmsg_get_map(e, "config"))) continue;
       im = iptv_mux_create0(in, htsmsg_field_name(f), e);
       mpegts_mux_post_create((mpegts_mux_t *)im);
@@ -1138,13 +1131,12 @@ iptv_network_create0
 
   if (idc == &iptv_auto_network_class)
     iptv_auto_network_init(in);
-  
+
   return in;
 }
 
 static mpegts_network_t *
-iptv_network_builder
-  ( const idclass_t *idc, htsmsg_t *conf )
+iptv_network_builder(const idclass_t *idc, htsmsg_t *conf)
 {
   mpegts_network_t *mn;
   iptv_thread_pool_t *pool;
@@ -1160,7 +1152,7 @@ iptv_network_builder
  * *************************************************************************/
 
 static void
-iptv_network_init ( void )
+iptv_network_init(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1179,7 +1171,7 @@ iptv_network_init ( void )
     return;
 
   HTSMSG_FOREACH(f, c) {
-    if (!(e = htsmsg_get_map_by_field(f)))  continue;
+    if (!(e = htsmsg_get_map_by_field(f))) continue;
     if (!(e = htsmsg_get_map(e, "config"))) continue;
     if (htsmsg_get_str(e, "url"))
       iptv_network_create0(htsmsg_field_name(f), e, &iptv_auto_network_class);
@@ -1190,15 +1182,15 @@ iptv_network_init ( void )
 }
 
 static mpegts_network_t *
-iptv_input_wizard_network ( iptv_input_t *lfe )
+iptv_input_wizard_network(iptv_input_t *lfe)
 {
   return (mpegts_network_t *)LIST_FIRST(&lfe->mi_networks);
 }
 
 static htsmsg_t *
-iptv_input_wizard_get( tvh_input_t *ti, const char *lang )
+iptv_input_wizard_get(tvh_input_t *ti, const char *lang)
 {
-  iptv_input_t *mi = (iptv_input_t*)ti;
+  iptv_input_t *mi = (iptv_input_t *)ti;
   mpegts_network_t *mn;
   const idclass_t *idc = NULL;
 
@@ -1209,9 +1201,9 @@ iptv_input_wizard_get( tvh_input_t *ti, const char *lang )
 }
 
 static void
-iptv_input_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
+iptv_input_wizard_set(tvh_input_t *ti, htsmsg_t *conf, const char *lang)
 {
-  iptv_input_t *mi = (iptv_input_t*)ti;
+  iptv_input_t *mi = (iptv_input_t *)ti;
   const char *ntype = htsmsg_get_str(conf, "mpegts_network_type");
   mpegts_network_t *mn;
 
@@ -1221,27 +1213,27 @@ iptv_input_wizard_set( tvh_input_t *ti, htsmsg_t *conf, const char *lang )
 }
 
 static iptv_input_t *
-iptv_create_input ( void *tpool )
+iptv_create_input(void *tpool)
 {
   iptv_input_t *input = tvh_calloc(1, sizeof(iptv_input_t));
   mpegts_network_t *mn;
 
   /* Init Input */
-  mpegts_input_create0((mpegts_input_t*)input,
+  mpegts_input_create0((mpegts_input_t *)input,
                        &iptv_input_class, NULL, NULL);
-  input->ti_wizard_get     = iptv_input_wizard_get;
-  input->ti_wizard_set     = iptv_input_wizard_set;
-  input->mi_warm_mux       = iptv_input_warm_mux;
-  input->mi_start_mux      = iptv_input_start_mux;
-  input->mi_stop_mux       = iptv_input_stop_mux;
-  input->mi_is_enabled     = iptv_input_is_enabled;
-  input->mi_get_weight     = iptv_input_get_weight;
-  input->mi_get_grace      = iptv_input_get_grace;
-  input->mi_get_priority   = iptv_input_get_priority;
-  input->mi_display_name   = iptv_input_display_name;
-  input->mi_enabled        = 1;
+  input->ti_wizard_get = iptv_input_wizard_get;
+  input->ti_wizard_set = iptv_input_wizard_set;
+  input->mi_warm_mux = iptv_input_warm_mux;
+  input->mi_start_mux = iptv_input_start_mux;
+  input->mi_stop_mux = iptv_input_stop_mux;
+  input->mi_is_enabled = iptv_input_is_enabled;
+  input->mi_get_weight = iptv_input_get_weight;
+  input->mi_get_grace = iptv_input_get_grace;
+  input->mi_get_priority = iptv_input_get_priority;
+  input->mi_display_name = iptv_input_display_name;
+  input->mi_enabled = 1;
 
-  input->mi_tpool          = tpool;
+  input->mi_tpool = tpool;
 
   /* Link */
   LIST_FOREACH(mn, &mpegts_network_all, mn_global_link)
@@ -1272,7 +1264,7 @@ iptv_input_thread_manage(int count, int force)
         tvh_write(pool->pipe.wr, "q", 1);
         pthread_join(pool->thread, NULL);
         TAILQ_REMOVE(&iptv_tpool, pool, link);
-        mpegts_input_stop_all((mpegts_input_t*)pool->input);
+        mpegts_input_stop_all((mpegts_input_t *)pool->input);
         mpegts_input_delete((mpegts_input_t *)pool->input, 0);
         tvhpoll_rem1(pool->poll, pool->pipe.rd);
         tvhpoll_destroy(pool->poll);
@@ -1291,7 +1283,8 @@ iptv_input_thread_manage_cb(void *aux)
   iptv_input_thread_manage(iptv_tpool_safe_count(), 0);
 }
 
-void iptv_init ( void )
+void
+iptv_init(void)
 {
   TAILQ_INIT(&iptv_tpool);
   tvh_mutex_init(&iptv_lock, NULL);
@@ -1314,7 +1307,8 @@ void iptv_init ( void )
   tvhinfo(LS_IPTV, "Using %d input thread(s)", iptv_tpool_count);
 }
 
-void iptv_done ( void )
+void
+iptv_done(void)
 {
   tvh_mutex_lock(&global_lock);
   iptv_input_thread_manage(0, 1);

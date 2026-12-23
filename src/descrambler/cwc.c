@@ -28,8 +28,8 @@
  */
 #define TVHEADEND_PROTOCOL_ID 0x6502
 
-#define CWS_NETMSGSIZE 1024
-#define CWS_FIRSTCMDNO 0xe0
+#define CWS_NETMSGSIZE        1024
+#define CWS_FIRSTCMDNO        0xe0
 
 typedef enum {
   MSG_CLIENT_2_SERVER_LOGIN = CWS_FIRSTCMDNO,
@@ -73,19 +73,20 @@ typedef struct cwc {
 /**
  *
  */
-static char * crypt_md5(const char *pw, const char *salt);
+static char *crypt_md5(const char *pw, const char *salt);
 
 /**
  *
  */
-static void 
+static void
 des_key_parity_adjust(uint8_t *key, uint8_t len)
 {
   uint8_t i, j, parity;
-  
+
   for (i = 0; i < len; i++) {
     parity = 1;
-    for (j = 1; j < 8; j++) if ((key[i] >> j) & 0x1) parity = ~parity & 0x01;
+    for (j = 1; j < 8; j++)
+      if ((key[i] >> j) & 0x1) parity = ~parity & 0x01;
     key[i] |= parity;
   }
 }
@@ -97,18 +98,18 @@ des_key_parity_adjust(uint8_t *key, uint8_t len)
 static void
 des_key_spread(uint8_t *normal, uint8_t *spread)
 {
-  spread[ 0] = normal[ 0] & 0xfe;
-  spread[ 1] = ((normal[ 0] << 7) | (normal[ 1] >> 1)) & 0xfe;
-  spread[ 2] = ((normal[ 1] << 6) | (normal[ 2] >> 2)) & 0xfe;
-  spread[ 3] = ((normal[ 2] << 5) | (normal[ 3] >> 3)) & 0xfe;
-  spread[ 4] = ((normal[ 3] << 4) | (normal[ 4] >> 4)) & 0xfe;
-  spread[ 5] = ((normal[ 4] << 3) | (normal[ 5] >> 5)) & 0xfe;
-  spread[ 6] = ((normal[ 5] << 2) | (normal[ 6] >> 6)) & 0xfe;
-  spread[ 7] = normal[ 6] << 1;
-  spread[ 8] = normal[ 7] & 0xfe;
-  spread[ 9] = ((normal[ 7] << 7) | (normal[ 8] >> 1)) & 0xfe;
-  spread[10] = ((normal[ 8] << 6) | (normal[ 9] >> 2)) & 0xfe;
-  spread[11] = ((normal[ 9] << 5) | (normal[10] >> 3)) & 0xfe;
+  spread[0] = normal[0] & 0xfe;
+  spread[1] = ((normal[0] << 7) | (normal[1] >> 1)) & 0xfe;
+  spread[2] = ((normal[1] << 6) | (normal[2] >> 2)) & 0xfe;
+  spread[3] = ((normal[2] << 5) | (normal[3] >> 3)) & 0xfe;
+  spread[4] = ((normal[3] << 4) | (normal[4] >> 4)) & 0xfe;
+  spread[5] = ((normal[4] << 3) | (normal[5] >> 5)) & 0xfe;
+  spread[6] = ((normal[5] << 2) | (normal[6] >> 6)) & 0xfe;
+  spread[7] = normal[6] << 1;
+  spread[8] = normal[7] & 0xfe;
+  spread[9] = ((normal[7] << 7) | (normal[8] >> 1)) & 0xfe;
+  spread[10] = ((normal[8] << 6) | (normal[9] >> 2)) & 0xfe;
+  spread[11] = ((normal[9] << 5) | (normal[10] >> 3)) & 0xfe;
   spread[12] = ((normal[10] << 4) | (normal[11] >> 4)) & 0xfe;
   spread[13] = ((normal[11] << 3) | (normal[12] >> 5)) & 0xfe;
   spread[14] = ((normal[12] << 2) | (normal[13] >> 6)) & 0xfe;
@@ -128,13 +129,13 @@ des_encrypt(uint8_t *buffer, int len, cwc_t *cwc)
   int i;
 
   noPadBytes = (8 - ((len - 1) % 8)) % 8;
-  if (len + noPadBytes + 1 >= CWS_NETMSGSIZE-8) return -1;
+  if (len + noPadBytes + 1 >= CWS_NETMSGSIZE - 8) return -1;
   uuid_random(padBytes, noPadBytes);
   for (i = 0; i < noPadBytes; i++) buffer[len++] = padBytes[i];
   for (i = 2; i < len; i++) checksum ^= buffer[i];
   buffer[len++] = checksum;
   uuid_random((uint8_t *)ivec, 8);
-  memcpy(buffer+len, ivec, 8);
+  memcpy(buffer + len, ivec, 8);
   for (i = 2; i < len; i += 8) {
     ptr = buffer + i;
     DES_ncbc_encrypt(ptr, ptr, 8, &cwc->cwc_k1, &ivec, 1);
@@ -148,16 +149,17 @@ des_encrypt(uint8_t *buffer, int len, cwc_t *cwc)
 /**
  *
  */
-static int 
+static int
 des_decrypt(uint8_t *buffer, int len, cwc_t *cwc)
 {
   DES_cblock ivec, nextIvec;
-  uint8_t *ptr, checksum = 0;;
+  uint8_t *ptr, checksum = 0;
+  ;
   int i;
 
-  if ((len-2) % 8 || (len-2) < 16) return -1;
+  if ((len - 2) % 8 || (len - 2) < 16) return -1;
   len -= 8;
-  memcpy(nextIvec, buffer+len, 8);
+  memcpy(nextIvec, buffer + len, 8);
   for (i = 2; i < len; i += 8) {
     ptr = buffer + i;
     memcpy(ivec, nextIvec, 8);
@@ -165,7 +167,7 @@ des_decrypt(uint8_t *buffer, int len, cwc_t *cwc)
     DES_ecb_encrypt((DES_cblock *)ptr, (DES_cblock *)ptr, &cwc->cwc_k1, 0);
     DES_ecb_encrypt((DES_cblock *)ptr, (DES_cblock *)ptr, &cwc->cwc_k2, 1);
     DES_ncbc_encrypt(ptr, ptr, 8, &cwc->cwc_k1, &ivec, 0);
-  } 
+  }
   tvhlog_hexdump(cwc->cc_subsys, buffer, len);
   for (i = 2; i < len; i++) checksum ^= buffer[i];
   if (checksum) return -1;
@@ -181,12 +183,12 @@ des_make_login_key(cwc_t *cwc, uint8_t *k)
   uint8_t des14[14], spread[16];
   int i;
 
-  for (i = 0; i < 14; i++) 
+  for (i = 0; i < 14; i++)
     des14[i] = cwc->cwc_confedkey[i] ^ k[i];
   des_key_spread(des14, spread);
 
-  DES_set_key_unchecked((DES_cblock *)spread,     &cwc->cwc_k1);
-  DES_set_key_unchecked((DES_cblock *)(spread+8), &cwc->cwc_k2);
+  DES_set_key_unchecked((DES_cblock *)spread, &cwc->cwc_k1);
+  DES_set_key_unchecked((DES_cblock *)(spread + 8), &cwc->cwc_k2);
 }
 
 /**
@@ -204,8 +206,8 @@ des_make_session_key(cwc_t *cwc)
     des14[i % 14] ^= k2[i];
 
   des_key_spread(des14, spread);
-  DES_set_key_unchecked((DES_cblock *)spread,     &cwc->cwc_k1);
-  DES_set_key_unchecked((DES_cblock *)(spread+8), &cwc->cwc_k2);
+  DES_set_key_unchecked((DES_cblock *)spread, &cwc->cwc_k1);
+  DES_set_key_unchecked((DES_cblock *)(spread + 8), &cwc->cwc_k2);
 }
 
 /**
@@ -246,7 +248,7 @@ cwc_send_msg(void *cc, const uint8_t *msg, size_t len,
   buf[10] = st_provider & 0xff;
   buf[11] = (st_provider >> 24) & 0xff; // used for mgcamd
 
-  memcpy(buf+12, msg, len);
+  memcpy(buf + 12, msg, len);
   // adding packet header size
   len += 12;
 
@@ -313,24 +315,24 @@ cwc_decode_card_data_reply(cwc_t *cwc, uint8_t *msg, int len)
   msg += 12;
   len -= 12;
 
-  if(len < 3) {
+  if (len < 3) {
     tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply", cwc->cc_name);
     return -1;
   }
 
   plen = (msg[1] & 0xf) << 8 | msg[2];
 
-  if(plen < 14) {
+  if (plen < 14) {
     tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply (message)", cwc->cc_name);
     return -1;
   }
 
   nprov = msg[14];
 
-  msg2  = msg + 15;
+  msg2 = msg + 15;
   plen -= 12;
 
-  if(plen < nprov * 11) {
+  if (plen < nprov * 11) {
     tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply (provider list)",
             cwc->cc_name);
     return -1;
@@ -347,7 +349,7 @@ cwc_decode_card_data_reply(cwc_t *cwc, uint8_t *msg, int len)
 
   caclient_set_status((caclient_t *)cwc, CACLIENT_STATUS_CONNECTED);
   cc_new_card((cclient_t *)cwc, (msg[4] << 8) | msg[5],
-               0, msg + 6, nprov, pid, psa, 0);
+              0, msg + 6, nprov, pid, psa, 0);
 
   return 0;
 }
@@ -374,7 +376,7 @@ cwc_send_login(cwc_t *cwc)
   buf[0] = MSG_CLIENT_2_SERVER_LOGIN;
   buf[1] = 0;
   buf[2] = ul + pl;
-  memcpy(buf + 3,      cwc->cc_username, ul);
+  memcpy(buf + 3, cwc->cc_username, ul);
   memcpy(buf + 3 + ul, cwc->cwc_password_salted, pl);
 
   cwc_send_msg(cwc, buf, ul + pl + 3, TVHEADEND_PROTOCOL_ID, 0, 0, 0, NULL);
@@ -425,57 +427,57 @@ cwc_running_reply(cwc_t *cwc, uint8_t msgtype, uint8_t *msg, int len)
   short caid;
   uint8_t *u8;
 
-  switch(msgtype) {
-    case 0x80:
-    case 0x81:
-      if (len < 12) {
-        tvherror(cwc->cc_subsys, "%s: wrong 0x%02X length %d",
-                 cwc->cc_name, msgtype, len);
+  switch (msgtype) {
+  case 0x80:
+  case 0x81:
+    if (len < 12) {
+      tvherror(cwc->cc_subsys, "%s: wrong 0x%02X length %d",
+               cwc->cc_name, msgtype, len);
+      return -1;
+    }
+    seq = (msg[2] << 8) | msg[3];
+    len -= 12;
+    msg += 12;
+    es = cc_find_pending_section((cclient_t *)cwc, seq, &ct);
+    if (es)
+      handle_ecm_reply(ct, es, msg, len, seq);
+    break;
+
+  case 0xD3:
+    if (len < 16) {
+      tvherror(cwc->cc_subsys, "%s: wrong 0xD3 length %d", cwc->cc_name, len);
+      return -1;
+    }
+
+    caid = (msg[6] << 8) | msg[7];
+
+    if (caid) {
+      if (len < 3) {
+        tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply", cwc->cc_name);
         return -1;
       }
-      seq = (msg[2] << 8) | msg[3];
-      len -= 12;
-      msg += 12;
-      es = cc_find_pending_section((cclient_t *)cwc, seq, &ct);
-      if (es)
-        handle_ecm_reply(ct, es, msg, len, seq);
-      break;
 
-    case 0xD3:
-      if (len < 16) {
-        tvherror(cwc->cc_subsys, "%s: wrong 0xD3 length %d", cwc->cc_name, len);
+      plen = (msg[1] & 0xf) << 8 | msg[2];
+
+      if (plen < 14) {
+        tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply (message)", cwc->cc_name);
         return -1;
       }
 
-      caid = (msg[6] << 8) | msg[7];
+      caclient_set_status((caclient_t *)cwc, CACLIENT_STATUS_CONNECTED);
 
-      if (caid) {
-        if (len < 3) {
-          tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply", cwc->cc_name);
-          return -1;
+      u8 = &msg[8];
+      if (caid_is_betacrypt(caid) || caid_is_irdeto(caid)) {
+        const char *n = caid2name(caid) ?: "Unknown";
+        uint32_t provid = (u8[0] << 16) | (u8[1] << 8) | u8[0];
+        if (provid != 0) {
+          tvhdebug(cwc->cc_subsys, "%s: Bad provider for %s-card [CAID:%04X Provider:0x%06X], using zero",
+                   cwc->cc_name, n, caid, provid);
+          memset(u8, 0, 3);
         }
-
-        plen = (msg[1] & 0xf) << 8 | msg[2];
-
-        if (plen < 14) {
-          tvhinfo(cwc->cc_subsys, "%s: Invalid card data reply (message)", cwc->cc_name);
-          return -1;
-        }
-
-        caclient_set_status((caclient_t *)cwc, CACLIENT_STATUS_CONNECTED);
-        
-        u8 = &msg[8];
-        if (caid_is_betacrypt(caid) || caid_is_irdeto(caid)) {
-          const char *n = caid2name(caid) ?: "Unknown";
-          uint32_t provid = (u8[0] << 16) | (u8[1] << 8) | u8[0];
-          if (provid != 0) {
-            tvhdebug(cwc->cc_subsys, "%s: Bad provider for %s-card [CAID:%04X Provider:0x%06X], using zero",
-                     cwc->cc_name, n, caid, provid);
-            memset(u8, 0, 3);
-          }
-        }
-        cc_new_card((cclient_t *)cwc, caid, 0, NULL, 1, &u8, NULL, 1);
       }
+      cc_new_card((cclient_t *)cwc, caid, 0, NULL, 1, &u8, NULL, 1);
+    }
   }
   return 0;
 }
@@ -484,8 +486,7 @@ cwc_running_reply(cwc_t *cwc, uint8_t msgtype, uint8_t *msg, int len)
  *
  */
 static int
-cwc_read_message0
-  (cwc_t *cwc, const char *state, sbuf_t *rbuf, int *rsize, int timeout)
+cwc_read_message0(cwc_t *cwc, const char *state, sbuf_t *rbuf, int *rsize, int timeout)
 {
   int msglen;
 
@@ -493,11 +494,11 @@ cwc_read_message0
     return 0;
 
   msglen = (rbuf->sb_data[0] << 8) | rbuf->sb_data[1];
-  if(rbuf->sb_ptr < 2 + msglen)
+  if (rbuf->sb_ptr < 2 + msglen)
     return 0;
 
   *rsize = msglen + 2;
-  if((msglen = des_decrypt(rbuf->sb_data, msglen + 2, cwc)) < 15) {
+  if ((msglen = des_decrypt(rbuf->sb_data, msglen + 2, cwc)) < 15) {
     tvhinfo(cwc->cc_subsys, "%s: %s: Decrypt failed",
             cwc->cc_name, state);
     return -1;
@@ -513,8 +514,7 @@ cwc_read_message0
  *
  */
 static int
-cwc_read_message
-  (cwc_t *cwc, const char *state, uint8_t *buf, int len, int timeout)
+cwc_read_message(cwc_t *cwc, const char *state, uint8_t *buf, int len, int timeout)
 {
   int msglen, r;
 
@@ -581,7 +581,7 @@ cwc_init_session(void *cc)
    */
   if (cwc_send_login(cwc))
     return -1;
-  
+
   if (cwc_read_message(cwc, "Wait login response", buf, sizeof(buf), 5000) < 0)
     return -1;
 
@@ -691,7 +691,7 @@ cwc_free(caclient_t *cac)
 static int
 nibble(char c)
 {
-  switch(c) {
+  switch (c) {
   case '0' ... '9':
     return c - '0';
   case 'a' ... 'f':
@@ -729,10 +729,10 @@ caclient_cwc_class_deskey_set(void *o, const void *v)
   uint8_t key[14];
   int i, u, l;
 
-  for(i = 0; i < ARRAY_SIZE(key); i++) {
-    while(*s != 0 && !isxdigit(*s)) s++;
+  for (i = 0; i < ARRAY_SIZE(key); i++) {
+    while (*s != 0 && !isxdigit(*s)) s++;
     u = *s ? nibble(*s++) : 0;
-    while(*s != 0 && !isxdigit(*s)) s++;
+    while (*s != 0 && !isxdigit(*s)) s++;
     l = *s ? nibble(*s++) : 0;
     key[i] = (u << 4) | l;
   }
@@ -791,25 +791,26 @@ const idclass_t caclient_cwc_class =
 /*
  *
  */
-caclient_t *cwc_create(void)
+caclient_t *
+cwc_create(void)
 {
   cwc_t *cwc = tvh_calloc(1, sizeof(*cwc));
 
   cwc->cc_subsys = LS_CWC;
-  cwc->cc_id     = "newcamd";
+  cwc->cc_id = "newcamd";
 
   tvh_mutex_init(&cwc->cc_mutex, NULL);
   tvh_cond_init(&cwc->cc_cond, 1);
-  cwc->cac_free         = cwc_free;
-  cwc->cac_start        = cc_service_start;
+  cwc->cac_free = cwc_free;
+  cwc->cac_start = cc_service_start;
   cwc->cac_conf_changed = cwc_conf_changed;
-  cwc->cac_caid_update  = cc_caid_update;
+  cwc->cac_caid_update = cc_caid_update;
   cwc->cc_keepalive_interval = CC_KEEPALIVE_INTERVAL;
-  cwc->cc_init_session  = cwc_init_session;
-  cwc->cc_read          = cwc_read;
-  cwc->cc_send_ecm      = cwc_send_ecm;
-  cwc->cc_send_emm      = cwc_send_emm;
-  cwc->cc_keepalive     = cwc_send_ka;
+  cwc->cc_init_session = cwc_init_session;
+  cwc->cc_read = cwc_read;
+  cwc->cc_send_ecm = cwc_send_ecm;
+  cwc->cc_send_emm = cwc_send_emm;
+  cwc->cc_keepalive = cwc_send_ka;
   return (caclient_t *)cwc;
 }
 
@@ -827,16 +828,17 @@ caclient_t *cwc_create(void)
  */
 
 static unsigned char itoa64[] = /* 0 ... 63 => ascii - 64 */
-        "./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  "./0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 
 /* to64 BUFFER VALUE NUM
  * Write NUM base64 characters of VALUE into BUFFER. */
-static void to64(char *s, unsigned long v, int n)
+static void
+to64(char *s, unsigned long v, int n)
 {
-    while (--n >= 0) {
-        *s++ = itoa64[v&0x3f];
-        v >>= 6;
-    }
+  while (--n >= 0) {
+    *s++ = itoa64[v & 0x3f];
+    v >>= 6;
+  }
 }
 
 /* crypt_md5 PASSWORD SALT
@@ -844,106 +846,118 @@ static void to64(char *s, unsigned long v, int n)
 static char *
 crypt_md5(const char *pw, const char *salt)
 {
-    const char *magic = "$1$";
+  const char *magic = "$1$";
     /* This string is magic for this algorithm.  Having
      * it this way, we can get get better later on */
-    char *p;
-    const char *sp,*ep;
-    unsigned char   final[16];
-    int sl,pl,i,j;
-    MD5_CTX ctx,ctx1;
-    unsigned long l;
+  char *p;
+  const char *sp, *ep;
+  unsigned char final[16];
+  int sl, pl, i, j;
+  MD5_CTX ctx, ctx1;
+  unsigned long l;
 
     /* Refine the Salt first */
-    sp = salt;
+  sp = salt;
 
     /* If it starts with the magic string, then skip that */
-    if(!strncmp(sp,magic,strlen(magic)))
-        sp += strlen(magic);
+  if (!strncmp(sp, magic, strlen(magic)))
+    sp += strlen(magic);
 
     /* It stops at the first '$', max 8 chars */
-    for(ep=sp;*ep && *ep != '$' && ep < (sp+8);ep++)
-        continue;
+  for (ep = sp; *ep && *ep != '$' && ep < (sp + 8); ep++)
+    continue;
 
     /* get the length of the true salt */
-    sl = ep - sp;
+  sl = ep - sp;
 
-    MD5_Init(&ctx);
+  MD5_Init(&ctx);
 
     /* The password first, since that is what is most unknown */
-    MD5_Update(&ctx,(unsigned char *)pw,strlen(pw));
+  MD5_Update(&ctx, (unsigned char *)pw, strlen(pw));
 
     /* Then our magic string */
-    MD5_Update(&ctx,(unsigned char *)magic,strlen(magic));
+  MD5_Update(&ctx, (unsigned char *)magic, strlen(magic));
 
     /* Then the raw salt */
-    MD5_Update(&ctx,(unsigned char *)sp,sl);
+  MD5_Update(&ctx, (unsigned char *)sp, sl);
 
     /* Then just as many characters of the MD5_(pw,salt,pw) */
-    MD5_Init(&ctx1);
-    MD5_Update(&ctx1,(unsigned char *)pw,strlen(pw));
-    MD5_Update(&ctx1,(unsigned char *)sp,sl);
-    MD5_Update(&ctx1,(unsigned char *)pw,strlen(pw));
-    MD5_Final(final,&ctx1);
-    for(pl = strlen(pw); pl > 0; pl -= 16)
-        MD5_Update(&ctx,(unsigned char *)final,pl>16 ? 16 : pl);
+  MD5_Init(&ctx1);
+  MD5_Update(&ctx1, (unsigned char *)pw, strlen(pw));
+  MD5_Update(&ctx1, (unsigned char *)sp, sl);
+  MD5_Update(&ctx1, (unsigned char *)pw, strlen(pw));
+  MD5_Final(final, &ctx1);
+  for (pl = strlen(pw); pl > 0; pl -= 16)
+    MD5_Update(&ctx, (unsigned char *) final, pl > 16 ? 16 : pl);
 
     /* Don't leave anything around in vm they could use. */
-    memset(final,0,sizeof final);
+  memset(final, 0, sizeof final);
 
     /* Then something really weird... */
-    for (j=0,i = strlen(pw); i ; i >>= 1)
-        if(i&1)
-            MD5_Update(&ctx, (unsigned char *)final+j, 1);
-        else
-            MD5_Update(&ctx, (unsigned char *)pw+j, 1);
+  for (j = 0, i = strlen(pw); i; i >>= 1)
+    if (i & 1)
+      MD5_Update(&ctx, (unsigned char *) final + j, 1);
+    else
+      MD5_Update(&ctx, (unsigned char *)pw + j, 1);
 
     /* Now make the output string */
-    char *passwd = tvh_malloc(120);
+  char *passwd = tvh_malloc(120);
 
-    strcpy(passwd,magic);
-    strncat(passwd,sp,sl);
-    strcat(passwd,"$");
+  strcpy(passwd, magic);
+  strncat(passwd, sp, sl);
+  strcat(passwd, "$");
 
-    MD5_Final(final,&ctx);
+  MD5_Final(final, &ctx);
 
     /*
      * and now, just to make sure things don't run too fast
      * On a 60 Mhz Pentium this takes 34 msec, so you would
      * need 30 seconds to build a 1000 entry dictionary...
      */
-    for(i=0;i<1000;i++) {
-        MD5_Init(&ctx1);
-        if(i & 1)
-            MD5_Update(&ctx1,(unsigned char *)pw,strlen(pw));
-        else
-            MD5_Update(&ctx1,(unsigned char *)final,16);
+  for (i = 0; i < 1000; i++) {
+    MD5_Init(&ctx1);
+    if (i & 1)
+      MD5_Update(&ctx1, (unsigned char *)pw, strlen(pw));
+    else
+      MD5_Update(&ctx1, (unsigned char *) final, 16);
 
-        if(i % 3)
-            MD5_Update(&ctx1,(unsigned char *)sp,sl);
+    if (i % 3)
+      MD5_Update(&ctx1, (unsigned char *)sp, sl);
 
-        if(i % 7)
-            MD5_Update(&ctx1,(unsigned char *)pw,strlen(pw));
+    if (i % 7)
+      MD5_Update(&ctx1, (unsigned char *)pw, strlen(pw));
 
-        if(i & 1)
-            MD5_Update(&ctx1,(unsigned char *)final,16);
-        else
-            MD5_Update(&ctx1,(unsigned char *)pw,strlen(pw));
-        MD5_Final(final,&ctx1);
-    }
+    if (i & 1)
+      MD5_Update(&ctx1, (unsigned char *) final, 16);
+    else
+      MD5_Update(&ctx1, (unsigned char *)pw, strlen(pw));
+    MD5_Final(final, &ctx1);
+  }
 
-    p = passwd + strlen(passwd);
+  p = passwd + strlen(passwd);
 
-    l = (final[ 0]<<16) | (final[ 6]<<8) | final[12]; to64(p,l,4); p += 4;
-    l = (final[ 1]<<16) | (final[ 7]<<8) | final[13]; to64(p,l,4); p += 4;
-    l = (final[ 2]<<16) | (final[ 8]<<8) | final[14]; to64(p,l,4); p += 4;
-    l = (final[ 3]<<16) | (final[ 9]<<8) | final[15]; to64(p,l,4); p += 4;
-    l = (final[ 4]<<16) | (final[10]<<8) | final[ 5]; to64(p,l,4); p += 4;
-    l =                    final[11]                ; to64(p,l,2); p += 2;
-    *p = '\0';
+  l = (final[0] << 16) | (final[6] << 8) | final[12];
+  to64(p, l, 4);
+  p += 4;
+  l = (final[1] << 16) | (final[7] << 8) | final[13];
+  to64(p, l, 4);
+  p += 4;
+  l = (final[2] << 16) | (final[8] << 8) | final[14];
+  to64(p, l, 4);
+  p += 4;
+  l = (final[3] << 16) | (final[9] << 8) | final[15];
+  to64(p, l, 4);
+  p += 4;
+  l = (final[4] << 16) | (final[10] << 8) | final[5];
+  to64(p, l, 4);
+  p += 4;
+  l = final[11];
+  to64(p, l, 2);
+  p += 2;
+  *p = '\0';
 
     /* Don't leave anything around in vm they could use. */
-    memset(final,0,sizeof final);
+  memset(final, 0, sizeof final);
 
-    return passwd;
+  return passwd;
 }

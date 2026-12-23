@@ -54,8 +54,7 @@ api_profile_find(access_t *perm, const char *uuid)
  *
  */
 static int
-api_profile_list
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_profile_list(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   profile_t *pro;
   htsmsg_t *l;
@@ -63,7 +62,7 @@ api_profile_list
   int sflags = htsmsg_get_bool_or_default(args, "htsp", 0) ? SUBSCRIPTION_HTSP : 0;
   char ubuf[UUID_HEX_SIZE];
 
-  sflags |= SUBSCRIPTION_PACKET|SUBSCRIPTION_MPEGTS;
+  sflags |= SUBSCRIPTION_PACKET | SUBSCRIPTION_MPEGTS;
   l = htsmsg_create_list();
   tvh_mutex_lock(&global_lock);
   TAILQ_FOREACH(pro, &profiles, pro_link) {
@@ -79,8 +78,7 @@ api_profile_list
 }
 
 static int
-api_profile_builders
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_profile_builders(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   profile_build_t *pb;
   htsmsg_t *l, *e;
@@ -102,8 +100,7 @@ api_profile_builders
 }
 
 static int
-api_profile_create
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_profile_create(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   int err = 0;
   const char *clazz;
@@ -112,7 +109,7 @@ api_profile_create
 
   if (!(clazz = htsmsg_get_str(args, "class")))
     return EINVAL;
-  if (!(conf  = htsmsg_get_map(args, "conf")))
+  if (!(conf = htsmsg_get_map(args, "conf")))
     return EINVAL;
   htsmsg_set_str(conf, "class", clazz);
 
@@ -131,13 +128,13 @@ api_profile_create
  * Init
  */
 void
-api_profile_init ( void )
+api_profile_init(void)
 {
   static api_hook_t ah[] = {
-    { "profile/list",       ACCESS_ANONYMOUS, api_profile_list,     NULL },
-    { "profile/class",      ACCESS_ADMIN,     api_idnode_class, (void*)&profile_class },
-    { "profile/builders",   ACCESS_ADMIN,     api_profile_builders, NULL },
-    { "profile/create",     ACCESS_ADMIN,     api_profile_create,   NULL },
+    { "profile/list", ACCESS_ANONYMOUS, api_profile_list, NULL },
+    { "profile/class", ACCESS_ADMIN, api_idnode_class, (void *)&profile_class },
+    { "profile/builders", ACCESS_ADMIN, api_profile_builders, NULL },
+    { "profile/create", ACCESS_ADMIN, api_profile_create, NULL },
     { NULL },
   };
 

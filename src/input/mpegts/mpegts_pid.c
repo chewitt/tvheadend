@@ -199,7 +199,7 @@ mpegts_pid_del(mpegts_apids_t *pids, uint16_t pid, uint16_t weight)
   assert(pids);
   assert(pid >= 0 && pid <= 8191);
   if ((i = mpegts_pid_find_windex(pids, pid, weight)) >= 0) {
-    memmove(&pids->pids[i], &pids->pids[i+1],
+    memmove(&pids->pids[i], &pids->pids[i + 1],
             (pids->count - i - 1) * sizeof(mpegts_apid_t));
     pids->count--;
     return 0;
@@ -338,8 +338,7 @@ mpegts_pid_compare_weight(mpegts_apids_t *dst, mpegts_apids_t *src,
 }
 
 int
-mpegts_pid_weighted
-  (mpegts_apids_t *dst, mpegts_apids_t *pids, int limit, int mweight)
+mpegts_pid_weighted(mpegts_apids_t *dst, mpegts_apids_t *pids, int limit, int mweight)
 {
   int i, j, overlimit = 0;
   mpegts_apids_t sorted;
@@ -358,7 +357,7 @@ mpegts_pid_weighted
     else
       mpegts_pid_update_max_weight_by_index(dst, j, p->weight);
   }
-  for ( ; i < sorted.count; i++) {
+  for (; i < sorted.count; i++) {
     p = &sorted.pids[i];
     if (p->weight < mweight)
       continue;
@@ -394,7 +393,7 @@ mpegts_pid_dump(mpegts_apids_t *pids, char *buf, int len, int wflag, int raw)
     }
   } else {
     for (i = 0; i < pids->count && l + 1 < len; i++)
-     tvh_strlcatf(buf, len, l, "%s%i", i > 0 ? "," : "", pids->pids[i].pid);
+      tvh_strlcatf(buf, len, l, "%s%i", i > 0 ? "," : "", pids->pids[i].pid);
   }
   if (pids == &spids)
     mpegts_pid_done(&spids);

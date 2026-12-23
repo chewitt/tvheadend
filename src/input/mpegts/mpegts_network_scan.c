@@ -25,7 +25,7 @@
 
 /* Notify */
 static void
-mpegts_network_scan_notify ( mpegts_mux_t *mm )
+mpegts_network_scan_notify(mpegts_mux_t *mm)
 {
   idnode_notify_changed(&mm->mm_id);
   idnode_notify_changed(&mm->mm_network->mn_id);
@@ -38,7 +38,7 @@ mpegts_network_scan_notify ( mpegts_mux_t *mm )
  *   3) do standard mux sorting
  */
 static int
-mm_cmp ( mpegts_mux_t *a, mpegts_mux_t *b )
+mm_cmp(mpegts_mux_t *a, mpegts_mux_t *b)
 {
   int r = b->mm_scan_weight - a->mm_scan_weight;
   if (r == 0) {
@@ -57,7 +57,7 @@ mm_cmp ( mpegts_mux_t *a, mpegts_mux_t *b )
  *   3) do standard mux sorting
  */
 static int
-mm_cmp_idle ( mpegts_mux_t *a, mpegts_mux_t *b )
+mm_cmp_idle(mpegts_mux_t *a, mpegts_mux_t *b)
 {
   int r = b->mm_scan_weight - a->mm_scan_weight;
   if (r == 0) {
@@ -70,7 +70,7 @@ mm_cmp_idle ( mpegts_mux_t *a, mpegts_mux_t *b )
 }
 
 static void
-mpegts_network_scan_queue_del0 ( mpegts_mux_t *mm )
+mpegts_network_scan_queue_del0(mpegts_mux_t *mm)
 {
   mpegts_network_t *mn = mm->mm_network;
   if (mm->mm_scan_state == MM_SCAN_STATE_ACTIVE) {
@@ -83,7 +83,7 @@ mpegts_network_scan_queue_del0 ( mpegts_mux_t *mm )
 }
 
 static int
-mpegts_network_scan_do_mux ( mpegts_mux_queue_t *q, mpegts_mux_t *mm )
+mpegts_network_scan_do_mux(mpegts_mux_queue_t *q, mpegts_mux_t *mm)
 {
   int r, state = mm->mm_scan_state;
 
@@ -97,8 +97,8 @@ mpegts_network_scan_do_mux ( mpegts_mux_queue_t *q, mpegts_mux_t *mm )
   /* Attempt to tune */
   r = mpegts_mux_subscribe(mm, NULL, "scan", mm->mm_scan_weight,
                            mm->mm_scan_flags |
-                           SUBSCRIPTION_ONESHOT |
-                           SUBSCRIPTION_TABLES);
+                             SUBSCRIPTION_ONESHOT |
+                             SUBSCRIPTION_TABLES);
 
   /* Started */
   state = mm->mm_scan_state;
@@ -125,14 +125,14 @@ mpegts_network_scan_do_mux ( mpegts_mux_queue_t *q, mpegts_mux_t *mm )
     mm->mm_scan_result = MM_SCAN_FAIL;
     idnode_changed(&mm->mm_id);
   }
-  mm->mm_scan_state  = MM_SCAN_STATE_IDLE;
+  mm->mm_scan_state = MM_SCAN_STATE_IDLE;
   mm->mm_scan_weight = 0;
   mpegts_network_scan_notify(mm);
   return 0;
 }
 
 void
-mpegts_network_scan_timer_cb ( void *p )
+mpegts_network_scan_timer_cb(void *p)
 {
   mpegts_network_t *mn = p;
   mpegts_mux_t *mm, *nxt = NULL;
@@ -162,7 +162,7 @@ mpegts_network_scan_timer_cb ( void *p )
  *****************************************************************************/
 
 static void
-mpegts_network_scan_mux_add ( mpegts_network_t *mn, mpegts_mux_t *mm )
+mpegts_network_scan_mux_add(mpegts_network_t *mn, mpegts_mux_t *mm)
 {
   TAILQ_INSERT_SORTED_R(&mn->mn_scan_ipend, mpegts_mux_queue, mm,
                         mm_scan_link, mm_cmp);
@@ -171,7 +171,7 @@ mpegts_network_scan_mux_add ( mpegts_network_t *mn, mpegts_mux_t *mm )
 }
 
 static void
-mpegts_network_scan_idle_mux_add ( mpegts_network_t *mn, mpegts_mux_t *mm )
+mpegts_network_scan_idle_mux_add(mpegts_network_t *mn, mpegts_mux_t *mm)
 {
   mm->mm_scan_weight = SUBSCRIPTION_PRIO_SCAN_IDLE;
   TAILQ_INSERT_SORTED_R(&mn->mn_scan_ipend, mpegts_mux_queue, mm,
@@ -182,8 +182,7 @@ mpegts_network_scan_idle_mux_add ( mpegts_network_t *mn, mpegts_mux_t *mm )
 
 /* Finished */
 static inline void
-mpegts_network_scan_mux_done0
-  ( mpegts_mux_t *mm, mpegts_mux_scan_result_t result, int weight )
+mpegts_network_scan_mux_done0(mpegts_mux_t *mm, mpegts_mux_scan_result_t result, int weight)
 {
   mpegts_network_t *mn = mm->mm_network;
   mpegts_mux_scan_state_t state = mm->mm_scan_state;
@@ -230,14 +229,14 @@ mpegts_network_scan_mux_done0
 
 /* Failed - couldn't start */
 void
-mpegts_network_scan_mux_fail ( mpegts_mux_t *mm )
+mpegts_network_scan_mux_fail(mpegts_mux_t *mm)
 {
   mpegts_network_scan_mux_done0(mm, MM_SCAN_FAIL, 0);
 }
 
 /* Completed succesfully */
 void
-mpegts_network_scan_mux_done ( mpegts_mux_t *mm )
+mpegts_network_scan_mux_done(mpegts_mux_t *mm)
 {
   mm->mm_scan_flags = 0;
   mpegts_network_scan_mux_done0(mm, MM_SCAN_OK, 0);
@@ -245,14 +244,14 @@ mpegts_network_scan_mux_done ( mpegts_mux_t *mm )
 
 /* Partially completed (not all tables were read) */
 void
-mpegts_network_scan_mux_partial ( mpegts_mux_t *mm )
+mpegts_network_scan_mux_partial(mpegts_mux_t *mm)
 {
   mpegts_network_scan_mux_done0(mm, MM_SCAN_PARTIAL, 0);
 }
 
 /* Interrupted (re-add) */
 void
-mpegts_network_scan_mux_cancel ( mpegts_mux_t *mm, int reinsert )
+mpegts_network_scan_mux_cancel(mpegts_mux_t *mm, int reinsert)
 {
   if (reinsert) {
     if (mm->mm_scan_state != MM_SCAN_STATE_ACTIVE)
@@ -269,7 +268,7 @@ mpegts_network_scan_mux_cancel ( mpegts_mux_t *mm, int reinsert )
 
 /* Mux has been started */
 void
-mpegts_network_scan_mux_active ( mpegts_mux_t *mm )
+mpegts_network_scan_mux_active(mpegts_mux_t *mm)
 {
   mpegts_network_t *mn = mm->mm_network;
   if (mm->mm_scan_state != MM_SCAN_STATE_PEND &&
@@ -277,19 +276,19 @@ mpegts_network_scan_mux_active ( mpegts_mux_t *mm )
     return;
   mpegts_network_scan_queue_del0(mm);
   mm->mm_scan_state = MM_SCAN_STATE_ACTIVE;
-  mm->mm_scan_init  = 0;
+  mm->mm_scan_init = 0;
   TAILQ_INSERT_TAIL(&mn->mn_scan_active, mm, mm_scan_link);
 }
 
 /* Mux has been reactivated */
 void
-mpegts_network_scan_mux_reactivate ( mpegts_mux_t *mm )
+mpegts_network_scan_mux_reactivate(mpegts_mux_t *mm)
 {
   mpegts_network_t *mn = mm->mm_network;
   if (mm->mm_scan_state == MM_SCAN_STATE_ACTIVE)
     return;
   mpegts_network_scan_queue_del0(mm);
-  mm->mm_scan_init  = 0;
+  mm->mm_scan_init = 0;
   mm->mm_scan_state = MM_SCAN_STATE_ACTIVE;
   TAILQ_INSERT_TAIL(&mn->mn_scan_active, mm, mm_scan_link);
 }
@@ -299,12 +298,12 @@ mpegts_network_scan_mux_reactivate ( mpegts_mux_t *mm )
  *****************************************************************************/
 
 void
-mpegts_network_scan_queue_del ( mpegts_mux_t *mm )
+mpegts_network_scan_queue_del(mpegts_mux_t *mm)
 {
   mpegts_network_t *mn = mm->mm_network;
   tvhdebug(LS_MPEGTS, "removing mux %s from scan queue", mm->mm_nicename);
   mpegts_network_scan_queue_del0(mm);
-  mm->mm_scan_state  = MM_SCAN_STATE_IDLE;
+  mm->mm_scan_state = MM_SCAN_STATE_IDLE;
   mm->mm_scan_weight = 0;
   mtimer_disarm(&mm->mm_scan_timeout);
   mtimer_arm_rel(&mn->mn_scan_timer, mpegts_network_scan_timer_cb, mn, 0);
@@ -312,8 +311,7 @@ mpegts_network_scan_queue_del ( mpegts_mux_t *mm )
 }
 
 void
-mpegts_network_scan_queue_add
-  ( mpegts_mux_t *mm, int weight, int flags, int delay )
+mpegts_network_scan_queue_add(mpegts_mux_t *mm, int weight, int flags, int delay)
 {
   int requeue = 0;
   mpegts_network_t *mn = mm->mm_network;
@@ -340,18 +338,18 @@ mpegts_network_scan_queue_add
   }
 
   tvhdebug(LS_MPEGTS, "adding mux %s to scan queue weight %d flags %04X",
-                      mm->mm_nicename, weight, flags);
+           mm->mm_nicename, weight, flags);
 
   /* Add new entry */
   mm->mm_scan_flags |= flags;
   if (mm->mm_scan_flags == 0)
     mm->mm_scan_flags = SUBSCRIPTION_IDLESCAN;
   if (weight == SUBSCRIPTION_PRIO_SCAN_IDLE) {
-    mm->mm_scan_state  = MM_SCAN_STATE_IPEND;
+    mm->mm_scan_state = MM_SCAN_STATE_IPEND;
     TAILQ_INSERT_SORTED_R(&mn->mn_scan_ipend, mpegts_mux_queue,
                           mm, mm_scan_link, mm_cmp_idle);
   } else {
-    mm->mm_scan_state  = MM_SCAN_STATE_PEND;
+    mm->mm_scan_state = MM_SCAN_STATE_PEND;
     TAILQ_INSERT_SORTED_R(&mn->mn_scan_pend, mpegts_mux_queue,
                           mm, mm_scan_link, mm_cmp);
   }
@@ -365,7 +363,7 @@ mpegts_network_scan_queue_add
 
 #if ENABLE_MPEGTS_DVB
 static ssize_t
-startswith( const char *str, const char *start )
+startswith(const char *str, const char *start)
 {
   size_t len = strlen(start);
   if (!strncmp(str, start, len))
@@ -375,7 +373,7 @@ startswith( const char *str, const char *start )
 #endif
 
 void
-mpegts_mux_bouquet_rescan ( const char *src, const char *extra )
+mpegts_mux_bouquet_rescan(const char *src, const char *extra)
 {
 #if ENABLE_MPEGTS_DVB
   mpegts_network_t *mn;
@@ -470,8 +468,7 @@ tsid_lookup:
         if (idnode_is_instance(&mm->mm_id, &dvb_mux_dvbs_class) &&
             deltaU32(((dvb_mux_t *)mm)->lm_tuning.dmc_fe_freq, freq) < 2000 &&
             ((dvb_mux_t *)mm)->lm_tuning.u.dmc_fe_qpsk.polarisation == dvb_str2pol(pol) &&
-            ((dvb_mux_t *)mm)->lm_tuning.u.dmc_fe_qpsk.orbital_pos == satpos)
-        {
+            ((dvb_mux_t *)mm)->lm_tuning.u.dmc_fe_qpsk.orbital_pos == satpos) {
           tvhinfo(LS_MPEGTS, "fastscan mux found '%s', set scan state 'PENDING'", mm->mm_nicename);
           mpegts_mux_scan_state_set(mm, MM_SCAN_STATE_PEND);
           return;
@@ -480,8 +477,7 @@ tsid_lookup:
 
     // fastscan mux not found, try to add it automatically
     LIST_FOREACH(mn, &mpegts_network_all, mn_global_link)
-      if (mn->mn_satpos != INT_MAX && mn->mn_satpos == satpos)
-      {
+      if (mn->mn_satpos != INT_MAX && mn->mn_satpos == satpos) {
         dvb_mux_conf_t *mux;
         mpegts_mux_t *mm = NULL;
 
@@ -495,10 +491,10 @@ tsid_lookup:
         mux->dmc_fe_modulation = dvbs2 ? DVB_MOD_PSK_8 : DVB_MOD_QPSK;
         mux->dmc_fe_rolloff = DVB_ROLLOFF_AUTO;
 
-        mm = (mpegts_mux_t*)dvb_mux_create0((dvb_network_t*)mn,
-                                            MPEGTS_ONID_NONE,
-                                            MPEGTS_TSID_NONE,
-                                            mux, NULL, NULL);
+        mm = (mpegts_mux_t *)dvb_mux_create0((dvb_network_t *)mn,
+                                             MPEGTS_ONID_NONE,
+                                             MPEGTS_TSID_NONE,
+                                             mux, NULL, NULL);
         if (mm) {
           char buf[256];
           mpegts_mux_post_create(mm);
@@ -518,12 +514,12 @@ tsid_lookup:
  *****************************************************************************/
 
 void
-mpegts_network_scan_init ( void )
+mpegts_network_scan_init(void)
 {
 }
 
 void
-mpegts_network_scan_done ( void )
+mpegts_network_scan_done(void)
 {
 }
 

@@ -27,7 +27,7 @@
 
 struct profile_chain;
 
-typedef LIST_HEAD(,mpegts_mux_sched) mpegts_mux_sched_list_t;
+typedef LIST_HEAD(, mpegts_mux_sched) mpegts_mux_sched_list_t;
 
 extern mpegts_mux_sched_list_t mpegts_mux_sched_all;
 
@@ -69,11 +69,11 @@ typedef struct mpegts_mux_sched
 } mpegts_mux_sched_t;
 /* clang-format on */
 
-mpegts_mux_sched_t *mpegts_mux_sched_create ( const char *uuid, htsmsg_t *c );
-void mpegts_mux_sched_delete ( mpegts_mux_sched_t *mms, int delconf );
+mpegts_mux_sched_t *mpegts_mux_sched_create(const char *uuid, htsmsg_t *c);
+void mpegts_mux_sched_delete(mpegts_mux_sched_t *mms, int delconf);
 
-void mpegts_mux_sched_init ( void );
-void mpegts_mux_sched_done ( void );
+void mpegts_mux_sched_init(void);
+void mpegts_mux_sched_done(void);
 time_t mpegts_mux_sched_next(void);
 
 

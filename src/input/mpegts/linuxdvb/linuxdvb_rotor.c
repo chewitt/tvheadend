@@ -40,11 +40,11 @@
 #include <math.h>
 
 typedef struct {
-  double   ls_site_lat;
-  double   ls_site_lon;
-  double   ls_site_altitude;
-  int      ls_site_lat_south;
-  int      ls_site_lon_west;
+  double ls_site_lat;
+  double ls_site_lon;
+  double ls_site_altitude;
+  int ls_site_lat_south;
+  int ls_site_lon_west;
 } linuxdvb_satconf_t;
 
 typedef struct {
@@ -61,27 +61,25 @@ double gazimuth, gelevation;
  * Class definition
  * *************************************************************************/
 
-typedef struct linuxdvb_rotor
-{
+typedef struct linuxdvb_rotor {
 #ifndef ROTOR_TEST
   linuxdvb_diseqc_t;
 #endif
 
-  uint32_t  lr_powerup_time;
-  uint32_t  lr_cmd_time;
+  uint32_t lr_powerup_time;
+  uint32_t lr_cmd_time;
 
-  double    lr_sat_lon;
-  uint32_t  lr_position;
+  double lr_sat_lon;
+  uint32_t lr_position;
 
 } linuxdvb_rotor_t;
 
 #ifndef ROTOR_TEST
 
 static void
-linuxdvb_rotor_class_get_title
-  ( idnode_t *o, const char *lang, char *dst, size_t dstsize )
+linuxdvb_rotor_class_get_title(idnode_t *o, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t*)o;
+  linuxdvb_diseqc_t *ld = (linuxdvb_diseqc_t *)o;
   snprintf(dst, dstsize, tvh_gettext_lang(lang, N_("Rotor: %s")), ld->ld_type);
 }
 
@@ -190,8 +188,8 @@ const idclass_t linuxdvb_rotor_usals_class =
  *
  */
 
-static inline
-int pos_to_integer( double pos )
+static inline int
+pos_to_integer(double pos)
 {
   if (pos < 0)
     return (pos - 0.05) * 10;
@@ -199,66 +197,65 @@ int pos_to_integer( double pos )
     return (pos + 0.05) * 10;
 }
 
-static inline
-double to_radians( double val )
+static inline double
+to_radians(double val)
 {
   return ((val * M_PI) / 180.0);
 }
 
-static inline
-double to_degrees( double val )
+static inline double
+to_degrees(double val)
 {
   return ((val * 180.0) / M_PI);
 }
 
-static inline
-double to_rev( double val )
+static inline double
+to_rev(double val)
 {
   return val - floor(val / 360.0) * 360;
 }
 
-static
-void sat_azimuth_and_elevation
-  ( double site_lat, double site_lon, double site_alt, double sat_lon,
-    double *azimuth, double *elevation )
+static void
+sat_azimuth_and_elevation(double site_lat, double site_lon, double site_alt, double sat_lon,
+                          double *azimuth, double *elevation)
 {
-  const double f     =  1.00 / 298.257;  // Earth flattening factor
-  const double r_sat =  42164.57;        // Distance from earth centre to satellite
-  const double r_eq  =   6378.14;        // Earth radius
+  const double f = 1.00 / 298.257;  // Earth flattening factor
+  const double r_sat = 42164.57;        // Distance from earth centre to satellite
+  const double r_eq = 6378.14;        // Earth radius
 
-  const double a0    =  0.58804392;
-  const double a1    = -0.17941557;
-  const double a2    =  0.29906946E-1;
-  const double a3    = -0.25187400E-2;
-  const double a4    =  0.82622101E-4;
+  const double a0 = 0.58804392;
+  const double a1 = -0.17941557;
+  const double a2 = 0.29906946E-1;
+  const double a3 = -0.25187400E-2;
+  const double a4 = 0.82622101E-4;
 
-  double sin_site_lat  = sin(to_radians(site_lat));
-  double cos_site_lat  = cos(to_radians(site_lat));
-  double Rstation      = r_eq / sqrt(1.00 - f*(2.00-f)*sin_site_lat*sin_site_lat);
-  double Ra            = (Rstation+site_alt)*cos_site_lat;
-  double Rz            = Rstation*(1.00-f)*(1.00-f)*sin_site_lat;
-  double alfa_rx       = r_sat*cos(to_radians(sat_lon-site_lon)) - Ra;
-  double alfa_ry       = r_sat*sin(to_radians(sat_lon-site_lon));
-  double alfa_rz       = -Rz;
-  double alfa_r_north  = -alfa_rx*sin_site_lat + alfa_rz*cos_site_lat;
+  double sin_site_lat = sin(to_radians(site_lat));
+  double cos_site_lat = cos(to_radians(site_lat));
+  double Rstation = r_eq / sqrt(1.00 - f * (2.00 - f) * sin_site_lat * sin_site_lat);
+  double Ra = (Rstation + site_alt) * cos_site_lat;
+  double Rz = Rstation * (1.00 - f) * (1.00 - f) * sin_site_lat;
+  double alfa_rx = r_sat * cos(to_radians(sat_lon - site_lon)) - Ra;
+  double alfa_ry = r_sat * sin(to_radians(sat_lon - site_lon));
+  double alfa_rz = -Rz;
+  double alfa_r_north = -alfa_rx * sin_site_lat + alfa_rz * cos_site_lat;
 
-  double alfa_r_zenith = alfa_rx*cos_site_lat + alfa_rz*sin_site_lat;
-  double El_geometric  = to_degrees(atan(alfa_r_zenith/sqrt(alfa_r_north*alfa_r_north+alfa_ry*alfa_ry)));
-  double x             = fabs(El_geometric+0.589);
-  double refraction    = fabs(a0+a1*x+a2*x*x+a3*x*x*x+a4*x*x*x*x);
+  double alfa_r_zenith = alfa_rx * cos_site_lat + alfa_rz * sin_site_lat;
+  double El_geometric = to_degrees(atan(alfa_r_zenith / sqrt(alfa_r_north * alfa_r_north + alfa_ry * alfa_ry)));
+  double x = fabs(El_geometric + 0.589);
+  double refraction = fabs(a0 + a1 * x + a2 * x * x + a3 * x * x * x + a4 * x * x * x * x);
 
   *azimuth = 0.00;
   if (alfa_r_north < 0)
-    *azimuth = 180+to_degrees(atan(alfa_ry/alfa_r_north));
+    *azimuth = 180 + to_degrees(atan(alfa_ry / alfa_r_north));
   else
-    *azimuth = to_rev(360+to_degrees(atan(alfa_ry/alfa_r_north)));
+    *azimuth = to_rev(360 + to_degrees(atan(alfa_ry / alfa_r_north)));
 
   *elevation = 0.00;
   if (El_geometric > 10.2)
-    *elevation = El_geometric+0.01617*(cos(to_radians(fabs(El_geometric)))/
-                                       sin(to_radians(fabs(El_geometric))));
+    *elevation = El_geometric + 0.01617 * (cos(to_radians(fabs(El_geometric))) /
+                                           sin(to_radians(fabs(El_geometric))));
   else
-    *elevation = El_geometric+refraction;
+    *elevation = El_geometric + refraction;
   if (alfa_r_zenith < -3000)
     *elevation = -99;
 }
@@ -270,13 +267,13 @@ void sat_azimuth_and_elevation
  * Satellite Longtitute
  */
 static double
-sat_angle( linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *ls )
+sat_angle(linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *ls)
 {
   linuxdvb_satconf_t *lsp = ls->lse_parent;
   double site_lat = lsp->ls_site_lat;
   double site_lon = lsp->ls_site_lon;
   double site_alt = lsp->ls_site_altitude;
-  double sat_lon  = lr->lr_sat_lon;
+  double sat_lon = lr->lr_sat_lon;
 
   if (lsp->ls_site_lat_south)
     site_lat = -site_lat;
@@ -289,7 +286,7 @@ sat_angle( linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *ls )
 
 #ifndef ROTOR_TEST
   tvhtrace(LS_DISEQC, "site: lat %.4f, lon %.4f, alt %.4f; sat lon %.4f",
-                     site_lat, site_lon, site_alt, sat_lon);
+           site_lat, site_lon, site_alt, sat_lon);
 #endif
 
   sat_azimuth_and_elevation(site_lat, site_lon, site_alt, sat_lon,
@@ -302,22 +299,22 @@ sat_angle( linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *ls )
   gelevation = elevation;
 #endif
 
-  double rad_azimuth   = to_radians(azimuth);
+  double rad_azimuth = to_radians(azimuth);
   double rad_elevation = to_radians(elevation);
-  double rad_site_lat  = to_radians(site_lat);
+  double rad_site_lat = to_radians(site_lat);
   double cos_elevation = cos(rad_elevation);
   double a, b, value;
 
   a = -cos_elevation * sin(rad_azimuth);
-  b =  sin(rad_elevation) * cos(rad_site_lat) -
-       cos_elevation * sin(rad_site_lat) * cos(rad_azimuth);
+  b = sin(rad_elevation) * cos(rad_site_lat) -
+      cos_elevation * sin(rad_site_lat) * cos(rad_azimuth);
 
-  value = 180 + to_degrees(atan(a/b));
+  value = 180 + to_degrees(atan(a / b));
 
   if (azimuth > 270) {
     value = value + 180;
     if (value > 360)
-      value = 360 - (value-360);
+      value = 360 - (value - 360);
   }
   if (azimuth < 90)
     value = 180 - value;
@@ -344,8 +341,7 @@ sat_angle( linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *ls )
  * *************************************************************************/
 
 static int
-linuxdvb_rotor_extcmd
-  (linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *lse)
+linuxdvb_rotor_extcmd(linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *lse)
 {
   int outlen = -1, rd = -1;
   char outbuf[100];
@@ -353,22 +349,22 @@ linuxdvb_rotor_extcmd
   char satlon[10];
   char satangle[10];
 
-  char *argv[] = {NULL, satpos, satlon, satangle, NULL};
+  char *argv[] = { NULL, satpos, satlon, satangle, NULL };
   int ret = -1;
-  int angle=sat_angle(lr,lse);
+  int angle = sat_angle(lr, lse);
 
   snprintf(satpos, sizeof(satpos), "%u", lr->lr_position);
   snprintf(satlon, sizeof(satlon), "%.1f", lr->lr_sat_lon);
   snprintf(satangle, sizeof(satangle), "%d", angle);
   if (spawn_and_give_stdout(lse->lse_parent->ls_rotor_extcmd, argv, NULL, &rd, NULL, 1) >= 0) {
     outlen = read(rd, outbuf, 99);
-    if (outlen>0) {
-      outbuf[outlen]=0;
-      tvhdebug(LS_DISEQC, "external command replied %s",outbuf);
-      if (outbuf[0]>='0' && outbuf[0]<='9')
-        ret=atoi(outbuf);
+    if (outlen > 0) {
+      outbuf[outlen] = 0;
+      tvhdebug(LS_DISEQC, "external command replied %s", outbuf);
+      if (outbuf[0] >= '0' && outbuf[0] <= '9')
+        ret = atoi(outbuf);
     } else {
-      if (outlen==0)
+      if (outlen == 0)
         tvherror(LS_DISEQC, "no output from external command");
       else
         tvherror(LS_DISEQC, "error reading from external command");
@@ -376,27 +372,25 @@ linuxdvb_rotor_extcmd
   } else {
     tvherror(LS_DISEQC, "cannot spawn external command");
   }
-  if (rd>=0)
+  if (rd >= 0)
     close(rd);
   tvhinfo(LS_DISEQC, "linuxdvb_rotor_extcmd moving to %d returned %d", lr->lr_position, ret);
   return ret;
 }
 
 static int
-linuxdvb_external_grace
-  ( linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *lse)
+linuxdvb_external_grace(linuxdvb_rotor_t *lr, linuxdvb_satconf_ele_t *lse)
 {
   int ret = linuxdvb_rotor_extcmd(lr, lse);
-  if (ret<0)
+  if (ret < 0)
     return lse->lse_parent->ls_max_rotor_move;
   return ret;
 }
 
 static int
-linuxdvb_rotor_grace
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm )
+linuxdvb_rotor_grace(linuxdvb_diseqc_t *ld, dvb_mux_t *lm)
 {
-  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t*)ld;
+  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t *)ld;
   linuxdvb_satconf_t *ls = ld->ld_satconf->lse_parent;
   int newpos, delta, tunit, min, res;
 
@@ -408,16 +402,16 @@ linuxdvb_rotor_grace
 
   newpos = pos_to_integer(lr->lr_sat_lon);
 
-  tunit  = 10000; /* 1/1000 sec per one degree */
+  tunit = 10000; /* 1/1000 sec per one degree */
 
-  delta  = abs(deltaI32(ls->ls_last_orbital_pos, newpos));
+  delta = abs(deltaI32(ls->ls_last_orbital_pos, newpos));
 
   /* ignore very small movements like 0.8W and 1W */
   if (delta <= 2)
     return 0;
 
   /* add one extra second, because of the rounding issue */
-  res = ((ls->ls_motor_rate*delta+(tunit-1))/tunit) + 1;
+  res = ((ls->ls_motor_rate * delta + (tunit - 1)) / tunit) + 1;
 
   min = 1 + ls->ls_min_rotor_move;
   if (res < min)
@@ -427,8 +421,7 @@ linuxdvb_rotor_grace
 }
 
 static int
-linuxdvb_rotor_check_orbital_pos
-  ( linuxdvb_rotor_t *lr, dvb_mux_t *lm, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_check_orbital_pos(linuxdvb_rotor_t *lr, dvb_mux_t *lm, linuxdvb_satconf_ele_t *ls)
 {
   linuxdvb_satconf_t *lsp = ls->lse_parent;
   int pos = lsp->ls_last_orbital_pos;
@@ -446,15 +439,14 @@ linuxdvb_rotor_check_orbital_pos
     dir = 'W';
   }
   tvhdebug(LS_DISEQC, "rotor already positioned to %i.%i%c",
-                     pos / 10, pos % 10, dir);
+           pos / 10, pos % 10, dir);
   return 1;
 }
 
 /* GotoX */
 static int
-linuxdvb_rotor_gotox_tune
-  ( linuxdvb_rotor_t *lr, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_gotox_tune(linuxdvb_rotor_t *lr, dvb_mux_t *lm,
+                          linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls)
 {
   int i, fd = linuxdvb_satconf_fe_fd(lsp);
 
@@ -468,33 +460,30 @@ linuxdvb_rotor_gotox_tune
 
   tvhdebug(LS_DISEQC, "rotor GOTOX pos %d sent", lr->lr_position);
 
-  return linuxdvb_rotor_grace((linuxdvb_diseqc_t*)lr,lm);
+  return linuxdvb_rotor_grace((linuxdvb_diseqc_t *)lr, lm);
 }
 
 /* External */
 static int
-linuxdvb_rotor_external_tune
-  ( linuxdvb_rotor_t *lr, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_external_tune(linuxdvb_rotor_t *lr, dvb_mux_t *lm,
+                             linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls)
 {
   return linuxdvb_rotor_extcmd(lr, ls);
 }
 
 /* USALS */
 static int
-linuxdvb_rotor_usals_tune
-  ( linuxdvb_rotor_t *lr, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_usals_tune(linuxdvb_rotor_t *lr, dvb_mux_t *lm,
+                          linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls)
 {
-  static const uint8_t xtable[10] =
-         { 0x00, 0x02, 0x03, 0x05, 0x06, 0x08, 0x0A, 0x0B, 0x0D, 0x0E };
+  static const uint8_t xtable[10] = { 0x00, 0x02, 0x03, 0x05, 0x06, 0x08, 0x0A, 0x0B, 0x0D, 0x0E };
 
   int i, angle = sat_angle(lr, ls), fd = linuxdvb_satconf_fe_fd(lsp);
   uint32_t cmd = 0xE000;
 
   if (angle < 0) {
     angle = -(angle);
-    cmd   = 0xD000; 
+    cmd = 0xD000;
   }
   cmd |= (angle / 10) * 0x10 + xtable[angle % 10];
 
@@ -511,16 +500,15 @@ linuxdvb_rotor_usals_tune
     tvh_safe_usleep(MINMAX(lr->lr_cmd_time, 10, 300) * 1000);
   }
 
-  return linuxdvb_rotor_grace((linuxdvb_diseqc_t*)lr,lm);
+  return linuxdvb_rotor_grace((linuxdvb_diseqc_t *)lr, lm);
 }
 
 static int
-linuxdvb_rotor_tune
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls,
-    int vol, int pol, int band, int freq )
+linuxdvb_rotor_tune(linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
+                    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls,
+                    int vol, int pol, int band, int freq)
 {
-  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t*)ld;
+  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t *)ld;
   int res;
 
   if (linuxdvb_rotor_check_orbital_pos(lr, lm, ls))
@@ -548,11 +536,10 @@ linuxdvb_rotor_tune
 }
 
 static int
-linuxdvb_rotor_start
-  ( linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_start(linuxdvb_diseqc_t *ld, dvb_mux_t *lm,
+                     linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls)
 {
-  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t*)ld;
+  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t *)ld;
   int pos = pos_to_integer(lr->lr_sat_lon);
   if (lsp->ls_last_queued_pos == pos)
     return 1;
@@ -561,11 +548,10 @@ linuxdvb_rotor_start
 }
 
 static int
-linuxdvb_rotor_post
-  ( linuxdvb_diseqc_t *ld,
-    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_post(linuxdvb_diseqc_t *ld,
+                    linuxdvb_satconf_t *lsp, linuxdvb_satconf_ele_t *ls)
 {
-  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t*)ld;
+  linuxdvb_rotor_t *lr = (linuxdvb_rotor_t *)ld;
 
   lsp->ls_last_orbital_pos = pos_to_integer(lr->lr_sat_lon);
   lsp->ls_last_queued_pos = 0;
@@ -577,28 +563,22 @@ linuxdvb_rotor_post
  * *************************************************************************/
 
 struct {
-  const char      *name;
+  const char *name;
   const idclass_t *idc;
 } linuxdvb_rotor_all[] = {
-  {
-    .name = N_("GOTOX"),
-    .idc  = &linuxdvb_rotor_gotox_class
-  },
-  {
-    .name = N_("EXTERNAL"),
-    .idc  = &linuxdvb_rotor_external_class
-  },
-  {
-    .name = N_("USALS"),
-    .idc  = &linuxdvb_rotor_usals_class
-  }
+  { .name = N_("GOTOX"),
+    .idc = &linuxdvb_rotor_gotox_class },
+  { .name = N_("EXTERNAL"),
+    .idc = &linuxdvb_rotor_external_class },
+  { .name = N_("USALS"),
+    .idc = &linuxdvb_rotor_usals_class }
 };
 
 htsmsg_t *
-linuxdvb_rotor_list ( void *o, const char *lang )
+linuxdvb_rotor_list(void *o, const char *lang)
 {
   int i;
-  htsmsg_t *m = htsmsg_create_list(); 
+  htsmsg_t *m = htsmsg_create_list();
   htsmsg_add_msg(m, NULL, htsmsg_create_key_val("", tvh_gettext_lang(lang, N_("None"))));
   for (i = 0; i < ARRAY_SIZE(linuxdvb_rotor_all); i++)
     htsmsg_add_msg(m, NULL, htsmsg_create_key_val(linuxdvb_rotor_all[i].name, tvh_gettext_lang(lang, linuxdvb_rotor_all[i].name)));
@@ -606,8 +586,7 @@ linuxdvb_rotor_list ( void *o, const char *lang )
 }
 
 linuxdvb_diseqc_t *
-linuxdvb_rotor_create0
-  ( const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls )
+linuxdvb_rotor_create0(const char *name, htsmsg_t *conf, linuxdvb_satconf_ele_t *ls)
 {
   int i;
   linuxdvb_diseqc_t *ld = NULL;
@@ -620,9 +599,9 @@ linuxdvb_rotor_create0
                                    linuxdvb_rotor_all[i].name, ls);
       if (ld) {
         ld->ld_start = linuxdvb_rotor_start;
-        ld->ld_tune  = linuxdvb_rotor_tune;
+        ld->ld_tune = linuxdvb_rotor_tune;
         ld->ld_grace = linuxdvb_rotor_grace;
-        ld->ld_post  = linuxdvb_rotor_post;
+        ld->ld_post = linuxdvb_rotor_post;
         lr = (linuxdvb_rotor_t *)ld;
         if (lr->lr_powerup_time == 0)
           lr->lr_powerup_time = 100;
@@ -631,12 +610,12 @@ linuxdvb_rotor_create0
       }
     }
   }
-                                 
+
   return ld;
 }
 
 void
-linuxdvb_rotor_destroy ( linuxdvb_diseqc_t *lr )
+linuxdvb_rotor_destroy(linuxdvb_diseqc_t *lr)
 {
   linuxdvb_diseqc_destroy(lr);
   free(lr);
@@ -644,7 +623,8 @@ linuxdvb_rotor_destroy ( linuxdvb_diseqc_t *lr )
 
 #else /* ROTOR_TEST */
 
-int main(int argc, char *argv[])
+int
+main(int argc, char *argv[])
 {
   if (argc < 5) {
     fprintf(stderr, "Usage: <site_latitude> <site_lontitude> <site_altitude> <sat_longtitude>\n");
@@ -664,7 +644,7 @@ int main(int argc, char *argv[])
   ls.ls_site_lat = atof(argv[1]);
   ls.ls_site_lon = atof(argv[2]);
   ls.ls_site_altitude = atof(argv[3]);
-  lr.lr_sat_lon  = atof(argv[4]);
+  lr.lr_sat_lon = atof(argv[4]);
 
   angle = sat_angle(&lr, &lse);
 

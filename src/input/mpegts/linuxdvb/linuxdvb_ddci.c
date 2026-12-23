@@ -26,37 +26,35 @@
 
 /* DD CI send Buffer size in number of 188 byte packages */
 // FIXME: make a config parameter
-#define LDDCI_SEND_BUF_NUM_DEF  1500
-#define LDDCI_RECV_BUF_NUM_DEF  1500
+#define LDDCI_SEND_BUF_NUM_DEF      1500
+#define LDDCI_RECV_BUF_NUM_DEF      1500
 
 #define LDDCI_SEND_BUFFER_POLL_TMO  150    /* ms */
 #define LDDCI_TS_SYNC_BYTE          0x47
 #define LDDCI_TS_SIZE               188
 #define LDDCI_TS_SCRAMBLING_CONTROL 0xC0
 
-#define LDDCI_TO_THREAD(_t)  (linuxdvb_ddci_thread_t *)(_t)
+#define LDDCI_TO_THREAD(_t)         (linuxdvb_ddci_thread_t *)(_t)
 
-#define LDDCI_WR_THREAD_STAT_TMO  10  /* sec */
-#define LDDCI_RD_THREAD_STAT_TMO  10  /* sec */
+#define LDDCI_WR_THREAD_STAT_TMO    10  /* sec */
+#define LDDCI_RD_THREAD_STAT_TMO    10  /* sec */
 
-#define LDDCI_MIN_TS_PKT (100 * LDDCI_TS_SIZE)
-#define LDDCI_MIN_TS_SYN (5 * LDDCI_TS_SIZE)
+#define LDDCI_MIN_TS_PKT            (100 * LDDCI_TS_SIZE)
+#define LDDCI_MIN_TS_SYN            (5 * LDDCI_TS_SIZE)
 
-typedef struct linuxdvb_ddci_thread
-{
-  linuxdvb_ddci_t          *lddci;
-  int                       lddci_thread_running;
-  int                       lddci_thread_stop;
-  pthread_t                 lddci_thread;
-  tvh_mutex_t           lddci_thread_lock;
-  tvh_cond_t                lddci_thread_cond;
+typedef struct linuxdvb_ddci_thread {
+  linuxdvb_ddci_t *lddci;
+  int lddci_thread_running;
+  int lddci_thread_stop;
+  pthread_t lddci_thread;
+  tvh_mutex_t lddci_thread_lock;
+  tvh_cond_t lddci_thread_cond;
 } linuxdvb_ddci_thread_t;
 
-typedef struct linuxdvb_ddci_send_packet
-{
-  TAILQ_ENTRY(linuxdvb_ddci_send_packet)  lddci_send_pkt_link;
-  size_t                                  lddci_send_pkt_len;
-  uint8_t                                 lddci_send_pkt_data[0];
+typedef struct linuxdvb_ddci_send_packet {
+  TAILQ_ENTRY(linuxdvb_ddci_send_packet) lddci_send_pkt_link;
+  size_t lddci_send_pkt_len;
+  uint8_t lddci_send_pkt_data[0];
 } linuxdvb_ddci_send_packet_t;
 
 /* clang-format off */
@@ -75,12 +73,11 @@ typedef struct linuxdvb_ddci_send_buffer
 } linuxdvb_ddci_send_buffer_t;
 /* clang-format on */
 
-typedef struct linuxdvb_ddci_wr_thread
-{
+typedef struct linuxdvb_ddci_wr_thread {
   linuxdvb_ddci_thread_t;    /* have to be at first */
-  int                          lddci_cfg_send_buffer_sz; /* in TS packages */
-  linuxdvb_ddci_send_buffer_t  lddci_send_buffer;
-  mtimer_t                     lddci_send_buf_stat_tmo;
+  int lddci_cfg_send_buffer_sz; /* in TS packages */
+  linuxdvb_ddci_send_buffer_t lddci_send_buffer;
+  mtimer_t lddci_send_buf_stat_tmo;
 } linuxdvb_ddci_wr_thread_t;
 
 /* clang-format off */
@@ -125,11 +122,11 @@ struct linuxdvb_ddci
  * the lock check.
  */
 static void
-linuxdvb_ddci_mtimer_disarm ( mtimer_t *mti )
+linuxdvb_ddci_mtimer_disarm(mtimer_t *mti)
 {
   int locked;
 
-  locked = ! tvh_mutex_trylock(&global_lock);
+  locked = !tvh_mutex_trylock(&global_lock);
   mtimer_disarm(mti);
   if (locked)
     tvh_mutex_unlock(&global_lock);
@@ -142,12 +139,11 @@ linuxdvb_ddci_mtimer_disarm ( mtimer_t *mti )
  * the lock check.
  */
 static void
-linuxdvb_ddci_mtimer_arm_rel
-  ( mtimer_t *mti, mti_callback_t *callback, void *opaque, int64_t delta )
+linuxdvb_ddci_mtimer_arm_rel(mtimer_t *mti, mti_callback_t *callback, void *opaque, int64_t delta)
 {
   int locked;
 
-  locked = ! tvh_mutex_trylock(&global_lock);
+  locked = !tvh_mutex_trylock(&global_lock);
   mtimer_arm_rel(mti, callback, opaque, delta);
   if (locked)
     tvh_mutex_unlock(&global_lock);
@@ -161,8 +157,7 @@ linuxdvb_ddci_mtimer_arm_rel
  *****************************************************************************/
 
 static void
-linuxdvb_ddci_thread_init
-  ( linuxdvb_ddci_t *lddci, linuxdvb_ddci_thread_t *ddci_thread )
+linuxdvb_ddci_thread_init(linuxdvb_ddci_t *lddci, linuxdvb_ddci_thread_t *ddci_thread)
 {
   ddci_thread->lddci = lddci;
   ddci_thread->lddci_thread_running = 0;
@@ -172,21 +167,20 @@ linuxdvb_ddci_thread_init
 }
 
 static inline int
-linuxdvb_ddci_thread_running ( linuxdvb_ddci_thread_t *ddci_thread )
+linuxdvb_ddci_thread_running(linuxdvb_ddci_thread_t *ddci_thread)
 {
   return ddci_thread->lddci_thread_running;
 }
 
 static inline void
-linuxdvb_ddci_thread_signal ( linuxdvb_ddci_thread_t *ddci_thread )
+linuxdvb_ddci_thread_signal(linuxdvb_ddci_thread_t *ddci_thread)
 {
   tvh_cond_signal(&ddci_thread->lddci_thread_cond, 0);
 }
 
 static int
-linuxdvb_ddci_thread_start
-  ( linuxdvb_ddci_thread_t *ddci_thread, void *(*thread_routine) (void *),
-    void *arg, const char *name )
+linuxdvb_ddci_thread_start(linuxdvb_ddci_thread_t *ddci_thread, void *(*thread_routine)(void *),
+                           void *arg, const char *name)
 {
   int e = -1;
 
@@ -197,7 +191,7 @@ linuxdvb_ddci_thread_start
       e = tvh_cond_wait(&ddci_thread->lddci_thread_cond,
                         &ddci_thread->lddci_thread_lock);
       if (e == ETIMEDOUT) {
-        tvherror(LS_DDCI, "create thread %s error", name );
+        tvherror(LS_DDCI, "create thread %s error", name);
         break;
       }
     } while (ERRNO_AGAIN(e));
@@ -208,7 +202,7 @@ linuxdvb_ddci_thread_start
 }
 
 static void
-linuxdvb_ddci_thread_stop ( linuxdvb_ddci_thread_t *ddci_thread )
+linuxdvb_ddci_thread_stop(linuxdvb_ddci_thread_t *ddci_thread)
 {
   if (linuxdvb_ddci_thread_running(ddci_thread)) {
     ddci_thread->lddci_thread_stop = 1;
@@ -224,8 +218,7 @@ linuxdvb_ddci_thread_stop ( linuxdvb_ddci_thread_t *ddci_thread )
  *****************************************************************************/
 
 static void
-linuxdvb_ddci_send_buffer_init
-  ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf, uint64_t ddci_snd_buf_max )
+linuxdvb_ddci_send_buffer_init(linuxdvb_ddci_send_buffer_t *ddci_snd_buf, uint64_t ddci_snd_buf_max)
 {
   TAILQ_INIT(&ddci_snd_buf->lddci_send_buf_queue);
   ddci_snd_buf->lddci_send_buf_size_max = ddci_snd_buf_max;
@@ -237,16 +230,14 @@ linuxdvb_ddci_send_buffer_init
   ddci_snd_buf->lddci_send_buf_pkgCntR = 0;
   ddci_snd_buf->lddci_send_buf_pkgCntWL = 0;
   ddci_snd_buf->lddci_send_buf_pkgCntRL = 0;
-
 }
 
 /* must be called with locked mutex */
 static inline void
-linuxdvb_ddci_send_buffer_remove
-   ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf, linuxdvb_ddci_send_packet_t *sp )
+linuxdvb_ddci_send_buffer_remove(linuxdvb_ddci_send_buffer_t *ddci_snd_buf, linuxdvb_ddci_send_packet_t *sp)
 {
   if (sp) {
-    assert( ddci_snd_buf->lddci_send_buf_size >= sp->lddci_send_pkt_len);
+    assert(ddci_snd_buf->lddci_send_buf_size >= sp->lddci_send_pkt_len);
     ddci_snd_buf->lddci_send_buf_size -= sp->lddci_send_pkt_len;
     // memoryinfo_free(&mpegts_input_queue_memoryinfo, sizeof(mpegts_packet_t) + mp->mp_len);
     ddci_snd_buf->lddci_send_buf_pkgCntR += sp->lddci_send_pkt_len / LDDCI_TS_SIZE;
@@ -255,10 +246,9 @@ linuxdvb_ddci_send_buffer_remove
 }
 
 static linuxdvb_ddci_send_packet_t *
-linuxdvb_ddci_send_buffer_get
-  ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf, int64_t tmo )
+linuxdvb_ddci_send_buffer_get(linuxdvb_ddci_send_buffer_t *ddci_snd_buf, int64_t tmo)
 {
-  linuxdvb_ddci_send_packet_t  *sp;
+  linuxdvb_ddci_send_packet_t *sp;
 
   tvh_mutex_lock(&ddci_snd_buf->lddci_send_buf_lock);
 
@@ -289,13 +279,12 @@ linuxdvb_ddci_send_buffer_get
 }
 
 static void
-linuxdvb_ddci_send_buffer_put
-  ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf, const uint8_t *tsb, int len )
+linuxdvb_ddci_send_buffer_put(linuxdvb_ddci_send_buffer_t *ddci_snd_buf, const uint8_t *tsb, int len)
 {
   tvh_mutex_lock(&ddci_snd_buf->lddci_send_buf_lock);
 
   if (ddci_snd_buf->lddci_send_buf_size < ddci_snd_buf->lddci_send_buf_size_max) {
-    linuxdvb_ddci_send_packet_t  *sp;
+    linuxdvb_ddci_send_packet_t *sp;
 
 #if 0
     /* Note: This debug output will work only for one DD CI instance! */
@@ -331,14 +320,13 @@ linuxdvb_ddci_send_buffer_put
 }
 
 static void
-linuxdvb_ddci_send_buffer_clear ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf )
+linuxdvb_ddci_send_buffer_clear(linuxdvb_ddci_send_buffer_t *ddci_snd_buf)
 {
-  linuxdvb_ddci_send_packet_t  *sp;
+  linuxdvb_ddci_send_packet_t *sp;
 
   tvh_mutex_lock(&ddci_snd_buf->lddci_send_buf_lock);
 
-  while ((sp = TAILQ_FIRST(&ddci_snd_buf->lddci_send_buf_queue)))
-  {
+  while ((sp = TAILQ_FIRST(&ddci_snd_buf->lddci_send_buf_queue))) {
     linuxdvb_ddci_send_buffer_remove(ddci_snd_buf, sp);
     free(sp);
   }
@@ -351,11 +339,10 @@ linuxdvb_ddci_send_buffer_clear ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf )
 }
 
 static void
-linuxdvb_ddci_send_buffer_statistic
-  ( linuxdvb_ddci_send_buffer_t *ddci_snd_buf, char *ci_id )
+linuxdvb_ddci_send_buffer_statistic(linuxdvb_ddci_send_buffer_t *ddci_snd_buf, char *ci_id)
 {
-  int   pkgCntR = ddci_snd_buf->lddci_send_buf_pkgCntR;
-  int   pkgCntW = ddci_snd_buf->lddci_send_buf_pkgCntW;
+  int pkgCntR = ddci_snd_buf->lddci_send_buf_pkgCntR;
+  int pkgCntW = ddci_snd_buf->lddci_send_buf_pkgCntW;
 
   if ((pkgCntR != ddci_snd_buf->lddci_send_buf_pkgCntRL) ||
       (pkgCntW != ddci_snd_buf->lddci_send_buf_pkgCntWL)) {
@@ -373,11 +360,11 @@ linuxdvb_ddci_send_buffer_statistic
  *
  *****************************************************************************/
 static void
-linuxdvb_ddci_wr_thread_statistic ( void *aux )
+linuxdvb_ddci_wr_thread_statistic(void *aux)
 {
   linuxdvb_ddci_wr_thread_t *ddci_wr_thread = aux;
-  linuxdvb_ddci_thread_t    *ddci_thread = aux;
-  char                      *ci_id = ddci_thread->lddci->lddci_id;
+  linuxdvb_ddci_thread_t *ddci_thread = aux;
+  char *ci_id = ddci_thread->lddci->lddci_id;
 
   /* timer callback is executed with global lock */
   lock_assert(&global_lock);
@@ -390,24 +377,23 @@ linuxdvb_ddci_wr_thread_statistic ( void *aux )
 }
 
 static void
-linuxdvb_ddci_wr_thread_statistic_clr ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread )
+linuxdvb_ddci_wr_thread_statistic_clr(linuxdvb_ddci_wr_thread_t *ddci_wr_thread)
 {
-  linuxdvb_ddci_thread_t    *ddci_thread = (linuxdvb_ddci_thread_t *)ddci_wr_thread;
-  char                      *ci_id = ddci_thread->lddci->lddci_id;
+  linuxdvb_ddci_thread_t *ddci_thread = (linuxdvb_ddci_thread_t *)ddci_wr_thread;
+  char *ci_id = ddci_thread->lddci->lddci_id;
 
   linuxdvb_ddci_send_buffer_statistic(&ddci_wr_thread->lddci_send_buffer, ci_id);
   linuxdvb_ddci_send_buffer_clear(&ddci_wr_thread->lddci_send_buffer);
-
 }
 
 static void *
-linuxdvb_ddci_write_thread ( void *arg )
+linuxdvb_ddci_write_thread(void *arg)
 {
   linuxdvb_ddci_wr_thread_t *ddci_wr_thread = arg;
-  linuxdvb_ddci_thread_t    *ddci_thread = arg;
+  linuxdvb_ddci_thread_t *ddci_thread = arg;
 
-  int                        fd = ddci_thread->lddci->lddci_fdW;
-  char                      *ci_id = ddci_thread->lddci->lddci_id;
+  int fd = ddci_thread->lddci->lddci_fdW;
+  char *ci_id = ddci_thread->lddci->lddci_id;
 
   ddci_thread->lddci_thread_running = 1;
   ddci_thread->lddci_thread_stop = 0;
@@ -438,13 +424,13 @@ linuxdvb_ddci_write_thread ( void *arg )
 }
 
 static inline void
-linuxdvb_ddci_wr_thread_init ( linuxdvb_ddci_t *lddci )
+linuxdvb_ddci_wr_thread_init(linuxdvb_ddci_t *lddci)
 {
   linuxdvb_ddci_thread_init(lddci, LDDCI_TO_THREAD(&lddci->lddci_wr_thread));
 }
 
 static int
-linuxdvb_ddci_wr_thread_start ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread )
+linuxdvb_ddci_wr_thread_start(linuxdvb_ddci_wr_thread_t *ddci_wr_thread)
 {
   int e;
 
@@ -460,7 +446,7 @@ linuxdvb_ddci_wr_thread_start ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread )
 }
 
 static inline void
-linuxdvb_ddci_wr_thread_stop ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread )
+linuxdvb_ddci_wr_thread_stop(linuxdvb_ddci_wr_thread_t *ddci_wr_thread)
 {
   /* See function linuxdvb_ddci_wr_thread_buffer_put why we lock here.
    */
@@ -472,8 +458,7 @@ linuxdvb_ddci_wr_thread_stop ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread )
 }
 
 static inline void
-linuxdvb_ddci_wr_thread_buffer_put
-  ( linuxdvb_ddci_wr_thread_t *ddci_wr_thread, const uint8_t *tsb, int len )
+linuxdvb_ddci_wr_thread_buffer_put(linuxdvb_ddci_wr_thread_t *ddci_wr_thread, const uint8_t *tsb, int len)
 {
   /* We need to lock this function against linuxdvb_ddci_wr_thread_stop, because
    * linuxdvb_ddci_wr_thread_buffer_put may be executed by another thread
@@ -485,7 +470,7 @@ linuxdvb_ddci_wr_thread_buffer_put
    */
   tvh_mutex_lock(&ddci_wr_thread->lddci_thread_lock);
   if (linuxdvb_ddci_thread_running(LDDCI_TO_THREAD(ddci_wr_thread)))
-    linuxdvb_ddci_send_buffer_put(&ddci_wr_thread->lddci_send_buffer, tsb, len );
+    linuxdvb_ddci_send_buffer_put(&ddci_wr_thread->lddci_send_buffer, tsb, len);
   tvh_mutex_unlock(&ddci_wr_thread->lddci_thread_lock);
 }
 
@@ -496,11 +481,11 @@ linuxdvb_ddci_wr_thread_buffer_put
  *
  *****************************************************************************/
 static void
-linuxdvb_ddci_rd_thread_statistic ( void *aux )
+linuxdvb_ddci_rd_thread_statistic(void *aux)
 {
   linuxdvb_ddci_rd_thread_t *ddci_rd_thread = aux;
-  linuxdvb_ddci_thread_t    *ddci_thread = aux;
-  char                      *ci_id = ddci_thread->lddci->lddci_id;
+  linuxdvb_ddci_thread_t *ddci_thread = aux;
+  char *ci_id = ddci_thread->lddci->lddci_id;
   int pkgCntR = ddci_rd_thread->lddci_recv_pkgCntR;
   int pkgCntW = ddci_rd_thread->lddci_recv_pkgCntW;
   int pkgCntS = ddci_rd_thread->lddci_recv_pkgCntS;
@@ -527,7 +512,7 @@ linuxdvb_ddci_rd_thread_statistic ( void *aux )
 }
 
 static void
-linuxdvb_ddci_rd_thread_statistic_clr ( linuxdvb_ddci_rd_thread_t *ddci_rd_thread )
+linuxdvb_ddci_rd_thread_statistic_clr(linuxdvb_ddci_rd_thread_t *ddci_rd_thread)
 {
   ddci_rd_thread->lddci_recv_pkgCntR = 0;
   ddci_rd_thread->lddci_recv_pkgCntW = 0;
@@ -538,24 +523,24 @@ linuxdvb_ddci_rd_thread_statistic_clr ( linuxdvb_ddci_rd_thread_t *ddci_rd_threa
 }
 
 static inline int
-ddci_ts_sync_count ( const uint8_t *tsb, int len )
+ddci_ts_sync_count(const uint8_t *tsb, int len)
 {
   const uint8_t *start = tsb;
 
-#define LDDCI_TS_SIZE_10  (LDDCI_TS_SIZE * 10)
+#define LDDCI_TS_SIZE_10 (LDDCI_TS_SIZE * 10)
 
   while (len >= LDDCI_TS_SIZE) {
     if (len >= LDDCI_TS_SIZE_10 &&
-        tsb[0*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[1*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[2*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[3*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[4*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[5*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[6*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[7*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[8*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
-        tsb[9*LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE) {
+        tsb[0 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[1 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[2 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[3 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[4 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[5 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[6 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[7 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[8 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE &&
+        tsb[9 * LDDCI_TS_SIZE] == LDDCI_TS_SYNC_BYTE) {
       len -= LDDCI_TS_SIZE_10;
       tsb += LDDCI_TS_SIZE_10;
     } else if (*tsb == LDDCI_TS_SYNC_BYTE) {
@@ -569,7 +554,7 @@ ddci_ts_sync_count ( const uint8_t *tsb, int len )
 }
 
 static int
-ddci_ts_sync_search ( const uint8_t *tsb, int len )
+ddci_ts_sync_search(const uint8_t *tsb, int len)
 {
   int skipped = 0;
 
@@ -583,7 +568,7 @@ ddci_ts_sync_search ( const uint8_t *tsb, int len )
 }
 
 static inline int
-ddci_ts_sync ( const uint8_t *tsb, int len )
+ddci_ts_sync(const uint8_t *tsb, int len)
 {
   /* it is enough to check the first byte for sync, because the data
    * written into the CAM was completely in sync. In fact this check is
@@ -600,12 +585,12 @@ ddci_is_scrambled(const uint8_t *tsb)
 }
 
 static void *
-linuxdvb_ddci_read_thread ( void *arg )
+linuxdvb_ddci_read_thread(void *arg)
 {
   linuxdvb_ddci_rd_thread_t *ddci_rd_thread = arg;
-  linuxdvb_ddci_thread_t    *ddci_thread = arg;
-  int                        fd = ddci_thread->lddci->lddci_fdR;
-  char                      *ci_id = ddci_thread->lddci->lddci_id;
+  linuxdvb_ddci_thread_t *ddci_thread = arg;
+  int fd = ddci_thread->lddci->lddci_fdR;
+  char *ci_id = ddci_thread->lddci->lddci_id;
   tvhpoll_event_t ev[1];
   tvhpoll_t *efd;
   sbuf_t sb;
@@ -651,7 +636,7 @@ linuxdvb_ddci_read_thread ( void *arg )
 
       len = sb.sb_ptr;
       if (len < LDDCI_MIN_TS_PKT)
-          continue;
+        continue;
 
       tsb = sb.sb_data;
       skip = ddci_ts_sync(tsb, len);
@@ -663,7 +648,7 @@ linuxdvb_ddci_read_thread ( void *arg )
       }
 
       if (len < LDDCI_MIN_TS_SYN)
-          continue;
+        continue;
 
       /* receive only whole packets */
       len -= len % LDDCI_TS_SIZE;
@@ -707,13 +692,13 @@ linuxdvb_ddci_read_thread ( void *arg )
 }
 
 static inline void
-linuxdvb_ddci_rd_thread_init ( linuxdvb_ddci_t *lddci )
+linuxdvb_ddci_rd_thread_init(linuxdvb_ddci_t *lddci)
 {
   linuxdvb_ddci_thread_init(lddci, LDDCI_TO_THREAD(&lddci->lddci_rd_thread));
 }
 
 static int
-linuxdvb_ddci_rd_thread_start ( linuxdvb_ddci_rd_thread_t *ddci_rd_thread )
+linuxdvb_ddci_rd_thread_start(linuxdvb_ddci_rd_thread_t *ddci_rd_thread)
 {
   int e;
 
@@ -727,7 +712,7 @@ linuxdvb_ddci_rd_thread_start ( linuxdvb_ddci_rd_thread_t *ddci_rd_thread )
 }
 
 static inline void
-linuxdvb_ddci_rd_thread_stop ( linuxdvb_ddci_rd_thread_t *ddci_rd_thread )
+linuxdvb_ddci_rd_thread_stop(linuxdvb_ddci_rd_thread_t *ddci_rd_thread)
 {
   linuxdvb_ddci_thread_stop(LDDCI_TO_THREAD(ddci_rd_thread));
 }
@@ -740,7 +725,7 @@ linuxdvb_ddci_rd_thread_stop ( linuxdvb_ddci_rd_thread_t *ddci_rd_thread )
  *****************************************************************************/
 
 linuxdvb_ddci_t *
-linuxdvb_ddci_create ( linuxdvb_transport_t *lcat, const char *ci_path)
+linuxdvb_ddci_create(linuxdvb_transport_t *lcat, const char *ci_path)
 {
   linuxdvb_ddci_t *lddci;
 
@@ -761,7 +746,7 @@ linuxdvb_ddci_create ( linuxdvb_transport_t *lcat, const char *ci_path)
 }
 
 void
-linuxdvb_ddci_destroy ( linuxdvb_ddci_t *lddci )
+linuxdvb_ddci_destroy(linuxdvb_ddci_t *lddci)
 {
   if (!lddci)
     return;
@@ -773,7 +758,7 @@ linuxdvb_ddci_destroy ( linuxdvb_ddci_t *lddci )
 }
 
 void
-linuxdvb_ddci_close ( linuxdvb_ddci_t *lddci )
+linuxdvb_ddci_close(linuxdvb_ddci_t *lddci)
 {
   int closed = 0;
 
@@ -798,7 +783,7 @@ linuxdvb_ddci_close ( linuxdvb_ddci_t *lddci )
 }
 
 int
-linuxdvb_ddci_open ( linuxdvb_ddci_t *lddci )
+linuxdvb_ddci_open(linuxdvb_ddci_t *lddci)
 {
   int ret = 0;
 
@@ -814,8 +799,7 @@ linuxdvb_ddci_open ( linuxdvb_ddci_t *lddci )
       ret = linuxdvb_ddci_wr_thread_start(&lddci->lddci_wr_thread);
       if (!ret)
         ret = linuxdvb_ddci_rd_thread_start(&lddci->lddci_rd_thread);
-    }
-    else {
+    } else {
       tvhtrace(LS_DDCI, "open write/read failed %s %s (fd-W %d, fd-R %d)",
                lddci->lddci_id, lddci->lddci_path, lddci->lddci_fdW,
                lddci->lddci_fdR);
@@ -832,8 +816,7 @@ linuxdvb_ddci_open ( linuxdvb_ddci_t *lddci )
 }
 
 void
-linuxdvb_ddci_put
-  ( linuxdvb_ddci_t *lddci, service_t *t, const uint8_t *tsb, int len )
+linuxdvb_ddci_put(linuxdvb_ddci_t *lddci, service_t *t, const uint8_t *tsb, int len)
 {
   /* ignore duplicates
    * Note: Checking only the pointer is possible, because the calling
@@ -852,11 +835,11 @@ linuxdvb_ddci_put
    * And also remove the CAT from the stream and generate a faked one.
    */
 
-  linuxdvb_ddci_wr_thread_buffer_put(&lddci->lddci_wr_thread, tsb, len );
+  linuxdvb_ddci_wr_thread_buffer_put(&lddci->lddci_wr_thread, tsb, len);
 }
 
 void
-linuxdvb_ddci_assign ( linuxdvb_ddci_t *lddci, service_t *t )
+linuxdvb_ddci_assign(linuxdvb_ddci_t *lddci, service_t *t)
 {
   if (!idnode_set_exists(lddci->lddci_services, &t->s_id)) {
     mpegts_service_t *s = (mpegts_service_t *)t;
@@ -869,21 +852,21 @@ linuxdvb_ddci_assign ( linuxdvb_ddci_t *lddci, service_t *t )
       lddci->lddci_mi = s->s_dvb_active_input;
     } else {
       txt = "(MCD) ";
-      assert( lddci->lddci_mm == s->s_dvb_mux);
-      assert( lddci->lddci_mi == s->s_dvb_active_input);
+      assert(lddci->lddci_mm == s->s_dvb_mux);
+      assert(lddci->lddci_mi == s->s_dvb_active_input);
     }
 
-    tvhnotice(LS_DDCI, "CAM %s %sassigned to %p", lddci->lddci_id, txt, t );
+    tvhnotice(LS_DDCI, "CAM %s %sassigned to %p", lddci->lddci_id, txt, t);
 
     idnode_set_add(lddci->lddci_services, &t->s_id, NULL, NULL);
   }
 }
 
 void
-linuxdvb_ddci_unassign ( linuxdvb_ddci_t *lddci, service_t *t )
+linuxdvb_ddci_unassign(linuxdvb_ddci_t *lddci, service_t *t)
 {
   if (idnode_set_exists(lddci->lddci_services, &t->s_id)) {
-    tvhnotice(LS_DDCI, "CAM %s unassigned from %p", lddci->lddci_id, t );
+    tvhnotice(LS_DDCI, "CAM %s unassigned from %p", lddci->lddci_id, t);
 
     idnode_set_remove(lddci->lddci_services, &t->s_id);
   }
@@ -896,7 +879,7 @@ linuxdvb_ddci_unassign ( linuxdvb_ddci_t *lddci, service_t *t )
 }
 
 int
-linuxdvb_ddci_do_not_assign ( linuxdvb_ddci_t *lddci, service_t *t, int multi )
+linuxdvb_ddci_do_not_assign(linuxdvb_ddci_t *lddci, service_t *t, int multi)
 {
   mpegts_service_t *s = (mpegts_service_t *)t;
 

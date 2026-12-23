@@ -29,7 +29,7 @@
  */
 
 typedef struct tvh2satip {
-  int         t; ///< TVH internal value
+  int t; ///< TVH internal value
   const char *s; ///< SATIP API value
 } tvh2satip_t;
 
@@ -41,7 +41,7 @@ satip_rtsp_setup_find(const char *prefix, tvh2satip_t *tbl,
 {
   while (tbl->t >= 0) {
     if (tbl->t == src)
-     return tbl->s;
+      return tbl->s;
     tbl++;
   }
   tvhtrace(LS_SATIP, "%s - cannot translate %d", prefix, src);
@@ -73,93 +73,93 @@ satip_rtsp_add_ival(const char *name, char *buf, uint32_t val)
 }
 
 int
-satip_rtsp_setup( http_client_t *hc, int src, int fe,
-                  int udp_port, const dvb_mux_conf_t *dmc, int flags,
-                  int weight )
+satip_rtsp_setup(http_client_t *hc, int src, int fe,
+                 int udp_port, const dvb_mux_conf_t *dmc, int flags,
+                 int weight)
 {
   static tvh2satip_t msys[] = {
-    { .t = DVB_SYS_DVBT,                      "dvbt"  },
-    { .t = DVB_SYS_DVBT2,                     "dvbt2" },
-    { .t = DVB_SYS_DVBS,                      "dvbs"  },
-    { .t = DVB_SYS_DVBS2,                     "dvbs2" },
-    { .t = DVB_SYS_DVBC_ANNEX_A,              "dvbc"  },
-    { .t = DVB_SYS_DVBC_ANNEX_C,              "dvbc2" },
-    { .t = DVB_SYS_ATSC,                      "atsc"  },
-    { .t = DVB_SYS_ISDBT,                     "isdbt" },
-    { .t = DVB_SYS_DVBC_ANNEX_B,              "dvbcb" },
+    { .t = DVB_SYS_DVBT, "dvbt" },
+    { .t = DVB_SYS_DVBT2, "dvbt2" },
+    { .t = DVB_SYS_DVBS, "dvbs" },
+    { .t = DVB_SYS_DVBS2, "dvbs2" },
+    { .t = DVB_SYS_DVBC_ANNEX_A, "dvbc" },
+    { .t = DVB_SYS_DVBC_ANNEX_C, "dvbc2" },
+    { .t = DVB_SYS_ATSC, "atsc" },
+    { .t = DVB_SYS_ISDBT, "isdbt" },
+    { .t = DVB_SYS_DVBC_ANNEX_B, "dvbcb" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t pol[] = {
-    { .t = DVB_POLARISATION_HORIZONTAL,       "h"     },
-    { .t = DVB_POLARISATION_VERTICAL,         "v"     },
-    { .t = DVB_POLARISATION_CIRCULAR_LEFT,    "l"     },
-    { .t = DVB_POLARISATION_CIRCULAR_RIGHT,   "r"     },
+    { .t = DVB_POLARISATION_HORIZONTAL, "h" },
+    { .t = DVB_POLARISATION_VERTICAL, "v" },
+    { .t = DVB_POLARISATION_CIRCULAR_LEFT, "l" },
+    { .t = DVB_POLARISATION_CIRCULAR_RIGHT, "r" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t ro[] = {
-    { .t = DVB_ROLLOFF_AUTO,                  "0.35"  },
-    { .t = DVB_ROLLOFF_20,                    "0.20"  },
-    { .t = DVB_ROLLOFF_25,                    "0.25"  },
-    { .t = DVB_ROLLOFF_35,                    "0.35"  },
+    { .t = DVB_ROLLOFF_AUTO, "0.35" },
+    { .t = DVB_ROLLOFF_20, "0.20" },
+    { .t = DVB_ROLLOFF_25, "0.25" },
+    { .t = DVB_ROLLOFF_35, "0.35" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t mtype[] = {
-    { .t = DVB_MOD_AUTO,                      "auto"  },
-    { .t = DVB_MOD_QAM_16,                    "16qam" },
-    { .t = DVB_MOD_QAM_32,                    "32qam" },
-    { .t = DVB_MOD_QAM_64,                    "64qam" },
-    { .t = DVB_MOD_QAM_128,                   "128qam"},
-    { .t = DVB_MOD_QAM_256,                   "256qam"},
-    { .t = DVB_MOD_QPSK,                      "qpsk"  },
-    { .t = DVB_MOD_PSK_8,                     "8psk"  },
-    { .t = DVB_MOD_APSK_16,                   "16apsk"},
-    { .t = DVB_MOD_APSK_32,                   "32apsk"},
+    { .t = DVB_MOD_AUTO, "auto" },
+    { .t = DVB_MOD_QAM_16, "16qam" },
+    { .t = DVB_MOD_QAM_32, "32qam" },
+    { .t = DVB_MOD_QAM_64, "64qam" },
+    { .t = DVB_MOD_QAM_128, "128qam" },
+    { .t = DVB_MOD_QAM_256, "256qam" },
+    { .t = DVB_MOD_QPSK, "qpsk" },
+    { .t = DVB_MOD_PSK_8, "8psk" },
+    { .t = DVB_MOD_APSK_16, "16apsk" },
+    { .t = DVB_MOD_APSK_32, "32apsk" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t plts[] = {
-    { .t = DVB_PILOT_AUTO,                    "auto"  },
-    { .t = DVB_PILOT_ON,                      "on"    },
-    { .t = DVB_PILOT_OFF,                     "off"   },
+    { .t = DVB_PILOT_AUTO, "auto" },
+    { .t = DVB_PILOT_ON, "on" },
+    { .t = DVB_PILOT_OFF, "off" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t fec[] = {
-    { .t = DVB_FEC_AUTO,                      "auto"  },
-    { .t = DVB_FEC_1_2,                       "12"    },
-    { .t = DVB_FEC_2_3,                       "23"    },
-    { .t = DVB_FEC_3_4,                       "34"    },
-    { .t = DVB_FEC_3_5,                       "35"    },
-    { .t = DVB_FEC_4_5,                       "45"    },
-    { .t = DVB_FEC_5_6,                       "56"    },
-    { .t = DVB_FEC_7_8,                       "78"    },
-    { .t = DVB_FEC_8_9,                       "89"    },
-    { .t = DVB_FEC_9_10,                      "910"   },
+    { .t = DVB_FEC_AUTO, "auto" },
+    { .t = DVB_FEC_1_2, "12" },
+    { .t = DVB_FEC_2_3, "23" },
+    { .t = DVB_FEC_3_4, "34" },
+    { .t = DVB_FEC_3_5, "35" },
+    { .t = DVB_FEC_4_5, "45" },
+    { .t = DVB_FEC_5_6, "56" },
+    { .t = DVB_FEC_7_8, "78" },
+    { .t = DVB_FEC_8_9, "89" },
+    { .t = DVB_FEC_9_10, "910" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t plsm[] = {
-    { .t = DVB_PLS_ROOT,                      "root"  },
-    { .t = DVB_PLS_GOLD,                      "gold"  },
-    { .t = DVB_PLS_COMBO,                     "combo" },
+    { .t = DVB_PLS_ROOT, "root" },
+    { .t = DVB_PLS_GOLD, "gold" },
+    { .t = DVB_PLS_COMBO, "combo" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t tmode[] = {
-    { .t = DVB_TRANSMISSION_MODE_AUTO,        "auto"  },
-    { .t = DVB_TRANSMISSION_MODE_1K,          "1k"    },
-    { .t = DVB_TRANSMISSION_MODE_2K,          "2k"    },
-    { .t = DVB_TRANSMISSION_MODE_4K,          "4k"    },
-    { .t = DVB_TRANSMISSION_MODE_8K,          "8k"    },
-    { .t = DVB_TRANSMISSION_MODE_16K,         "16k"   },
-    { .t = DVB_TRANSMISSION_MODE_32K,         "32k"   },
+    { .t = DVB_TRANSMISSION_MODE_AUTO, "auto" },
+    { .t = DVB_TRANSMISSION_MODE_1K, "1k" },
+    { .t = DVB_TRANSMISSION_MODE_2K, "2k" },
+    { .t = DVB_TRANSMISSION_MODE_4K, "4k" },
+    { .t = DVB_TRANSMISSION_MODE_8K, "8k" },
+    { .t = DVB_TRANSMISSION_MODE_16K, "16k" },
+    { .t = DVB_TRANSMISSION_MODE_32K, "32k" },
     { .t = TABLE_EOD }
   };
   static tvh2satip_t gi[] = {
-    { .t = DVB_GUARD_INTERVAL_AUTO,           "auto"  },
-    { .t = DVB_GUARD_INTERVAL_1_4,            "14"    },
-    { .t = DVB_GUARD_INTERVAL_1_8,            "18"    },
-    { .t = DVB_GUARD_INTERVAL_1_16,           "116"   },
-    { .t = DVB_GUARD_INTERVAL_1_32,           "132"   },
-    { .t = DVB_GUARD_INTERVAL_1_128,          "1128"  },
-    { .t = DVB_GUARD_INTERVAL_19_128,         "19128" },
-    { .t = DVB_GUARD_INTERVAL_19_256,         "19256" },
+    { .t = DVB_GUARD_INTERVAL_AUTO, "auto" },
+    { .t = DVB_GUARD_INTERVAL_1_4, "14" },
+    { .t = DVB_GUARD_INTERVAL_1_8, "18" },
+    { .t = DVB_GUARD_INTERVAL_1_16, "116" },
+    { .t = DVB_GUARD_INTERVAL_1_32, "132" },
+    { .t = DVB_GUARD_INTERVAL_1_128, "1128" },
+    { .t = DVB_GUARD_INTERVAL_19_128, "19128" },
+    { .t = DVB_GUARD_INTERVAL_19_256, "19256" },
     { .t = TABLE_EOD }
   };
 
@@ -228,7 +228,7 @@ satip_rtsp_setup( http_client_t *hc, int src, int fe,
     if (dmc->u.dmc_fe_qam.fec_inner != DVB_FEC_NONE &&
         dmc->u.dmc_fe_qam.fec_inner != DVB_FEC_AUTO)
       /* note: OctopusNet device does not handle 'fec=auto' */
-      ADD(u.dmc_fe_qam.fec_inner,   fec,   "auto");
+      ADD(u.dmc_fe_qam.fec_inner, fec, "auto");
 
     // for sat>ip compliance
     if (flags & SATIP_SETUP_SPECINV0)
@@ -298,8 +298,8 @@ satip_rtsp_setup( http_client_t *hc, int src, int fe,
 }
 
 static int
-satip_rtsp_pids_split( http_client_t *hc, const char **pids, int size,
-                       const char *s, int maxlen )
+satip_rtsp_pids_split(http_client_t *hc, const char **pids, int size,
+                      const char *s, int maxlen)
 {
   char *ptr;
   int idx = 0;
@@ -330,16 +330,16 @@ _out:
 }
 
 static int
-satip_rtsp_play0( http_client_t *hc, int index, const char *stream, const char *query )
+satip_rtsp_play0(http_client_t *hc, int index, const char *stream, const char *query)
 {
   tvhtrace(LS_SATIP, "%04X: PLAY params[%d] - %s", hc->hc_id, index, query);
   return rtsp_play(hc, stream, query);
 }
 
 int
-satip_rtsp_play( http_client_t *hc, const char *pids,
-                 const char *addpids, const char *delpids,
-                 int max_pids_len, int weight )
+satip_rtsp_play(http_client_t *hc, const char *pids,
+                const char *addpids, const char *delpids,
+                int max_pids_len, int weight)
 {
   char *stream = NULL;
   char _stream[32], _w[24];
@@ -352,9 +352,9 @@ satip_rtsp_play( http_client_t *hc, const char *pids,
   if (max_pids_len < 32)
     max_pids_len = 32;
 
-  pcnt    = satip_rtsp_pids_split(hc, p, ARRAY_SIZE(p), pids, max_pids_len);
-  addcnt  = satip_rtsp_pids_split(hc, add, ARRAY_SIZE(add), addpids, max_pids_len);
-  delcnt  = satip_rtsp_pids_split(hc, del, ARRAY_SIZE(del), delpids, max_pids_len);
+  pcnt = satip_rtsp_pids_split(hc, p, ARRAY_SIZE(p), pids, max_pids_len);
+  addcnt = satip_rtsp_pids_split(hc, add, ARRAY_SIZE(add), addpids, max_pids_len);
+  delcnt = satip_rtsp_pids_split(hc, del, ARRAY_SIZE(del), delpids, max_pids_len);
 
   if (pcnt == 0 && addcnt == 0 && delcnt == 0 && weight <= 0)
     return -EINVAL;
@@ -404,7 +404,7 @@ satip_rtsp_play( http_client_t *hc, const char *pids,
       }
       i = 0;
     }
-    for ( ; i < addcnt; i++) {
+    for (; i < addcnt; i++) {
       snprintf(buf, sizeof(buf), "addpids=%s%s", add[i], _w);
       r = satip_rtsp_play0(hc, index++, stream, buf);
       if (r < 0)

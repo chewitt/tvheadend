@@ -19,32 +19,36 @@ typedef struct aes_priv {
 } aes_priv_t;
 
 /* even cw represents one full 64-bit AES key */
-void aes_set_even_control_word(void *keys, const uint8_t *pk)
+void
+aes_set_even_control_word(void *keys, const uint8_t *pk)
 {
-  AES_set_decrypt_key(pk, 64, &((aes_priv_t *) keys)->keys[0]);
+  AES_set_decrypt_key(pk, 64, &((aes_priv_t *)keys)->keys[0]);
 }
 
 /* odd cw represents one full 64-bit AES key */
-void aes_set_odd_control_word(void *keys, const uint8_t *pk)
+void
+aes_set_odd_control_word(void *keys, const uint8_t *pk)
 {
-  AES_set_decrypt_key(pk, 64, &((aes_priv_t *) keys)->keys[1]);
+  AES_set_decrypt_key(pk, 64, &((aes_priv_t *)keys)->keys[1]);
 }
 
 /* set control words */
-void aes_set_control_words(void *keys,
-                           const uint8_t *ev,
-                           const uint8_t *od)
+void
+aes_set_control_words(void *keys,
+                      const uint8_t *ev,
+                      const uint8_t *od)
 {
-  AES_set_decrypt_key(ev, 64, &((aes_priv_t *) keys)->keys[0]);
-  AES_set_decrypt_key(od, 64, &((aes_priv_t *) keys)->keys[1]);
+  AES_set_decrypt_key(ev, 64, &((aes_priv_t *)keys)->keys[0]);
+  AES_set_decrypt_key(od, 64, &((aes_priv_t *)keys)->keys[1]);
 }
 
 /* allocate key structure */
-void * aes_get_priv_struct(void)
+void *
+aes_get_priv_struct(void)
 {
   aes_priv_t *keys;
 
-  keys = (aes_priv_t *) malloc(sizeof(aes_priv_t));
+  keys = (aes_priv_t *)malloc(sizeof(aes_priv_t));
   if (keys) {
     static const uint8_t pk[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
     aes_set_control_words(keys, pk, pk);
@@ -53,13 +57,15 @@ void * aes_get_priv_struct(void)
 }
 
 /* free key structure */
-void aes_free_priv_struct(void *keys)
+void
+aes_free_priv_struct(void *keys)
 {
   free(keys);
 }
 
 /* decrypt */
-void aes_decrypt_packet(void *keys, const uint8_t *pkt)
+void
+aes_decrypt_packet(void *keys, const uint8_t *pkt)
 {
   uint_fast8_t ev_od = 0;
   uint_fast8_t xc0, offset;
@@ -80,7 +86,7 @@ void aes_decrypt_packet(void *keys, const uint8_t *pkt)
     offset = 4;
   }
 
-  k = &((aes_priv_t *) keys)->keys[ev_od];
+  k = &((aes_priv_t *)keys)->keys[ev_od];
   for (; offset <= (188 - 8); offset += 8) {
     AES_ecb_encrypt(pkt + offset, (uint8_t *)(pkt + offset), k, AES_DECRYPT);
   }

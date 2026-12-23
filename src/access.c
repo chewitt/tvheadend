@@ -82,14 +82,14 @@ static access_ticket_t *
 access_ticket_find(const char *id)
 {
   access_ticket_t *at = NULL;
-  
-  if(id != NULL) {
+
+  if (id != NULL) {
     /* assume that newer tickets are hit more probably */
     TAILQ_FOREACH_REVERSE(at, &access_tickets, access_ticket_queue, at_link)
-      if(!strcmp(at->at_id, id))
+      if (!strcmp(at->at_id, id))
         return at;
   }
-  
+
   return NULL;
 }
 
@@ -158,7 +158,7 @@ access_ticket_delete(const char *id)
 {
   access_ticket_t *at;
 
-  if((at = access_ticket_find(id)) == NULL)
+  if ((at = access_ticket_find(id)) == NULL)
     return -1;
 
   access_ticket_destroy(at);
@@ -176,7 +176,7 @@ access_ticket_verify2(const char *id, const char *resource)
   access_ticket_t *at;
   char buf[256], *r;
 
-  if((at = access_ticket_find(id)) == NULL)
+  if ((at = access_ticket_find(id)) == NULL)
     return NULL;
 
   if (tvheadend_webroot) {
@@ -186,7 +186,7 @@ access_ticket_verify2(const char *id, const char *resource)
     r = at->at_resource;
   }
 
-  if(strcmp(r, resource))
+  if (strcmp(r, resource))
     return NULL;
 
   return access_copy(at->at_access);
@@ -361,10 +361,10 @@ netmask_verify(struct access_ipmask_queue *ais, struct sockaddr_storage *src)
   access_ipmask_t *ai;
   int isv4v6 = 0;
   uint32_t v4v6 = 0;
-  
+
   if (src->ss_family == AF_INET6) {
     struct in6_addr *in6 = &(((struct sockaddr_in6 *)src)->sin6_addr);
-    uint32_t *a32 = (uint32_t*)in6->s6_addr;
+    uint32_t *a32 = (uint32_t *)in6->s6_addr;
     if (a32[0] == 0 && a32[1] == 0 && ntohl(a32[2]) == 0x0000FFFFu) {
       isv4v6 = 1;
       v4v6 = ntohl(a32[3]);
@@ -382,7 +382,7 @@ netmask_verify(struct access_ipmask_queue *ais, struct sockaddr_storage *src)
 
     } else if (ai->ai_family == AF_INET && isv4v6) {
 
-      if((v4v6 & ai->ai_netmask) == ai->ai_network)
+      if ((v4v6 & ai->ai_netmask) == ai->ai_network)
         return 1;
 
     } else if (ai->ai_family == AF_INET6 && isv4v6) {
@@ -392,27 +392,26 @@ netmask_verify(struct access_ipmask_queue *ais, struct sockaddr_storage *src)
     } else if (ai->ai_family == AF_INET6 && src->ss_family == AF_INET6) {
 
       struct in6_addr *in6 = &(((struct sockaddr_in6 *)src)->sin6_addr);
-      uint8_t *a8 = (uint8_t*)in6->s6_addr;
-      uint8_t *m8 = (uint8_t*)ai->ai_ip6.s6_addr;
+      uint8_t *a8 = (uint8_t *)in6->s6_addr;
+      uint8_t *m8 = (uint8_t *)ai->ai_ip6.s6_addr;
       int slen = ai->ai_prefixlen;
       uint32_t apos = 0;
       uint8_t lastMask = (0xFFu << (8 - (slen % 8)));
 
-      if(slen < 0 || slen > 128)
+      if (slen < 0 || slen > 128)
         continue;
 
-      while(slen >= 8)
-      {
-        if(a8[apos] != m8[apos])
+      while (slen >= 8) {
+        if (a8[apos] != m8[apos])
           break;
 
         apos += 1;
         slen -= 8;
       }
-      if(slen >= 8)
+      if (slen >= 8)
         continue;
 
-      if(slen == 0 || (a8[apos] & lastMask) == (m8[apos] & lastMask))
+      if (slen == 0 || (a8[apos] & lastMask) == (m8[apos] & lastMask))
         return 1;
     }
   }
@@ -438,8 +437,7 @@ access_ip_blocked(struct sockaddr_storage *src)
  *
  */
 static void
-access_dump_tags
-  (const char *prefix, char *buf, size_t buflen, size_t *_l, htsmsg_t *tags)
+access_dump_tags(const char *prefix, char *buf, size_t buflen, size_t *_l, htsmsg_t *tags)
 {
   size_t l = *_l;
   if (tags) {
@@ -472,25 +470,25 @@ access_dump_a(access_t *a)
   int first;
 
   tvh_strlcatf(buf, sizeof(buf), l,
-    "%s:%s [%c%c%c%c%c%c%c%c%c%c%c], conn=%u:s%u:r%u:l%u%s",
-    a->aa_representative ?: "<no-id>",
-    a->aa_username ?: "<no-user>",
-    a->aa_rights & ACCESS_STREAMING          ? 'S' : ' ',
-    a->aa_rights & ACCESS_ADVANCED_STREAMING ? 'A' : ' ',
-    a->aa_rights & ACCESS_HTSP_STREAMING     ? 'T' : ' ',
-    a->aa_rights & ACCESS_WEB_INTERFACE      ? 'W' : ' ',
-    a->aa_rights & ACCESS_RECORDER           ? 'R' : ' ',
-    a->aa_rights & ACCESS_HTSP_RECORDER      ? 'E' : ' ',
-    a->aa_rights & ACCESS_ALL_RECORDER       ? 'L' : ' ',
-    a->aa_rights & ACCESS_ALL_RW_RECORDER    ? 'D' : ' ',
-    a->aa_rights & ACCESS_FAILED_RECORDER    ? 'F' : ' ',
-    a->aa_rights & ACCESS_HTSP_ANONYMIZE     ? 'H' : ' ',
-    a->aa_rights & ACCESS_ADMIN              ? '*' : ' ',
-    a->aa_conn_limit,
-    a->aa_conn_limit_streaming,
-    a->aa_conn_limit_dvr,
-    a->aa_uilevel,
-    a->aa_match ? ", matched" : "");
+               "%s:%s [%c%c%c%c%c%c%c%c%c%c%c], conn=%u:s%u:r%u:l%u%s",
+               a->aa_representative ?: "<no-id>",
+               a->aa_username ?: "<no-user>",
+               a->aa_rights & ACCESS_STREAMING ? 'S' : ' ',
+               a->aa_rights & ACCESS_ADVANCED_STREAMING ? 'A' : ' ',
+               a->aa_rights & ACCESS_HTSP_STREAMING ? 'T' : ' ',
+               a->aa_rights & ACCESS_WEB_INTERFACE ? 'W' : ' ',
+               a->aa_rights & ACCESS_RECORDER ? 'R' : ' ',
+               a->aa_rights & ACCESS_HTSP_RECORDER ? 'E' : ' ',
+               a->aa_rights & ACCESS_ALL_RECORDER ? 'L' : ' ',
+               a->aa_rights & ACCESS_ALL_RW_RECORDER ? 'D' : ' ',
+               a->aa_rights & ACCESS_FAILED_RECORDER ? 'F' : ' ',
+               a->aa_rights & ACCESS_HTSP_ANONYMIZE ? 'H' : ' ',
+               a->aa_rights & ACCESS_ADMIN ? '*' : ' ',
+               a->aa_conn_limit,
+               a->aa_conn_limit_streaming,
+               a->aa_conn_limit_dvr,
+               a->aa_uilevel,
+               a->aa_match ? ", matched" : "");
 
   if (a->aa_profiles) {
     first = 1;
@@ -500,7 +498,7 @@ access_dump_a(access_t *a)
         if (first)
           tvh_strlcatf(buf, sizeof(buf), l, ", profile=");
         tvh_strlcatf(buf, sizeof(buf), l, "%s'%s'",
-                 first ? "" : ",", profile_get_name(pro));
+                     first ? "" : ",", profile_get_name(pro));
         first = 0;
       }
     }
@@ -516,7 +514,7 @@ access_dump_a(access_t *a)
         if (first)
           tvh_strlcatf(buf, sizeof(buf), l, ", dvr=");
         tvh_strlcatf(buf, sizeof(buf), l, "%s'%s'",
-                 first ? "" : ",", cfg->dvr_config_name ?: "");
+                     first ? "" : ",", cfg->dvr_config_name ?: "");
         first = 0;
       }
     }
@@ -528,7 +526,7 @@ access_dump_a(access_t *a)
     for (first = 0; first < a->aa_chrange_count; first += 2)
       tvh_strlcatf(buf, sizeof(buf), l, ", [chmin=%llu, chmax=%llu]",
                    (long long)a->aa_chrange[first],
-                   (long long)a->aa_chrange[first+1]);
+                   (long long)a->aa_chrange[first + 1]);
   }
 
 
@@ -541,7 +539,8 @@ access_dump_a(access_t *a)
 /*
  *
  */
-static access_t *access_alloc(void)
+static access_t *
+access_alloc(void)
 {
   access_t *a = tvh_calloc(1, sizeof(access_t));
   a->aa_uilevel = -1;
@@ -552,7 +551,8 @@ static access_t *access_alloc(void)
 /*
  *
  */
-static access_t *access_full(access_t *a)
+static access_t *
+access_full(access_t *a)
 {
   a->aa_rights = ACCESS_FULL;
   a->aa_uilevel = UILEVEL_EXPERT;
@@ -609,7 +609,7 @@ access_update(access_t *a, access_entry_t *ae)
     } else {
       LIST_FOREACH(ilm, &ae->ae_profiles, ilm_in1_link) {
         profile_t *pro = (profile_t *)ilm->ilm_in2;
-        if(pro && pro->pro_name && pro->pro_name[0] != '\0') {
+        if (pro && pro->pro_name && pro->pro_name[0] != '\0') {
           if (a->aa_profiles == NULL)
             a->aa_profiles = htsmsg_create_list();
           htsmsg_add_str_exclusive(a->aa_profiles, idnode_uuid_as_str(&pro->pro_id, ubuf));
@@ -624,11 +624,11 @@ access_update(access_t *a, access_entry_t *ae)
     } else {
       LIST_FOREACH(ilm, &ae->ae_dvr_configs, ilm_in1_link) {
         dvr_config_t *dvr = (dvr_config_t *)ilm->ilm_in2;
-        if(dvr && dvr->dvr_config_name[0] != '\0') {
+        if (dvr && dvr->dvr_config_name[0] != '\0') {
           if (a->aa_dvrcfgs == NULL)
             a->aa_dvrcfgs = htsmsg_create_list();
           htsmsg_add_str_exclusive(a->aa_dvrcfgs, idnode_uuid_as_str(&dvr->dvr_id, ubuf));
-         }
+        }
       }
     }
   }
@@ -640,7 +640,7 @@ access_update(access_t *a, access_entry_t *ae)
       htsmsg_t **lst, *lst2;
       LIST_FOREACH(ilm, &ae->ae_chtags, ilm_in1_link) {
         channel_tag_t *ct = (channel_tag_t *)ilm->ilm_in2;
-        if(ct && ct->ct_name[0] != '\0') {
+        if (ct && ct->ct_name[0] != '\0') {
           const char *ct_uuid = idnode_uuid_as_str(&ct->ct_id, ubuf);
           if (ae->ae_chtags_exclude) {
             lst = &a->aa_chtags_exclude;
@@ -701,7 +701,6 @@ access_update(access_t *a, access_entry_t *ae)
   if (ae->ae_change_default_tab) {
     a->aa_default_tab = ae->ae_default_tab;
   }
-
 }
 
 /**
@@ -738,19 +737,19 @@ access_apply_entries(access_t *a, struct sockaddr_storage *src,
 
   TAILQ_FOREACH(ae, &access_entries, ae_link) {
 
-    if(!ae->ae_enabled)
+    if (!ae->ae_enabled)
       continue;
 
-    if(ae->ae_username[0] != '*') {
+    if (ae->ae_username[0] != '*') {
       /* acl entry requires username to match */
-      if(username == NULL || strcmp(username, ae->ae_username))
+      if (username == NULL || strcmp(username, ae->ae_username))
         continue; /* Didn't get one */
     }
 
-    if(!netmask_verify(&ae->ae_ipmasks, src))
+    if (!netmask_verify(&ae->ae_ipmasks, src))
       continue; /* IP based access mismatches */
 
-    if(ae->ae_username[0] != '*')
+    if (ae->ae_username[0] != '*')
       a->aa_match = 1;
 
     access_update(a, ae);
@@ -794,15 +793,15 @@ access_get(struct sockaddr_storage *src, const char *username, verify_callback_t
   if (!passwd_verify(a, username, verify, aux)) {
     a->aa_username = tvh_strdup(username);
     a->aa_representative = tvh_strdup(username);
-    if(!passwd_verify2(username, verify, aux,
-                       superuser_username, superuser_password))
+    if (!passwd_verify2(username, verify, aux,
+                        superuser_username, superuser_password))
       return access_full(a);
   } else {
     s = alloca(50);
     tcp_get_str_from_ip(src, s, 50);
     a->aa_representative = tvh_strdup(s);
-    if(!passwd_verify2(username, verify, aux,
-                       superuser_username, superuser_password))
+    if (!passwd_verify2(username, verify, aux,
+                        superuser_username, superuser_password))
       return access_full(a);
     username = NULL;
   }
@@ -910,7 +909,7 @@ access_check_chrange(htsmsg_t *m, const access_t *a)
     return;
   for (i = 0; i < a->aa_chrange_count; i += 2) {
     chmin = MAX(chmin, a->aa_chrange[i]);
-    chmax = MIN(chmax, a->aa_chrange[i+1]);
+    chmax = MIN(chmax, a->aa_chrange[i + 1]);
   }
   access_check_chnum(m, "channel_min", chmin);
   access_check_chnum(m, "channel_max", chmax);
@@ -1029,7 +1028,7 @@ access_get_by_username(const char *username)
   a->aa_username = tvh_strdup(username);
   a->aa_representative = tvh_strdup(username);
 
-  if(access_noacl)
+  if (access_noacl)
     return access_full(a);
 
   if (username[0] == '\0')
@@ -1037,10 +1036,10 @@ access_get_by_username(const char *username)
 
   TAILQ_FOREACH(ae, &access_entries, ae_link) {
 
-    if(!ae->ae_enabled)
+    if (!ae->ae_enabled)
       continue;
 
-    if(ae->ae_username[0] == '*' || strcmp(ae->ae_username, username))
+    if (ae->ae_username[0] == '*' || strcmp(ae->ae_username, username))
       continue;
 
     access_update(a, ae);
@@ -1064,7 +1063,7 @@ access_get_by_addr(struct sockaddr_storage *src)
   tcp_get_str_from_ip(src, buf, sizeof(buf));
   a->aa_representative = tvh_strdup(buf);
 
-  if(access_noacl)
+  if (access_noacl)
     return access_full(a);
 
   if (access_ip_blocked(src))
@@ -1072,13 +1071,13 @@ access_get_by_addr(struct sockaddr_storage *src)
 
   TAILQ_FOREACH(ae, &access_entries, ae_link) {
 
-    if(!ae->ae_enabled)
+    if (!ae->ae_enabled)
       continue;
 
-    if(ae->ae_username[0] != '*')
+    if (ae->ae_username[0] != '*')
       continue;
 
-    if(!netmask_verify(&ae->ae_ipmasks, src))
+    if (!netmask_verify(&ae->ae_ipmasks, src))
       continue; /* IP based access mismatches */
 
     access_update(a, ae);
@@ -1111,7 +1110,7 @@ access_get_by_auth(struct sockaddr_storage *src, const char *id)
   if (!pw)
     return NULL;
   a = access_get(src, pw->pw_username, access_get_by_auth_verify, NULL);
-  a->aa_rights &= ACCESS_ADVANCED_STREAMING|ACCESS_STREAMING;
+  a->aa_rights &= ACCESS_ADVANCED_STREAMING | ACCESS_STREAMING;
   tvh_str_set(&a->aa_auth, id);
   return a;
 }
@@ -1136,7 +1135,8 @@ access_set_prefix_default(struct access_ipmask_queue *ais)
 /**
  *
  */
-static int access_addr4_empty(const char *s)
+static int
+access_addr4_empty(const char *s)
 {
   int empty = 1;
   while (*s) {
@@ -1157,7 +1157,8 @@ static int access_addr4_empty(const char *s)
 /**
  *
  */
-static int access_addr6_empty(const char *s)
+static int
+access_addr6_empty(const char *s)
 {
   int empty = 1;
   while (*s) {
@@ -1189,7 +1190,7 @@ access_set_prefix(struct access_ipmask_queue *ais, const char *prefix, int dflt)
   in_addr_t s_addr;
   access_ipmask_t *ai = NULL;
 
-  while((ai = TAILQ_FIRST(ais)) != NULL) {
+  while ((ai = TAILQ_FIRST(ais)) != NULL) {
     TAILQ_REMOVE(ais, ai, ai_link);
     free(ai);
   }
@@ -1239,8 +1240,8 @@ access_set_prefix(struct access_ipmask_queue *ais, const char *prefix, int dflt)
       s_addr = inet_addr(buf);
       ai->ai_prefixlen = prefixlen;
 
-      ai->ai_netmask   = prefixlen ? 0xffffffff << (32 - prefixlen) : 0;
-      ai->ai_network   = ntohl(s_addr) & ai->ai_netmask;
+      ai->ai_netmask = prefixlen ? 0xffffffff << (32 - prefixlen) : 0;
+      ai->ai_network = ntohl(s_addr) & ai->ai_netmask;
     }
 
     TAILQ_INSERT_TAIL(ais, ai, ai_link);
@@ -1264,7 +1265,8 @@ fnext:
 /**
  *
  */
-static const char *access_get_prefix(struct access_ipmask_queue *ais)
+static const char *
+access_get_prefix(struct access_ipmask_queue *ais)
 {
   char addrbuf[50];
   access_ipmask_t *ai;
@@ -1272,10 +1274,10 @@ static const char *access_get_prefix(struct access_ipmask_queue *ais)
   uint32_t s_addr;
 
   prop_sbuf[0] = prop_sbuf[1] = '\0';
-  TAILQ_FOREACH(ai, ais, ai_link)   {
-    if(PROP_SBUF_LEN-pos <= 0)
+  TAILQ_FOREACH(ai, ais, ai_link) {
+    if (PROP_SBUF_LEN - pos <= 0)
       break;
-    if(ai->ai_family == AF_INET6) {
+    if (ai->ai_family == AF_INET6) {
       inet_ntop(AF_INET6, &ai->ai_ip6, addrbuf, sizeof(addrbuf));
     } else {
       s_addr = htonl(ai->ai_network);
@@ -1348,23 +1350,23 @@ access_entry_create(const char *uuid, htsmsg_t *conf)
 
   if (conf) {
     /* defaults */
-    ae->ae_change_lang    = 1;
+    ae->ae_change_lang = 1;
     ae->ae_change_lang_ui = 1;
-    ae->ae_change_theme   = 1;
+    ae->ae_change_theme = 1;
     ae->ae_change_uilevel = 1;
     ae->ae_change_profiles = 1;
     ae->ae_change_conn_limit = 1;
     ae->ae_change_dvr_configs = 1;
     ae->ae_change_chrange = 1;
-    ae->ae_change_chtags  = 1;
-    ae->ae_change_rights  = 1;
+    ae->ae_change_chtags = 1;
+    ae->ae_change_rights = 1;
     ae->ae_change_xmltv_output_format = 1;
     ae->ae_change_htsp_output_format = 1;
     ae->ae_change_default_tab = CONFIG_DEFAULT_TAB_SYSTEM;
     ae->ae_htsp_streaming = 1;
-    ae->ae_htsp_dvr       = 1;
-    ae->ae_all_dvr        = 1;
-    ae->ae_failed_dvr     = 1;
+    ae->ae_htsp_dvr = 1;
+    ae->ae_all_dvr = 1;
+    ae->ae_failed_dvr = 1;
     idnode_load(&ae->ae_id, conf);
     access_entry_update_rights(ae);
     TAILQ_FOREACH(ae2, &access_entries, ae_link)
@@ -1410,8 +1412,7 @@ access_entry_destroy(access_entry_t *ae, int delconf)
   idnode_list_destroy(&ae->ae_dvr_configs, ae);
   idnode_list_destroy(&ae->ae_chtags, ae);
 
-  while((ai = TAILQ_FIRST(&ae->ae_ipmasks)) != NULL)
-  {
+  while ((ai = TAILQ_FIRST(&ae->ae_ipmasks)) != NULL) {
     TAILQ_REMOVE(&ae->ae_ipmasks, ai, ai_link);
     free(ai);
   }
@@ -1518,8 +1519,7 @@ access_entry_class_movedown(idnode_t *self)
 }
 
 static void
-access_entry_class_get_title
-  (idnode_t *self, const char *lang, char *buf, size_t dstsize)
+access_entry_class_get_title(idnode_t *self, const char *lang, char *buf, size_t dstsize)
 {
   access_entry_t *ae = (access_entry_t *)self;
 
@@ -1553,7 +1553,7 @@ access_entry_class_prefix_get(void *o)
 }
 
 static int
-access_entry_chtag_set_cb ( idnode_t *in1, idnode_t *in2, void *origin )
+access_entry_chtag_set_cb(idnode_t *in1, idnode_t *in2, void *origin)
 {
   access_entry_t *ae = (access_entry_t *)in1;
   idnode_list_mapping_t *ilm;
@@ -1578,13 +1578,13 @@ access_entry_chtag_get(void *o)
 }
 
 static char *
-access_entry_chtag_rend (void *o, const char *lang)
+access_entry_chtag_rend(void *o, const char *lang)
 {
   return idnode_list_get_csv1(&((access_entry_t *)o)->ae_chtags, lang);
 }
 
 static int
-access_entry_dvr_config_set_cb ( idnode_t *in1, idnode_t *in2, void *origin )
+access_entry_dvr_config_set_cb(idnode_t *in1, idnode_t *in2, void *origin)
 {
   access_entry_t *ae = (access_entry_t *)in1;
   idnode_list_mapping_t *ilm;
@@ -1609,13 +1609,13 @@ access_entry_dvr_config_get(void *o)
 }
 
 static char *
-access_entry_dvr_config_rend (void *o, const char *lang)
+access_entry_dvr_config_rend(void *o, const char *lang)
 {
   return idnode_list_get_csv1(&((access_entry_t *)o)->ae_dvr_configs, lang);
 }
 
 static int
-access_entry_profile_set_cb ( idnode_t *in1, idnode_t *in2, void *origin )
+access_entry_profile_set_cb(idnode_t *in1, idnode_t *in2, void *origin)
 {
   access_entry_t *ae = (access_entry_t *)in1;
   idnode_list_mapping_t *ilm;
@@ -1640,118 +1640,118 @@ access_entry_profile_get(void *o)
 }
 
 static char *
-access_entry_profile_rend (void *o, const char *lang)
+access_entry_profile_rend(void *o, const char *lang)
 {
   return idnode_list_get_csv1(&((access_entry_t *)o)->ae_profiles, lang);
 }
 
 static htsmsg_t *
-access_entry_conn_limit_type_enum ( void *p, const char *lang )
+access_entry_conn_limit_type_enum(void *p, const char *lang)
 {
   static struct strtab
-  conn_limit_type_tab[] = {
-    { N_("All (Streaming plus DVR)"),  ACCESS_CONN_LIMIT_TYPE_ALL },
-    { N_("Streaming"),                 ACCESS_CONN_LIMIT_TYPE_STREAMING   },
-    { N_("DVR"),                       ACCESS_CONN_LIMIT_TYPE_DVR },
-  };
+    conn_limit_type_tab[] = {
+      { N_("All (Streaming plus DVR)"), ACCESS_CONN_LIMIT_TYPE_ALL },
+      { N_("Streaming"), ACCESS_CONN_LIMIT_TYPE_STREAMING },
+      { N_("DVR"), ACCESS_CONN_LIMIT_TYPE_DVR },
+    };
   return strtab2htsmsg(conn_limit_type_tab, 1, lang);
 }
 
 static htsmsg_t *
-access_entry_xmltv_output_format_enum ( void *p, const char *lang )
+access_entry_xmltv_output_format_enum(void *p, const char *lang)
 {
   static struct strtab
-  xmltv_output_format_tab[] = {
-    { N_("All"),                           ACCESS_XMLTV_OUTPUT_FORMAT_ALL },
-    { N_("Basic"),                         ACCESS_XMLTV_OUTPUT_FORMAT_BASIC },
-    { N_("Basic Alternative (No Hash)"),   ACCESS_XMLTV_OUTPUT_FORMAT_BASIC_NO_HASH },
-  };
+    xmltv_output_format_tab[] = {
+      { N_("All"), ACCESS_XMLTV_OUTPUT_FORMAT_ALL },
+      { N_("Basic"), ACCESS_XMLTV_OUTPUT_FORMAT_BASIC },
+      { N_("Basic Alternative (No Hash)"), ACCESS_XMLTV_OUTPUT_FORMAT_BASIC_NO_HASH },
+    };
   return strtab2htsmsg(xmltv_output_format_tab, 1, lang);
 }
 
 static htsmsg_t *
-access_entry_htsp_output_format_enum ( void *p, const char *lang )
+access_entry_htsp_output_format_enum(void *p, const char *lang)
 {
   static struct strtab
-  htsp_output_format_tab[] = {
-    { N_("All"),                           ACCESS_HTSP_OUTPUT_FORMAT_ALL },
-    { N_("Basic"),                         ACCESS_HTSP_OUTPUT_FORMAT_BASIC },
-  };
+    htsp_output_format_tab[] = {
+      { N_("All"), ACCESS_HTSP_OUTPUT_FORMAT_ALL },
+      { N_("Basic"), ACCESS_HTSP_OUTPUT_FORMAT_BASIC },
+    };
   return strtab2htsmsg(htsp_output_format_tab, 1, lang);
 }
 
 htsmsg_t *
-language_get_list ( void *obj, const char *lang )
+language_get_list(void *obj, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "language/locale");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "language/locale");
   return m;
 }
 
 htsmsg_t *
-language_get_ui_list ( void *obj, const char *lang )
+language_get_ui_list(void *obj, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "language/ui_locale");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "language/ui_locale");
   return m;
 }
 
 htsmsg_t *
-user_get_userlist ( void *obj, const char *lang )
+user_get_userlist(void *obj, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "access/entry/userlist");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "access/entry/userlist");
   htsmsg_add_str(m, "event", "access");
   return m;
 }
 
 static htsmsg_t *
-uilevel_get_list ( void *o, const char *lang )
+uilevel_get_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Default"),  UILEVEL_DEFAULT },
-    { N_("Basic"),    UILEVEL_BASIC },
+    { N_("Default"), UILEVEL_DEFAULT },
+    { N_("Basic"), UILEVEL_BASIC },
     { N_("Advanced"), UILEVEL_ADVANCED },
-    { N_("Expert"),   UILEVEL_EXPERT },
+    { N_("Expert"), UILEVEL_EXPERT },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-uilevel_nochange_get_list ( void *o, const char *lang )
+uilevel_nochange_get_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Default"),  -1 },
-    { N_("No"),        0 },
-    { N_("Yes"),       1 },
+    { N_("Default"), -1 },
+    { N_("No"), 0 },
+    { N_("Yes"), 1 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 htsmsg_t *
-theme_get_ui_list ( void *p, const char *lang )
+theme_get_ui_list(void *p, const char *lang)
 {
   static struct strtab_str tab[] = {
-    { N_("Auto"),     "auto"  },
-    { N_("Light"),    "light" },
-    { N_("Dark"),     "dark"  },
-    { N_("Access"),   "access" },
+    { N_("Auto"), "auto" },
+    { N_("Light"), "light" },
+    { N_("Dark"), "dark" },
+    { N_("Access"), "access" },
   };
   return strtab2htsmsg_str(tab, 1, lang);
 }
 
 htsmsg_t *
-page_size_get_ui_list ( void *p, const char *lang )
+page_size_get_ui_list(void *p, const char *lang)
 {
   static struct strtab tab[] = {
-    { "25",          25  },
-    { "50",          50  },
-    { "100",         100  },
-    { "200",         200  },
-    { N_("All"),     999999999 },
+    { "25", 25 },
+    { "50", 50 },
+    { "100", 100 },
+    { "200", 200 },
+    { N_("All"), 999999999 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -1828,25 +1828,25 @@ static idnode_slist_t access_entry_class_change_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-access_entry_class_change_enum ( void *obj, const char *lang )
+access_entry_class_change_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, access_entry_class_change_slist, lang);
 }
 
 static const void *
-access_entry_class_change_get ( void *obj )
+access_entry_class_change_get(void *obj)
 {
   return idnode_slist_get(obj, access_entry_class_change_slist);
 }
 
 static char *
-access_entry_class_change_rend ( void *obj, const char *lang )
+access_entry_class_change_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, access_entry_class_change_slist, lang);
 }
 
 static int
-access_entry_class_change_set ( void *obj, const void *p )
+access_entry_class_change_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, access_entry_class_change_slist, p);
 }
@@ -1874,25 +1874,25 @@ static idnode_slist_t access_entry_class_streaming_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-access_entry_class_streaming_enum ( void *obj, const char *lang )
+access_entry_class_streaming_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, access_entry_class_streaming_slist, lang);
 }
 
 static const void *
-access_entry_class_streaming_get ( void *obj )
+access_entry_class_streaming_get(void *obj)
 {
   return idnode_slist_get(obj, access_entry_class_streaming_slist);
 }
 
 static char *
-access_entry_class_streaming_rend ( void *obj, const char *lang )
+access_entry_class_streaming_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, access_entry_class_streaming_slist, lang);
 }
 
 static int
-access_entry_class_streaming_set ( void *obj, const void *p )
+access_entry_class_streaming_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, access_entry_class_streaming_slist, p);
 }
@@ -1929,25 +1929,25 @@ static idnode_slist_t access_entry_class_dvr_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-access_entry_class_dvr_enum ( void *obj, const char *lang )
+access_entry_class_dvr_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, access_entry_class_dvr_slist, lang);
 }
 
 static const void *
-access_entry_class_dvr_get ( void *obj )
+access_entry_class_dvr_get(void *obj)
 {
   return idnode_slist_get(obj, access_entry_class_dvr_slist);
 }
 
 static char *
-access_entry_class_dvr_rend ( void *obj, const char *lang )
+access_entry_class_dvr_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, access_entry_class_dvr_slist, lang);
 }
 
 static int
-access_entry_class_dvr_set ( void *obj, const void *p )
+access_entry_class_dvr_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, access_entry_class_dvr_slist, p);
 }
@@ -2264,9 +2264,8 @@ const idclass_t access_entry_class = {
 static int passwd_entry_class_password_set(void *o, const void *v);
 
 static int
-passwd_verify2
-  (const char *username, verify_callback_t verify, void *aux,
-   const char *username2, const char *passwd2)
+passwd_verify2(const char *username, verify_callback_t verify, void *aux,
+               const char *username2, const char *passwd2)
 {
   if (username == NULL || username[0] == '\0' ||
       username2 == NULL || username2[0] == '\0' ||
@@ -2280,8 +2279,7 @@ passwd_verify2
 }
 
 static int
-passwd_verify
-  (access_t *a, const char *username, verify_callback_t verify, void *aux)
+passwd_verify(access_t *a, const char *username, verify_callback_t verify, void *aux)
 {
   passwd_entry_t *pw;
 
@@ -2399,8 +2397,7 @@ passwd_entry_class_delete(idnode_t *self)
 }
 
 static void
-passwd_entry_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+passwd_entry_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   passwd_entry_t *pw = (passwd_entry_t *)self;
 
@@ -2438,7 +2435,7 @@ passwd_entry_class_password2_set(void *o, const void *v)
 
   if (strcmp(v ?: "", pw->pw_password2 ?: "")) {
     if (v && ((const char *)v)[0] != '\0') {
-      l = base64_decode((uint8_t *)result, v, sizeof(result)-1);
+      l = base64_decode((uint8_t *)result, v, sizeof(result) - 1);
       if (l < 0)
         l = 0;
       result[l] = '\0';
@@ -2453,7 +2450,7 @@ passwd_entry_class_password2_set(void *o, const void *v)
 }
 
 static int
-passwd_entry_class_auth_enabled_set ( void *obj, idnode_slist_t *entry, int val )
+passwd_entry_class_auth_enabled_set(void *obj, idnode_slist_t *entry, int val)
 {
   passwd_entry_t *pw = (passwd_entry_t *)obj;
   val = !!val;
@@ -2467,7 +2464,7 @@ passwd_entry_class_auth_enabled_set ( void *obj, idnode_slist_t *entry, int val 
 }
 
 static int
-passwd_entry_class_auth_reset_set ( void *obj, idnode_slist_t *entry, int val )
+passwd_entry_class_auth_reset_set(void *obj, idnode_slist_t *entry, int val)
 {
   if (val) {
     passwd_entry_new_auth((passwd_entry_t *)obj);
@@ -2495,25 +2492,25 @@ static idnode_slist_t passwd_entry_class_auth_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-passwd_entry_class_auth_enum ( void *obj, const char *lang )
+passwd_entry_class_auth_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, passwd_entry_class_auth_slist, lang);
 }
 
 static const void *
-passwd_entry_class_auth_get ( void *obj )
+passwd_entry_class_auth_get(void *obj)
 {
   return idnode_slist_get(obj, passwd_entry_class_auth_slist);
 }
 
 static char *
-passwd_entry_class_auth_rend ( void *obj, const char *lang )
+passwd_entry_class_auth_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, passwd_entry_class_auth_slist, lang);
 }
 
 static int
-passwd_entry_class_auth_set ( void *obj, const void *p )
+passwd_entry_class_auth_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, passwd_entry_class_auth_slist, p);
 }
@@ -2664,8 +2661,7 @@ ipblock_entry_class_save(idnode_t *self, char *filename, size_t fsize)
 }
 
 static void
-ipblock_entry_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+ipblock_entry_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   ipblock_entry_t *ib = (ipblock_entry_t *)self;
 
@@ -2792,25 +2788,25 @@ access_init(int createdefault, int noacl)
     access_entry_reindex();
   }
 
-  if(createdefault && TAILQ_FIRST(&access_entries) == NULL) {
+  if (createdefault && TAILQ_FIRST(&access_entries) == NULL) {
     /* No records available */
     ae = access_entry_create(NULL, NULL);
 
     free(ae->ae_comment);
     ae->ae_comment = tvh_strdup(ACCESS_DEFAULT_COMMENT);
 
-    ae->ae_enabled        = 1;
-    ae->ae_change_rights  = 1;
-    ae->ae_streaming      = 1;
-    ae->ae_adv_streaming  = 1;
+    ae->ae_enabled = 1;
+    ae->ae_change_rights = 1;
+    ae->ae_streaming = 1;
+    ae->ae_adv_streaming = 1;
     ae->ae_htsp_streaming = 1;
-    ae->ae_webui          = 1;
-    ae->ae_dvr            = 1;
-    ae->ae_htsp_dvr       = 1;
-    ae->ae_all_dvr        = 1;
-    ae->ae_all_rw_dvr     = 1;
-    ae->ae_failed_dvr     = 1;
-    ae->ae_admin          = 1;
+    ae->ae_webui = 1;
+    ae->ae_dvr = 1;
+    ae->ae_htsp_dvr = 1;
+    ae->ae_all_dvr = 1;
+    ae->ae_all_rw_dvr = 1;
+    ae->ae_failed_dvr = 1;
+    ae->ae_admin = 1;
     access_entry_update_rights(ae);
 
     idnode_changed(&ae->ae_id);
@@ -2818,12 +2814,12 @@ access_init(int createdefault, int noacl)
     tvhwarn(LS_ACCESS, "Created default wide open access controle entry");
   }
 
-  if(!TAILQ_FIRST(&access_entries) && !noacl)
+  if (!TAILQ_FIRST(&access_entries) && !noacl)
     tvherror(LS_ACCESS, "No access entries loaded");
 
   /* Load superuser account */
 
-  if((m = hts_settings_load("superuser")) != NULL) {
+  if ((m = hts_settings_load("superuser")) != NULL) {
     s = htsmsg_get_str(m, "username");
     superuser_username = s ? tvh_strdup(s) : NULL;
     /* Prefer the obfuscated form (password2, the same reversible "TVHeadend-

@@ -20,8 +20,8 @@
 #include "emm_reass.h"
 #include "descrambler/caid.h"
 
-#define EMM_CACHE_SIZE (1<<5)
-#define EMM_CACHE_MASK (EMM_CACHE_SIZE-1)
+#define EMM_CACHE_SIZE (1 << 5)
+#define EMM_CACHE_MASK (EMM_CACHE_SIZE - 1)
 
 #define PROVIDERS_FOREACH(ra, i, ep) \
   for (i = 0, ep = (ra)->providers; i < (ra)->providers_count; i++, ep++)
@@ -58,9 +58,8 @@ emm_cache_lookup(emm_reass_t *ra, uint32_t crc)
  * conax emm handler
  */
 static void
-emm_conax
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_conax(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+          emm_send_t send, void *aux)
 {
   emm_provider_t *ep;
   int i, match = 0;
@@ -83,9 +82,8 @@ emm_conax
  * inspired by opensasc-ng, https://opensvn.csie.org/traccgi/opensascng/
  */
 static void
-emm_irdeto
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_irdeto(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+           emm_send_t send, void *aux)
 {
   int i, emm_mode, emm_len, match = 0;
   emm_provider_t *ep;
@@ -134,9 +132,8 @@ emm_irdeto
  * inspired by opensasc-ng, https://opensvn.csie.org/traccgi/opensascng/
  */
 static void
-emm_seca
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_seca(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+         emm_send_t send, void *aux)
 {
   int i, match = 0;
   emm_provider_t *ep;
@@ -167,12 +164,12 @@ emm_seca
  * viaccess emm handler
  * inspired by opensasc-ng, https://opensvn.csie.org/traccgi/opensascng/
  */
-static
-const uint8_t * nano_start(const uint8_t * data, int len)
+static const uint8_t *
+nano_start(const uint8_t *data, int len)
 {
   int l;
 
-  switch(data[0]) {
+  switch (data[0]) {
   case 0x88: l = 8; break;
   case 0x8e: l = 7; break;
   case 0x8c:
@@ -184,15 +181,15 @@ const uint8_t * nano_start(const uint8_t * data, int len)
   return l < len ? data + l : NULL;
 }
 
-static
-const uint8_t * nano_checknano90fromnano(const uint8_t * data, int len)
+static const uint8_t *
+nano_checknano90fromnano(const uint8_t *data, int len)
 {
-  if(data && len > 4 && data[0]==0x90 && data[1]==0x03) return data;
+  if (data && len > 4 && data[0] == 0x90 && data[1] == 0x03) return data;
   return NULL;
 }
 
-static
-const uint8_t * nano_checknano90(const uint8_t * data, int len)
+static const uint8_t *
+nano_checknano90(const uint8_t *data, int len)
 {
   const uint8_t *start = nano_start(data, len);
   if (start)
@@ -200,8 +197,8 @@ const uint8_t * nano_checknano90(const uint8_t * data, int len)
   return NULL;
 }
 
-static
-int sort_nanos(uint8_t *dest, const uint8_t *src, int len)
+static int
+sort_nanos(uint8_t *dest, const uint8_t *src, int len)
 {
   int w = 0, c = -1;
 
@@ -215,8 +212,7 @@ int sort_nanos(uint8_t *dest, const uint8_t *src, int len)
           return -1;
         memcpy(dest + w, src + j, l);
         w += l;
-      }
-      else if (src[j] > c && src[j] < n) {
+      } else if (src[j] > c && src[j] < n) {
         n = src[j];
       }
       j += l;
@@ -229,20 +225,20 @@ int sort_nanos(uint8_t *dest, const uint8_t *src, int len)
   return 0;
 }
 
-static int via_provider_id(const uint8_t * data, int len)
+static int
+via_provider_id(const uint8_t *data, int len)
 {
-  const uint8_t * tmp;
+  const uint8_t *tmp;
   tmp = nano_checknano90(data, len);
   if (!tmp) return 0;
-  return (tmp[2] << 16) | (tmp[3] << 8) | (tmp[4]&0xf0);
+  return (tmp[2] << 16) | (tmp[3] << 8) | (tmp[4] & 0xf0);
 }
 
 #define EP_VIACCESS(ep, idx) (ep)->u.viacess[idx]
 
 static void
-emm_viaccess
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_viaccess(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+             emm_send_t send, void *aux)
 {
   int i, idx = 0, olen = len, match = 0;
   emm_provider_t *ep;
@@ -273,7 +269,7 @@ emm_viaccess
     idx = data[0] - 0x8c;
     EP_VIACCESS(ep, idx).shared_len = 0;
     free(EP_VIACCESS(ep, idx).shared_emm);
-    if ((EP_VIACCESS(ep, idx).shared_emm = (uint8_t*)malloc(len)) != NULL) {
+    if ((EP_VIACCESS(ep, idx).shared_emm = (uint8_t *)malloc(len)) != NULL) {
       EP_VIACCESS(ep, idx).shared_len = len;
       memcpy(EP_VIACCESS(ep, idx).shared_emm, data, len);
       EP_VIACCESS(ep, idx).shared_mux = mux;
@@ -282,7 +278,7 @@ emm_viaccess
     /* Match SA and provider in shared */
     PROVIDERS_FOREACH(ra, i, ep) {
       if (memcmp(&data[3], &ep->sa[4], 3)) continue;
-      if ((data[6]&2)) continue;
+      if ((data[6] & 2)) continue;
       for (idx = 0; idx < 2; idx++)
         if (EP_VIACCESS(ep, idx).shared_emm &&
             EP_VIACCESS(ep, idx).shared_mux == mux) {
@@ -305,15 +301,17 @@ emm_viaccess
       ass = nano_start(data, len);
       if (ass == NULL) return;
       len -= (ass - data);
-      if((data[6] & 2) == 0)  {
+      if ((data[6] & 2) == 0) {
         int addrlen = len - 8;
-        len=0;
+        len = 0;
         tmp[len++] = 0x9e;
         tmp[len++] = addrlen;
-        memcpy(&tmp[len], &ass[0], addrlen); len += addrlen;
+        memcpy(&tmp[len], &ass[0], addrlen);
+        len += addrlen;
         tmp[len++] = 0xf0;
         tmp[len++] = 0x08;
-        memcpy(&tmp[len],&ass[addrlen],8); len += 8;
+        memcpy(&tmp[len], &ass[addrlen], 8);
+        len += 8;
       } else {
         memcpy(tmp, ass, len);
       }
@@ -321,10 +319,11 @@ emm_viaccess
                        EP_VIACCESS(ep, idx).shared_len);
       if (ass == NULL) return;
       l = EP_VIACCESS(ep, idx).shared_len - (ass - EP_VIACCESS(ep, idx).shared_emm);
-      memcpy(&tmp[len], ass, l); len += l;
+      memcpy(&tmp[len], ass, l);
+      len += l;
 
-      ass2 = (uint8_t*) alloca(len+7);
-      if(ass2 == NULL)
+      ass2 = (uint8_t *)alloca(len + 7);
+      if (ass2 == NULL)
         return;
 
       memcpy(ass2, data, 7);
@@ -337,19 +336,19 @@ emm_viaccess
 
       /* Set SCT len */
       len += 4;
-      ass2[1] = (len>>8) | 0x70;
+      ass2[1] = (len >> 8) | 0x70;
       ass2[2] = len & 0xff;
       len += 3;
 
       crc = tvh_crc32(ass2, len, 0xffffffff);
       if (!emm_cache_lookup(ra, crc)) {
         tvhdebug(ra->subsys,
-                "Send EMM "
-                "%02x.%02x.%02x.%02x.%02x.%02x.%02x.%02x"
-                "...%02x.%02x.%02x.%02x",
-                ass2[0], ass2[1], ass2[2], ass2[3],
-                ass2[4], ass2[5], ass2[6], ass2[7],
-                ass2[len-4], ass2[len-3], ass2[len-2], ass2[len-1]);
+                 "Send EMM "
+                 "%02x.%02x.%02x.%02x.%02x.%02x.%02x.%02x"
+                 "...%02x.%02x.%02x.%02x",
+                 ass2[0], ass2[1], ass2[2], ass2[3],
+                 ass2[4], ass2[5], ass2[6], ass2[7],
+                 ass2[len - 4], ass2[len - 3], ass2[len - 2], ass2[len - 1]);
         send(aux, ass2, len, mux);
         emm_cache_insert(ra, crc);
       }
@@ -361,9 +360,8 @@ emm_viaccess
  * dre emm handler
  */
 static void
-emm_dre
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_dre(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+        emm_send_t send, void *aux)
 {
   int i, match = 0;
   emm_provider_t *ep;
@@ -390,9 +388,8 @@ emm_dre
 }
 
 static void
-emm_nagra
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_nagra(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+          emm_send_t send, void *aux)
 {
   int match = 0;
   uint8_t hexserial[4];
@@ -415,9 +412,8 @@ emm_nagra
 }
 
 static void
-emm_nds
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_nds(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+        emm_send_t send, void *aux)
 {
   int i, match = 0, serial_count;
   uint8_t emmtype;
@@ -426,7 +422,7 @@ emm_nds
     return;
 
   serial_count = ((data[3] >> 4) & 3) + 1;
-  emmtype      = (data[3] & 0xC0) >> 6;
+  emmtype = (data[3] & 0xC0) >> 6;
 
   if (emmtype == 1 || emmtype == 2) { // unique|shared
     if (len >= serial_count * 4 + 4) {
@@ -449,9 +445,8 @@ emm_nds
  * streamguard emm handler
  */
 static void
-emm_streamguard
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_streamguard(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+                emm_send_t send, void *aux)
 {
   //todo
   int i, match = 0;
@@ -482,9 +477,8 @@ emm_streamguard
 #define RA_CRYPTOWORKS(ra) (ra)->u.cryptoworks
 
 static void
-emm_cryptoworks
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_cryptoworks(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+                emm_send_t send, void *aux)
 {
   int match = 0;
 
@@ -519,7 +513,7 @@ emm_cryptoworks
       if (composed) {
         memcpy(tmp, data + 5, len - 5);
         memcpy(tmp + len - 5, RA_CRYPTOWORKS(ra).shared_emm + 12,
-                                RA_CRYPTOWORKS(ra).shared_len - 12);
+               RA_CRYPTOWORKS(ra).shared_len - 12);
         memcpy(composed, RA_CRYPTOWORKS(ra).shared_emm, 12);
         sort_nanos(composed + 12, tmp, elen);
         composed[1] = ((elen + 9) >> 8) | 0x70;
@@ -548,9 +542,8 @@ emm_cryptoworks
 }
 
 static void
-emm_bulcrypt
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_bulcrypt(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+             emm_send_t send, void *aux)
 {
   int match = 0;
 
@@ -574,9 +567,8 @@ emm_bulcrypt
 }
 
 static void
-emm_griffin
-  (emm_reass_t *ra, const uint8_t *data, int len, void *mux,
-   emm_send_t send, void *aux)
+emm_griffin(emm_reass_t *ra, const uint8_t *data, int len, void *mux,
+            emm_send_t send, void *aux)
 {
   emm_provider_t *ep;
   int i;
@@ -614,18 +606,18 @@ emm_reass_init(emm_reass_t *ra, int subsys, uint16_t caid)
   ra->caid = caid;
   ra->type = detect_card_type(caid);
   switch (ra->type) {
-  case CARD_CONAX:       ra->do_emm = emm_conax;        break;
+  case CARD_CONAX: ra->do_emm = emm_conax; break;
   case CARD_BETACRYPT:   /* really? */
-  case CARD_IRDETO:      ra->do_emm = emm_irdeto;       break;
-  case CARD_SECA:        ra->do_emm = emm_seca;         break;
-  case CARD_VIACCESS:    ra->do_emm = emm_viaccess;     break;
-  case CARD_DRE:         ra->do_emm = emm_dre;          break;
-  case CARD_NAGRA:       ra->do_emm = emm_nagra;        break;
-  case CARD_NDS:         ra->do_emm = emm_nds;          break;
-  case CARD_CRYPTOWORKS: ra->do_emm = emm_cryptoworks;  break;
-  case CARD_BULCRYPT:    ra->do_emm = emm_bulcrypt;     break;
-  case CARD_STREAMGUARD: ra->do_emm = emm_streamguard;  break;
-  case CARD_GRIFFIN:     ra->do_emm = emm_griffin;      break;
+  case CARD_IRDETO: ra->do_emm = emm_irdeto; break;
+  case CARD_SECA: ra->do_emm = emm_seca; break;
+  case CARD_VIACCESS: ra->do_emm = emm_viaccess; break;
+  case CARD_DRE: ra->do_emm = emm_dre; break;
+  case CARD_NAGRA: ra->do_emm = emm_nagra; break;
+  case CARD_NDS: ra->do_emm = emm_nds; break;
+  case CARD_CRYPTOWORKS: ra->do_emm = emm_cryptoworks; break;
+  case CARD_BULCRYPT: ra->do_emm = emm_bulcrypt; break;
+  case CARD_STREAMGUARD: ra->do_emm = emm_streamguard; break;
+  case CARD_GRIFFIN: ra->do_emm = emm_griffin; break;
   default: break;
   }
 }
@@ -667,7 +659,8 @@ emm_reass_done(emm_reass_t *ra)
 
 int tvhlog_level = TVHLOG_OPT_ALL;
 
-uint32_t tvh_crc32(const uint8_t *data, size_t datalen, uint32_t crc)
+uint32_t
+tvh_crc32(const uint8_t *data, size_t datalen, uint32_t crc)
 {
   /* just for debugging purposes, not real crc32 */
   while (datalen-- > 0)
@@ -675,9 +668,10 @@ uint32_t tvh_crc32(const uint8_t *data, size_t datalen, uint32_t crc)
   return crc;
 }
 
-void tvhlogv (const char *file, int line,
-              int notify, int severity,
-              const char *subsys, const char *fmt, va_list *args )
+void
+tvhlogv(const char *file, int line,
+        int notify, int severity,
+        const char *subsys, const char *fmt, va_list *args)
 {
   fprintf(stderr, "LOG[%s]: ", subsys);
   if (args) {
@@ -688,9 +682,10 @@ void tvhlogv (const char *file, int line,
   }
 }
 
-void _tvhlog (const char *file, int line,
-              int notify, int severity,
-              const char *subsys, const char *fmt, ...)
+void
+_tvhlog(const char *file, int line,
+        int notify, int severity,
+        const char *subsys, const char *fmt, ...)
 {
   va_list args;
   va_start(args, fmt);
@@ -703,7 +698,7 @@ void
 _tvhlog_hexdump(const char *file, int line,
                 int notify, int severity,
                 const char *subsys,
-                const uint8_t *data, ssize_t len )
+                const uint8_t *data, ssize_t len)
 {
   int i, c;
   char str[1024];
@@ -731,7 +726,7 @@ _tvhlog_hexdump(const char *file, int line,
     }
     str[c] = '\0';
     tvhlogv(file, line, notify, severity, subsys, str, NULL);
-    len  -= HEXDUMP_WIDTH;
+    len -= HEXDUMP_WIDTH;
     data += HEXDUMP_WIDTH;
   }
 }
@@ -742,10 +737,10 @@ _tvhlog_hexdump(const char *file, int line,
  *  Hexa strings can be joined 01020a or delimited by any character 01:02:0A.
  */
 
-#define CAID    0x0500
-#define PROVID  0x040820
-#define UA      "00:00:00:00:00:00:00"
-#define SA      "00:00:00:00:A1:A2:A3"
+#define CAID   0x0500
+#define PROVID 0x040820
+#define UA     "00:00:00:00:00:00:00"
+#define SA     "00:00:00:00:A1:A2:A3"
 
 static char *emms[] = {
   "8C 70 0C 90 03 04 08 21 A9 05 46 8B 46 BA 04",
@@ -796,7 +791,8 @@ emm_result(void *aux, const uint8_t *radata, int ralen, void *mux)
   tvhlog_hexdump("emm-*send*", radata, ralen);
 }
 
-int main(int argc, char *argv[])
+int
+main(int argc, char *argv[])
 {
   uint8_t emm[1024];
   emm_reass_t ra;

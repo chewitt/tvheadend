@@ -36,7 +36,7 @@
 #include "intlconv.h"
 #include "memoryinfo.h"
 
-typedef int (sortfcn_t)(const void *, const void *);
+typedef int(sortfcn_t)(const void *, const void *);
 
 struct channel_tree channels;
 int channels_count;
@@ -47,25 +47,25 @@ int channel_tags_count;
 const char *channel_blank_name = N_("{name-not-set}");
 static int channel_in_load;
 
-static void channel_tag_init ( void );
-static void channel_tag_done ( void );
+static void channel_tag_init(void);
+static void channel_tag_done(void);
 static void channel_tag_mapping_destroy(idnode_list_mapping_t *ilm, void *origin);
-static void channel_epg_update_all ( channel_t *ch );
+static void channel_epg_update_all(channel_t *ch);
 
 static int
-ch_id_cmp ( channel_t *a, channel_t *b )
+ch_id_cmp(channel_t *a, channel_t *b)
 {
   return channel_get_id(a) - channel_get_id(b);
 }
 
 static void
-channel_load_icon ( channel_t *ch )
+channel_load_icon(channel_t *ch)
 {
   (void)imagecache_get_id(channel_get_icon(ch));
 }
 
 static void
-channel_tag_load_icon ( channel_tag_t *tag )
+channel_tag_load_icon(channel_tag_t *tag)
 {
   (void)imagecache_get_id(channel_tag_get_icon(tag));
 }
@@ -75,7 +75,7 @@ channel_tag_load_icon ( channel_tag_t *tag )
  * *************************************************************************/
 
 static void
-channel_class_changed ( idnode_t *self )
+channel_class_changed(idnode_t *self)
 {
   channel_t *ch = (channel_t *)self;
 
@@ -96,7 +96,7 @@ end:
 }
 
 static htsmsg_t *
-channel_class_save ( idnode_t *self, char *filename, size_t fsize )
+channel_class_save(idnode_t *self, char *filename, size_t fsize)
 {
   channel_t *ch = (channel_t *)self;
   htsmsg_t *c = NULL;
@@ -113,13 +113,13 @@ channel_class_save ( idnode_t *self, char *filename, size_t fsize )
 }
 
 static void
-channel_class_delete ( idnode_t *self )
+channel_class_delete(idnode_t *self)
 {
-  channel_delete((channel_t*)self, 1);
+  channel_delete((channel_t *)self, 1);
 }
 
 static void
-channel_class_notify_enabled ( void *obj, const char *lang )
+channel_class_notify_enabled(void *obj, const char *lang)
 {
   channel_t *ch = (channel_t *)obj;
   if (!ch->ch_enabled)
@@ -127,7 +127,7 @@ channel_class_notify_enabled ( void *obj, const char *lang )
 }
 
 static int
-channel_class_autoname_set ( void *obj, const void *p )
+channel_class_autoname_set(void *obj, const void *p)
 {
   channel_t *ch = (channel_t *)obj;
   const char *s;
@@ -154,21 +154,21 @@ channel_class_autoname_set ( void *obj, const void *p )
 }
 
 static const void *
-channel_class_services_get ( void *obj )
+channel_class_services_get(void *obj)
 {
   channel_t *ch = obj;
   return idnode_list_get2(&ch->ch_services);
 }
 
 static char *
-channel_class_services_rend ( void *obj, const char *lang )
+channel_class_services_rend(void *obj, const char *lang)
 {
   channel_t *ch = obj;
   return idnode_list_get_csv2(&ch->ch_services, lang);
 }
 
 static int
-channel_class_services_set ( void *obj, const void *p )
+channel_class_services_set(void *obj, const void *p)
 {
   channel_t *ch = obj;
   return idnode_list_set2(&ch->ch_id, &ch->ch_services,
@@ -177,11 +177,11 @@ channel_class_services_set ( void *obj, const void *p )
 }
 
 static htsmsg_t *
-channel_class_services_enum ( void *obj, const char *lang )
+channel_class_services_enum(void *obj, const char *lang)
 {
   htsmsg_t *e, *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "service/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "service/list");
   htsmsg_add_str(m, "event", "service");
   e = htsmsg_create_map();
   htsmsg_add_bool(e, "enum", 1);
@@ -190,27 +190,27 @@ channel_class_services_enum ( void *obj, const char *lang )
 }
 
 static const void *
-channel_class_tags_get ( void *obj )
+channel_class_tags_get(void *obj)
 {
   channel_t *ch = obj;
   return idnode_list_get2(&ch->ch_ctms);
 }
 
 static char *
-channel_class_tags_rend ( void *obj, const char *lang )
+channel_class_tags_rend(void *obj, const char *lang)
 {
   channel_t *ch = obj;
   return idnode_list_get_csv2(&ch->ch_ctms, lang);
 }
 
 static int
-channel_class_tags_set_cb ( idnode_t *in1, idnode_t *in2, void *origin )
+channel_class_tags_set_cb(idnode_t *in1, idnode_t *in2, void *origin)
 {
   return channel_tag_map((channel_tag_t *)in1, (channel_t *)in2, origin);
 }
 
 static int
-channel_class_tags_set ( void *obj, const void *p )
+channel_class_tags_set(void *obj, const void *p)
 {
   channel_t *ch = obj;
   return idnode_list_set2(&ch->ch_id, &ch->ch_ctms,
@@ -219,7 +219,7 @@ channel_class_tags_set ( void *obj, const void *p )
 }
 
 static void
-channel_class_icon_notify ( void *obj, const char *lang )
+channel_class_icon_notify(void *obj, const char *lang)
 {
   channel_t *ch = obj;
   if (!ch->ch_load)
@@ -227,7 +227,7 @@ channel_class_icon_notify ( void *obj, const char *lang )
 }
 
 const void *
-channel_class_get_icon ( void *obj )
+channel_class_get_icon(void *obj)
 {
   prop_ptr = channel_get_icon(obj);
   if (!strempty(prop_ptr))
@@ -236,10 +236,9 @@ channel_class_get_icon ( void *obj )
 }
 
 static void
-channel_class_get_title
-  ( idnode_t *self, const char *lang, char *dst, size_t dstsize )
+channel_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
-  const char *s = channel_get_name((channel_t*)self,
+  const char *s = channel_get_name((channel_t *)self,
                                    tvh_gettext_lang(lang, channel_blank_name));
   snprintf(dst, dstsize, "%s", s);
 }
@@ -250,11 +249,11 @@ channel_class_get_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "channel/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "channel/list");
   htsmsg_add_str(m, "event", "channel");
   htsmsg_add_str(m, "stype", "none");
-  htsmsg_add_u32(p, "all",  1);
+  htsmsg_add_u32(p, "all", 1);
   if (config.chname_num) {
     htsmsg_add_u32(p, "numbers", 1);
     htsmsg_add_str(p, "sort", "numname");
@@ -268,7 +267,7 @@ channel_class_get_list(void *o, const char *lang)
 }
 
 static int
-channel_class_set_name ( void *o, const void *p )
+channel_class_set_name(void *o, const void *p)
 {
   channel_t *ch = o;
   const char *s = p;
@@ -283,14 +282,14 @@ channel_class_set_name ( void *o, const void *p )
 }
 
 static const void *
-channel_class_get_name ( void *o )
+channel_class_get_name(void *o)
 {
   prop_ptr = channel_get_name(o, channel_blank_name);
   return &prop_ptr;
 }
 
 static const void *
-channel_class_get_number ( void *o )
+channel_class_get_number(void *o)
 {
   static int64_t i;
   i = channel_get_number(o);
@@ -298,14 +297,14 @@ channel_class_get_number ( void *o )
 }
 
 static const void *
-channel_class_epggrab_get ( void *o )
+channel_class_epggrab_get(void *o)
 {
   channel_t *ch = o;
   return idnode_list_get2(&ch->ch_epggrab);
 }
 
 static int
-channel_class_epggrab_set ( void *o, const void *v )
+channel_class_epggrab_set(void *o, const void *v)
 {
   channel_t *ch = o;
   return idnode_list_set2(&ch->ch_id, &ch->ch_epggrab,
@@ -314,11 +313,11 @@ channel_class_epggrab_set ( void *o, const void *v )
 }
 
 static htsmsg_t *
-channel_class_epggrab_list ( void *o, const char *lang )
+channel_class_epggrab_list(void *o, const char *lang)
 {
   htsmsg_t *e, *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "epggrab/channel/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "epggrab/channel/list");
   htsmsg_add_str(m, "event", "epggrab_channel");
   e = htsmsg_create_map();
   htsmsg_add_bool(e, "enum", 1);
@@ -327,7 +326,7 @@ channel_class_epggrab_list ( void *o, const char *lang )
 }
 
 static const void *
-channel_class_bouquet_get ( void *o )
+channel_class_bouquet_get(void *o)
 {
   channel_t *ch = o;
   if (ch->ch_bouquet)
@@ -338,7 +337,7 @@ channel_class_bouquet_get ( void *o )
 }
 
 static int
-channel_class_bouquet_set ( void *o, const void *v )
+channel_class_bouquet_set(void *o, const void *v)
 {
   channel_t *ch = o;
   bouquet_t *bq = bouquet_find_by_uuid(v);
@@ -353,8 +352,7 @@ channel_class_bouquet_set ( void *o, const void *v )
 }
 
 static int
-channel_class_epg_parent_set_noupdate
-  ( void *o, const void *v, channel_t **parent )
+channel_class_epg_parent_set_noupdate(void *o, const void *v, channel_t **parent)
 {
   channel_t *ch = o;
   const char *uuid = v;
@@ -382,7 +380,7 @@ channel_class_epg_parent_set_noupdate
 }
 
 static int
-channel_class_epg_parent_set ( void *o, const void *v )
+channel_class_epg_parent_set(void *o, const void *v)
 {
   channel_t *parent = NULL;
   int save = channel_class_epg_parent_set_noupdate(o, v, &parent);
@@ -392,12 +390,12 @@ channel_class_epg_parent_set ( void *o, const void *v )
 }
 
 static htsmsg_t *
-channel_class_epg_running_list ( void *o, const char *lang )
+channel_class_epg_running_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Not set"),   -1 },
-    { N_("Disabled"),   0 },
-    { N_("Enabled"),    1 },
+    { N_("Not set"), -1 },
+    { N_("Disabled"), 0 },
+    { N_("Enabled"), 1 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -617,7 +615,7 @@ const idclass_t channel_class = {
 // Note: since channel names are no longer unique this method will simply
 //       return the first entry encountered, so could be somewhat random
 channel_t *
-channel_find_by_name_and_bouquet ( const char *name, const struct bouquet *bq )
+channel_find_by_name_and_bouquet(const char *name, const struct bouquet *bq)
 {
   channel_t *ch;
   const char *s;
@@ -651,15 +649,15 @@ channel_make_fuzzy_name(const char *name)
   char *ch_fuzzy = fuzzy_name;
   const char *ch = name;
 
-  for (; *ch ; ++ch) {
+  for (; *ch; ++ch) {
     /* Strip trailing 'HD'. */
-    if (*ch == 'H' && *(ch+1) == 'D' && *(ch+2) == 0)
+    if (*ch == 'H' && *(ch + 1) == 'D' && *(ch + 2) == 0)
       break;
     /* Strip trailing 'UHD'. */
-    if (*ch == 'U' && *(ch+1) == 'H' && *(ch+2) == 'D' && *(ch+3) == 0)
+    if (*ch == 'U' && *(ch + 1) == 'H' && *(ch + 2) == 'D' && *(ch + 3) == 0)
       break;
     /* Strip trailing 'FHD'. */
-    if (*ch == 'F' && *(ch+1) == 'H' && *(ch+2) == 'D' && *(ch+3) == 0)
+    if (*ch == 'F' && *(ch + 1) == 'H' && *(ch + 2) == 'D' && *(ch + 3) == 0)
       break;
 
     if (!isspace(*ch)) {
@@ -672,7 +670,7 @@ channel_make_fuzzy_name(const char *name)
 }
 
 channel_t *
-channel_find_by_name_bouquet_fuzzy ( const char *name, const struct bouquet *bq )
+channel_find_by_name_bouquet_fuzzy(const char *name, const struct bouquet *bq)
 {
   channel_t *ch;
   const char *s;
@@ -709,7 +707,7 @@ channel_find_by_name_bouquet_fuzzy ( const char *name, const struct bouquet *bq 
 }
 
 channel_t *
-channel_find_by_id ( uint32_t i )
+channel_find_by_id(uint32_t i)
 {
   channel_t skel;
   memcpy(skel.ch_id.in_uuid.bin, &i, sizeof(i));
@@ -718,7 +716,7 @@ channel_find_by_id ( uint32_t i )
 }
 
 channel_t *
-channel_find_by_number ( const char *no )
+channel_find_by_number(const char *no)
 {
   channel_t *ch;
   uint32_t maj, min = 0;
@@ -735,7 +733,7 @@ channel_find_by_number ( const char *no )
   maj = atoi(buf);
   cno = (uint64_t)maj * CHANNEL_SPLIT + (uint64_t)min;
   CHANNEL_FOREACH(ch)
-    if(channel_get_number(ch) == cno)
+    if (channel_get_number(ch) == cno)
       break;
   return ch;
 }
@@ -769,7 +767,7 @@ channel_access(channel_t *ch, access_t *a, int disabled)
     int64_t chnum = channel_get_number(ch);
     int i;
     for (i = 0; i < a->aa_chrange_count; i += 2)
-      if (chnum < a->aa_chrange[i] || chnum > a->aa_chrange[i+1])
+      if (chnum < a->aa_chrange[i] || chnum > a->aa_chrange[i + 1])
         return 0;
   }
 
@@ -796,7 +794,7 @@ channel_access(channel_t *ch, access_t *a, int disabled)
  *
  */
 void
-channel_event_updated ( epg_broadcast_t *e )
+channel_event_updated(epg_broadcast_t *e)
 {
   channel_t *ch;
   int save;
@@ -809,19 +807,19 @@ channel_event_updated ( epg_broadcast_t *e )
  *
  */
 static void
-channel_epg_update_all ( channel_t *ch )
+channel_epg_update_all(channel_t *ch)
 {
   epg_broadcast_t *e;
 
   RB_FOREACH(e, &ch->ch_epg_schedule, sched_link)
-   channel_event_updated(e);
+    channel_event_updated(e);
 }
 
 /**
  * Remove all subscribers for given channel
  */
-void channel_remove_subscriber
-  ( channel_t *ch, int reason )
+void
+channel_remove_subscriber(channel_t *ch, int reason)
 {
   th_subscription_t *s, *s_next;
   idnode_list_mapping_t *ilm;
@@ -844,7 +842,7 @@ void channel_remove_subscriber
  * *************************************************************************/
 
 const char *
-channel_get_name ( const channel_t *ch, const char *blank )
+channel_get_name(const channel_t *ch, const char *blank)
 {
   const char *s;
   const idnode_list_mapping_t *ilm;
@@ -856,8 +854,7 @@ channel_get_name ( const channel_t *ch, const char *blank )
 }
 
 char *
-channel_get_ename
-  ( channel_t *ch, char *dst, size_t dstlen, const char *blank, uint32_t flags )
+channel_get_ename(channel_t *ch, char *dst, size_t dstlen, const char *blank, uint32_t flags)
 {
   size_t l = 0;
   int64_t number;
@@ -889,11 +886,11 @@ channel_get_ename
 }
 
 int
-channel_set_name ( channel_t *ch, const char *name )
+channel_set_name(channel_t *ch, const char *name)
 {
   int save = 0;
   if (!ch || !name) return 0;
-  if (!ch->ch_name || strcmp(ch->ch_name, name) ) {
+  if (!ch->ch_name || strcmp(ch->ch_name, name)) {
     if (ch->ch_name) free(ch->ch_name);
     ch->ch_name = tvh_strdup(name);
     save = 1;
@@ -902,7 +899,7 @@ channel_set_name ( channel_t *ch, const char *name )
 }
 
 int
-channel_rename_and_save ( const char *from, const char *to )
+channel_rename_and_save(const char *from, const char *to)
 {
   channel_t *ch;
   const char *s;
@@ -926,7 +923,7 @@ channel_rename_and_save ( const char *from, const char *to )
 }
 
 int64_t
-channel_get_number ( const channel_t *ch )
+channel_get_number(const channel_t *ch)
 {
   int64_t n = 0, v;
   idnode_list_mapping_t *ilm;
@@ -957,7 +954,7 @@ channel_get_number ( const channel_t *ch )
 }
 
 int
-channel_set_number ( channel_t *ch, uint32_t major, uint32_t minor )
+channel_set_number(channel_t *ch, uint32_t major, uint32_t minor)
 {
   int save = 0;
   int64_t chnum = (uint64_t)major * CHANNEL_SPLIT + (uint64_t)minor;
@@ -970,7 +967,7 @@ channel_set_number ( channel_t *ch, uint32_t major, uint32_t minor )
 }
 
 char *
-channel_get_number_as_str ( channel_t *ch, char *dst, size_t dstlen )
+channel_get_number_as_str(channel_t *ch, char *dst, size_t dstlen)
 {
   int64_t num = channel_get_number(ch);
   uint32_t major, minor;
@@ -985,13 +982,13 @@ channel_get_number_as_str ( channel_t *ch, char *dst, size_t dstlen )
 }
 
 int64_t
-channel_get_number_from_str ( const char *str )
+channel_get_number_from_str(const char *str)
 {
   return prop_intsplit_from_str(str, CHANNEL_SPLIT);
 }
 
 char *
-channel_get_source ( channel_t *ch, char *dst, size_t dstlen )
+channel_get_source(channel_t *ch, char *dst, size_t dstlen)
 {
   const char *s;
   idnode_list_mapping_t *ilm;
@@ -1034,11 +1031,22 @@ svcnamepicons(const char *svcname)
   for (s = svcname; *s; s++) {
     c = *s;
     if (c == '&') {
-      d[0] = 'a'; d[1] = 'n'; d[2] = 'd'; d += 3;
+      d[0] = 'a';
+      d[1] = 'n';
+      d[2] = 'd';
+      d += 3;
     } else if (c == '+') {
-      d[0] = 'p'; d[1] = 'l'; d[2] = 'u'; d[3] = 's'; d += 4;
+      d[0] = 'p';
+      d[1] = 'l';
+      d[2] = 'u';
+      d[3] = 's';
+      d += 4;
     } else if (c == '*') {
-      d[0] = 's'; d[1] = 't'; d[2] = 'a'; d[3] = 'r'; d += 4;
+      d[0] = 's';
+      d[1] = 't';
+      d[2] = 'a';
+      d[3] = 'r';
+      d += 4;
     } else {
       if (c >= 'a' && c <= 'z')
         *d++ = c;
@@ -1053,7 +1061,7 @@ svcnamepicons(const char *svcname)
 }
 
 static int
-check_file( const char *url )
+check_file(const char *url)
 {
   if (url && !strncmp(url, "file://", 7)) {
     char *s = tvh_strdupa(url + 7);
@@ -1064,13 +1072,13 @@ check_file( const char *url )
 }
 
 const char *
-channel_get_icon ( channel_t *ch )
+channel_get_icon(channel_t *ch)
 {
   static char buf[512], buf2[512];
   idnode_list_mapping_t *ilm;
   const char *chicon = config.chicon_path,
-             *picon  = config.picon_path,
-             *icon   = ch->ch_icon,
+             *picon = config.picon_path,
+             *icon = ch->ch_icon,
              *chname, *icn;
   int i, pick, prefer = config.prefer_picon ? 1 : 0;
   char c;
@@ -1157,7 +1165,7 @@ channel_get_icon ( channel_t *ch )
         for (s = sname; *s == '.'; s++)
           *(char *)s = '_';
 
-        for ( ; *s; s++)
+        for (; *s; s++)
           if (*s == '/' || *s == '\\')
             *(char *)s = '-';
           else if (*s < ' ')
@@ -1186,7 +1194,7 @@ channel_get_icon ( channel_t *ch )
         if (!(icn = service_get_channel_icon((service_t *)ilm->ilm_in1))) continue;
         if (strncmp(icn, "picon://", 8))
           continue;
-        snprintf(buf2, sizeof(buf2), "%s/%s", picon, icn+8);
+        snprintf(buf2, sizeof(buf2), "%s/%s", picon, icn + 8);
         if (i > 1 || check_file(buf2)) {
           icon = ch->ch_icon = strdup(icn);
           idnode_changed(&ch->ch_id);
@@ -1194,7 +1202,6 @@ channel_get_icon ( channel_t *ch )
         }
       }
     }
-
   }
 
 found:
@@ -1206,14 +1213,15 @@ found:
   /* Picon? */
   if (!strncmp(icon, "picon://", 8)) {
     if (!picon) return NULL;
-    sprintf(buf2, "%s/%s", picon, icon+8);
+    sprintf(buf2, "%s/%s", picon, icon + 8);
     icon = buf2;
   }
 
   return icon;
 }
 
-int channel_set_icon ( channel_t *ch, const char *icon )
+int
+channel_set_icon(channel_t *ch, const char *icon)
 {
   int save = 0;
   if (!ch || !icon) return 0;
@@ -1226,7 +1234,7 @@ int channel_set_icon ( channel_t *ch, const char *icon )
 }
 
 const char *
-channel_get_epgid ( channel_t *ch )
+channel_get_epgid(channel_t *ch)
 {
   const char *s;
   idnode_list_mapping_t *ilm;
@@ -1241,9 +1249,8 @@ channel_get_epgid ( channel_t *ch )
  * *************************************************************************/
 
 channel_t *
-channel_create0
-  ( channel_t *ch, const idclass_t *idc, const char *uuid, htsmsg_t *conf,
-    const char *name )
+channel_create0(channel_t *ch, const idclass_t *idc, const char *uuid, htsmsg_t *conf,
+                const char *name)
 {
   lock_assert(&global_lock);
 
@@ -1266,9 +1273,9 @@ channel_create0
   channels_count++;
 
   /* Defaults */
-  ch->ch_enabled  = 1;
+  ch->ch_enabled = 1;
   ch->ch_autoname = 1;
-  ch->ch_epgauto  = 1;
+  ch->ch_epgauto = 1;
   ch->ch_epg_running = -1;
 
   atomic_set(&ch->ch_changed_ref, 0);
@@ -1298,7 +1305,7 @@ channel_create0
 }
 
 void
-channel_delete ( channel_t *ch, int delconf )
+channel_delete(channel_t *ch, int delconf)
 {
   th_subscription_t *s;
   idnode_list_mapping_t *ilm;
@@ -1313,7 +1320,7 @@ channel_delete ( channel_t *ch, int delconf )
     tvhinfo(LS_CHANNEL, "%s - deleting", channel_get_name(ch, channel_blank_name));
 
   /* Tags */
-  while((ilm = LIST_FIRST(&ch->ch_ctms)) != NULL)
+  while ((ilm = LIST_FIRST(&ch->ch_ctms)) != NULL)
     channel_tag_mapping_destroy(ilm, delconf ? ch : NULL);
 
   /* DVR */
@@ -1322,11 +1329,11 @@ channel_delete ( channel_t *ch, int delconf )
   dvr_destroy_by_channel(ch, delconf);
 
   /* Services */
-  while((ilm = LIST_FIRST(&ch->ch_services)) != NULL)
+  while ((ilm = LIST_FIRST(&ch->ch_services)) != NULL)
     idnode_list_unlink(ilm, delconf ? ch : NULL);
 
   /* Subscriptions */
-  while((s = LIST_FIRST(&ch->ch_subscriptions)) != NULL) {
+  while ((s = LIST_FIRST(&ch->ch_subscriptions)) != NULL) {
     LIST_REMOVE(s, ths_channel_link);
     s->ths_channel = NULL;
   }
@@ -1391,7 +1398,8 @@ channel_cmp2(const void *a, const void *b)
   return strcasecmp(channel_get_name(c1, ""), channel_get_name(c2, ""));
 }
 
-static sortfcn_t *channel_sort_fcn(const char *sort_type)
+static sortfcn_t *
+channel_sort_fcn(const char *sort_type)
 {
   if (sort_type) {
     if (!strcmp(sort_type, "numname"))
@@ -1420,8 +1428,7 @@ channel_get_sorted_list(const char *sort_type, int all, int *_count)
 }
 
 channel_t **
-channel_get_sorted_list_for_tag
-  (const char *sort_type, channel_tag_t *tag, int *_count)
+channel_get_sorted_list_for_tag(const char *sort_type, channel_tag_t *tag, int *_count)
 {
   int count = 0;
   channel_t *ch, **chlist = tvh_malloc(channels_count * sizeof(channel_t *));
@@ -1443,7 +1450,8 @@ channel_get_sorted_list_for_tag
 /**
  *
  */
-static void channels_memoryinfo_update(memoryinfo_t *my)
+static void
+channels_memoryinfo_update(memoryinfo_t *my)
 {
   channel_t *ch;
   int64_t size = 0, count = 0;
@@ -1468,7 +1476,7 @@ static memoryinfo_t channels_memoryinfo = {
  *
  */
 void
-channel_init ( void )
+channel_init(void)
 {
   htsmsg_t *c, *e;
   htsmsg_field_t *f;
@@ -1511,7 +1519,7 @@ channel_init ( void )
  *
  */
 void
-channel_done ( void )
+channel_done(void)
 {
   channel_t *ch;
 
@@ -1542,7 +1550,7 @@ channel_tag_map(channel_tag_t *ct, channel_t *ch, void *origin)
                          &ch->ch_id, &ch->ch_ctms,
                          origin, 2);
   if (ilm) {
-    if(ct->ct_enabled && !ct->ct_internal) {
+    if (ct->ct_enabled && !ct->ct_internal) {
       htsp_tag_update(ct);
       htsp_channel_update(ch);
     }
@@ -1563,10 +1571,10 @@ channel_tag_mapping_destroy(idnode_list_mapping_t *ilm, void *origin)
 
   idnode_list_unlink(ilm, origin);
 
-  if(ct->ct_enabled && !ct->ct_internal) {
-    if(origin == ch)
+  if (ct->ct_enabled && !ct->ct_internal) {
+    if (origin == ch)
       htsp_tag_update(ct);
-    if(origin == ct)
+    if (origin == ct)
       htsp_channel_update(ch);
   }
 }
@@ -1638,7 +1646,7 @@ channel_tag_destroy(channel_tag_t *ct, int delconf)
 
   idnode_save_check(&ct->ct_id, delconf);
 
-  while((ilm = LIST_FIRST(&ct->ct_ctms)) != NULL)
+  while ((ilm = LIST_FIRST(&ct->ct_ctms)) != NULL)
     channel_tag_mapping_destroy(ilm, delconf ? ilm->ilm_in1 : NULL);
 
   if (delconf)
@@ -1734,21 +1742,20 @@ channel_tag_class_delete(idnode_t *self)
 }
 
 static void
-channel_tag_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+channel_tag_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   channel_tag_t *ct = (channel_tag_t *)self;
   snprintf(dst, dstsize, "%s", ct->ct_name ?: "");
 }
 
 static void
-channel_tag_class_icon_notify ( void *obj, const char *lang )
+channel_tag_class_icon_notify(void *obj, const char *lang)
 {
   channel_tag_load_icon(obj);
 }
 
 static const void *
-channel_tag_class_get_icon ( void *obj )
+channel_tag_class_get_icon(void *obj)
 {
   prop_ptr = channel_tag_get_icon(obj);
   if (!strempty(prop_ptr))
@@ -1762,10 +1769,10 @@ channel_tag_class_get_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *p = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "channeltag/list");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "channeltag/list");
   htsmsg_add_str(m, "event", "channeltag");
-  htsmsg_add_u32(p, "all",  1);
+  htsmsg_add_u32(p, "all", 1);
   htsmsg_add_msg(m, "params", p);
   return m;
 }
@@ -1876,10 +1883,10 @@ channel_tag_find_by_name(const char *name, int create)
     return NULL;
 
   TAILQ_FOREACH(ct, &channel_tags, ct_link)
-    if(!strcasecmp(ct->ct_name, name))
+    if (!strcasecmp(ct->ct_name, name))
       return ct;
 
-  if(!create)
+  if (!create)
     return NULL;
 
   ct = channel_tag_create(NULL, NULL);
@@ -1894,11 +1901,12 @@ channel_tag_find_by_name(const char *name, int create)
  *
  */
 channel_tag_t *
-channel_tag_find_by_id(uint32_t id) {
+channel_tag_find_by_id(uint32_t id)
+{
   channel_tag_t *ct;
 
   TAILQ_FOREACH(ct, &channel_tags, ct_link) {
-    if(idnode_get_short_uuid(&ct->ct_id) == id)
+    if (idnode_get_short_uuid(&ct->ct_id) == id)
       return ct;
   }
 
@@ -1925,7 +1933,8 @@ channel_tag_cmp2(const void *a, const void *b)
   return strcasecmp(ct1->ct_name, ct2->ct_name);
 }
 
-static sortfcn_t *channel_tag_sort_fcn(const char *sort_type)
+static sortfcn_t *
+channel_tag_sort_fcn(const char *sort_type)
 {
   if (sort_type) {
     if (!strcmp(sort_type, "idxname"))
@@ -1945,7 +1954,7 @@ channel_tag_get_sorted_list(const char *sort_type, int *_count)
   ctlist = tvh_malloc(channel_tags_count * sizeof(channel_tag_t *));
 
   TAILQ_FOREACH(ct, &channel_tags, ct_link)
-    if(ct->ct_enabled && !ct->ct_internal)
+    if (ct->ct_enabled && !ct->ct_internal)
       ctlist[count++] = ct;
 
   assert(count <= channel_tags_count);
@@ -1957,7 +1966,8 @@ channel_tag_get_sorted_list(const char *sort_type, int *_count)
 /**
  *
  */
-static void channel_tags_memoryinfo_update(memoryinfo_t *my)
+static void
+channel_tags_memoryinfo_update(memoryinfo_t *my)
 {
   channel_tag_t *ct;
   int64_t size = 0, count = 0;
@@ -1983,7 +1993,7 @@ static memoryinfo_t channel_tags_memoryinfo = {
  */
 
 static void
-channel_tag_init ( void )
+channel_tag_init(void)
 {
   htsmsg_t *c, *m;
   htsmsg_field_t *f;
@@ -2001,7 +2011,7 @@ channel_tag_init ( void )
 }
 
 static void
-channel_tag_done ( void )
+channel_tag_done(void)
 {
   channel_tag_t *ct;
 
@@ -2020,7 +2030,7 @@ channel_has_correct_service_filter(const channel_t *ch, int svf)
     return 1;
 
   LIST_FOREACH(ilm, &ch->ch_services, ilm_in2_link) {
-    service = (const service_t*)ilm->ilm_in1;
+    service = (const service_t *)ilm->ilm_in1;
     if ((svf == PROFILE_SVF_SD && service_is_sdtv(service)) ||
         (svf == PROFILE_SVF_HD && service_is_hdtv(service)) ||
         (svf == PROFILE_SVF_FHD && service_is_fhdtv(service)) ||

@@ -33,8 +33,8 @@
 
 typedef struct dbus_sig {
   TAILQ_ENTRY(dbus_sig) link;
-  char     *obj_name;
-  char     *sig_name;
+  char *obj_name;
+  char *sig_name;
   htsmsg_t *msg;
 } dbus_sig_t;
 
@@ -43,7 +43,7 @@ typedef struct dbus_rpc {
   char *call_name;
   void *opaque;
   int64_t (*rpc_s64)(void *opaque, const char *path, int64_t value);
-  char   *(*rpc_str)(void *opaque, const char *path, char *value);
+  char *(*rpc_str)(void *opaque, const char *path, char *value);
 } dbus_rpc_t;
 
 TAILQ_HEAD(dbus_signal_queue, dbus_sig);
@@ -107,7 +107,7 @@ dbus_from_htsmsg(htsmsg_t *msg, DBusMessageIter *args)
   htsmsg_field_t *f;
 
   TAILQ_FOREACH(f, &msg->hm_fields, hmf_link) {
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_STR:
       dbus_message_iter_append_basic(args, DBUS_TYPE_STRING, &f->hmf_str);
       break;
@@ -133,8 +133,8 @@ static DBusConnection *
 dbus_create_session(const char *name)
 {
   DBusConnection *conn;
-  DBusError       err;
-  int             ret;
+  DBusError err;
+  int ret;
 
   dbus_error_init(&err);
 
@@ -170,13 +170,13 @@ dbus_send_signal(DBusConnection *conn, const char *obj_name,
                  const char *if_name, const char *sig_name,
                  htsmsg_t *value)
 {
-  DBusMessage    *msg;
+  DBusMessage *msg;
   DBusMessageIter args;
 
   msg = dbus_message_new_signal(obj_name, if_name, sig_name);
   if (msg == NULL) {
     tvherror(LS_DBUS, "Unable to create signal %s %s %s",
-                     obj_name, if_name, sig_name);
+             obj_name, if_name, sig_name);
     dbus_connection_unref(conn);
     return -1;
   }
@@ -184,7 +184,7 @@ dbus_send_signal(DBusConnection *conn, const char *obj_name,
   dbus_from_htsmsg(value, &args);
   if (!dbus_connection_send(conn, msg, NULL)) {
     tvherror(LS_DBUS, "Unable to send signal %s %s %s",
-                     obj_name, if_name, sig_name);
+             obj_name, if_name, sig_name);
     dbus_message_unref(msg);
     dbus_connection_unref(conn);
     return -1;
@@ -201,8 +201,8 @@ static void
 dbus_reply_to_ping(DBusMessage *msg, DBusConnection *conn)
 {
   DBusMessageIter args;
-  DBusMessage    *reply;
-  char           *param;
+  DBusMessage *reply;
+  char *param;
 
   if (!dbus_message_iter_init(msg, &args))
     return;
@@ -224,10 +224,10 @@ static void
 dbus_reply_to_rpc(dbus_rpc_t *rpc, DBusMessage *msg, DBusConnection *conn)
 {
   DBusMessageIter args;
-  DBusMessage    *reply;
-  const char     *path;
-  int64_t         param_s64;
-  char           *param_str;
+  DBusMessage *reply;
+  const char *path;
+  int64_t param_s64;
+  char *param_str;
 
   path = dbus_message_get_path(msg);
   if (path == NULL)
@@ -344,13 +344,13 @@ dbus_flush_queue(DBusConnection *conn)
 static void *
 dbus_server_thread(void *aux)
 {
-  DBusMessage    *msg;
+  DBusMessage *msg;
   DBusConnection *conn, *notify;
-  tvhpoll_t      *poll;
+  tvhpoll_t *poll;
   tvhpoll_event_t ev;
-  dbus_rpc_t     *rpc;
-  int             n;
-  uint8_t         c;
+  dbus_rpc_t *rpc;
+  int n;
+  uint8_t c;
 
   conn = dbus_create_session("org.tvheadend.server");
   if (conn == NULL) {

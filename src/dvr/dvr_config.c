@@ -109,7 +109,7 @@ dvr_config_find_by_list(htsmsg_t *uuids, const char *name)
 
   cfg = dvr_config_find_by_uuid(name);
   if (!cfg)
-    cfg  = dvr_config_find_by_name(name);
+    cfg = dvr_config_find_by_name(name);
   uuid = cfg ? idnode_uuid_as_str(&cfg->dvr_id, ubuf) : "";
   if (uuids) {
     HTSMSG_FOREACH(f, uuids) {
@@ -157,7 +157,8 @@ dvr_default_charset(htsmsg_t *conf)
     /* Stay quiet when a saved or submitted charset replaces this. */
     if (conf == NULL || htsmsg_get_str(conf, "charset") == NULL)
       tvhinfo(LS_DVR, "iconv() cannot transliterate, using UTF-8 "
-                      "rather than %s for file names", s);
+                      "rather than %s for file names",
+              s);
     /* Not NULL, dvr_charset_update() would turn that back into s. */
     return "UTF-8";
   }
@@ -225,11 +226,11 @@ dvr_config_create(const char *name, const char *uuid, htsmsg_t *conf)
   cfg->dvr_autorec_dedup = DVR_AUTOREC_RECORD_ALL;
 
   /* Muxer config */
-  cfg->dvr_muxcnf.m_cache  = MC_CACHE_SYSTEM;
+  cfg->dvr_muxcnf.m_cache = MC_CACHE_SYSTEM;
 
   /* Default recording file and directory permissions */
 
-  cfg->dvr_muxcnf.m_file_permissions      = 0664;
+  cfg->dvr_muxcnf.m_file_permissions = 0664;
   cfg->dvr_muxcnf.m_directory_permissions = 0775;
 
   if (conf) {
@@ -317,7 +318,7 @@ dvr_config_storage_check(dvr_config_t *cfg)
   char *xdg_dir;
   struct stat st;
 
-  if(cfg->dvr_storage != NULL && cfg->dvr_storage[0])
+  if (cfg->dvr_storage != NULL && cfg->dvr_storage[0])
     return;
 
   /* Try to figure out a good place to put them videos */
@@ -341,12 +342,12 @@ dvr_config_storage_check(dvr_config_t *cfg)
 
   if ((stat(recordings_dir, &st) == 0) && (st.st_uid == uid))
     cfg->dvr_storage = tvh_strndup(recordings_dir, sizeof(recordings_dir));
-  else if((stat(dvr_dir, &st) == 0) && S_ISDIR(st.st_mode))
-      cfg->dvr_storage = tvh_strndup(dvr_dir, PATH_MAX);
-  else if(stat(home_dir, &st) == 0 && S_ISDIR(st.st_mode))
-      cfg->dvr_storage = tvh_strndup(home_dir, sizeof(home_dir));
+  else if ((stat(dvr_dir, &st) == 0) && S_ISDIR(st.st_mode))
+    cfg->dvr_storage = tvh_strndup(dvr_dir, PATH_MAX);
+  else if (stat(home_dir, &st) == 0 && S_ISDIR(st.st_mode))
+    cfg->dvr_storage = tvh_strndup(home_dir, sizeof(home_dir));
   else
-      cfg->dvr_storage = tvh_strdup(getcwd(buf, sizeof(buf)));
+    cfg->dvr_storage = tvh_strdup(getcwd(buf, sizeof(buf)));
 
   tvhwarn(LS_DVR,
           "Output directory for video recording is not yet configured "
@@ -508,12 +509,12 @@ dvr_update_pathname_from_fmtstr(dvr_config_t *cfg)
 
   cfg->dvr_dir_per_day = dvr_match_fmtstr(cfg, "%F/", 0) >= 0;
   cfg->dvr_channel_dir = dvr_match_fmtstr(cfg, "$c/", 0) >= 0;
-  cfg->dvr_title_dir   = dvr_match_fmtstr(cfg, "$t/", 0) >= 0;
+  cfg->dvr_title_dir = dvr_match_fmtstr(cfg, "$t/", 0) >= 0;
 
-  cfg->dvr_channel_in_title  = dvr_match_fmtstr(cfg, "$-c", 1) >= 0;
-  cfg->dvr_date_in_title     = dvr_match_fmtstr(cfg, "%F", 1) >= 0;
-  cfg->dvr_time_in_title     = dvr_match_fmtstr(cfg, "%R", 1) >= 0;
-  cfg->dvr_episode_in_title  = dvr_match_fmtstr(cfg, "$-e", 1) >= 0;
+  cfg->dvr_channel_in_title = dvr_match_fmtstr(cfg, "$-c", 1) >= 0;
+  cfg->dvr_date_in_title = dvr_match_fmtstr(cfg, "%F", 1) >= 0;
+  cfg->dvr_time_in_title = dvr_match_fmtstr(cfg, "%R", 1) >= 0;
+  cfg->dvr_episode_in_title = dvr_match_fmtstr(cfg, "$-e", 1) >= 0;
   cfg->dvr_subtitle_in_title = dvr_match_fmtstr(cfg, "$.s", 1) >= 0;
 
   cfg->dvr_omit_title = dvr_match_fmtstr(cfg, "$t", 1) < 0;
@@ -545,9 +546,9 @@ dvr_update_pathname_from_booleans(dvr_config_t *cfg)
 
   dvr_match_and_insert_or_remove(cfg, "$-c", cfg->dvr_channel_in_title, -1);
   dvr_match_and_insert_or_remove(cfg, "$.s", cfg->dvr_subtitle_in_title, -1);
-  dvr_match_and_insert_or_remove(cfg, "%F",  cfg->dvr_date_in_title, -1);
-  dvr_match_and_insert_or_remove(cfg, "%R",  cfg->dvr_time_in_title, -1);
-  dvr_match_and_insert_or_remove(cfg, "$-e",  cfg->dvr_episode_in_title, -1);
+  dvr_match_and_insert_or_remove(cfg, "%F", cfg->dvr_date_in_title, -1);
+  dvr_match_and_insert_or_remove(cfg, "%R", cfg->dvr_time_in_title, -1);
+  dvr_match_and_insert_or_remove(cfg, "$-e", cfg->dvr_episode_in_title, -1);
 
   dvr_update_pathname_safe(cfg);
 }
@@ -621,7 +622,7 @@ dvr_config_class_delete(idnode_t *self)
 {
   dvr_config_t *cfg = (dvr_config_t *)self;
   if (!dvr_config_is_default(cfg))
-      dvr_config_destroy(cfg, 1);
+    dvr_config_destroy(cfg, 1);
 }
 
 static int
@@ -632,7 +633,7 @@ dvr_config_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write)
   const char *uuid, *my_uuid;
   char ubuf[UUID_HEX_SIZE];
 
-  if (access_verify2(a, ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER))
+  if (access_verify2(a, ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER))
     return -1;
   if (!access_verify2(a, ACCESS_ADMIN))
     return 0;
@@ -735,8 +736,7 @@ dvr_config_class_profile_rend(void *o, const char *lang)
 }
 
 static void
-dvr_config_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+dvr_config_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   dvr_config_t *cfg = (dvr_config_t *)self;
   if (!dvr_config_is_default(cfg)) {
@@ -757,8 +757,8 @@ static htsmsg_t *
 dvr_config_class_charset_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_map();
-  htsmsg_add_str(m, "type",  "api");
-  htsmsg_add_str(m, "uri",   "intlconv/charsets");
+  htsmsg_add_str(m, "type", "api");
+  htsmsg_add_str(m, "uri", "intlconv/charsets");
   return m;
 }
 
@@ -766,40 +766,40 @@ static htsmsg_t *
 dvr_config_class_cache_list(void *o, const char *lang)
 {
   static struct strtab tab[] = {
-    { N_("Unknown"),            MC_CACHE_UNKNOWN },
-    { N_("System"),             MC_CACHE_SYSTEM },
-    { N_("Don't keep"),         MC_CACHE_DONTKEEP },
-    { N_("Sync"),               MC_CACHE_SYNC },
-    { N_("Sync + Don't keep"),  MC_CACHE_SYNCDONTKEEP }
+    { N_("Unknown"), MC_CACHE_UNKNOWN },
+    { N_("System"), MC_CACHE_SYSTEM },
+    { N_("Don't keep"), MC_CACHE_DONTKEEP },
+    { N_("Sync"), MC_CACHE_SYNC },
+    { N_("Sync + Don't keep"), MC_CACHE_SYNCDONTKEEP }
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-dvr_config_class_removal_list ( void *o, const char *lang )
+dvr_config_class_removal_list(void *o, const char *lang)
 {
   static const struct strtab_u32 tab[] = {
-    { N_("1 day"),              DVR_RET_REM_1DAY },
-    { N_("3 days"),             DVR_RET_REM_3DAY },
-    { N_("5 days"),             DVR_RET_REM_5DAY },
-    { N_("1 week"),             DVR_RET_REM_1WEEK },
-    { N_("2 weeks"),            DVR_RET_REM_2WEEK },
-    { N_("3 weeks"),            DVR_RET_REM_3WEEK },
-    { N_("1 month"),            DVR_RET_REM_1MONTH },
-    { N_("2 months"),           DVR_RET_REM_2MONTH },
-    { N_("3 months"),           DVR_RET_REM_3MONTH },
-    { N_("6 months"),           DVR_RET_REM_6MONTH },
-    { N_("1 year"),             DVR_RET_REM_1YEAR },
-    { N_("2 years"),            DVR_RET_REM_2YEARS },
-    { N_("3 years"),            DVR_RET_REM_3YEARS },
-    { N_("Maintained space"),   DVR_REM_SPACE },
-    { N_("Forever"),            DVR_RET_REM_FOREVER },
+    { N_("1 day"), DVR_RET_REM_1DAY },
+    { N_("3 days"), DVR_RET_REM_3DAY },
+    { N_("5 days"), DVR_RET_REM_5DAY },
+    { N_("1 week"), DVR_RET_REM_1WEEK },
+    { N_("2 weeks"), DVR_RET_REM_2WEEK },
+    { N_("3 weeks"), DVR_RET_REM_3WEEK },
+    { N_("1 month"), DVR_RET_REM_1MONTH },
+    { N_("2 months"), DVR_RET_REM_2MONTH },
+    { N_("3 months"), DVR_RET_REM_3MONTH },
+    { N_("6 months"), DVR_RET_REM_6MONTH },
+    { N_("1 year"), DVR_RET_REM_1YEAR },
+    { N_("2 years"), DVR_RET_REM_2YEARS },
+    { N_("3 years"), DVR_RET_REM_3YEARS },
+    { N_("Maintained space"), DVR_REM_SPACE },
+    { N_("Forever"), DVR_RET_REM_FOREVER },
   };
   return strtab2htsmsg_u32(tab, 1, lang);
 }
 
 static htsmsg_t *
-dvr_config_class_remove_after_playback_list ( void *o, const char *lang )
+dvr_config_class_remove_after_playback_list(void *o, const char *lang)
 {
   enum {
     ONE_MINUTE = 60,
@@ -814,50 +814,50 @@ dvr_config_class_remove_after_playback_list ( void *o, const char *lang )
    * undelete).
    */
   static const struct strtab_u32 tab[] = {
-    { N_("Never"),              0 },
-    { N_("Immediately"),        1 },
-    { N_("1 minute"),           ONE_MINUTE },
-    { N_("10 minutes"),         ONE_MINUTE * 10 },
-    { N_("30 minutes"),         ONE_MINUTE * 30 },
-    { N_("1 hour"),             ONE_HOUR },
-    { N_("2 hours"),            ONE_HOUR * 2 },
-    { N_("4 hours"),            ONE_HOUR * 4 },
-    { N_("8 hours"),            ONE_HOUR * 8 },
-    { N_("12 hours"),           ONE_HOUR * 12 },
-    { N_("1 day"),              ONE_DAY },
-    { N_("2 days"),             ONE_DAY * 2 },
-    { N_("3 days"),             ONE_DAY * 3 },
-    { N_("5 days"),             ONE_DAY * 5 },
-    { N_("1 week"),             ONE_DAY * 7 },
-    { N_("2 weeks"),            ONE_DAY * 14 },
-    { N_("3 weeks"),            ONE_DAY * 21 },
-    { N_("1 month"),            ONE_DAY * 31 }, /* Approximations based on RET_REM */
-    { N_("2 months"),           ONE_DAY * 62 },
-    { N_("3 months"),           ONE_DAY * 92 },
+    { N_("Never"), 0 },
+    { N_("Immediately"), 1 },
+    { N_("1 minute"), ONE_MINUTE },
+    { N_("10 minutes"), ONE_MINUTE * 10 },
+    { N_("30 minutes"), ONE_MINUTE * 30 },
+    { N_("1 hour"), ONE_HOUR },
+    { N_("2 hours"), ONE_HOUR * 2 },
+    { N_("4 hours"), ONE_HOUR * 4 },
+    { N_("8 hours"), ONE_HOUR * 8 },
+    { N_("12 hours"), ONE_HOUR * 12 },
+    { N_("1 day"), ONE_DAY },
+    { N_("2 days"), ONE_DAY * 2 },
+    { N_("3 days"), ONE_DAY * 3 },
+    { N_("5 days"), ONE_DAY * 5 },
+    { N_("1 week"), ONE_DAY * 7 },
+    { N_("2 weeks"), ONE_DAY * 14 },
+    { N_("3 weeks"), ONE_DAY * 21 },
+    { N_("1 month"), ONE_DAY * 31 }, /* Approximations based on RET_REM */
+    { N_("2 months"), ONE_DAY * 62 },
+    { N_("3 months"), ONE_DAY * 92 },
   };
   return strtab2htsmsg_u32(tab, 1, lang);
 }
 
 
 static htsmsg_t *
-dvr_config_class_retention_list ( void *o, const char *lang )
+dvr_config_class_retention_list(void *o, const char *lang)
 {
   static const struct strtab_u32 tab[] = {
-    { N_("1 day"),              DVR_RET_REM_1DAY },
-    { N_("3 days"),             DVR_RET_REM_3DAY },
-    { N_("5 days"),             DVR_RET_REM_5DAY },
-    { N_("1 week"),             DVR_RET_REM_1WEEK },
-    { N_("2 weeks"),            DVR_RET_REM_2WEEK },
-    { N_("3 weeks"),            DVR_RET_REM_3WEEK },
-    { N_("1 month"),            DVR_RET_REM_1MONTH },
-    { N_("2 months"),           DVR_RET_REM_2MONTH },
-    { N_("3 months"),           DVR_RET_REM_3MONTH },
-    { N_("6 months"),           DVR_RET_REM_6MONTH },
-    { N_("1 year"),             DVR_RET_REM_1YEAR },
-    { N_("2 years"),            DVR_RET_REM_2YEARS },
-    { N_("3 years"),            DVR_RET_REM_3YEARS },
-    { N_("On file removal"),    DVR_RET_ONREMOVE },
-    { N_("Forever"),            DVR_RET_REM_FOREVER },
+    { N_("1 day"), DVR_RET_REM_1DAY },
+    { N_("3 days"), DVR_RET_REM_3DAY },
+    { N_("5 days"), DVR_RET_REM_5DAY },
+    { N_("1 week"), DVR_RET_REM_1WEEK },
+    { N_("2 weeks"), DVR_RET_REM_2WEEK },
+    { N_("3 weeks"), DVR_RET_REM_3WEEK },
+    { N_("1 month"), DVR_RET_REM_1MONTH },
+    { N_("2 months"), DVR_RET_REM_2MONTH },
+    { N_("3 months"), DVR_RET_REM_3MONTH },
+    { N_("6 months"), DVR_RET_REM_6MONTH },
+    { N_("1 year"), DVR_RET_REM_1YEAR },
+    { N_("2 years"), DVR_RET_REM_2YEARS },
+    { N_("3 years"), DVR_RET_REM_3YEARS },
+    { N_("On file removal"), DVR_RET_ONREMOVE },
+    { N_("Forever"), DVR_RET_REM_FOREVER },
   };
   return strtab2htsmsg_u32(tab, 1, lang);
 }
@@ -866,52 +866,52 @@ static htsmsg_t *
 dvr_config_class_extra_list(void *o, const char *lang)
 {
   return dvr_entry_class_duration_list(o,
-           tvh_gettext_lang(lang, N_("Not set (none or channel configuration)")),
-           4*60, 1, lang);
+                                       tvh_gettext_lang(lang, N_("Not set (none or channel configuration)")),
+                                       4 * 60, 1, lang);
 }
 
 static htsmsg_t *
 dvr_config_entry_class_update_window_list(void *o, const char *lang)
 {
   return dvr_entry_class_duration_list(o,
-           tvh_gettext_lang(lang, N_("Update disabled")),
-           24*3600, 60, lang);
+                                       tvh_gettext_lang(lang, N_("Update disabled")),
+                                       24 * 3600, 60, lang);
 }
 
 static htsmsg_t *
-dvr_autorec_entry_class_record_list ( void *o, const char *lang )
+dvr_autorec_entry_class_record_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("Record all"),
-        DVR_AUTOREC_RECORD_ALL },
+      DVR_AUTOREC_RECORD_ALL },
     { N_("All: Record if EPG/XMLTV indicates it is a unique programme"),
-        DVR_AUTOREC_RECORD_UNIQUE },
+      DVR_AUTOREC_RECORD_UNIQUE },
     { N_("All: Record if different episode number"),
-        DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER },
+      DVR_AUTOREC_RECORD_DIFFERENT_EPISODE_NUMBER },
     { N_("All: Record if different subtitle"),
-        DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE },
+      DVR_AUTOREC_RECORD_DIFFERENT_SUBTITLE },
     { N_("All: Record if different description"),
-        DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION },
+      DVR_AUTOREC_RECORD_DIFFERENT_DESCRIPTION },
     { N_("All: Record once per month"),
-        DVR_AUTOREC_RECORD_ONCE_PER_MONTH },
+      DVR_AUTOREC_RECORD_ONCE_PER_MONTH },
     { N_("All: Record once per week"),
-        DVR_AUTOREC_RECORD_ONCE_PER_WEEK },
+      DVR_AUTOREC_RECORD_ONCE_PER_WEEK },
     { N_("All: Record once per day"),
-        DVR_AUTOREC_RECORD_ONCE_PER_DAY },
+      DVR_AUTOREC_RECORD_ONCE_PER_DAY },
     { N_("Local: Record if different episode number"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER },
+      DVR_AUTOREC_LRECORD_DIFFERENT_EPISODE_NUMBER },
     { N_("Local: Record if different title"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_TITLE },
+      DVR_AUTOREC_LRECORD_DIFFERENT_TITLE },
     { N_("Local: Record if different subtitle"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE },
+      DVR_AUTOREC_LRECORD_DIFFERENT_SUBTITLE },
     { N_("Local: Record if different description"),
-        DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION },
+      DVR_AUTOREC_LRECORD_DIFFERENT_DESCRIPTION },
     { N_("Local: Record once per month"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_MONTH },
+      DVR_AUTOREC_LRECORD_ONCE_PER_MONTH },
     { N_("Local: Record once per week"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_WEEK },
+      DVR_AUTOREC_LRECORD_ONCE_PER_WEEK },
     { N_("Local: Record once per day"),
-        DVR_AUTOREC_LRECORD_ONCE_PER_DAY },
+      DVR_AUTOREC_LRECORD_ONCE_PER_DAY },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -1602,7 +1602,7 @@ dvr_config_destroy_by_profile(profile_t *pro, int delconf)
 {
   dvr_config_t *cfg;
 
-  while((cfg = LIST_FIRST(&pro->pro_dvr_configs)) != NULL) {
+  while ((cfg = LIST_FIRST(&pro->pro_dvr_configs)) != NULL) {
     LIST_REMOVE(cfg, profile_link);
     cfg->dvr_profile = profile_find_by_name(NULL, "pass");
   }
@@ -1619,7 +1619,7 @@ dvr_config_init(void)
   dvr_config_t *cfg;
 
   dvr_iov_max = sysconf(_SC_IOV_MAX);
-  if( dvr_iov_max == -1 )
+  if (dvr_iov_max == -1)
 #ifdef IOV_MAX
     dvr_iov_max = IOV_MAX;
 #else

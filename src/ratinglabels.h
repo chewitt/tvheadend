@@ -77,17 +77,17 @@ giving the recommended minimum age in years of the end user.
 </rating>
 */
 
-typedef RB_HEAD(,ratinglabel) ratinglabel_tree_t;
+typedef RB_HEAD(, ratinglabel) ratinglabel_tree_t;
 
 extern ratinglabel_tree_t ratinglabels;
 
 extern const idclass_t ratinglabel_class;
 
-htsmsg_t * ratinglabel_class_get_list(void *o, const char *lang);
-const void *ratinglabel_class_get_icon (void *obj);
+htsmsg_t *ratinglabel_class_get_list(void *o, const char *lang);
+const void *ratinglabel_class_get_icon(void *obj);
 
-ratinglabel_t * ratinglabel_create(const char *uuid, htsmsg_t *conf,
-                           const char *name, const char *src);
+ratinglabel_t *ratinglabel_create(const char *uuid, htsmsg_t *conf,
+                                  const char *name, const char *src);
 
 void ratinglabel_delete(ratinglabel_t *rl);
 

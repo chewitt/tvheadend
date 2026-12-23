@@ -37,12 +37,12 @@
 #include <linux/dvb/frontend.h>
 #include <linux/dvb/ca.h>
 
-#define FE_PATH  "%s/frontend%d"
-#define CA_PATH  "%s/ca%d"
-#define DVR_PATH "%s/dvr%d"
-#define DMX_PATH "%s/demux%d"
-#define CI_PATH  "%s/ci%d"
-#define SEC_PATH "%s/sec%d"
+#define FE_PATH               "%s/frontend%d"
+#define CA_PATH               "%s/ca%d"
+#define DVR_PATH              "%s/dvr%d"
+#define DMX_PATH              "%s/demux%d"
+#define CI_PATH               "%s/ci%d"
+#define SEC_PATH              "%s/sec%d"
 
 #define MAX_DEV_OPEN_ATTEMPTS 50
 
@@ -51,9 +51,9 @@
  * **************************************************************************/
 
 static htsmsg_t *
-linuxdvb_adapter_class_save ( idnode_t *in, char *filename, size_t fsize )
+linuxdvb_adapter_class_save(idnode_t *in, char *filename, size_t fsize)
 {
-  linuxdvb_adapter_t *la = (linuxdvb_adapter_t*)in;
+  linuxdvb_adapter_t *la = (linuxdvb_adapter_t *)in;
   htsmsg_t *m, *l;
   linuxdvb_frontend_t *lfe;
 #if ENABLE_LINUXDVB_CA
@@ -72,12 +72,12 @@ linuxdvb_adapter_class_save ( idnode_t *in, char *filename, size_t fsize )
     htsmsg_add_msg(m, "frontends", l);
 
     /* CAs */
-  #if ENABLE_LINUXDVB_CA
+#if ENABLE_LINUXDVB_CA
     l = htsmsg_create_map();
     LIST_FOREACH(lcat, &la->la_ca_transports, lcat_link)
       linuxdvb_transport_save(lcat, l);
     htsmsg_add_msg(m, "ca_devices", l);
-  #endif
+#endif
 
     /* Filename */
     snprintf(filename, fsize, "input/linuxdvb/adapters/%s",
@@ -87,14 +87,14 @@ linuxdvb_adapter_class_save ( idnode_t *in, char *filename, size_t fsize )
 }
 
 static idnode_set_t *
-linuxdvb_adapter_class_get_childs ( idnode_t *in )
+linuxdvb_adapter_class_get_childs(idnode_t *in)
 {
   linuxdvb_frontend_t *lfe;
 #if ENABLE_LINUXDVB_CA
   linuxdvb_transport_t *lcat;
   linuxdvb_ca_t *lca;
 #endif
-  linuxdvb_adapter_t *la = (linuxdvb_adapter_t*)in;
+  linuxdvb_adapter_t *la = (linuxdvb_adapter_t *)in;
   idnode_set_t *is = idnode_set_create(0);
   LIST_FOREACH(lfe, &la->la_frontends, lfe_link)
     idnode_set_add(is, &lfe->ti_id, NULL, NULL);
@@ -107,22 +107,21 @@ linuxdvb_adapter_class_get_childs ( idnode_t *in )
 }
 
 static void
-linuxdvb_adapter_class_get_title
-  ( idnode_t *in, const char *lang, char *dst, size_t dstsize )
+linuxdvb_adapter_class_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
-  linuxdvb_adapter_t *la = (linuxdvb_adapter_t*)in;
+  linuxdvb_adapter_t *la = (linuxdvb_adapter_t *)in;
   snprintf(dst, dstsize, "%s", la->la_name ?: la->la_rootpath);
 }
 
 static const void *
-linuxdvb_adapter_class_active_get ( void *obj )
+linuxdvb_adapter_class_active_get(void *obj)
 {
   static int active;
 #if ENABLE_LINUXDVB_CA
   linuxdvb_transport_t *lcat;
   linuxdvb_ca_t *lca;
 #endif
-  linuxdvb_adapter_t *la = (linuxdvb_adapter_t*)obj;
+  linuxdvb_adapter_t *la = (linuxdvb_adapter_t *)obj;
   active = la->la_is_enabled(la);
 #if ENABLE_LINUXDVB_CA
   if (!active) {
@@ -173,11 +172,11 @@ const idclass_t linuxdvb_adapter_class =
  * Check if enabled
  */
 static int
-linuxdvb_adapter_is_enabled ( linuxdvb_adapter_t *la )
+linuxdvb_adapter_is_enabled(linuxdvb_adapter_t *la)
 {
   linuxdvb_frontend_t *lfe;
   LIST_FOREACH(lfe, &la->la_frontends, lfe_link) {
-    if (lfe->mi_is_enabled((mpegts_input_t*)lfe, NULL, 0, -1) != MI_IS_ENABLED_NEVER)
+    if (lfe->mi_is_enabled((mpegts_input_t *)lfe, NULL, 0, -1) != MI_IS_ENABLED_NEVER)
       return 1;
   }
   return 0;
@@ -187,16 +186,15 @@ linuxdvb_adapter_is_enabled ( linuxdvb_adapter_t *la )
  * Create
  */
 static linuxdvb_adapter_t *
-linuxdvb_adapter_create
-  ( const char *uuid, htsmsg_t *conf,
-    const char *path, int number, const char *name )
+linuxdvb_adapter_create(const char *uuid, htsmsg_t *conf,
+                        const char *path, int number, const char *name)
 {
   linuxdvb_adapter_t *la;
   char buf[1024];
 
   /* Create */
   la = tvh_calloc(1, sizeof(linuxdvb_adapter_t));
-  if (!tvh_hardware_create0((tvh_hardware_t*)la, &linuxdvb_adapter_class,
+  if (!tvh_hardware_create0((tvh_hardware_t *)la, &linuxdvb_adapter_class,
                             uuid, conf)) {
     /* Note: la variable is freed in tvh_hardware_create0() */
     return NULL;
@@ -205,8 +203,8 @@ linuxdvb_adapter_create
   /* Setup */
   sprintf(buf, "%s [%s]", path, name);
   free(la->la_rootpath);
-  la->la_rootpath   = tvh_strdup(path);
-  la->la_name       = tvh_strdup(buf);
+  la->la_rootpath = tvh_strdup(path);
+  la->la_name = tvh_strdup(buf);
   la->la_dvb_number = number;
   /* Callbacks */
   la->la_is_enabled = linuxdvb_adapter_is_enabled;
@@ -228,8 +226,8 @@ linuxdvb_adapter_new(const char *path, int a, const char *name,
 
   /* Create hash for adapter */
   SHA1_Init(&sha1);
-  SHA1_Update(&sha1, (void*)path,     strlen(path));
-  SHA1_Update(&sha1, (void*)name,     strlen(name));
+  SHA1_Update(&sha1, (void *)path, strlen(path));
+  SHA1_Update(&sha1, (void *)name, strlen(name));
   SHA1_Final(uuidbin, &sha1);
 
   bin2hex(uhex, sizeof(uhex), uuidbin, sizeof(uuidbin));
@@ -279,7 +277,7 @@ linuxdvb_get_type(int linux_type)
 /*
  *
  */
-#if DVB_VER_ATLEAST(5,5)
+#if DVB_VER_ATLEAST(5, 5)
 static void
 linuxdvb_get_systems(int fd, struct dtv_property *_cmd)
 {
@@ -287,7 +285,7 @@ linuxdvb_get_systems(int fd, struct dtv_property *_cmd)
     .cmd = DTV_ENUM_DELSYS
   };
   struct dtv_properties cmdseq = {
-    .num   = 1,
+    .num = 1,
     .props = &cmd
   };
   int r;
@@ -295,16 +293,12 @@ linuxdvb_get_systems(int fd, struct dtv_property *_cmd)
   r = ioctl(fd, FE_GET_PROPERTY, &cmdseq);
   if (!r && cmd.u.buffer.len) {
     struct dtv_property fecmd[2] = {
-      {
-        .cmd    = DTV_DELIVERY_SYSTEM,
-        .u.data = cmd.u.buffer.data[0]
-      },
-      {
-        .cmd    = DTV_TUNE
-      }
+      { .cmd = DTV_DELIVERY_SYSTEM,
+        .u.data = cmd.u.buffer.data[0] },
+      { .cmd = DTV_TUNE }
     };
     cmdseq.props = fecmd;
-    cmdseq.num   = 2;
+    cmdseq.num = 2;
     r = ioctl(fd, FE_SET_PROPERTY, &cmdseq);
   } else {
     cmd.u.buffer.len = 0;
@@ -319,7 +313,7 @@ linuxdvb_get_systems(int fd, struct dtv_property *_cmd)
  *      -2 .. DDCI not found
  */
 static int
-linuxdvb_check_ddci ( const char *ci_path )
+linuxdvb_check_ddci(const char *ci_path)
 {
   int j, fd, ret = -2;
 
@@ -335,8 +329,7 @@ linuxdvb_check_ddci ( const char *ci_path )
       close(fd);
       tvhinfo(LS_DDCI, "DDCI found %s", ci_path);
       ret = 0;
-    }
-    else {
+    } else {
       ret = -1;
       tvherror(LS_DDCI, "unable to open %s", ci_path);
     }
@@ -349,7 +342,7 @@ linuxdvb_check_ddci ( const char *ci_path )
  * Add adapter by path
  */
 static void
-linuxdvb_adapter_add ( const char *path )
+linuxdvb_adapter_add(const char *path)
 {
   extern int linuxdvb_adapter_mask;
   int a, i, j, r, fd;
@@ -370,9 +363,9 @@ linuxdvb_adapter_add ( const char *path )
   htsmsg_t *conf = NULL, *feconf = NULL;
   int save = 0;
   dvb_fe_type_t type;
-#if DVB_VER_ATLEAST(5,5)
+#if DVB_VER_ATLEAST(5, 5)
   int delsys, fenum, type5;
-  dvb_fe_type_t fetypes[DVB_TYPE_LAST+1];
+  dvb_fe_type_t fetypes[DVB_TYPE_LAST + 1];
   struct dtv_property cmd;
 #endif
 
@@ -412,12 +405,12 @@ linuxdvb_adapter_add ( const char *path )
       tvherror(LS_LINUXDVB, "unable to open %s", fe_path);
       continue;
     }
-#if DVB_VER_ATLEAST(5,5)
+#if DVB_VER_ATLEAST(5, 5)
     linuxdvb_get_systems(fd, &cmd);
 #endif
     r = ioctl(fd, FE_GET_INFO, &dfi);
     close(fd);
-    if(r) {
+    if (r) {
       tvherror(LS_LINUXDVB, "unable to query %s", fe_path);
       continue;
     }
@@ -454,7 +447,7 @@ linuxdvb_adapter_add ( const char *path )
     }
 
     /* Create frontend */
-#if DVB_VER_ATLEAST(5,5)
+#if DVB_VER_ATLEAST(5, 5)
     memset(fetypes, 0, sizeof(fetypes));
     for (j = fenum = 0; j < cmd.u.buffer.len; j++) {
       delsys = cmd.u.buffer.data[j];
@@ -538,15 +531,15 @@ linuxdvb_adapter_add ( const char *path )
     if (r == 0)
       r = ioctl(fd, CA_GET_CAP, &cac);
     close(fd);
-    if(r) {
+    if (r) {
       tvherror(LS_LINUXDVB, "unable to query %s", ca_path);
       continue;
     }
-    if(cac.slot_num == 0) {
+    if (cac.slot_num == 0) {
       tvherror(LS_LINUXDVB, "CAM %s has no slots", ca_path);
       continue;
     }
-    if((cac.slot_type & (CA_CI_LINK|CA_CI)) == 0) {
+    if ((cac.slot_type & (CA_CI_LINK | CA_CI)) == 0) {
       tvherror(LS_LINUXDVB, "unsupported CAM type %08x", cac.slot_type);
       continue;
     }
@@ -558,11 +551,11 @@ linuxdvb_adapter_add ( const char *path )
 
       /* DD driver uses ciX */
       snprintf(ci_path, sizeof(ci_path), CI_PATH, path, i);
-      ddci_ret = linuxdvb_check_ddci ( ci_path );
-      if (ddci_ret == -2 ) {
+      ddci_ret = linuxdvb_check_ddci(ci_path);
+      if (ddci_ret == -2) {
         /* Mainline driver uses secX */
         snprintf(ci_path, sizeof(ci_path), SEC_PATH, path, i);
-        ddci_ret = linuxdvb_check_ddci ( ci_path );
+        ddci_ret = linuxdvb_check_ddci(ci_path);
       }
 
       /* The DD CI device have not been found, or was not usable, so we
@@ -619,7 +612,7 @@ linuxdvb_adapter_add ( const char *path )
 }
 
 static void
-linuxdvb_adapter_del ( const char *path )
+linuxdvb_adapter_del(const char *path)
 {
   int a;
   linuxdvb_frontend_t *lfe, *lfe_next;
@@ -632,20 +625,20 @@ linuxdvb_adapter_del ( const char *path )
   if (sscanf(path, "/dev/dvb/adapter%d", &a) == 1) {
     LIST_FOREACH(th, &tvh_hardware, th_link)
       if (idnode_is_instance(&th->th_id, &linuxdvb_adapter_class)) {
-        la = (linuxdvb_adapter_t*)th;
+        la = (linuxdvb_adapter_t *)th;
         if (!strcmp(path, la->la_rootpath))
           break;
       }
     if (!th) return;
 
     idnode_save_check(&la->th_id, 0);
-  
+
     /* Delete the frontends */
     for (lfe = LIST_FIRST(&la->la_frontends); lfe != NULL; lfe = lfe_next) {
       lfe_next = LIST_NEXT(lfe, lfe_link);
       linuxdvb_frontend_destroy(lfe);
     }
-    
+
 #if ENABLE_LINUXDVB_CA
     /* Delete the CA devices */
     for (lcat = LIST_FIRST(&la->la_ca_transports); lcat != NULL; lcat = lcat_next) {
@@ -657,9 +650,9 @@ linuxdvb_adapter_del ( const char *path )
     /* Free memory */
     free(la->la_rootpath);
     free(la->la_name);
-    
+
     /* Delete */
-    tvh_hardware_delete((tvh_hardware_t*)la);
+    tvh_hardware_delete((tvh_hardware_t *)la);
 
     free(la);
   }
@@ -673,7 +666,7 @@ linuxdvb_adapter_del ( const char *path )
  * Scan for adapters
  */
 static void
-linuxdvb_adapter_scan ( void )
+linuxdvb_adapter_scan(void)
 {
   DIR *dir;
   struct dirent buf, *de;
@@ -693,13 +686,13 @@ linuxdvb_adapter_scan ( void )
  * /dev/dvb monitor
  */
 static void
-devdvb_create ( fsmonitor_t *fsm, const char *path )
+devdvb_create(fsmonitor_t *fsm, const char *path)
 {
   linuxdvb_adapter_add(path);
 }
 
 static void
-devdvb_delete ( fsmonitor_t *fsm, const char *path )
+devdvb_delete(fsmonitor_t *fsm, const char *path)
 {
   tvhinfo(LS_LINUXDVB, "adapter removed %s", path);
   linuxdvb_adapter_del(path);
@@ -715,7 +708,7 @@ static fsmonitor_t devdvbmon = {
  */
 
 static void
-dev_create ( fsmonitor_t *fsm, const char *path )
+dev_create(fsmonitor_t *fsm, const char *path)
 {
   if (!strcmp(path, "/dev/dvb")) {
     fsmonitor_add("/dev/dvb", &devdvbmon);
@@ -724,13 +717,13 @@ dev_create ( fsmonitor_t *fsm, const char *path )
 }
 
 static void
-dev_delete ( fsmonitor_t *fsm, const char *path )
+dev_delete(fsmonitor_t *fsm, const char *path)
 {
   if (!strcmp(path, "/dev/dvb"))
     fsmonitor_del("/dev/dvb", &devdvbmon);
 }
 
-static fsmonitor_t devmon = { 
+static fsmonitor_t devmon = {
   .fsm_create = dev_create,
   .fsm_delete = dev_delete
 };
@@ -740,7 +733,7 @@ static fsmonitor_t devmon = {
  */
 
 void
-linuxdvb_adapter_init ( void )
+linuxdvb_adapter_init(void)
 {
   force_dvbs = getenv("TVHEADEND_DEBUG_FORCE_DVBS") != NULL;
 
@@ -791,7 +784,7 @@ linuxdvb_adapter_init ( void )
 }
 
 void
-linuxdvb_adapter_done ( void )
+linuxdvb_adapter_done(void)
 {
   linuxdvb_adapter_t *la;
   tvh_hardware_t *th, *n;
@@ -802,7 +795,7 @@ linuxdvb_adapter_done ( void )
   for (th = LIST_FIRST(&tvh_hardware); th != NULL; th = n) {
     n = LIST_NEXT(th, th_link);
     if (idnode_is_instance(&th->th_id, &linuxdvb_adapter_class)) {
-      la = (linuxdvb_adapter_t*)th;
+      la = (linuxdvb_adapter_t *)th;
       linuxdvb_adapter_del(la->la_rootpath);
     }
   }

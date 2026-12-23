@@ -27,109 +27,109 @@
 #include "transcoding/codec/vainfo.h"
 
 /* defines */
-#define VAAPI_ENC_PLATFORM_UNCONSTRAINED	      0
-#define VAAPI_ENC_PLATFORM_INTEL			      1
-#define VAAPI_ENC_PLATFORM_AMD   			      2
+#define VAAPI_ENC_PLATFORM_UNCONSTRAINED 0
+#define VAAPI_ENC_PLATFORM_INTEL         1
+#define VAAPI_ENC_PLATFORM_AMD           2
 
-#define VAAPI_ENC_PARAMS_RC_SKIP                  -1
-#define VAAPI_ENC_PARAMS_RC_AUTO                  0
-#define VAAPI_ENC_PARAMS_RC_CONSTQP               1
-#define VAAPI_ENC_PARAMS_RC_CBR                   2
-#define VAAPI_ENC_PARAMS_RC_VBR                   3
-#define VAAPI_ENC_PARAMS_RC_ICQ                   4
-#define VAAPI_ENC_PARAMS_RC_QVBR                  5
-#define VAAPI_ENC_PARAMS_RC_AVBR                  6
+#define VAAPI_ENC_PARAMS_RC_SKIP         -1
+#define VAAPI_ENC_PARAMS_RC_AUTO         0
+#define VAAPI_ENC_PARAMS_RC_CONSTQP      1
+#define VAAPI_ENC_PARAMS_RC_CBR          2
+#define VAAPI_ENC_PARAMS_RC_VBR          3
+#define VAAPI_ENC_PARAMS_RC_ICQ          4
+#define VAAPI_ENC_PARAMS_RC_QVBR         5
+#define VAAPI_ENC_PARAMS_RC_AVBR         6
 
-#define VAAPI_ENC_LEVEL_H264_SKIP                 -100
-#define VAAPI_ENC_LEVEL_H264_1                    10
-#define VAAPI_ENC_LEVEL_H264_11                   11
-#define VAAPI_ENC_LEVEL_H264_12                   12
-#define VAAPI_ENC_LEVEL_H264_13                   13
-#define VAAPI_ENC_LEVEL_H264_2                    20
-#define VAAPI_ENC_LEVEL_H264_21                   21
-#define VAAPI_ENC_LEVEL_H264_22                   22
-#define VAAPI_ENC_LEVEL_H264_3                    30
-#define VAAPI_ENC_LEVEL_H264_31                   31
-#define VAAPI_ENC_LEVEL_H264_32                   32
-#define VAAPI_ENC_LEVEL_H264_4                    40
-#define VAAPI_ENC_LEVEL_H264_41                   41
-#define VAAPI_ENC_LEVEL_H264_42                   42
-#define VAAPI_ENC_LEVEL_H264_5                    50
-#define VAAPI_ENC_LEVEL_H264_51                   51
-#define VAAPI_ENC_LEVEL_H264_52                   52
-#define VAAPI_ENC_LEVEL_H264_6                    60
-#define VAAPI_ENC_LEVEL_H264_61                   61
-#define VAAPI_ENC_LEVEL_H264_62                   62
+#define VAAPI_ENC_LEVEL_H264_SKIP        -100
+#define VAAPI_ENC_LEVEL_H264_1           10
+#define VAAPI_ENC_LEVEL_H264_11          11
+#define VAAPI_ENC_LEVEL_H264_12          12
+#define VAAPI_ENC_LEVEL_H264_13          13
+#define VAAPI_ENC_LEVEL_H264_2           20
+#define VAAPI_ENC_LEVEL_H264_21          21
+#define VAAPI_ENC_LEVEL_H264_22          22
+#define VAAPI_ENC_LEVEL_H264_3           30
+#define VAAPI_ENC_LEVEL_H264_31          31
+#define VAAPI_ENC_LEVEL_H264_32          32
+#define VAAPI_ENC_LEVEL_H264_4           40
+#define VAAPI_ENC_LEVEL_H264_41          41
+#define VAAPI_ENC_LEVEL_H264_42          42
+#define VAAPI_ENC_LEVEL_H264_5           50
+#define VAAPI_ENC_LEVEL_H264_51          51
+#define VAAPI_ENC_LEVEL_H264_52          52
+#define VAAPI_ENC_LEVEL_H264_6           60
+#define VAAPI_ENC_LEVEL_H264_61          61
+#define VAAPI_ENC_LEVEL_H264_62          62
 
-#define VAAPI_ENC_HEVC_TIER_SKIP			      -1
-#define VAAPI_ENC_HEVC_TIER_MAIN			      0
-#define VAAPI_ENC_HEVC_TIER_HIGH 			      1
+#define VAAPI_ENC_HEVC_TIER_SKIP         -1
+#define VAAPI_ENC_HEVC_TIER_MAIN         0
+#define VAAPI_ENC_HEVC_TIER_HIGH         1
 
-#define VAAPI_ENC_LEVEL_HEVC_SKIP                 -100
-#define VAAPI_ENC_LEVEL_HEVC_1                    30
-#define VAAPI_ENC_LEVEL_HEVC_2                    60
-#define VAAPI_ENC_LEVEL_HEVC_21                   63
-#define VAAPI_ENC_LEVEL_HEVC_3                    90
-#define VAAPI_ENC_LEVEL_HEVC_31                   93
-#define VAAPI_ENC_LEVEL_HEVC_4                    120
-#define VAAPI_ENC_LEVEL_HEVC_41                   123
-#define VAAPI_ENC_LEVEL_HEVC_5                    150
-#define VAAPI_ENC_LEVEL_HEVC_51                   153
-#define VAAPI_ENC_LEVEL_HEVC_52                   156
-#define VAAPI_ENC_LEVEL_HEVC_6                    180
-#define VAAPI_ENC_LEVEL_HEVC_61                   183
-#define VAAPI_ENC_LEVEL_HEVC_62                   186
+#define VAAPI_ENC_LEVEL_HEVC_SKIP        -100
+#define VAAPI_ENC_LEVEL_HEVC_1           30
+#define VAAPI_ENC_LEVEL_HEVC_2           60
+#define VAAPI_ENC_LEVEL_HEVC_21          63
+#define VAAPI_ENC_LEVEL_HEVC_3           90
+#define VAAPI_ENC_LEVEL_HEVC_31          93
+#define VAAPI_ENC_LEVEL_HEVC_4           120
+#define VAAPI_ENC_LEVEL_HEVC_41          123
+#define VAAPI_ENC_LEVEL_HEVC_5           150
+#define VAAPI_ENC_LEVEL_HEVC_51          153
+#define VAAPI_ENC_LEVEL_HEVC_52          156
+#define VAAPI_ENC_LEVEL_HEVC_6           180
+#define VAAPI_ENC_LEVEL_HEVC_61          183
+#define VAAPI_ENC_LEVEL_HEVC_62          186
 
-#define VAAPI_ENC_B_REFERENCE_SKIP      0
-#define VAAPI_ENC_B_REFERENCE_I_P       1
-#define VAAPI_ENC_B_REFERENCE_I_P_B     2
+#define VAAPI_ENC_B_REFERENCE_SKIP       0
+#define VAAPI_ENC_B_REFERENCE_I_P        1
+#define VAAPI_ENC_B_REFERENCE_I_P_B      2
 
-#define UI_CODEC_AVAILABLE_OFFSET       0
-#define UI_MAX_B_FRAMES_OFFSET          1
-#define UI_MAX_QUALITY_OFFSET           4
+#define UI_CODEC_AVAILABLE_OFFSET        0
+#define UI_MAX_B_FRAMES_OFFSET           1
+#define UI_MAX_QUALITY_OFFSET            4
 
-#define TVH_CODEC_PROFILE_VAAPI_UI(codec) \
-    (vainfo_encoder_isavailable(VAINFO_##codec)) + \
-    (vainfo_encoder_maxBfreames(VAINFO_##codec) << UI_MAX_B_FRAMES_OFFSET) + \
-    (vainfo_encoder_maxQuality(VAINFO_##codec) << UI_MAX_QUALITY_OFFSET)
+#define TVH_CODEC_PROFILE_VAAPI_UI(codec)                                        \
+    (vainfo_encoder_isavailable(VAINFO_##codec)) +                               \
+        (vainfo_encoder_maxBfreames(VAINFO_##codec) << UI_MAX_B_FRAMES_OFFSET) + \
+        (vainfo_encoder_maxQuality(VAINFO_##codec) << UI_MAX_QUALITY_OFFSET)
 
 /* hts ==================================================================== */
 
 static htsmsg_t *
-platform_get_list( void *o, const char *lang )
+platform_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("Unconstrained"),  VAAPI_ENC_PLATFORM_UNCONSTRAINED },
-        { N_("Intel"),          VAAPI_ENC_PLATFORM_INTEL },
-        { N_("AMD"),            VAAPI_ENC_PLATFORM_AMD },
+        { N_("Unconstrained"), VAAPI_ENC_PLATFORM_UNCONSTRAINED },
+        { N_("Intel"), VAAPI_ENC_PLATFORM_INTEL },
+        { N_("AMD"), VAAPI_ENC_PLATFORM_AMD },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
 
 static htsmsg_t *
-b_reference_get_list( void *o, const char *lang )
+b_reference_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("skip"),               VAAPI_ENC_B_REFERENCE_SKIP },
+        { N_("skip"), VAAPI_ENC_B_REFERENCE_SKIP },
         { N_("use P- or I-frames"), VAAPI_ENC_B_REFERENCE_I_P },
-        { N_("use any frame"),      VAAPI_ENC_B_REFERENCE_I_P_B },
+        { N_("use any frame"), VAAPI_ENC_B_REFERENCE_I_P_B },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-rc_mode_get_list( void *o, const char *lang )
+rc_mode_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("skip"),   VAAPI_ENC_PARAMS_RC_SKIP },
-        { N_("auto"),   VAAPI_ENC_PARAMS_RC_AUTO },
-        { N_("CQP"),    VAAPI_ENC_PARAMS_RC_CONSTQP },
-        { N_("CBR"),    VAAPI_ENC_PARAMS_RC_CBR },
-        { N_("VBR"),    VAAPI_ENC_PARAMS_RC_VBR },
-        { N_("ICQ"),    VAAPI_ENC_PARAMS_RC_ICQ },
-        { N_("QVBR"),   VAAPI_ENC_PARAMS_RC_QVBR },
-        { N_("AVBR"),   VAAPI_ENC_PARAMS_RC_AVBR },
+        { N_("skip"), VAAPI_ENC_PARAMS_RC_SKIP },
+        { N_("auto"), VAAPI_ENC_PARAMS_RC_AUTO },
+        { N_("CQP"), VAAPI_ENC_PARAMS_RC_CONSTQP },
+        { N_("CBR"), VAAPI_ENC_PARAMS_RC_CBR },
+        { N_("VBR"), VAAPI_ENC_PARAMS_RC_VBR },
+        { N_("ICQ"), VAAPI_ENC_PARAMS_RC_ICQ },
+        { N_("QVBR"), VAAPI_ENC_PARAMS_RC_QVBR },
+        { N_("AVBR"), VAAPI_ENC_PARAMS_RC_AVBR },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -137,64 +137,64 @@ rc_mode_get_list( void *o, const char *lang )
 // h264
 
 static htsmsg_t *
-h264_level_get_list( void *o, const char *lang )
+h264_level_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
         { N_("skip"), VAAPI_ENC_LEVEL_H264_SKIP },
-        { N_("1"),    VAAPI_ENC_LEVEL_H264_1 },
-        { N_("1.1"),  VAAPI_ENC_LEVEL_H264_11 },
-        { N_("1.2"),  VAAPI_ENC_LEVEL_H264_12 },
-        { N_("1.3"),  VAAPI_ENC_LEVEL_H264_13 },
-        { N_("2"),    VAAPI_ENC_LEVEL_H264_2 },
-        { N_("2.1"),  VAAPI_ENC_LEVEL_H264_21 },
-        { N_("2.2"),  VAAPI_ENC_LEVEL_H264_22 },
-        { N_("3"),    VAAPI_ENC_LEVEL_H264_3 },
-        { N_("3.1"),  VAAPI_ENC_LEVEL_H264_31 },
-        { N_("3.2"),  VAAPI_ENC_LEVEL_H264_32 },
-        { N_("4"),    VAAPI_ENC_LEVEL_H264_4 },
-        { N_("4.1"),  VAAPI_ENC_LEVEL_H264_41 },
-        { N_("4.2"),  VAAPI_ENC_LEVEL_H264_42 },
-        { N_("5"),    VAAPI_ENC_LEVEL_H264_5 },
-        { N_("5.1"),  VAAPI_ENC_LEVEL_H264_51 },
-        { N_("5.2"),  VAAPI_ENC_LEVEL_H264_52 },
-        { N_("6"),    VAAPI_ENC_LEVEL_H264_6 },
-        { N_("6.1"),  VAAPI_ENC_LEVEL_H264_61 },
-        { N_("6.2"),  VAAPI_ENC_LEVEL_H264_62 },
+        { N_("1"), VAAPI_ENC_LEVEL_H264_1 },
+        { N_("1.1"), VAAPI_ENC_LEVEL_H264_11 },
+        { N_("1.2"), VAAPI_ENC_LEVEL_H264_12 },
+        { N_("1.3"), VAAPI_ENC_LEVEL_H264_13 },
+        { N_("2"), VAAPI_ENC_LEVEL_H264_2 },
+        { N_("2.1"), VAAPI_ENC_LEVEL_H264_21 },
+        { N_("2.2"), VAAPI_ENC_LEVEL_H264_22 },
+        { N_("3"), VAAPI_ENC_LEVEL_H264_3 },
+        { N_("3.1"), VAAPI_ENC_LEVEL_H264_31 },
+        { N_("3.2"), VAAPI_ENC_LEVEL_H264_32 },
+        { N_("4"), VAAPI_ENC_LEVEL_H264_4 },
+        { N_("4.1"), VAAPI_ENC_LEVEL_H264_41 },
+        { N_("4.2"), VAAPI_ENC_LEVEL_H264_42 },
+        { N_("5"), VAAPI_ENC_LEVEL_H264_5 },
+        { N_("5.1"), VAAPI_ENC_LEVEL_H264_51 },
+        { N_("5.2"), VAAPI_ENC_LEVEL_H264_52 },
+        { N_("6"), VAAPI_ENC_LEVEL_H264_6 },
+        { N_("6.1"), VAAPI_ENC_LEVEL_H264_61 },
+        { N_("6.2"), VAAPI_ENC_LEVEL_H264_62 },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
-// hevc 
+// hevc
 
 static htsmsg_t *
-hevc_tier_get_list( void *o, const char *lang )
+hevc_tier_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
-        { N_("skip"),   VAAPI_ENC_HEVC_TIER_SKIP },
-        { N_("main"),   VAAPI_ENC_HEVC_TIER_MAIN },
-        { N_("high"),   VAAPI_ENC_HEVC_TIER_HIGH },
+        { N_("skip"), VAAPI_ENC_HEVC_TIER_SKIP },
+        { N_("main"), VAAPI_ENC_HEVC_TIER_MAIN },
+        { N_("high"), VAAPI_ENC_HEVC_TIER_HIGH },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-hevc_level_get_list( void *o, const char *lang )
+hevc_level_get_list(void *o, const char *lang)
 {
     static const struct strtab tab[] = {
         { N_("skip"), VAAPI_ENC_LEVEL_HEVC_SKIP },
-        { N_("1"),    VAAPI_ENC_LEVEL_HEVC_1 },
-        { N_("2"),    VAAPI_ENC_LEVEL_HEVC_2 },
-        { N_("2.1"),  VAAPI_ENC_LEVEL_HEVC_21 },
-        { N_("3"),    VAAPI_ENC_LEVEL_HEVC_3 },
-        { N_("3.1"),  VAAPI_ENC_LEVEL_HEVC_31 },
-        { N_("4"),    VAAPI_ENC_LEVEL_HEVC_4 },
-        { N_("4.1"),  VAAPI_ENC_LEVEL_HEVC_41 },
-        { N_("5"),    VAAPI_ENC_LEVEL_HEVC_5 },
-        { N_("5.1"),  VAAPI_ENC_LEVEL_HEVC_51 },
-        { N_("5.2"),  VAAPI_ENC_LEVEL_HEVC_52 },
-        { N_("6"),    VAAPI_ENC_LEVEL_HEVC_6 },
-        { N_("6.1"),  VAAPI_ENC_LEVEL_HEVC_61 },
-        { N_("6.2"),  VAAPI_ENC_LEVEL_HEVC_62 },
+        { N_("1"), VAAPI_ENC_LEVEL_HEVC_1 },
+        { N_("2"), VAAPI_ENC_LEVEL_HEVC_2 },
+        { N_("2.1"), VAAPI_ENC_LEVEL_HEVC_21 },
+        { N_("3"), VAAPI_ENC_LEVEL_HEVC_3 },
+        { N_("3.1"), VAAPI_ENC_LEVEL_HEVC_31 },
+        { N_("4"), VAAPI_ENC_LEVEL_HEVC_4 },
+        { N_("4.1"), VAAPI_ENC_LEVEL_HEVC_41 },
+        { N_("5"), VAAPI_ENC_LEVEL_HEVC_5 },
+        { N_("5.1"), VAAPI_ENC_LEVEL_HEVC_51 },
+        { N_("5.2"), VAAPI_ENC_LEVEL_HEVC_52 },
+        { N_("6"), VAAPI_ENC_LEVEL_HEVC_6 },
+        { N_("6.1"), VAAPI_ENC_LEVEL_HEVC_61 },
+        { N_("6.2"), VAAPI_ENC_LEVEL_HEVC_62 },
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -207,19 +207,19 @@ hevc_level_get_list( void *o, const char *lang )
 #else
 #include <sys/ioccom.h>
 #include <sys/types.h>
-typedef size_t   __kernel_size_t;
+typedef size_t __kernel_size_t;
 #endif
 
 typedef struct drm_version {
-   int version_major;        /**< Major version */
-   int version_minor;        /**< Minor version */
-   int version_patchlevel;   /**< Patch level */
-   __kernel_size_t name_len; /**< Length of name buffer */
-   char *name;               /**< Name of driver */
-   __kernel_size_t date_len; /**< Length of date buffer */
-   char *date;               /**< User-space buffer to hold date */
-   __kernel_size_t desc_len; /**< Length of desc buffer */
-   char *desc;               /**< User-space buffer to hold desc */
+    int version_major;        /**< Major version */
+    int version_minor;        /**< Minor version */
+    int version_patchlevel;   /**< Patch level */
+    __kernel_size_t name_len; /**< Length of name buffer */
+    char *name;               /**< Name of driver */
+    __kernel_size_t date_len; /**< Length of date buffer */
+    char *date;               /**< User-space buffer to hold date */
+    __kernel_size_t desc_len; /**< Length of desc buffer */
+    char *desc;               /**< User-space buffer to hold desc */
 } drm_version_t;
 
 #define DRM_IOCTL_VERSION _IOWR('d', 0x00, struct drm_version)
@@ -237,7 +237,7 @@ probe_vaapi_device(const char *device, char *name, size_t namelen)
     memset(&dv, 0, sizeof(dv));
     memset(dname, 0, sizeof(dname));
     dv.name = dname;
-    dv.name_len = sizeof(dname)-1;
+    dv.name_len = sizeof(dname) - 1;
     if (ioctl(fd, DRM_IOCTL_VERSION, &dv) < 0) {
         close(fd);
         return -1;
@@ -274,10 +274,10 @@ tvh_codec_profile_vaapi_device_list(void *obj, const char *lang)
     return result;
 }
 
-#define TVH_CODEC_PROFILE_VAAPI_CODEC_UI(codec_ui, codec_name) \
+#define TVH_CODEC_PROFILE_VAAPI_CODEC_UI(codec_ui, codec_name)     \
     static const int tvh_codec_profile_vaapi_##codec_ui##_ui(void) \
-    { \
-        return TVH_CODEC_PROFILE_VAAPI_UI(codec_name); \
+    {                                                              \
+        return TVH_CODEC_PROFILE_VAAPI_UI(codec_name);             \
     }
 
 // static const int tvh_codec_profile_vaapi_h264_ui(void)
@@ -528,8 +528,8 @@ static const codec_profile_class_t codec_profile_vaapi_class = {
 
 static const AVProfile vaapi_h264_profiles[] = {
     { FF_AV_PROFILE_H264_CONSTRAINED_BASELINE, "Constrained Baseline" },
-    { FF_AV_PROFILE_H264_MAIN,                 "Main" },
-    { FF_AV_PROFILE_H264_HIGH,                 "High" },
+    { FF_AV_PROFILE_H264_MAIN, "Main" },
+    { FF_AV_PROFILE_H264_HIGH, "High" },
     { FF_AV_PROFILE_UNKNOWN },
 };
 
@@ -607,17 +607,72 @@ tvh_codec_profile_vaapi_h264_open(tvh_codec_profile_vaapi_t *self,
     }
     int tempSupport = 0;
     switch (self->platform) {
-        case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
+    case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
             // Uncontrained --> will allow any combination of parameters (valid or invalid)
             // this mode is useful for future platform and for debugging.
-            if (self->b_reference) {
+        if (self->b_reference) {
                 // b_depth
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
+                // max_b_frames
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_INTEL:
+            // Intel
+        if (self->low_power) {
+            tempSupport = vainfo_encoder_maxBfreames(VAINFO_H264_LOW_POWER);
+        } else {
+            tempSupport = vainfo_encoder_maxBfreames(VAINFO_H264);
+        }
+        if (tempSupport) {
+            if (self->b_reference) {
+                    // b_depth
                 AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
             }
             if (self->desired_b_depth >= 0) {
-                // max_b_frames
+                    // max_b_frames
                 AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
             }
+        } else {
+                // max_b_frames
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, AV_DICT_DONT_OVERWRITE);
+        }
+
+        switch (self->rc_mode) {
+        case VAAPI_ENC_PARAMS_RC_SKIP:
+                    // same like 0 but is not sending 'rc_mode'
+        case VAAPI_ENC_PARAMS_RC_AUTO:
+                    // for auto --> let the driver decide as requested by documentation
             if (self->bit_rate) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
                 AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
@@ -628,164 +683,106 @@ tvh_codec_profile_vaapi_h264_open(tvh_codec_profile_vaapi_t *self,
             if (self->qp) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
             break;
-        case VAAPI_ENC_PLATFORM_INTEL:
-            // Intel
-            if (self->low_power) {
-                tempSupport = vainfo_encoder_maxBfreames(VAINFO_H264_LOW_POWER);
-            }
-            else {
-                tempSupport = vainfo_encoder_maxBfreames(VAINFO_H264);
-            }
-            if (tempSupport) {
-                if (self->b_reference) {
-                    // b_depth
-                    AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-                }
-                if (self->desired_b_depth >= 0) {
-                    // max_b_frames
-                    AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-                }
-            }
-            else {
-                // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, AV_DICT_DONT_OVERWRITE);
-            }
-
-            switch (self->rc_mode) {
-                case VAAPI_ENC_PARAMS_RC_SKIP:
-                    // same like 0 but is not sending 'rc_mode'
-                case VAAPI_ENC_PARAMS_RC_AUTO:
-                    // for auto --> let the driver decide as requested by documentation
-                    if (self->bit_rate) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->max_bit_rate) {
-                            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CONSTQP:
-                case VAAPI_ENC_PARAMS_RC_ICQ:
+        case VAAPI_ENC_PARAMS_RC_CONSTQP:
+        case VAAPI_ENC_PARAMS_RC_ICQ:
                     // for constant quality: CQP and ICQ we use qp
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CBR:
-                    // for constant bitrate: CBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_VBR:
-                    // for variable bitrate: VBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_QVBR:
-                    // for variable bitrate: QVBR we use bitrate + qp
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_AVBR:
-                    // for variable bitrate: AVBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-            }
-            if (self->low_power) {
-                tempSupport = vainfo_encoder_maxQuality(VAINFO_H264_LOW_POWER);
-            }
-            else {
-                tempSupport = vainfo_encoder_maxQuality(VAINFO_H264);
-            }
-            if (tempSupport && (self->quality >= 0)) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
             break;
-        case VAAPI_ENC_PLATFORM_AMD:
+        case VAAPI_ENC_PARAMS_RC_CBR:
+                    // for constant bitrate: CBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_VBR:
+                    // for variable bitrate: VBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_QVBR:
+                    // for variable bitrate: QVBR we use bitrate + qp
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_AVBR:
+                    // for variable bitrate: AVBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        }
+        if (self->low_power) {
+            tempSupport = vainfo_encoder_maxQuality(VAINFO_H264_LOW_POWER);
+        } else {
+            tempSupport = vainfo_encoder_maxQuality(VAINFO_H264);
+        }
+        if (tempSupport && (self->quality >= 0)) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_AMD:
             // AMD --> will allow any combination of parameters
             // I am unable to confirm this platform because I don't have the HW
             // Is only going to override bf to 0 (as highlited by the previous implementation)
-            if (self->bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->max_bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qp) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-            }
-            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
-            break;
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
     }
     return 0;
 }
@@ -923,17 +920,64 @@ tvh_codec_profile_vaapi_hevc_open(tvh_codec_profile_vaapi_t *self,
         AV_DICT_SET_INT(LST_VAAPI, opts, "rc_mode", self->rc_mode, AV_DICT_DONT_OVERWRITE);
     }
     switch (self->platform) {
-        case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
+    case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
             // Unconstrained --> will allow any combination of parameters (valid or invalid)
             // this mode is useful for future platform and for debugging.
-            if (self->b_reference) {
+        if (self->b_reference) {
                 // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
                 // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->tier >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_INTEL:
+            // Intel
+        if (self->b_reference) {
+                // b_depth
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
+                // max_b_frames
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        switch (self->rc_mode) {
+        case VAAPI_ENC_PARAMS_RC_SKIP:
+                    // same like 0 but is not sending 'rc_mode'
+        case VAAPI_ENC_PARAMS_RC_AUTO:
+                    // for auto --> let the driver decide as requested by documentation
             if (self->bit_rate) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
                 AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
@@ -944,154 +988,107 @@ tvh_codec_profile_vaapi_hevc_open(tvh_codec_profile_vaapi_t *self,
             if (self->qp) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
-            if (self->tier >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
             break;
-        case VAAPI_ENC_PLATFORM_INTEL:
-            // Intel
-            if (self->b_reference) {
-                // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
-                // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            switch (self->rc_mode) {
-                case VAAPI_ENC_PARAMS_RC_SKIP:
-                    // same like 0 but is not sending 'rc_mode'
-                case VAAPI_ENC_PARAMS_RC_AUTO:
-                    // for auto --> let the driver decide as requested by documentation
-                    if (self->bit_rate) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->max_bit_rate) {
-                            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CONSTQP:
-                case VAAPI_ENC_PARAMS_RC_ICQ:
+        case VAAPI_ENC_PARAMS_RC_CONSTQP:
+        case VAAPI_ENC_PARAMS_RC_ICQ:
                     // for constant quality: CQP and ICQ we use qp
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CBR:
-                    // for constant bitrate: CBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_VBR:
-                    // for variable bitrate: VBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_QVBR:
-                    // for variable bitrate: QVBR we use bitrate + qp
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_AVBR:
-                    // for variable bitrate: AVBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-            }
-            if (self->tier >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
             break;
-        case VAAPI_ENC_PLATFORM_AMD:
+        case VAAPI_ENC_PARAMS_RC_CBR:
+                    // for constant bitrate: CBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_VBR:
+                    // for variable bitrate: VBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_QVBR:
+                    // for variable bitrate: QVBR we use bitrate + qp
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_AVBR:
+                    // for variable bitrate: AVBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        }
+        if (self->tier >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_AMD:
             // AMD --> will allow any combination of parameters
             // I am unable to confirm this platform because I don't have the HW
             // Is only going to override bf to 0 (as highlited by the previous implementation)
-            if (self->bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->max_bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qp) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-            }
-            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
-            if (self->tier >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->level != -100) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
-            break;
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
+        if (self->tier >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "tier", self->tier, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->level != -100) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "level", self->level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
     }
     return 0;
 }
@@ -1174,7 +1171,7 @@ static const AVProfile vaapi_vp8_profiles[] = {
 
 static int
 tvh_codec_profile_vaapi_vp8_open(tvh_codec_profile_vaapi_t *self,
-                                  AVDictionary **opts)
+                                 AVDictionary **opts)
 {
     // to avoid issues we have this check:
     if (self->buff_factor <= 0) {
@@ -1211,17 +1208,73 @@ tvh_codec_profile_vaapi_vp8_open(tvh_codec_profile_vaapi_t *self,
         AV_DICT_SET_INT(LST_VAAPI, opts, "rc_mode", self->rc_mode, AV_DICT_DONT_OVERWRITE);
     }
     switch (self->platform) {
-        case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
+    case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
             // Unconstrained --> will allow any combination of parameters (valid or invalid)
             // this mode is useful for future platform and for debugging.
-            if (self->b_reference) {
+        if (self->b_reference) {
                 // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
                 // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_INTEL:
+            // Intel
+        if (self->b_reference) {
+                // b_depth
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
+                // max_b_frames
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        switch (self->rc_mode) {
+        case VAAPI_ENC_PARAMS_RC_SKIP:
+                    // same like 0 but is not sending 'rc_mode'
+        case VAAPI_ENC_PARAMS_RC_AUTO:
+                    // for auto --> let the driver decide as requested by documentation
             if (self->bit_rate) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
                 AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
@@ -1232,163 +1285,107 @@ tvh_codec_profile_vaapi_vp8_open(tvh_codec_profile_vaapi_t *self,
             if (self->qp) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
             break;
-        case VAAPI_ENC_PLATFORM_INTEL:
-            // Intel
-            if (self->b_reference) {
-                // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
-                // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            switch (self->rc_mode) {
-                case VAAPI_ENC_PARAMS_RC_SKIP:
-                    // same like 0 but is not sending 'rc_mode'
-                case VAAPI_ENC_PARAMS_RC_AUTO:
-                    // for auto --> let the driver decide as requested by documentation
-                    if (self->bit_rate) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->max_bit_rate) {
-                            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CONSTQP:
-                case VAAPI_ENC_PARAMS_RC_ICQ:
+        case VAAPI_ENC_PARAMS_RC_CONSTQP:
+        case VAAPI_ENC_PARAMS_RC_ICQ:
                     // for constant quality: CQP we use qp
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CBR:
-                    // for constant bitrate: CBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_VBR:
-                    // for variable bitrate: VBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_QVBR:
-                    // for variable bitrate: QVBR we use bitrate + qp
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_AVBR:
-                    // for variable bitrate: AVBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
             break;
-        case VAAPI_ENC_PLATFORM_AMD:
+        case VAAPI_ENC_PARAMS_RC_CBR:
+                    // for constant bitrate: CBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_VBR:
+                    // for variable bitrate: VBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_QVBR:
+                    // for variable bitrate: QVBR we use bitrate + qp
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_AVBR:
+                    // for variable bitrate: AVBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_AMD:
             // AMD --> will allow any combination of parameters
             // I am unable to confirm this platform because I don't have the HW
             // Is only going to override bf to 0 (as highlited by the previous implementation)
-            if (self->bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->max_bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qp) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-            }
-            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
-            break;
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
     }
     return 0;
 }
@@ -1482,7 +1479,7 @@ static const AVProfile vaapi_vp9_profiles[] = {
 
 static int
 tvh_codec_profile_vaapi_vp9_open(tvh_codec_profile_vaapi_t *self,
-                                  AVDictionary **opts)
+                                 AVDictionary **opts)
 {
     // to avoid issues we have this check:
     if (self->buff_factor <= 0) {
@@ -1519,22 +1516,83 @@ tvh_codec_profile_vaapi_vp9_open(tvh_codec_profile_vaapi_t *self,
         AV_DICT_SET_INT(LST_VAAPI, opts, "rc_mode", self->rc_mode, AV_DICT_DONT_OVERWRITE);
     }
     switch (self->platform) {
-        case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
+    case VAAPI_ENC_PLATFORM_UNCONSTRAINED:
             // Unconstrained --> will allow any combination of parameters (valid or invalid)
             // this mode is useful for future platform and for debugging.
-            if (self->b_reference) {
+        if (self->b_reference) {
                 // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
                 // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->super_frame) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->super_frame) {
                 // according to example from https://trac.ffmpeg.org/wiki/Hardware/VAAPI
                 // -bsf:v vp9_raw_reorder,vp9_superframe
-                AV_DICT_SET(LST_VAAPI, opts, "bsf", "vp9_raw_reorder,vp9_superframe", AV_DICT_DONT_OVERWRITE);
-            }
+            AV_DICT_SET(LST_VAAPI, opts, "bsf", "vp9_raw_reorder,vp9_superframe", AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_INTEL:
+            // Intel
+        if (self->b_reference) {
+                // b_depth
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->desired_b_depth >= 0) {
+                // max_b_frames
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->super_frame) {
+                // according to example from https://trac.ffmpeg.org/wiki/Hardware/VAAPI
+                // -bsf:v vp9_raw_reorder,vp9_superframe
+            AV_DICT_SET(LST_VAAPI, opts, "bsf", "vp9_raw_reorder,vp9_superframe", AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        switch (self->rc_mode) {
+        case VAAPI_ENC_PARAMS_RC_SKIP:
+                    // same like 0 but is not sending 'rc_mode'
+        case VAAPI_ENC_PARAMS_RC_AUTO:
+                    // for auto --> let the driver decide as requested by documentation
             if (self->bit_rate) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
                 AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
@@ -1545,168 +1603,107 @@ tvh_codec_profile_vaapi_vp9_open(tvh_codec_profile_vaapi_t *self,
             if (self->qp) {
                 AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
             break;
-        case VAAPI_ENC_PLATFORM_INTEL:
-            // Intel
-            if (self->b_reference) {
-                // b_depth
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b_depth", self->b_reference, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->desired_b_depth >= 0) {
-                // max_b_frames
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bf", self->desired_b_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->super_frame) {
-                // according to example from https://trac.ffmpeg.org/wiki/Hardware/VAAPI
-                // -bsf:v vp9_raw_reorder,vp9_superframe
-                AV_DICT_SET(LST_VAAPI, opts, "bsf", "vp9_raw_reorder,vp9_superframe", AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            switch (self->rc_mode) {
-                case VAAPI_ENC_PARAMS_RC_SKIP:
-                    // same like 0 but is not sending 'rc_mode'
-                case VAAPI_ENC_PARAMS_RC_AUTO:
-                    // for auto --> let the driver decide as requested by documentation
-                    if (self->bit_rate) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->max_bit_rate) {
-                            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CONSTQP:
-                case VAAPI_ENC_PARAMS_RC_ICQ:
+        case VAAPI_ENC_PARAMS_RC_CONSTQP:
+        case VAAPI_ENC_PARAMS_RC_ICQ:
                     // for constant quality: CQP we use qp
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_CBR:
-                    // for constant bitrate: CBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_VBR:
-                    // for variable bitrate: VBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_QVBR:
-                    // for variable bitrate: QVBR we use bitrate + qp
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-                    }
-                    if (self->qp) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-                case VAAPI_ENC_PARAMS_RC_AVBR:
-                    // for variable bitrate: AVBR we use bitrate
-                    if (self->bit_rate && self->buff_factor) {
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                        AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-                    }
-                    break;
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
             }
             break;
-        case VAAPI_ENC_PLATFORM_AMD:
+        case VAAPI_ENC_PARAMS_RC_CBR:
+                    // for constant bitrate: CBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_VBR:
+                    // for variable bitrate: VBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_QVBR:
+                    // for variable bitrate: QVBR we use bitrate + qp
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+            }
+            if (self->qp) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        case VAAPI_ENC_PARAMS_RC_AVBR:
+                    // for variable bitrate: AVBR we use bitrate
+            if (self->bit_rate && self->buff_factor) {
+                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+            }
+            break;
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
+    case VAAPI_ENC_PLATFORM_AMD:
             // AMD --> will allow any combination of parameters
             // I am unable to confirm this platform because I don't have the HW
             // Is only going to override bf to 0 (as highlited by the previous implementation)
-            if (self->bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
-                AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->max_bit_rate) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qp) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
-            }
-            AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
-            if (self->quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->global_quality >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->low_power) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_level >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->loop_filter_sharpness >= 0) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->async_depth) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmin) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
-            }
-            if (self->qmax) {
-                AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
-            }
-            break;
+        if (self->bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "b", int_bitrate, AV_DICT_DONT_OVERWRITE);
+            AV_DICT_SET_INT(LST_VAAPI, opts, "bufsize", int_buffer_size, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->max_bit_rate) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "maxrate", int_max_bitrate, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qp) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qp", self->qp, AV_DICT_DONT_OVERWRITE);
+        }
+        AV_DICT_SET_INT(LST_VAAPI, opts, "bf", 0, 0);
+        if (self->quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "quality", self->quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->global_quality >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "global_quality", self->global_quality, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->low_power) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "low_power", self->low_power, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_level >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_level", self->loop_filter_level, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->loop_filter_sharpness >= 0) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "loop_filter_sharpness", self->loop_filter_sharpness, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->async_depth) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "async_depth", self->async_depth, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmin) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmin", self->qmin, AV_DICT_DONT_OVERWRITE);
+        }
+        if (self->qmax) {
+            AV_DICT_SET_INT(LST_VAAPI, opts, "qmax", self->qmax, AV_DICT_DONT_OVERWRITE);
+        }
+        break;
     }
     return 0;
 }

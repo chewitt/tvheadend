@@ -32,7 +32,7 @@ libav_log_callback(void *ptr, int level, const char *fmt, va_list vl)
     strcat(fmt1, fmt);
 
     /* remove trailing newline */
-    if (fmt[l1-1] == '\n')
+    if (fmt[l1 - 1] == '\n')
       fmt1[l1 + l2 + 1] = '\0';
 
     if (strcmp(class_name, "AVFormatContext") == 0) {
@@ -48,7 +48,7 @@ libav_log_callback(void *ptr, int level, const char *fmt, va_list vl)
       }
     }
 
-    switch(level) {
+    switch (level) {
     case AV_LOG_TRACE:
 #if ENABLE_TRACE
       severity |= LOG_TRACE;
@@ -91,7 +91,7 @@ streaming_component_type2codec_id(streaming_component_type_t type)
 {
   enum AVCodecID codec_id = AV_CODEC_ID_NONE;
 
-  switch(type) {
+  switch (type) {
   case SCT_H264:
     codec_id = AV_CODEC_ID_H264;
     break;
@@ -139,7 +139,7 @@ streaming_component_type2codec_id(streaming_component_type_t type)
   case SCT_TEXTSUB:
     codec_id = AV_CODEC_ID_TEXT;
     break;
- case SCT_TELETEXT:
+  case SCT_TELETEXT:
     codec_id = AV_CODEC_ID_DVB_TELETEXT;
     break;
   default:
@@ -158,7 +158,7 @@ codec_id2streaming_component_type(enum AVCodecID id)
 {
   streaming_component_type_t type = SCT_UNKNOWN;
 
-  switch(id) {
+  switch (id) {
   case AV_CODEC_ID_H264:
     type = SCT_H264;
     break;
@@ -227,7 +227,8 @@ codec_id2streaming_component_type(enum AVCodecID id)
  */
 #if ENABLE_VAAPI
 #ifdef VA_FOURCC_I010
-static void libav_va_log(int severity, const char *msg)
+static void
+libav_va_log(int severity, const char *msg)
 {
   char *s;
   int l;
@@ -236,24 +237,28 @@ static void libav_va_log(int severity, const char *msg)
     return;
   s = tvh_strdupa(msg);
   l = strlen(s);
-  if (s[l-1] == '\n')
-    s[l-1] = '\0';
+  if (s[l - 1] == '\n')
+    s[l - 1] = '\0';
   tvhlog(severity, LS_LIBAV, "%s", s);
 }
 
 #if VA_CHECK_VERSION(1, 0, 0)
-static void libav_va_error_callback(void *context, const char *msg)
+static void
+libav_va_error_callback(void *context, const char *msg)
 #else
-static void libav_va_error_callback(const char *msg)
+static void
+libav_va_error_callback(const char *msg)
 #endif
 {
   libav_va_log(LOG_ERR, msg);
 }
 
 #if VA_CHECK_VERSION(1, 0, 0)
-static void libav_va_info_callback(void *context, const char *msg)
+static void
+libav_va_info_callback(void *context, const char *msg)
 #else
-static void libav_va_info_callback(const char *msg)
+static void
+libav_va_info_callback(const char *msg)
 #endif
 {
   libav_va_log(LOG_INFO, msg);

@@ -53,8 +53,7 @@ typedef struct eit_sdt {
   int tsid_count;
 } eit_sdt_t;
 
-typedef struct eit_private
-{
+typedef struct eit_private {
   TAILQ_ENTRY(eit_private) link;
   lang_str_t *name;
   epggrab_module_ota_t *module;
@@ -70,30 +69,28 @@ typedef struct eit_private
   epggrab_ota_module_ops_t *ops;
 } eit_private_t;
 
-#define EIT_CONV_HUFFMAN            1
+#define EIT_CONV_HUFFMAN              1
 
-#define EIT_HACK_INTEREST4E           (1<<0)
-#define EIT_HACK_EXTRAMUXLOOKUP       (1<<1)
-#define EIT_HACK_SVCNETLOOKUP         (1<<2)
-#define EIT_HACK_USE_MUX_TSID_FOR_EIT (1<<3)
+#define EIT_HACK_INTEREST4E           (1 << 0)
+#define EIT_HACK_EXTRAMUXLOOKUP       (1 << 1)
+#define EIT_HACK_SVCNETLOOKUP         (1 << 2)
+#define EIT_HACK_USE_MUX_TSID_FOR_EIT (1 << 3)
 
 /* Queued data structure */
-typedef struct eit_data
-{
+typedef struct eit_data {
   tvh_uuid_t svc_uuid;
-  uint16_t   onid;
-  int        tableid;
-  int        sect;
-  int        local_time;
-  uint16_t   charset_len;
-  uint16_t   cridauth_len;
-  uint8_t    data[0];
+  uint16_t onid;
+  int tableid;
+  int sect;
+  int local_time;
+  uint16_t charset_len;
+  uint16_t cridauth_len;
+  uint8_t data[0];
 } eit_data_t;
 
 /* Provider configuration */
-typedef struct eit_module_t
-{
-  epggrab_module_ota_scraper_t  ;      ///< Base struct
+typedef struct eit_module_t {
+  epggrab_module_ota_scraper_t;      ///< Base struct
   int short_target;
   int running_immediate;               ///< Handle quickly the events from the current table
   eit_pattern_list_t p_snum;
@@ -160,15 +157,14 @@ static void _eit_done(void *mod);
 
 // Dump a descriptor tag for debug (looking for new tags etc...)
 static void
-_eit_dtag_dump
-  ( epggrab_module_t *mod, uint8_t dtag, uint8_t dlen, const uint8_t *buf )
+_eit_dtag_dump(epggrab_module_t *mod, uint8_t dtag, uint8_t dlen, const uint8_t *buf)
 {
 #if APS_DEBUG
   int i = 0, j = 0;
   char tmp[100];
   tvhdebug(mod->subsys, "%s:  dtag 0x%02X len %d", mt->mt_name, dtag, dlen);
   while (i < dlen) {
-    j += sprintf(tmp+j, "%02X ", buf[i]);
+    j += sprintf(tmp + j, "%02X ", buf[i]);
     i++;
     if ((i % 8) == 0 || (i == dlen)) {
       tvhdebug(mod->subsys, "%s:    %s", mt->mt_name, tmp);
@@ -190,10 +186,10 @@ static dvb_string_conv_t _eit_freesat_conv[2] = {
 /*
  * Get string
  */
-static int _eit_get_string_with_len
-  ( epggrab_module_t *mod,
-    char *dst, size_t dstlen,
-    const uint8_t *src, size_t srclen, const char *charset )
+static int
+_eit_get_string_with_len(epggrab_module_t *mod,
+                         char *dst, size_t dstlen,
+                         const uint8_t *src, size_t srclen, const char *charset)
 {
   epggrab_module_ota_t *m = (epggrab_module_ota_t *)mod;
   dvb_string_conv_t *cptr = NULL;
@@ -208,14 +204,14 @@ static int _eit_get_string_with_len
 /*
  * Short Event - 0x4d
  */
-static int _eit_desc_short_event
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev )
+static int
+_eit_desc_short_event(epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev)
 {
   int r;
   char lang[4];
   char buf[512];
 
-  if ( len < 5 ) return -1;
+  if (len < 5) return -1;
 
   /* Language */
   memcpy(lang, ptr, 3);
@@ -224,23 +220,23 @@ static int _eit_desc_short_event
   ptr += 3;
 
   /* Title */
-  if ( (r = _eit_get_string_with_len(mod, buf, sizeof(buf),
-                                     ptr, len, ev->default_charset)) < 0 ) {
+  if ((r = _eit_get_string_with_len(mod, buf, sizeof(buf),
+                                    ptr, len, ev->default_charset)) < 0) {
     return -1;
-  } else if ( r > 1 ) {
+  } else if (r > 1) {
     if (!ev->title) ev->title = lang_str_create();
     lang_str_add(ev->title, buf, lang);
   }
 
   len -= r;
   ptr += r;
-  if ( len < 1 ) return -1;
+  if (len < 1) return -1;
 
   /* Summary */
-  if ( (r = _eit_get_string_with_len(mod, buf, sizeof(buf),
-                                     ptr, len, ev->default_charset)) < 0 ) {
+  if ((r = _eit_get_string_with_len(mod, buf, sizeof(buf),
+                                    ptr, len, ev->default_charset)) < 0) {
     return -1;
-  } else if ( r > 1 ) {
+  } else if (r > 1) {
     if (!ev->summary) ev->summary = lang_str_create();
     lang_str_add(ev->summary, buf, lang);
   }
@@ -251,8 +247,8 @@ static int _eit_desc_short_event
 /*
  * Extended Event - 0x4e
  */
-static int _eit_desc_ext_event
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev )
+static int
+_eit_desc_ext_event(epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev)
 {
   int r, ilen;
   char ikey[512], ival[512];
@@ -272,10 +268,10 @@ static int _eit_desc_ext_event
   ptr += 3;
 
   /* Key/Value items */
-  ilen  = *ptr;
-  len  -= 1;
-  ptr  += 1;
-  iptr  = ptr;
+  ilen = *ptr;
+  len -= 1;
+  ptr += 1;
+  iptr = ptr;
   if (len < ilen) return -1;
 
   /* Skip past */
@@ -286,16 +282,16 @@ static int _eit_desc_ext_event
   while (ilen) {
 
     /* Key */
-    if ( (r = _eit_get_string_with_len(mod, ikey, sizeof(ikey),
-                                       iptr, ilen, ev->default_charset)) < 0 )
+    if ((r = _eit_get_string_with_len(mod, ikey, sizeof(ikey),
+                                      iptr, ilen, ev->default_charset)) < 0)
       break;
 
     ilen -= r;
     iptr += r;
 
     /* Value */
-    if ( (r = _eit_get_string_with_len(mod, ival, sizeof(ival),
-                                       iptr, ilen, ev->default_charset)) < 0 )
+    if ((r = _eit_get_string_with_len(mod, ival, sizeof(ival),
+                                      iptr, ilen, ev->default_charset)) < 0)
       break;
 
     ilen -= r;
@@ -312,10 +308,10 @@ static int _eit_desc_ext_event
   }
 
   /* Description */
-  if ( _eit_get_string_with_len(mod,
-                                buf, sizeof(buf),
-                                ptr, len,
-                                ev->default_charset) > 1 ) {
+  if (_eit_get_string_with_len(mod,
+                               buf, sizeof(buf),
+                               ptr, len,
+                               ev->default_charset) > 1) {
     if (!ev->desc) ev->desc = lang_str_create();
     lang_str_append(ev->desc, buf, lang);
   }
@@ -327,8 +323,8 @@ static int _eit_desc_ext_event
  * Component Descriptor - 0x50
  */
 
-static int _eit_desc_component
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev )
+static int
+_eit_desc_component(epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev)
 {
   uint8_t c, t;
 
@@ -342,10 +338,10 @@ static int _eit_desc_component
   if (c == 0x1) {
     if (t > 0x08 && t < 0x11) {
       ev->hd = 1;
-      if ( t != 0x09 && t != 0x0d )
+      if (t != 0x09 && t != 0x0d)
         ev->ws = 1;
     } else if (t == 0x02 || t == 0x03 || t == 0x04 ||
-               t == 0x06 || t == 0x07 || t == 0x08 ) {
+               t == 0x06 || t == 0x07 || t == 0x08) {
       ev->ws = 1;
     }
 
@@ -371,19 +367,18 @@ static int _eit_desc_component
       ev->ws = 1;
 
   /* AAC */
-  } else if ( c == 0x6 ) {
+  } else if (c == 0x6) {
 
     /* Described */
     if (t == 0x40 || t == 0x44)
       ev->ad = 1;
 
   /* HEVC */
-  } else if ( c == 0x9 ) {
+  } else if (c == 0x9) {
 
     ev->ws = 1;
     if (t > 3)
       ev->hd = 2;
-
   }
 
   return 0;
@@ -393,19 +388,18 @@ static int _eit_desc_component
  * Content Descriptor - 0x54
  */
 
-static int _eit_desc_content
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev )
+static int
+_eit_desc_content(epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev)
 {
   uint8_t tempPtr = 0;  //Temporary variable to hold a (potentially) changed *ptr value.
   tempPtr = *ptr;
   while (len > 1) {
     //If the genre translation table has been loaded, it will not be a null pointer.
-    if (epggrab_ota_genre_translation){
+    if (epggrab_ota_genre_translation) {
       //Get the potentially new genre value.
       tempPtr = epggrab_ota_genre_translation[*ptr];
       //If we did get a translation, write a trace for debugging.
-      if(tempPtr != *ptr)
-      {
+      if (tempPtr != *ptr) {
         tvhtrace(LS_TBL_EIT, "Translating '%d' (0x%02x) to '%d' (0x%02x)", *ptr, *ptr, tempPtr, tempPtr);
       }
     }//END genre translation table loaded.
@@ -425,30 +419,26 @@ static int _eit_desc_content
 /*
  * Parental rating Descriptor - 0x55
  */
-static int _eit_desc_parental
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev )
+static int
+_eit_desc_parental(epggrab_module_t *mod, const uint8_t *ptr, int len, eit_event_t *ev)
 {
   int cnt = 0, sum = 0, i = 3;
 
-  char            tmpCountry[4];
-  int             tmpAge = 0;
-  ratinglabel_t   *rl = NULL;
+  char tmpCountry[4];
+  int tmpAge = 0;
+  ratinglabel_t *rl = NULL;
 
   while (len > 3) {
 
     //If we are processing parental rating labels.
-    if(epggrab_conf.epgdb_processparentallabels)
-    {
+    if (epggrab_conf.epgdb_processparentallabels) {
       //Get the recommended age for this rating.
       //0x00 undefined
       //0x01 to 0x0F minimum age = rating + 3 years
       //0x10 to 0xFF defined by the broadcaster
-      if(ptr[i] == 0)
-      {
+      if (ptr[i] == 0) {
         tmpAge = 0;
-      }
-      else
-      {
+      } else {
         tmpAge = ptr[i];  //Do not add 3 here, do that with the 'display age'.
       }
 
@@ -470,7 +460,7 @@ static int _eit_desc_parental
       //A new config option will be needed for this.
       //HOWEVER: A sampling of EIT data from European users
       //suggests that this will not be necessary.
-      if(rl){
+      if (rl) {
         ev->parental = rl->rl_display_age;
         ev->rating_label = rl;
         return 0;
@@ -478,12 +468,12 @@ static int _eit_desc_parental
     }//END rating labels are being processed.
     //If rating labels are not processed, do the original TVH process.
 
-    if ( ptr[i] && ptr[i] < 0x10 ) {
+    if (ptr[i] && ptr[i] < 0x10) {
       cnt++;
       sum += (ptr[i] + 3);
     }
     len -= 4;
-    i   += 4;
+    i += 4;
   }//END loop through descriptors
   // Note: we ignore the country code and average the lot!
   if (cnt)
@@ -495,9 +485,9 @@ static int _eit_desc_parental
 /*
  * Content ID - 0x76
  */
-static int _eit_desc_crid
-  ( epggrab_module_t *mod, const uint8_t *ptr, int len,
-    eit_event_t *ev, eit_data_t *ed )
+static int
+_eit_desc_crid(epggrab_module_t *mod, const uint8_t *ptr, int len,
+               eit_event_t *ev, eit_data_t *ed)
 {
   int r;
   uint8_t type;
@@ -507,12 +497,12 @@ static int _eit_desc_crid
   while (len > 3) {
 
     /* Explicit only */
-    if ( (*ptr & 0x3) == 0 ) {
+    if ((*ptr & 0x3) == 0) {
       crid = NULL;
       type = *ptr >> 2;
 
       r = _eit_get_string_with_len(mod, buf, sizeof(buf),
-                                   ptr+1, len-1,
+                                   ptr + 1, len - 1,
                                    ev->default_charset);
       if (r < 0) return -1;
       if (r == 0) continue;
@@ -558,7 +548,8 @@ static int _eit_desc_crid
 /*
  *
  */
-static int positive_atoi(const char *s)
+static int
+positive_atoi(const char *s)
 {
   int i = atoi(s);
   return i >= 0 ? i : 0;
@@ -583,7 +574,7 @@ _eit_scrape_episode(lang_str_t *str,
   RB_FOREACH(se, str, link) {
     if (eit_pattern_apply_list(buffer, sizeof(buffer), se->str, se->lang, &eit_mod->p_snum))
       if ((ev->en.s_num = positive_atoi(buffer))) {
-        tvhtrace(LS_TBL_EIT,"  extract season number %d using %s", ev->en.s_num, eit_mod->id);
+        tvhtrace(LS_TBL_EIT, "  extract season number %d using %s", ev->en.s_num, eit_mod->id);
         break;
       }
   }
@@ -591,10 +582,10 @@ _eit_scrape_episode(lang_str_t *str,
   /* ...for episode number */
   RB_FOREACH(se, str, link) {
     if (eit_pattern_apply_list(buffer, sizeof(buffer), se->str, se->lang, &eit_mod->p_enum))
-     if ((ev->en.e_num = positive_atoi(buffer))) {
-       tvhtrace(LS_TBL_EIT,"  extract episode number %d using %s", ev->en.e_num, eit_mod->id);
-       break;
-     }
+      if ((ev->en.e_num = positive_atoi(buffer))) {
+        tvhtrace(LS_TBL_EIT, "  extract episode number %d using %s", ev->en.e_num, eit_mod->id);
+        break;
+      }
   }
 
   /* Extract original air date year */
@@ -679,12 +670,12 @@ _eit_scrape_text(eit_module_t *eit_mod, eit_event_t *ev)
  * EIT Event
  * ***********************************************************************/
 
-static int _eit_process_event_one
-  ( epggrab_module_t *mod, int tableid, int sect,
-    mpegts_service_t *svc, channel_t *ch,
-    eit_event_t *ev,
-    const uint8_t *ptr, int len,
-    int local, int *save )
+static int
+_eit_process_event_one(epggrab_module_t *mod, int tableid, int sect,
+                       mpegts_service_t *svc, channel_t *ch,
+                       eit_event_t *ev,
+                       const uint8_t *ptr, int len,
+                       int local, int *save)
 {
   int save2 = 0, rsonly = 0;
   time_t start, stop;
@@ -701,18 +692,18 @@ static int _eit_process_event_one
   const char *temp_s1, *temp_s2;  //}
 
   /* Core fields */
-  eid   = ptr[0] << 8 | ptr[1];
+  eid = ptr[0] << 8 | ptr[1];
   start = dvb_convert_date(&ptr[2], local);
-  stop  = start + bcdtoint(ptr[7] & 0xff) * 3600 +
-                  bcdtoint(ptr[8] & 0xff) * 60 +
-                  bcdtoint(ptr[9] & 0xff);
+  stop = start + bcdtoint(ptr[7] & 0xff) * 3600 +
+         bcdtoint(ptr[8] & 0xff) * 60 +
+         bcdtoint(ptr[9] & 0xff);
   running = (ptr[10] >> 5) & 0x07;
 
   if (epg_channel_ignore_broadcast(ch, start))
     return 0;
 
   /* Find broadcast */
-  ebc  = epg_broadcast_find_by_time(ch, mod, start, stop, 1, &save2, &changes);
+  ebc = epg_broadcast_find_by_time(ch, mod, start, stop, 1, &save2, &changes);
   tvhtrace(LS_TBL_EIT, "svc='%s', ch='%s', eid=%5d, tbl=%02x, running=%d, start=%s,"
                        " stop=%s, ebc=%p",
            svc->s_dvb_svcname ?: "(null)",
@@ -792,11 +783,10 @@ static int _eit_process_event_one
   if (ev->parental)
     *save |= epg_broadcast_set_age_rating(ebc, ev->parental, &changes);
 
-  if (ev->rating_label)
-    {
+  if (ev->rating_label) {
     tvhtrace(mod->subsys, "About to save rating label '%p'", ev->rating_label);
     *save |= epg_broadcast_set_rating_label(ebc, ev->rating_label, &changes);
-    }
+  }
 
   /*
       Notes on EPG fields. DMC, May 2025.
@@ -831,121 +821,104 @@ static int _eit_process_event_one
   //If processing is enabled AND the grabber is saving the sub-title in the sub-title then
   //save the sub-title in the description provided that the description is also empty OR
   //append/prepend the sub-title to the description if the description is not empty.
-  if ((svc->s_dvb_subtitle_processing != SVC_PROCESS_SUBTITLE_NONE) && (ev->summary || ev->subtitle) && short_target == 0)
-  {
+  if ((svc->s_dvb_subtitle_processing != SVC_PROCESS_SUBTITLE_NONE) && (ev->summary || ev->subtitle) && short_target == 0) {
       //If there is not already a description, just use the subtitle/summary instead
-      if(!ev->desc)
-      {
+    if (!ev->desc) {
         //If there was a sub-title scraped, use that.
-        if (ev->subtitle)
-        {
-          *save |= epg_broadcast_set_description(ebc, ev->subtitle, &changes);
-          lang_str_destroy(ev->subtitle);
-          ev->subtitle = lang_str_create();
-          tvhtrace(LS_TBL_EIT, "Description set to sub-title.");
-        }
-        else
-        {
-          *save |= epg_broadcast_set_description(ebc, ev->summary, &changes);
-          lang_str_destroy(ev->summary);
-          ev->summary = lang_str_create();
-          tvhtrace(LS_TBL_EIT, "Description set to summary.");
-        }
+      if (ev->subtitle) {
+        *save |= epg_broadcast_set_description(ebc, ev->subtitle, &changes);
+        lang_str_destroy(ev->subtitle);
+        ev->subtitle = lang_str_create();
+        tvhtrace(LS_TBL_EIT, "Description set to sub-title.");
+      } else {
+        *save |= epg_broadcast_set_description(ebc, ev->summary, &changes);
+        lang_str_destroy(ev->summary);
+        ev->summary = lang_str_create();
+        tvhtrace(LS_TBL_EIT, "Description set to summary.");
       }
-      else //There is a description present so append/prepend as required.
-      {
-        temp_string = lang_str_create();
-        if(svc->s_dvb_subtitle_processing == SVC_PROCESS_SUBTITLE_APPEND)
-        {
-          if(ev->subtitle)
-          {
-            RB_FOREACH(temp_ele, ev->subtitle, link) {
-              temp_s1 = lang_str_get(ev->desc, temp_ele->lang);
-              lang_str_append(temp_string, temp_s1, temp_ele->lang);
-              lang_str_append(temp_string, " ", temp_ele->lang);
-              temp_s2 = lang_str_get(ev->subtitle, temp_ele->lang);
-              lang_str_append(temp_string, temp_s2, temp_ele->lang);
-              tvhtrace(LS_TBL_EIT, "Sub-title appended to description.");
-            }
+    } else //There is a description present so append/prepend as required.
+    {
+      temp_string = lang_str_create();
+      if (svc->s_dvb_subtitle_processing == SVC_PROCESS_SUBTITLE_APPEND) {
+        if (ev->subtitle) {
+          RB_FOREACH(temp_ele, ev->subtitle, link) {
+            temp_s1 = lang_str_get(ev->desc, temp_ele->lang);
+            lang_str_append(temp_string, temp_s1, temp_ele->lang);
+            lang_str_append(temp_string, " ", temp_ele->lang);
+            temp_s2 = lang_str_get(ev->subtitle, temp_ele->lang);
+            lang_str_append(temp_string, temp_s2, temp_ele->lang);
+            tvhtrace(LS_TBL_EIT, "Sub-title appended to description.");
           }
-          else if(ev->summary)
-          {
-            RB_FOREACH(temp_ele, ev->summary, link) {
-              temp_s1 = lang_str_get(ev->desc, temp_ele->lang);
-              lang_str_append(temp_string, temp_s1, temp_ele->lang);
-              lang_str_append(temp_string, " ", temp_ele->lang);
-              temp_s2 = lang_str_get(ev->summary, temp_ele->lang);
-              lang_str_append(temp_string, temp_s2, temp_ele->lang);
-              tvhtrace(LS_TBL_EIT, "Summary appended to description.");
-            }
+        } else if (ev->summary) {
+          RB_FOREACH(temp_ele, ev->summary, link) {
+            temp_s1 = lang_str_get(ev->desc, temp_ele->lang);
+            lang_str_append(temp_string, temp_s1, temp_ele->lang);
+            lang_str_append(temp_string, " ", temp_ele->lang);
+            temp_s2 = lang_str_get(ev->summary, temp_ele->lang);
+            lang_str_append(temp_string, temp_s2, temp_ele->lang);
+            tvhtrace(LS_TBL_EIT, "Summary appended to description.");
           }
-        }//END Append
+        }
+      }//END Append
 
-        if(svc->s_dvb_subtitle_processing == SVC_PROCESS_SUBTITLE_PREPEND)
-        {
-          if(ev->subtitle)
-          {
-            RB_FOREACH(temp_ele, ev->subtitle, link) {
-              temp_s1 = lang_str_get(ev->subtitle, temp_ele->lang);
-              lang_str_append(temp_string, temp_s1, temp_ele->lang);
-              lang_str_append(temp_string, " ", temp_ele->lang);
-              temp_s2 = lang_str_get(ev->desc, temp_ele->lang);
-              lang_str_append(temp_string, temp_s2, temp_ele->lang);
-              tvhtrace(LS_TBL_EIT, "Sub-title prepended to description.");
-            }
+      if (svc->s_dvb_subtitle_processing == SVC_PROCESS_SUBTITLE_PREPEND) {
+        if (ev->subtitle) {
+          RB_FOREACH(temp_ele, ev->subtitle, link) {
+            temp_s1 = lang_str_get(ev->subtitle, temp_ele->lang);
+            lang_str_append(temp_string, temp_s1, temp_ele->lang);
+            lang_str_append(temp_string, " ", temp_ele->lang);
+            temp_s2 = lang_str_get(ev->desc, temp_ele->lang);
+            lang_str_append(temp_string, temp_s2, temp_ele->lang);
+            tvhtrace(LS_TBL_EIT, "Sub-title prepended to description.");
           }
-          else if(ev->summary)
-          {
-            RB_FOREACH(temp_ele, ev->summary, link) {
-              temp_s1 = lang_str_get(ev->summary, temp_ele->lang);
-              lang_str_append(temp_string, temp_s1, temp_ele->lang);
-              lang_str_append(temp_string, " ", temp_ele->lang);
-              temp_s2 = lang_str_get(ev->desc, temp_ele->lang);
-              lang_str_append(temp_string, temp_s2, temp_ele->lang);
-              tvhtrace(LS_TBL_EIT, "Summary prepended to description.");
-            }
+        } else if (ev->summary) {
+          RB_FOREACH(temp_ele, ev->summary, link) {
+            temp_s1 = lang_str_get(ev->summary, temp_ele->lang);
+            lang_str_append(temp_string, temp_s1, temp_ele->lang);
+            lang_str_append(temp_string, " ", temp_ele->lang);
+            temp_s2 = lang_str_get(ev->desc, temp_ele->lang);
+            lang_str_append(temp_string, temp_s2, temp_ele->lang);
+            tvhtrace(LS_TBL_EIT, "Summary prepended to description.");
           }
-        }//END Prepend
+        }
+      }//END Prepend
 
         //Save the new desc with the appended/prepended content.
-        *save |= epg_broadcast_set_description(ebc, temp_string, &changes);
+      *save |= epg_broadcast_set_description(ebc, temp_string, &changes);
 
         //Nuke the summary because it is now part of the desc.
-        if(ev->summary)
-        {
-          lang_str_destroy(ev->summary);
-          ev->summary = lang_str_create();
-        }
+      if (ev->summary) {
+        lang_str_destroy(ev->summary);
+        ev->summary = lang_str_create();
+      }
 
         //Nuke the subtitle because it is now part of the desc.
-        if(ev->subtitle)
-        {
-          lang_str_destroy(ev->subtitle);
-          ev->subtitle = lang_str_create();
-        }
+      if (ev->subtitle) {
+        lang_str_destroy(ev->subtitle);
+        ev->subtitle = lang_str_create();
+      }
 
         //Clean up the temp language string.
-        if (temp_string)    lang_str_destroy(temp_string);
+      if (temp_string) lang_str_destroy(temp_string);
 
-      }//END append or prepend
+    }//END append or prepend
   }//END DVB sub-title processing
 
   //If processing is enabled, delete the summary/sub-title if it is the same as the title.
-  if (svc->s_dvb_ignore_matching_subtitle && (ev->summary || ev->subtitle))
-  {
-      if (lang_str_compare(ev->title, ev->summary) == 0)  //0 = no differences
-      {
-          lang_str_destroy(ev->summary);
-          ev->summary = lang_str_create();
-          tvhtrace(LS_TBL_EIT, "Deleting summary, same as title.");
-      }
+  if (svc->s_dvb_ignore_matching_subtitle && (ev->summary || ev->subtitle)) {
+    if (lang_str_compare(ev->title, ev->summary) == 0)  //0 = no differences
+    {
+      lang_str_destroy(ev->summary);
+      ev->summary = lang_str_create();
+      tvhtrace(LS_TBL_EIT, "Deleting summary, same as title.");
+    }
 
-      if (lang_str_compare(ev->title, ev->subtitle) == 0)  //0 = no differences
-      {
-          lang_str_destroy(ev->subtitle);
-          ev->subtitle = lang_str_create();
-          tvhtrace(LS_TBL_EIT, "Deleting sub-title, same as title.");
-      }
+    if (lang_str_compare(ev->title, ev->subtitle) == 0)  //0 = no differences
+    {
+      lang_str_destroy(ev->subtitle);
+      ev->subtitle = lang_str_create();
+      tvhtrace(LS_TBL_EIT, "Deleting sub-title, same as title.");
+    }
   }
 
   //The sub-title is set by scraping it from the EIT short description (held in the summary).
@@ -974,10 +947,10 @@ running:
   if (ebc && running && tableid == 0x4e) {
     if (sect == 0) {
       switch (running) {
-      case 2:  run = EPG_RUNNING_WARM;  break;
-      case 3:  run = EPG_RUNNING_PAUSE; break;
-      case 4:  run = EPG_RUNNING_NOW;   break;
-      default: run = EPG_RUNNING_STOP;  break;
+      case 2: run = EPG_RUNNING_WARM; break;
+      case 3: run = EPG_RUNNING_PAUSE; break;
+      case 4: run = EPG_RUNNING_NOW; break;
+      default: run = EPG_RUNNING_STOP; break;
       }
       *save |= epg_broadcast_set_running(ebc, run);
     } else if (sect == 1 && running != 2 && running != 3 && running != 4) {
@@ -987,10 +960,10 @@ running:
   return 0;
 }
 
-static int _eit_process_event
-  ( epggrab_module_t *mod, eit_data_t *ed,
-    const uint8_t *ptr0, int len0,
-    int *save, int lock )
+static int
+_eit_process_event(epggrab_module_t *mod, eit_data_t *ed,
+                   const uint8_t *ptr0, int len0,
+                   int *save, int lock)
 {
   eit_module_t *eit_mod = (eit_module_t *)mod;
   idnode_list_mapping_t *ilm = NULL;
@@ -1021,48 +994,48 @@ static int _eit_process_event
     dlen = ptr[1];
 
     dllen -= 2;
-    ptr   += 2;
+    ptr += 2;
     if (dllen < dlen) break;
 
     tvhtrace(mod->subsys, "%s:  dtag %02X dlen %d", mod->id, dtag, dlen);
     tvhlog_hexdump(mod->subsys, ptr, dlen);
 
     switch (dtag) {
-      case DVB_DESC_SHORT_EVENT:
-        r = _eit_desc_short_event(mod, ptr, dlen, &ev);
-        break;
-      case DVB_DESC_EXT_EVENT:
-        r = _eit_desc_ext_event(mod, ptr, dlen, &ev);
-        break;
-      case DVB_DESC_CONTENT:
-        r = _eit_desc_content(mod, ptr, dlen, &ev);
-        break;
-      case DVB_DESC_COMPONENT:
-        r = _eit_desc_component(mod, ptr, dlen, &ev);
-        break;
-      case DVB_DESC_PARENTAL_RAT:
-        r = _eit_desc_parental(mod, ptr, dlen, &ev);
-        if(epggrab_conf.epgdb_processparentallabels){
-            if(ev.rating_label){
-              tvhtrace(mod->subsys, "RATINGLABEL '%d'  '%s'", ev.parental, ev.rating_label->rl_display_label);
-            } else {
-              tvhtrace(mod->subsys, "RATINGLABEL '%d'  '<NONE>'", ev.parental);
-            }
+    case DVB_DESC_SHORT_EVENT:
+      r = _eit_desc_short_event(mod, ptr, dlen, &ev);
+      break;
+    case DVB_DESC_EXT_EVENT:
+      r = _eit_desc_ext_event(mod, ptr, dlen, &ev);
+      break;
+    case DVB_DESC_CONTENT:
+      r = _eit_desc_content(mod, ptr, dlen, &ev);
+      break;
+    case DVB_DESC_COMPONENT:
+      r = _eit_desc_component(mod, ptr, dlen, &ev);
+      break;
+    case DVB_DESC_PARENTAL_RAT:
+      r = _eit_desc_parental(mod, ptr, dlen, &ev);
+      if (epggrab_conf.epgdb_processparentallabels) {
+        if (ev.rating_label) {
+          tvhtrace(mod->subsys, "RATINGLABEL '%d'  '%s'", ev.parental, ev.rating_label->rl_display_label);
+        } else {
+          tvhtrace(mod->subsys, "RATINGLABEL '%d'  '<NONE>'", ev.parental);
         }
+      }
 
-        break;
-      case DVB_DESC_CRID:
-        r = _eit_desc_crid(mod, ptr, dlen, &ev, ed);
-        break;
-      default:
-        r = 0;
-        _eit_dtag_dump(mod, dtag, dlen, ptr);
-        break;
+      break;
+    case DVB_DESC_CRID:
+      r = _eit_desc_crid(mod, ptr, dlen, &ev, ed);
+      break;
+    default:
+      r = 0;
+      _eit_dtag_dump(mod, dtag, dlen, ptr);
+      break;
     }
 
     if (r < 0) break;
     dllen -= dlen;
-    ptr   += dlen;
+    ptr += dlen;
   }
 
   /* Do all scraping here, outside the global lock.
@@ -1099,13 +1072,13 @@ static int _eit_process_event
     tvh_mutex_unlock(&global_lock);
 
 #if TODO_ADD_EXTRA
-  if (ev.extra)    htsmsg_destroy(ev.extra);
+  if (ev.extra) htsmsg_destroy(ev.extra);
 #endif
-  if (ev.genre)    epg_genre_list_destroy(ev.genre);
-  if (ev.title)    lang_str_destroy(ev.title);
+  if (ev.genre) epg_genre_list_destroy(ev.genre);
+  if (ev.title) lang_str_destroy(ev.title);
   if (ev.subtitle) lang_str_destroy(ev.subtitle);
-  if (ev.summary)  lang_str_destroy(ev.summary);
-  if (ev.desc)     lang_str_destroy(ev.desc);
+  if (ev.summary) lang_str_destroy(ev.summary);
+  if (ev.desc) lang_str_destroy(ev.desc);
 
   if (ilm)
     return -1;
@@ -1158,29 +1131,28 @@ _eit_process_immediate(void *m, const void *ptr, uint32_t len, eit_data_t *ed)
 }
 
 static int
-_eit_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+_eit_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver;
-  uint8_t  seg;
+  uint8_t seg;
   uint16_t onid, tsid, sid;
   uint32_t extraid, hacks;
-  mpegts_service_t     *svc;
-  mpegts_mux_t         *mm;
-  epggrab_ota_map_t    *map;
-  epggrab_module_t     *mod;
-  epggrab_ota_mux_t    *ota = NULL;
+  mpegts_service_t *svc;
+  mpegts_mux_t *mm;
+  epggrab_ota_map_t *map;
+  epggrab_module_t *mod;
+  epggrab_ota_mux_t *ota = NULL;
   mpegts_psi_table_state_t *st;
-  th_subscription_t    *ths;
-  eit_data_t           *data;
-  const char           *cridauth, *charset;
-  int                   cridauth_len, charset_len, data_len;
-  eit_private_t        *priv;
+  th_subscription_t *ths;
+  eit_data_t *data;
+  const char *cridauth, *charset;
+  int cridauth_len, charset_len, data_len;
+  eit_private_t *priv;
 
   if (!epggrab_ota_running)
     return -1;
 
-  mm  = mt->mt_mux;
+  mm = mt->mt_mux;
   map = mt->mt_opaque;
   mod = (epggrab_module_t *)map->om_module;
   priv = (eit_private_t *)((epggrab_module_ota_t *)mod)->opaque;
@@ -1196,29 +1168,28 @@ _eit_callback
   }
 
   /* Validate */
-  if(tableid < 0x4e || tableid > 0x6f || len < 11) {
+  if (tableid < 0x4e || tableid > 0x6f || len < 11) {
     if (ths)
       atomic_add(&ths->ths_total_err, 1);
     return -1;
   }
 
   /* Basic info */
-  sid     = ptr[0] << 8 | ptr[1];
-  tsid    = ptr[5] << 8 | ptr[6];
-  
+  sid = ptr[0] << 8 | ptr[1];
+  tsid = ptr[5] << 8 | ptr[6];
+
   //If the 'EIT_HACK_USE_MUX_TSID_FOR_EIT' / 'use-mux-tsid-for-eit' hack is enabled
   //via the EIT grabber config file, overwrite the EIT TSID with the Mux TSID.
   //For this to work, 'EIT_HACK_SVCNETLOOKUP' / 'svc-net-lookup' also needs to be set.
   //Used for NZ because EPG in areas outside of Auckland still use Auckland's TSID in the EIT.
   //https://freeviewnz.tv/Media/o4pp5qwe/freeview-specification-2022-v15.pdf
 
-  if((hacks & EIT_HACK_USE_MUX_TSID_FOR_EIT) !=0)
-  {
+  if ((hacks & EIT_HACK_USE_MUX_TSID_FOR_EIT) != 0) {
     tsid = mt->mt_mux->mm_tsid;
   }
 
-  onid    = ptr[7] << 8 | ptr[8];
-  seg     = ptr[9];
+  onid = ptr[7] << 8 | ptr[8];
+  seg = ptr[9];
   extraid = ((uint32_t)tsid << 16) | sid;
   // TODO: extra ID should probably include onid
 
@@ -1228,7 +1199,7 @@ _eit_callback
   /* Register interest */
   if (tableid == 0x4e || (tableid >= 0x50 && tableid < 0x60) ||
       (hacks & EIT_HACK_INTEREST4E) != 0 /* uk_freesat hack */)
-    ota = epggrab_ota_register((epggrab_module_ota_t*)mod, NULL, mm);
+    ota = epggrab_ota_register((epggrab_module_ota_t *)mod, NULL, mm);
 
   /* Begin */
   r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
@@ -1246,7 +1217,7 @@ _eit_callback
     int sb = 7 - (seg & 0x07);
     mask = (~(0xFF << sb) & 0xFF);
     mask <<= (24 - (sa % 32));
-    st->sections[sa/32] &= ~mask;
+    st->sections[sa / 32] &= ~mask;
   }
 
   /* UK Cable Virgin: EPG data for services in other transponders is transmitted
@@ -1254,7 +1225,7 @@ _eit_callback
   if ((hacks & EIT_HACK_EXTRAMUXLOOKUP) != 0 && (tableid == 0x50 || tableid == 0x4E)) {
     mm = mpegts_network_find_mux(mm->mm_network, onid, tsid, 1);
   }
-  if(!mm)
+  if (!mm)
     goto done;
 
   /* Get transport stream */
@@ -1268,12 +1239,12 @@ _eit_callback
       if (mm->mm_onid != MPEGTS_ONID_NONE &&
           mm->mm_tsid != MPEGTS_TSID_NONE)
         tvhtrace(LS_TBL_EIT,
-                "%s: invalid tsid found tid 0x%02X, onid:tsid %d:%d != %d:%d",
-                mt->mt_name, tableid, mm->mm_onid, mm->mm_tsid, onid, tsid);
+                 "%s: invalid tsid found tid 0x%02X, onid:tsid %d:%d != %d:%d",
+                 mt->mt_name, tableid, mm->mm_onid, mm->mm_tsid, onid, tsid);
       mm = NULL;
     }
   }
-  if(!mm)
+  if (!mm)
     goto done;
 
   /* Get service */
@@ -1395,7 +1366,7 @@ done:
   r = dvb_table_end((mpegts_psi_table_t *)mt, st, sect);
 complete:
   if (ota && !r && (tableid >= 0x50 && tableid < 0x60))
-    epggrab_ota_complete((epggrab_module_ota_t*)mod, ota);
+    epggrab_ota_complete((epggrab_module_ota_t *)mod, ota);
 
   return r;
 }
@@ -1404,14 +1375,14 @@ complete:
  * Module Setup
  * ***********************************************************************/
 
-static int _eit_start
-  ( epggrab_ota_map_t *map, mpegts_mux_t *dm )
+static int
+_eit_start(epggrab_ota_map_t *map, mpegts_mux_t *dm)
 {
   return 0;
 }
 
-static void _eit_install_one_handler
-  ( mpegts_mux_t *dm, epggrab_ota_map_t *map )
+static void
+_eit_install_one_handler(mpegts_mux_t *dm, epggrab_ota_map_t *map)
 {
   epggrab_module_ota_t *m = map->om_module;
   eit_private_t *priv = m->opaque;
@@ -1420,7 +1391,7 @@ static void _eit_install_one_handler
 
   /* Standard (0x12) */
   if (pid == 0) {
-    pid  = DVB_EIT_PID;
+    pid = DVB_EIT_PID;
     opts = MT_RECORD;
   }
 
@@ -1429,8 +1400,8 @@ static void _eit_install_one_handler
   tvhdebug(m->subsys, "%s: installed table handler (pid %d)", m->id, pid);
 }
 
-static void _eit_install_handlers
-  ( epggrab_ota_map_t *_map, mpegts_mux_t *dm )
+static void
+_eit_install_handlers(epggrab_ota_map_t *_map, mpegts_mux_t *dm)
 {
   epggrab_ota_mux_t *om;
   epggrab_ota_map_t *map, *map2;
@@ -1501,7 +1472,8 @@ static void _eit_install_handlers
   mpegts_mux_set_epg_module(dm, m->id);
 }
 
-static int _eit_activate(void *m, int e)
+static int
+_eit_activate(void *m, int e)
 {
   eit_module_t *mod = m;
   tvhtrace(LS_TBL_EIT, "_eit_activate %s change to %d from %d with scrape_episode of %d and scrape_subtitle of %d",
@@ -1525,8 +1497,8 @@ static int _eit_activate(void *m, int e)
   return e != original_status;
 }
 
-static int _eit_tune
-  ( epggrab_ota_map_t *map, epggrab_ota_mux_t *om, mpegts_mux_t *mm )
+static int
+_eit_tune(epggrab_ota_map_t *map, epggrab_ota_mux_t *om, mpegts_mux_t *mm)
 {
   int r = 0;
   mpegts_service_t *s;
@@ -1556,7 +1528,8 @@ static int _eit_tune
   return r;
 }
 
-static int eit_nit_array_check(uint16_t val, uint16_t *array, int array_count)
+static int
+eit_nit_array_check(uint16_t val, uint16_t *array, int array_count)
 {
   int i;
 
@@ -1568,8 +1541,8 @@ static int eit_nit_array_check(uint16_t val, uint16_t *array, int array_count)
   return 1;
 }
 
-static void eit_queue_priv
-  (mpegts_mux_t *dm, const char *src, eit_private_t *priv)
+static void
+eit_queue_priv(mpegts_mux_t *dm, const char *src, eit_private_t *priv)
 {
   epggrab_ota_mux_t *om;
   epggrab_ota_mux_eit_plist_t *plist, *plist2;
@@ -1591,8 +1564,8 @@ static void eit_queue_priv
   om->om_detected = 1;
 }
 
-void eit_nit_callback
-  (mpegts_table_t *mt, uint16_t nbid, const char *name, uint32_t nitpriv)
+void
+eit_nit_callback(mpegts_table_t *mt, uint16_t nbid, const char *name, uint32_t nitpriv)
 {
   mpegts_mux_t *dm = mt->mt_mux;
   eit_nit_t *nit;
@@ -1629,7 +1602,8 @@ void eit_nit_callback
   eit_queue_priv(dm, "NIT", priv);
 }
 
-void eit_sdt_callback(mpegts_table_t *mt, uint32_t sdtpriv)
+void
+eit_sdt_callback(mpegts_table_t *mt, uint32_t sdtpriv)
 {
   mpegts_mux_t *dm = mt->mt_mux;
   eit_sdt_t *sdt;
@@ -1664,7 +1638,8 @@ void eit_sdt_callback(mpegts_table_t *mt, uint32_t sdtpriv)
   eit_queue_priv(dm, "SDT", priv);
 }
 
-static void _eit_scrape_clear(eit_module_t *mod)
+static void
+_eit_scrape_clear(eit_module_t *mod)
 {
   eit_pattern_free_list(&mod->p_snum);
   eit_pattern_free_list(&mod->p_enum);
@@ -1675,7 +1650,8 @@ static void _eit_scrape_clear(eit_module_t *mod)
   eit_pattern_free_list(&mod->p_is_new);
 }
 
-static int _eit_scrape_load_one ( htsmsg_t *m, eit_module_t* mod )
+static int
+_eit_scrape_load_one(htsmsg_t *m, eit_module_t *mod)
 {
   if (mod->scrape_episode) {
     eit_pattern_compile_named_list(&mod->p_snum, m, "season_num");
@@ -1699,7 +1675,8 @@ static int _eit_scrape_load_one ( htsmsg_t *m, eit_module_t* mod )
   return 1;
 }
 
-static void _eit_module_load_config(eit_module_t *mod)
+static void
+_eit_module_load_config(eit_module_t *mod)
 {
   if (!mod->scrape_episode && !mod->scrape_subtitle) {
     tvhinfo(LS_TBL_EIT, "module %s - scraper disabled by config", mod->id);
@@ -1711,8 +1688,7 @@ static void _eit_module_load_config(eit_module_t *mod)
    * Otherwise we default to using configuration based on the module
    * name such as "uk_freeview".
    */
-  const char *config_file = mod->scrape_config && *mod->scrape_config ?
-    mod->scrape_config : mod->id;
+  const char *config_file = mod->scrape_config && *mod->scrape_config ? mod->scrape_config : mod->id;
 
   tvhinfo(LS_TBL_EIT, "scraper %s attempt to load config \"%s\"", mod->id, config_file);
 
@@ -1744,14 +1720,15 @@ static void _eit_module_load_config(eit_module_t *mod)
       tvhwarn(LS_TBL_EIT, "scraper %s failed to load config \"%s\"", mod->id, config_file);
     htsmsg_destroy(m);
   } else {
-      tvhinfo(LS_TBL_EIT, "scraper %s no scraper config files found", mod->id);
+    tvhinfo(LS_TBL_EIT, "scraper %s no scraper config files found", mod->id);
   }
 
   if (generic_name)
     free(generic_name);
 }
 
-static void _eit_done0( eit_private_t *priv )
+static void
+_eit_done0(eit_private_t *priv)
 {
   eit_nit_t *nit;
   while ((nit = LIST_FIRST(&priv->nit)) != NULL) {
@@ -1764,7 +1741,8 @@ static void _eit_done0( eit_private_t *priv )
   free(priv);
 }
 
-void _eit_done ( void *m )
+void
+_eit_done(void *m)
 {
   eit_module_t *mod = m;
   eit_private_t *priv = mod->opaque;
@@ -1775,10 +1753,10 @@ void _eit_done ( void *m )
 }
 
 static htsmsg_t *
-epggrab_mod_eit_class_short_list ( void *o, const char *lang )
+epggrab_mod_eit_class_short_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Subtitle"),  0 },
+    { N_("Subtitle"), 0 },
     { N_("Summary"), 1 },
     { N_("Subtitle and summary"), 2 }
   };
@@ -1817,20 +1795,20 @@ static const idclass_t epggrab_mod_eit_class = {
 };
 /* clang-format on */
 
-static eit_module_t *eit_module_ota_create
-  ( const char *id, int subsys, const char *saveid,
-    const char *name, int priority,
-    epggrab_ota_module_ops_t *ops )
+static eit_module_t *
+eit_module_ota_create(const char *id, int subsys, const char *saveid,
+                      const char *name, int priority,
+                      epggrab_ota_module_ops_t *ops)
 {
-  eit_module_t * mod = (eit_module_t *)
+  eit_module_t *mod = (eit_module_t *)
     epggrab_module_ota_create(tvh_calloc(1, sizeof(eit_module_t)),
                               id, subsys, saveid, name, priority,
                               &epggrab_mod_eit_class, ops);
   return mod;
 }
 
-static void eit_parse_list
-  ( htsmsg_t *conf, const char *fname, uint16_t *list, int list_len, int *count )
+static void
+eit_parse_list(htsmsg_t *conf, const char *fname, uint16_t *list, int list_len, int *count)
 {
   htsmsg_t *l = htsmsg_get_list(conf, fname);
   htsmsg_field_t *f;
@@ -1855,7 +1833,8 @@ static void eit_parse_list
   }
 }
 
-static void eit_init_one ( const char *id, htsmsg_t *conf )
+static void
+eit_init_one(const char *id, htsmsg_t *conf)
 {
   epggrab_ota_module_ops_t *ops;
   eit_private_t *priv;
@@ -1940,7 +1919,8 @@ static void eit_init_one ( const char *id, htsmsg_t *conf )
   }
 }
 
-void eit_init ( void )
+void
+eit_init(void)
 {
   htsmsg_field_t *f;
   htsmsg_t *c, *e;
@@ -1959,7 +1939,8 @@ void eit_init ( void )
   htsmsg_destroy(c);
 }
 
-htsmsg_t *eit_module_id_list( const char *lang )
+htsmsg_t *
+eit_module_id_list(const char *lang)
 {
   eit_private_t *priv, *priv2;
   htsmsg_t *e, *l = htsmsg_create_list();
@@ -1975,7 +1956,8 @@ htsmsg_t *eit_module_id_list( const char *lang )
   return l;
 }
 
-const char *eit_check_module_id ( const char *id )
+const char *
+eit_check_module_id(const char *id)
 {
   eit_private_t *priv;
 
@@ -1987,10 +1969,12 @@ const char *eit_check_module_id ( const char *id )
   return NULL;
 }
 
-void eit_done ( void )
+void
+eit_done(void)
 {
 }
 
-void eit_load ( void )
+void
+eit_load(void)
 {
 }

@@ -25,7 +25,7 @@
 #include "imagecache.h"
 #include "epggrab.h"
 
-#define XMLTV_FLAG_LCN		(1<<0)
+#define XMLTV_FLAG_LCN (1 << 0)
 
 /*
  *
@@ -133,7 +133,7 @@ http_xmltv_channel_add(http_connection_t *hc, htsbuf_queue_t *hq, int flags, con
 
 /// Write each entry in the string list to the xml queue using the given tag_name.
 static void
-_http_xmltv_programme_write_string_list(htsbuf_queue_t *hq, const string_list_t* sl, const char* tag_name)
+_http_xmltv_programme_write_string_list(htsbuf_queue_t *hq, const string_list_t *sl, const char *tag_name)
 {
   if (!hq || !sl)
     return;
@@ -166,13 +166,13 @@ _http_xmltv_add_episode_num(htsbuf_queue_t *hq, uint16_t num, uint16_t cnt)
 /// have more than one language. This avoids outputting lots of tags for
 /// the common case of only having one language, so is useful for very low
 /// memory devices.
-#define HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq,rb_tree,lang_str,tag)  \
-  do {                                                                  \
-    htsbuf_qprintf(hq, "  <%s", tag);                                   \
-    if (rb_tree->entries != 1)                                          \
-      htsbuf_qprintf(hq, " lang=\"%s\"", lang_str->lang);               \
-    htsbuf_append_str(hq,">");                                          \
-  } while(0)
+#define HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, rb_tree, lang_str, tag) \
+  do {                                                                    \
+    htsbuf_qprintf(hq, "  <%s", tag);                                     \
+    if (rb_tree->entries != 1)                                            \
+      htsbuf_qprintf(hq, " lang=\"%s\"", lang_str->lang);                 \
+    htsbuf_append_str(hq, ">");                                           \
+  } while (0)
 
 /** Output long description fields of the programme which are
  * not output for basic/limited devices.
@@ -192,10 +192,10 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
     RB_FOREACH(lse, ebc->subtitle, link) {
       /* Ignore empty sub-titles */
       if (!strempty(lse->str)) {
-          HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, ebc->subtitle, lse, "sub-title");
-          htsbuf_append_and_escape_xml(hq, lse->str);
-          htsbuf_append_str(hq, "</sub-title>\n");
-        }
+        HTTP_XMLTV_OUTPUT_START_TAG_WITH_LANG(hq, ebc->subtitle, lse, "sub-title");
+        htsbuf_append_and_escape_xml(hq, lse->str);
+        htsbuf_append_str(hq, "</sub-title>\n");
+      }
     }
 
   if (ebc->description)
@@ -211,9 +211,9 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
       htsbuf_append_str(hq, "</desc>\n");
     }
   if (ebc->image) {
-      htsbuf_append_str(hq, "  <icon src=\"");
-      htsbuf_append_and_escape_xml(hq, ebc->image);
-      htsbuf_append_str(hq, "\"/>\n");
+    htsbuf_append_str(hq, "  <icon src=\"");
+    htsbuf_append_and_escape_xml(hq, ebc->image);
+    htsbuf_append_str(hq, "\"/>\n");
   }
   if (ebc->copyright_year > 0)
     htsbuf_qprintf(hq, "  <date>%04d</date>\n", (int)ebc->copyright_year);
@@ -229,50 +229,50 @@ http_xmltv_programme_one_long(const http_connection_t *hc,
   }
 
   if (epggrab_conf.epgdb_processparentallabels && ebc->rating_label) {
-      const char *system = ebc->rating_label->rl_authority;
-      if (!system) system = ebc->rating_label->rl_country;
-      if (system && (ebc->rating_label->rl_display_label || ebc->rating_label->rl_display_age || ebc->rating_label->rl_age)) {
-          htsbuf_append_str(hq, "  <rating system=\"");
-          htsbuf_append_and_escape_xml(hq, system);
-          htsbuf_append_str(hq, "\">\n");
-          if (ebc->rating_label->rl_display_label) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_append_and_escape_xml(hq, ebc->rating_label->rl_display_label);
-              htsbuf_append_str(hq, "</value>\n");
-          } else if (ebc->rating_label->rl_display_age) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_display_age);
-              htsbuf_append_str(hq, "</value>\n");
-          } else if (ebc->rating_label->rl_age) {
-              htsbuf_append_str(hq, "    <value>");
-              htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_age);
-              htsbuf_append_str(hq, "</value>\n");
-          }
-          if (ebc->rating_label->rl_icon) {
-              str = ebc->rating_label->rl_icon;
-              if (!strempty(str)) {
-                  str = imagecache_get_propstr(str, prop_buf, sizeof(prop_buf));
-                  if (str) {
-                      htsbuf_append_str(hq, "    <icon src=\"");
-                      htsbuf_append_and_escape_xml(hq, str);
-                      htsbuf_append_str(hq, "\"/>\n");
-                  }
-              }
-          }
-          htsbuf_append_str(hq, "  </rating>\n");
-      } else if (ebc->age_rating) {
-        htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
+    const char *system = ebc->rating_label->rl_authority;
+    if (!system) system = ebc->rating_label->rl_country;
+    if (system && (ebc->rating_label->rl_display_label || ebc->rating_label->rl_display_age || ebc->rating_label->rl_age)) {
+      htsbuf_append_str(hq, "  <rating system=\"");
+      htsbuf_append_and_escape_xml(hq, system);
+      htsbuf_append_str(hq, "\">\n");
+      if (ebc->rating_label->rl_display_label) {
         htsbuf_append_str(hq, "    <value>");
-        htsbuf_qprintf(hq, "%d", ebc->age_rating);
+        htsbuf_append_and_escape_xml(hq, ebc->rating_label->rl_display_label);
         htsbuf_append_str(hq, "</value>\n");
-        htsbuf_append_str(hq, "  </rating>\n");
+      } else if (ebc->rating_label->rl_display_age) {
+        htsbuf_append_str(hq, "    <value>");
+        htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_display_age);
+        htsbuf_append_str(hq, "</value>\n");
+      } else if (ebc->rating_label->rl_age) {
+        htsbuf_append_str(hq, "    <value>");
+        htsbuf_qprintf(hq, "%d", ebc->rating_label->rl_age);
+        htsbuf_append_str(hq, "</value>\n");
       }
-  } else if (ebc->age_rating) {
+      if (ebc->rating_label->rl_icon) {
+        str = ebc->rating_label->rl_icon;
+        if (!strempty(str)) {
+          str = imagecache_get_propstr(str, prop_buf, sizeof(prop_buf));
+          if (str) {
+            htsbuf_append_str(hq, "    <icon src=\"");
+            htsbuf_append_and_escape_xml(hq, str);
+            htsbuf_append_str(hq, "\"/>\n");
+          }
+        }
+      }
+      htsbuf_append_str(hq, "  </rating>\n");
+    } else if (ebc->age_rating) {
       htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
       htsbuf_append_str(hq, "    <value>");
       htsbuf_qprintf(hq, "%d", ebc->age_rating);
       htsbuf_append_str(hq, "</value>\n");
       htsbuf_append_str(hq, "  </rating>\n");
+    }
+  } else if (ebc->age_rating) {
+    htsbuf_append_str(hq, "  <rating system=\"AGE\">\n");
+    htsbuf_append_str(hq, "    <value>");
+    htsbuf_qprintf(hq, "%d", ebc->age_rating);
+    htsbuf_append_str(hq, "</value>\n");
+    htsbuf_append_str(hq, "  </rating>\n");
   }
 
   _http_xmltv_programme_write_string_list(hq, ebc->category, "category");
@@ -329,9 +329,9 @@ http_xmltv_programme_one(const http_connection_t *hc,
   if (epnum.s_num || epnum.e_num || epnum.p_num) {
     htsbuf_append_str(hq, "  <episode-num system=\"xmltv_ns\">");
     _http_xmltv_add_episode_num(hq, epnum.s_num, epnum.s_cnt);
-    htsbuf_append_str(hq," . ");
+    htsbuf_append_str(hq, " . ");
     _http_xmltv_add_episode_num(hq, epnum.e_num, epnum.e_cnt);
-    htsbuf_append_str(hq," . ");
+    htsbuf_append_str(hq, " . ");
     _http_xmltv_add_episode_num(hq, epnum.p_num, epnum.p_cnt);
     htsbuf_append_str(hq, "  </episode-num>");
   }
@@ -497,4 +497,3 @@ page_xmltv(http_connection_t *hc, const char *remain, void *opaque)
 
   return r;
 }
-

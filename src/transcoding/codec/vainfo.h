@@ -29,7 +29,7 @@
  * Will not print output with detected codec/profiles
  * 
  */
-#define VAINFO_DONT_SHOW_LOGS   0
+#define VAINFO_DONT_SHOW_LOGS 0
 
 /**
  * VAINFO VAINFO_SHOW_LOGS.
@@ -38,7 +38,7 @@
  * Will print output with detected codec/profiles
  * 
  */
-#define VAINFO_SHOW_LOGS        1
+#define VAINFO_SHOW_LOGS      1
 
 
 /**
@@ -46,49 +46,49 @@
  * @note
  * Define used when calling functions for H264
  */
-#define VAINFO_H264                 1
+#define VAINFO_H264           1
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for H264 low power
  */
-#define VAINFO_H264_LOW_POWER       2
+#define VAINFO_H264_LOW_POWER 2
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for HEVC
  */
-#define VAINFO_HEVC                 3
+#define VAINFO_HEVC           3
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for HEVC low power
  */
-#define VAINFO_HEVC_LOW_POWER       4
+#define VAINFO_HEVC_LOW_POWER 4
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for VP8
  */
-#define VAINFO_VP8                  5
+#define VAINFO_VP8            5
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for VP8 low power
  */
-#define VAINFO_VP8_LOW_POWER        6
+#define VAINFO_VP8_LOW_POWER  6
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for VP9
  */
-#define VAINFO_VP9                  7
+#define VAINFO_VP9            7
 /**
  * VAINFO CODEC DEFINE.
  * @note
  * Define used when calling functions for VP9 low power
  */
-#define VAINFO_VP9_LOW_POWER        8
+#define VAINFO_VP9_LOW_POWER  8
 
 /**
  * VAINFO initialize.

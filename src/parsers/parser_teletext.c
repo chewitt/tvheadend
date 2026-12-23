@@ -37,7 +37,7 @@ typedef struct tt_mag {
   int64_t ttm_current_pts;
   uint8_t ttm_charset[2];
   uint8_t ttm_national;
-  uint8_t ttm_page[23*40 + 1];
+  uint8_t ttm_page[23 * 40 + 1];
   int64_t ttm_last_sub_pts;
   uint8_t ttm_last_sub_text[MAX_SUB_TEXT_SIZE];
 } tt_mag_t;
@@ -50,7 +50,7 @@ typedef struct tt_private {
   tt_mag_t ttp_mags[8];
 
   int ttp_rundown_valid;
-  uint8_t ttp_rundown[23*40 + 1];
+  uint8_t ttp_rundown[23 * 40 + 1];
 
 } tt_private_t;
 
@@ -60,7 +60,7 @@ static void teletext_rundown_copy(tt_private_t *ttp, tt_mag_t *ttm);
 static void teletext_rundown_scan(parser_t *t, tt_private_t *ttp);
 
 #define bitreverse(b) \
-(((b) * 0x0202020202ULL & 0x010884422010ULL) % 1023)
+  (((b) * 0x0202020202ULL & 0x010884422010ULL) % 1023)
 
 /* clang-format off */
 static const uint8_t hamtable[] = {
@@ -122,23 +122,23 @@ static const uint8_t hamtable[] = {
  * Teletext Latin G0 national option subsets according to
  * ETS 300 706, Section 15.2; Section 15.6.2 Table 36.
  */
-#define SUBSET_NONE            0
-#define SUBSET_CZECH_SLOVAK    1  /* Cesky / Slovencina */
-#define SUBSET_ENGLISH         2  /* English */
-#define SUBSET_ESTONIAN        3  /* Eesti */
-#define SUBSET_FRENCH          4  /* Français */
-#define SUBSET_GERMAN          5  /* German / Deutch */
-#define SUBSET_ITALIAN         6  /* Italiano */
-#define SUBSET_LETT_LITH       7  /* Lettish / Lietuviskai */
-#define SUBSET_POLISH          8  /* Polski */
-#define SUBSET_PORTUG_SPANISH  9  /* Português / Español */
-#define SUBSET_RUMANIAN        10 /* Româna */
-#define SUBSET_SERB_CRO_SLO    11 /* Srpski / Hrvatski / Slovenscina */
-#define SUBSET_SWE_FIN_HUN     12 /* Svenska / Suomi / Magyar */
-#define SUBSET_TURKISH         13 /* Türkçe */
-#define SUBSET_LAST            SUBSET_TURKISH
+#define SUBSET_NONE              0
+#define SUBSET_CZECH_SLOVAK      1  /* Cesky / Slovencina */
+#define SUBSET_ENGLISH           2  /* English */
+#define SUBSET_ESTONIAN          3  /* Eesti */
+#define SUBSET_FRENCH            4  /* Français */
+#define SUBSET_GERMAN            5  /* German / Deutch */
+#define SUBSET_ITALIAN           6  /* Italiano */
+#define SUBSET_LETT_LITH         7  /* Lettish / Lietuviskai */
+#define SUBSET_POLISH            8  /* Polski */
+#define SUBSET_PORTUG_SPANISH    9  /* Português / Español */
+#define SUBSET_RUMANIAN          10 /* Româna */
+#define SUBSET_SERB_CRO_SLO      11 /* Srpski / Hrvatski / Slovenscina */
+#define SUBSET_SWE_FIN_HUN       12 /* Svenska / Suomi / Magyar */
+#define SUBSET_TURKISH           13 /* Türkçe */
+#define SUBSET_LAST              SUBSET_TURKISH
 
-#define SUBSET_CHARMAP_COUNT   13
+#define SUBSET_CHARMAP_COUNT     13
 
 /*
  *  Teletext font descriptors
@@ -510,7 +510,7 @@ static const uint8_t* COLOR_MAP[8] = {
   (uint8_t*) "<font color=\"#ffffff\">"
 };
 /* clang-format on */
-static const uint8_t* CLOSE_FONT = (uint8_t*) "</font>";
+static const uint8_t *CLOSE_FONT = (uint8_t *)"</font>";
 
 /**
  * cs Teletext character set as listed in ETS 300 706 section 15.
@@ -650,13 +650,13 @@ tt_construct_unix_time(uint8_t *buf)
   tm.tm_mday += 2;
   r[2] = mktime(&tm);
 
-  for(i = 0; i < 3; i++)
+  for (i = 0; i < 3; i++)
     v[i] = labs(r[i] - t);
-  
-  if(v[0] < v[1] && v[0] < v[2])
+
+  if (v[0] < v[1] && v[0] < v[2])
     return r[0];
 
-  if(v[1] < v[2] && v[1] < v[0])
+  if (v[1] < v[2] && v[1] < v[0])
     return r[1];
 
   return r[2];
@@ -669,10 +669,9 @@ tt_construct_unix_time(uint8_t *buf)
 static int
 is_tt_clock(const uint8_t *str)
 {
-  return 
-    isdigit(str[0]) && isdigit(str[1]) && str[2] == ':' &&
-    isdigit(str[3]) && isdigit(str[4]) && str[5] == ':' &&
-    isdigit(str[6]) && isdigit(str[7]);
+  return isdigit(str[0]) && isdigit(str[1]) && str[2] == ':' &&
+         isdigit(str[3]) && isdigit(str[4]) && str[5] == ':' &&
+         isdigit(str[6]) && isdigit(str[7]);
 }
 
 
@@ -686,15 +685,15 @@ update_tt_clock(parser_t *t, const uint8_t *buf)
   int i;
   time_t ti;
 
-  for(i = 0; i < 8; i++)
+  for (i = 0; i < 8; i++)
     str[i] = buf[i] & 0x7f;
   str[8] = 0;
 
-  if(!is_tt_clock(str))
+  if (!is_tt_clock(str))
     return 0;
 
   ti = tt_construct_unix_time(str);
-  if(t->prs_tt_clock == ti)
+  if (t->prs_tt_clock == ti)
     return 0;
 
   t->prs_tt_clock = ti;
@@ -733,7 +732,7 @@ extract_subtitle(parser_t *t, parser_es_t *st, tt_mag_t *ttm, int64_t pts)
     for (j = 0; j < 40; j++) {
       ch = ttm->ttm_page[40 * i + j];
 
-      switch(ch) {
+      switch (ch) {
       case 0 ... 7:
         if (use_color_subs) {
           if (ch != current_color) {
@@ -755,20 +754,20 @@ extract_subtitle(parser_t *t, parser_es_t *st, tt_mag_t *ttm, int64_t pts)
             current_color = ch;
           }
         }
-	break;
+        break;
 
       case 0x0a:
-	is_box = 0;
-	break;
+        is_box = 0;
+        break;
 
       case 0x0b:
-	is_box = 1;
-	break;
+        is_box = 1;
+        break;
 
       default:
-	if (ch >= 0x20 && is_box && (start != off || ch > 0x20)) {
+        if (ch >= 0x20 && is_box && (start != off || ch > 0x20)) {
 
-	  uint16_t ucs2 = teletext_to_ucs2(cset[0], cset[2], ch);
+          uint16_t ucs2 = teletext_to_ucs2(cset[0], cset[2], ch);
 
           /* ucs2 -> utf8 conversion */
           if (ucs2 == 0) {
@@ -778,18 +777,18 @@ extract_subtitle(parser_t *t, parser_es_t *st, tt_mag_t *ttm, int64_t pts)
               sub[off++] = ucs2;
           } else if (ucs2 < 0x800) {
             if (off + 1 < sizeof(sub) - 1) {
-              sub[off++] = (ucs2 >> 6)   | 0xc0;
+              sub[off++] = (ucs2 >> 6) | 0xc0;
               sub[off++] = (ucs2 & 0x3f) | 0x80;
             }
           } else {
             assert(ucs2 < 0xd800 || ucs2 >= 0xe000);
             if (off + 2 < sizeof(sub) - 1) {
-              sub[off++] =  (ucs2 >> 12)        | 0xe0;
+              sub[off++] = (ucs2 >> 12) | 0xe0;
               sub[off++] = ((ucs2 >> 6) & 0x3f) | 0x80;
-              sub[off++] =  (ucs2       & 0x3f) | 0x80;
+              sub[off++] = (ucs2 & 0x3f) | 0x80;
             }
           }
-	}
+        }
       }
     }
     if (use_color_subs && is_font_tag_open) {
@@ -799,12 +798,12 @@ extract_subtitle(parser_t *t, parser_es_t *st, tt_mag_t *ttm, int64_t pts)
       }
       is_font_tag_open = 0;
     }
-    if(start != off && off < sizeof(sub) - 1)
+    if (start != off && off < sizeof(sub) - 1)
       sub[off++] = '\n';
   }
 
   /* Avoid multiple blank subtitles */
-  if(off == 0 && st->es_blank)
+  if (off == 0 && st->es_blank)
     return 0;
 
   st->es_blank = !off;
@@ -866,7 +865,7 @@ tt_subtitle_deliver(parser_t *t, parser_es_t *parent, tt_mag_t *ttm)
   elementary_stream_t *es;
   parser_es_t *st;
 
-  if(ttm->ttm_current_pts == PTS_UNSET)
+  if (ttm->ttm_current_pts == PTS_UNSET)
     return;
 
   TAILQ_FOREACH(es, &t->prs_components.set_filter, es_filter_link) {
@@ -892,33 +891,33 @@ tt_decode_line(parser_t *t, parser_es_t *st, uint8_t *buf)
   tt_private_t *ttp;
   uint32_t trip1, trip2;
 
-  if(st->es_priv == NULL) {
+  if (st->es_priv == NULL) {
     /* Allocate privdata for reassembly */
     ttp = st->es_priv = tvh_calloc(1, sizeof(tt_private_t));
   } else {
     ttp = st->es_priv;
   }
 
-  mpag   = ham_decode16(buf);
+  mpag = ham_decode16(buf);
   magidx = mpag & 7;
-  ttm    = &ttp->ttp_mags[magidx];
+  ttm = &ttp->ttp_mags[magidx];
 
   line = mpag >> 3;
 
-  switch(line) {
+  switch (line) {
   case 0:
-    if(ttm->ttm_curpage != 0) {
+    if (ttm->ttm_curpage != 0) {
 
       tt_subtitle_deliver(t, st, ttm);
 
-      if(ttm->ttm_curpage == 192)
-	teletext_rundown_copy(ttp, ttm);
+      if (ttm->ttm_curpage == 192)
+        teletext_rundown_copy(ttp, ttm);
 
       memset(ttm->ttm_page, ' ', 23 * 40);
       ttm->ttm_curpage = 0;
     }
 
-    if((page = ham_decode16(buf + 2)) == 0xff)
+    if ((page = ham_decode16(buf + 2)) == 0xff)
       return;
 
     /* The page is BDC encoded, mag 0 is displayed as page 800+ */
@@ -927,26 +926,26 @@ tt_decode_line(parser_t *t, parser_es_t *st, uint8_t *buf)
     ttm->ttm_curpage = page;
 
     s12 = ham_decode16(buf + 4);
-    c   = ham_decode16(buf + 8);
+    c = ham_decode16(buf + 8);
 
     /* The national bits are reversed in specification, Table 32 */
     ttm->ttm_national = ((c >> 7) & 1) |
                         ((c >> 5) & 2) |
                         ((c >> 3) & 4);
 
-    if(s12 & 0x80) {
+    if (s12 & 0x80) {
       /* Erase page */
       memset(ttm->ttm_page, ' ', 23 * 40);
     }
 
-    if(update_tt_clock(t, buf + 34))
+    if (update_tt_clock(t, buf + 34))
       teletext_rundown_scan(t, ttp);
 
     ttm->ttm_current_pts = t->prs_current_pcr + (int64_t)st->es_service->s_pts_shift * 900;
     break;
 
   case 1 ... 23:
-    for(i = 0; i < 40; i++) {
+    for (i = 0; i < 40; i++) {
       c = buf[i + 2] & 0x7f;
       ttm->ttm_page[i + 40 * (line - 1)] = c;
     }
@@ -972,21 +971,21 @@ tt_decode_line(parser_t *t, parser_es_t *st, uint8_t *buf)
  *
  */
 void
-teletext_input
-  (parser_t *t, parser_es_t *st, const uint8_t *data, int len)
+teletext_input(parser_t *t, parser_es_t *st, const uint8_t *data, int len)
 {
   int j;
   uint8_t buf[42];
 
-  data++; len--; /* first byte: 0x10 ? */
+  data++;
+  len--; /* first byte: 0x10 ? */
 
   for (; len >= 46; data += 46, len -= 46) {
     if (*data == 2 || *data == 3) {
-      for(j = 0; j < 42; j++)
-	buf[j] = bitreverse(data[4 + j]);
+      for (j = 0; j < 42; j++)
+        buf[j] = bitreverse(data[4 + j]);
       tt_decode_line(t, st, buf);
     }
- }
+  }
 }
 
 
@@ -1032,7 +1031,7 @@ tt_time_to_len(const uint8_t *buf)
   str[2] = 0;
   str[5] = 0;
   str[8] = 0;
-  
+
   l = atoi(str + 0) * 3600 + atoi(str + 3) * 60 + atoi(str + 6);
   return l;
 }
@@ -1045,11 +1044,11 @@ static void
 teletext_rundown_copy(tt_private_t *ttp, tt_mag_t *ttm)
 {
   /* Sanity check */
-  if(memcmp((char *)ttm->ttm_page + 2, "Starttid", strlen("Starttid")) ||
-     memcmp((char *)ttm->ttm_page + 11, "Titel", strlen("Titel")) ||
-     memcmp((char *)ttm->ttm_page + 21 * 40, "TV4", strlen("TV4")))
+  if (memcmp((char *)ttm->ttm_page + 2, "Starttid", strlen("Starttid")) ||
+      memcmp((char *)ttm->ttm_page + 11, "Titel", strlen("Titel")) ||
+      memcmp((char *)ttm->ttm_page + 21 * 40, "TV4", strlen("TV4")))
     return;
-  
+
   memcpy(ttp->ttp_rundown, ttm->ttm_page, 23 * 40);
   ttp->ttp_rundown_valid = 1;
 }
@@ -1064,35 +1063,35 @@ teletext_rundown_scan(parser_t *prs, tt_private_t *ttp)
   time_t now = prs->prs_tt_clock, start, stop;
   commercial_advice_t ca;
 
-  if(ttp->ttp_rundown_valid == 0)
+  if (ttp->ttp_rundown_valid == 0)
     return;
 
-  if(TAILQ_EMPTY(&prs->prs_components.set_filter))
+  if (TAILQ_EMPTY(&prs->prs_components.set_filter))
     return;
 
   t = (mpegts_service_t *)prs->prs_service;
-  if(t == NULL)
+  if (t == NULL)
     return;
 
-  if(t->s_dvb_svcname &&
-     strcmp("TV4", t->s_dvb_svcname) &&
-     strcmp("TV4 HD", t->s_dvb_svcname))
+  if (t->s_dvb_svcname &&
+      strcmp("TV4", t->s_dvb_svcname) &&
+      strcmp("TV4 HD", t->s_dvb_svcname))
     return;
 
-  for(i = 0; i < 23; i++) {
+  for (i = 0; i < 23; i++) {
     l = ttp->ttp_rundown + 40 * i;
-    if((l[1] & 0xf0) != 0x00 || !is_tt_clock(l + 32) || !is_tt_clock(l + 2))
+    if ((l[1] & 0xf0) != 0x00 || !is_tt_clock(l + 32) || !is_tt_clock(l + 2))
       continue;
-    
-    if(!memcmp(l + 11, "Nyhetspuff", strlen("Nyhetspuff")))
+
+    if (!memcmp(l + 11, "Nyhetspuff", strlen("Nyhetspuff")))
       ca = COMMERCIAL_YES;
     else
       ca = (l[1] & 0xf) == 7 ? COMMERCIAL_NO : COMMERCIAL_YES;
 
     start = tt_construct_unix_time(l + 2);
-    stop  = start + tt_time_to_len(l + 32);
-    
-    if(start <= now && stop > now)
+    stop = start + tt_time_to_len(l + 32);
+
+    if (start <= now && stop > now)
       prs->prs_tt_commercial_advice = ca;
   }
 }

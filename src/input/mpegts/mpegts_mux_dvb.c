@@ -36,7 +36,7 @@
  * *************************************************************************/
 
 static void
-dvb_mux_delete ( mpegts_mux_t *mm, int delconf );
+dvb_mux_delete(mpegts_mux_t *mm, int delconf);
 
 extern const idclass_t mpegts_mux_class;
 
@@ -45,71 +45,71 @@ extern const idclass_t mpegts_mux_class;
  */
 
 /* Macro to define mux class str get/set */
-#define dvb_mux_class_R(c, f, l, t, ...)\
-static const void * \
-dvb_mux_##c##_class_##l##_get (void *o)\
-{\
-  dvb_mux_t *lm = o;\
-  prop_ptr = dvb_##t##2str(lm->lm_tuning.dmc_fe_##f);\
-  return &prop_ptr;\
-}\
-static int \
-dvb_mux_##c##_class_##l##_set (void *o, const void *v)\
-{\
-  dvb_mux_t *lm = o;\
-  lm->lm_tuning.dmc_fe_##f = dvb_str2##t ((const char*)v);\
-  return 1;\
-}\
-static htsmsg_t *\
-dvb_mux_##c##_class_##l##_enum (void *o, const char *lang)\
-{\
-  static const int     t[] = { __VA_ARGS__ };\
-  int i;\
-  htsmsg_t *m = htsmsg_create_list(), *e;\
-  for (i = 0; i < ARRAY_SIZE(t); i++) {\
-    e = htsmsg_create_key_val(dvb_##t##2str(t[i]), tvh_gettext_lang(lang, dvb_##t##2str(t[i]))); \
-    htsmsg_add_msg(m, NULL, e);\
-  }\
-  return m;\
-}
-#define dvb_mux_class_X(c, f, p, l, t, ...)\
-static const void * \
-dvb_mux_##c##_class_##l##_get (void *o)\
-{\
-  dvb_mux_t *lm = o;\
-  prop_ptr = dvb_##t##2str(lm->lm_tuning.u.dmc_fe_##f.p);\
-  return &prop_ptr;\
-}\
-static int \
-dvb_mux_##c##_class_##l##_set (void *o, const void *v)\
-{\
-  dvb_mux_t *lm = o;\
-  lm->lm_tuning.u.dmc_fe_##f.p = dvb_str2##t ((const char*)v);\
-  return 1;\
-}\
-static htsmsg_t *\
-dvb_mux_##c##_class_##l##_enum (void *o, const char *lang)\
-{\
-  static const int     t[] = { __VA_ARGS__ };\
-  int i;\
-  htsmsg_t *m = htsmsg_create_list(), *e;\
-  for (i = 0; i < ARRAY_SIZE(t); i++) {\
-    e = htsmsg_create_key_val(dvb_##t##2str(t[i]), tvh_gettext_lang(lang, dvb_##t##2str(t[i]))); \
-    htsmsg_add_msg(m, NULL, e);\
-  }\
-  return m;\
-}
-#define MUX_PROP_STR(_id, _name, t, l, d)\
-  .type  = PT_STR,\
-  .id    = _id,\
-  .name  = _name,\
-  .get   = dvb_mux_##t##_class_##l##_get,\
-  .set   = dvb_mux_##t##_class_##l##_set,\
-  .list  = dvb_mux_##t##_class_##l##_enum,\
+#define dvb_mux_class_R(c, f, l, t, ...)                                                           \
+  static const void *                                                                              \
+    dvb_mux_##c##_class_##l##_get(void *o)                                                         \
+  {                                                                                                \
+    dvb_mux_t *lm = o;                                                                             \
+    prop_ptr = dvb_##t##2str(lm->lm_tuning.dmc_fe_##f);                                            \
+    return &prop_ptr;                                                                              \
+  }                                                                                                \
+  static int                                                                                       \
+    dvb_mux_##c##_class_##l##_set(void *o, const void *v)                                          \
+  {                                                                                                \
+    dvb_mux_t *lm = o;                                                                             \
+    lm->lm_tuning.dmc_fe_##f = dvb_str2##t((const char *)v);                                       \
+    return 1;                                                                                      \
+  }                                                                                                \
+  static htsmsg_t *                                                                                \
+    dvb_mux_##c##_class_##l##_enum(void *o, const char *lang)                                      \
+  {                                                                                                \
+    static const int t[] = { __VA_ARGS__ };                                                        \
+    int i;                                                                                         \
+    htsmsg_t *m = htsmsg_create_list(), *e;                                                        \
+    for (i = 0; i < ARRAY_SIZE(t); i++) {                                                          \
+      e = htsmsg_create_key_val(dvb_##t##2str(t[i]), tvh_gettext_lang(lang, dvb_##t##2str(t[i]))); \
+      htsmsg_add_msg(m, NULL, e);                                                                  \
+    }                                                                                              \
+    return m;                                                                                      \
+  }
+#define dvb_mux_class_X(c, f, p, l, t, ...)                                                        \
+  static const void *                                                                              \
+    dvb_mux_##c##_class_##l##_get(void *o)                                                         \
+  {                                                                                                \
+    dvb_mux_t *lm = o;                                                                             \
+    prop_ptr = dvb_##t##2str(lm->lm_tuning.u.dmc_fe_##f.p);                                        \
+    return &prop_ptr;                                                                              \
+  }                                                                                                \
+  static int                                                                                       \
+    dvb_mux_##c##_class_##l##_set(void *o, const void *v)                                          \
+  {                                                                                                \
+    dvb_mux_t *lm = o;                                                                             \
+    lm->lm_tuning.u.dmc_fe_##f.p = dvb_str2##t((const char *)v);                                   \
+    return 1;                                                                                      \
+  }                                                                                                \
+  static htsmsg_t *                                                                                \
+    dvb_mux_##c##_class_##l##_enum(void *o, const char *lang)                                      \
+  {                                                                                                \
+    static const int t[] = { __VA_ARGS__ };                                                        \
+    int i;                                                                                         \
+    htsmsg_t *m = htsmsg_create_list(), *e;                                                        \
+    for (i = 0; i < ARRAY_SIZE(t); i++) {                                                          \
+      e = htsmsg_create_key_val(dvb_##t##2str(t[i]), tvh_gettext_lang(lang, dvb_##t##2str(t[i]))); \
+      htsmsg_add_msg(m, NULL, e);                                                                  \
+    }                                                                                              \
+    return m;                                                                                      \
+  }
+#define MUX_PROP_STR(_id, _name, t, l, d) \
+  .type = PT_STR,                         \
+  .id = _id,                              \
+  .name = _name,                          \
+  .get = dvb_mux_##t##_class_##l##_get,   \
+  .set = dvb_mux_##t##_class_##l##_set,   \
+  .list = dvb_mux_##t##_class_##l##_enum, \
   .def.s = d
 
 static const void *
-dvb_mux_class_delsys_get (void *o)
+dvb_mux_class_delsys_get(void *o)
 {
   dvb_mux_t *lm = o;
   prop_ptr = dvb_delsys2str(lm->lm_tuning.dmc_fe_delsys);
@@ -117,7 +117,7 @@ dvb_mux_class_delsys_get (void *o)
 }
 
 static int
-dvb_mux_class_delsys_set (void *o, const void *v)
+dvb_mux_class_delsys_set(void *o, const void *v)
 {
   const char *s = v;
   int delsys = dvb_str2delsys(s);
@@ -146,37 +146,37 @@ const idclass_t dvb_mux_class =
  */
 
 dvb_mux_class_X(dvbt, ofdm, bandwidth, bw, bw,
-                     DVB_BANDWIDTH_AUTO,  DVB_BANDWIDTH_10_MHZ,
-                     DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
-                     DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
-                     DVB_BANDWIDTH_1_712_MHZ);
+                DVB_BANDWIDTH_AUTO, DVB_BANDWIDTH_10_MHZ,
+                DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
+                DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
+                DVB_BANDWIDTH_1_712_MHZ);
 dvb_mux_class_R(dvbt, modulation, qam, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_256);
 dvb_mux_class_X(dvbt, ofdm, transmission_mode, mode, mode,
-                     DVB_TRANSMISSION_MODE_AUTO, DVB_TRANSMISSION_MODE_32K,
-                     DVB_TRANSMISSION_MODE_16K, DVB_TRANSMISSION_MODE_8K,
-                     DVB_TRANSMISSION_MODE_2K, DVB_TRANSMISSION_MODE_1K);
+                DVB_TRANSMISSION_MODE_AUTO, DVB_TRANSMISSION_MODE_32K,
+                DVB_TRANSMISSION_MODE_16K, DVB_TRANSMISSION_MODE_8K,
+                DVB_TRANSMISSION_MODE_2K, DVB_TRANSMISSION_MODE_1K);
 dvb_mux_class_X(dvbt, ofdm, guard_interval, guard, guard,
-                     DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
-                     DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
-                     DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
-                     DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
+                DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
+                DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
+                DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
+                DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
 dvb_mux_class_X(dvbt, ofdm, hierarchy_information, hier, hier,
-                     DVB_HIERARCHY_AUTO, DVB_HIERARCHY_NONE,
-                     DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4);
+                DVB_HIERARCHY_AUTO, DVB_HIERARCHY_NONE,
+                DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4);
 dvb_mux_class_X(dvbt, ofdm, code_rate_HP, fechi, fechi,
-                     DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
-                     DVB_FEC_3_5,  DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
+                DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
+                DVB_FEC_3_5, DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
 dvb_mux_class_X(dvbt, ofdm, code_rate_LP, feclo, feclo,
-                     DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
-                     DVB_FEC_3_5,  DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
+                DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
+                DVB_FEC_3_5, DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
 
 #define dvb_mux_dvbt_class_delsys_get dvb_mux_class_delsys_get
 #define dvb_mux_dvbt_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_dvbt_class_delsys_enum (void *o, const char *lang)
+dvb_mux_dvbt_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DVBT));
@@ -186,7 +186,7 @@ dvb_mux_dvbt_class_delsys_enum (void *o, const char *lang)
 }
 
 static int
-dvb_mux_dvbt_class_frequency_set ( void *o, const void *v )
+dvb_mux_dvbt_class_frequency_set(void *o, const void *v)
 {
   dvb_mux_t *lm = o;
   uint32_t val = *(uint32_t *)v;
@@ -282,18 +282,18 @@ const idclass_t dvb_mux_dvbt_class =
  */
 
 dvb_mux_class_R(dvbc, modulation, qam, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QAM_16, DVB_MOD_QAM_32,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_128, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QAM_16, DVB_MOD_QAM_32,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_128, DVB_MOD_QAM_256);
 dvb_mux_class_X(dvbc, qam, fec_inner, fec, fec,
-                     DVB_FEC_AUTO, DVB_FEC_NONE,
-                     DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
-                     DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
+                DVB_FEC_AUTO, DVB_FEC_NONE,
+                DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
+                DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
 
 #define dvb_mux_dvbc_class_delsys_get dvb_mux_class_delsys_get
 #define dvb_mux_dvbc_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_dvbc_class_delsys_enum (void *o, const char *lang)
+dvb_mux_dvbc_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DVBC_ANNEX_A));
@@ -365,33 +365,33 @@ const idclass_t dvb_mux_dvbc_class =
  */
 
 dvb_mux_class_X(dvbs, qpsk, fec_inner, fec, fec,
-                     DVB_FEC_AUTO, DVB_FEC_NONE,
-                     DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_3_5,
-                     DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8, DVB_FEC_8_9,
-                     DVB_FEC_9_10, DVB_FEC_1_3, DVB_FEC_1_4, DVB_FEC_4_15,
-                     DVB_FEC_5_9, DVB_FEC_7_9, DVB_FEC_7_15, DVB_FEC_8_15,
-                     DVB_FEC_9_20, DVB_FEC_11_15, DVB_FEC_11_20, DVB_FEC_11_45,
-                     DVB_FEC_13_18, DVB_FEC_13_45, DVB_FEC_14_45, DVB_FEC_23_36,
-                     DVB_FEC_25_36, DVB_FEC_26_45, DVB_FEC_28_45, DVB_FEC_32_45,
-                     DVB_FEC_77_90);
+                DVB_FEC_AUTO, DVB_FEC_NONE,
+                DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_3_5,
+                DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8, DVB_FEC_8_9,
+                DVB_FEC_9_10, DVB_FEC_1_3, DVB_FEC_1_4, DVB_FEC_4_15,
+                DVB_FEC_5_9, DVB_FEC_7_9, DVB_FEC_7_15, DVB_FEC_8_15,
+                DVB_FEC_9_20, DVB_FEC_11_15, DVB_FEC_11_20, DVB_FEC_11_45,
+                DVB_FEC_13_18, DVB_FEC_13_45, DVB_FEC_14_45, DVB_FEC_23_36,
+                DVB_FEC_25_36, DVB_FEC_26_45, DVB_FEC_28_45, DVB_FEC_32_45,
+                DVB_FEC_77_90);
 dvb_mux_class_R(dvbs, modulation, qam, qam,
-                     DVB_MOD_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16, DVB_MOD_QAM_1024,
-                     DVB_MOD_QAM_4096, DVB_MOD_PSK_8, DVB_MOD_APSK_16, DVB_MOD_APSK_32,
-                     DVB_MOD_APSK_64, DVB_MOD_APSK_8_L, DVB_MOD_APSK_16_L,
-                     DVB_MOD_APSK_32_L, DVB_MOD_APSK_64_L);
+                DVB_MOD_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16, DVB_MOD_QAM_1024,
+                DVB_MOD_QAM_4096, DVB_MOD_PSK_8, DVB_MOD_APSK_16, DVB_MOD_APSK_32,
+                DVB_MOD_APSK_64, DVB_MOD_APSK_8_L, DVB_MOD_APSK_16_L,
+                DVB_MOD_APSK_32_L, DVB_MOD_APSK_64_L);
 dvb_mux_class_R(dvbs, rolloff, rolloff, rolloff,
-                     DVB_HIERARCHY_AUTO, DVB_ROLLOFF_5, DVB_ROLLOFF_10, DVB_ROLLOFF_15,
-                     DVB_ROLLOFF_20, DVB_ROLLOFF_25, DVB_ROLLOFF_35);
+                DVB_HIERARCHY_AUTO, DVB_ROLLOFF_5, DVB_ROLLOFF_10, DVB_ROLLOFF_15,
+                DVB_ROLLOFF_20, DVB_ROLLOFF_25, DVB_ROLLOFF_35);
 dvb_mux_class_R(dvbs, pilot, pilot, pilot,
-                     DVB_PILOT_AUTO, DVB_PILOT_ON, DVB_PILOT_OFF);
+                DVB_PILOT_AUTO, DVB_PILOT_ON, DVB_PILOT_OFF);
 dvb_mux_class_X(dvbs, qpsk, polarisation, polarisation, pol,
-                     DVB_POLARISATION_VERTICAL, DVB_POLARISATION_HORIZONTAL,
-                     DVB_POLARISATION_CIRCULAR_LEFT, DVB_POLARISATION_CIRCULAR_RIGHT);
+                DVB_POLARISATION_VERTICAL, DVB_POLARISATION_HORIZONTAL,
+                DVB_POLARISATION_CIRCULAR_LEFT, DVB_POLARISATION_CIRCULAR_RIGHT);
 dvb_mux_class_R(dvbs, pls_mode, pls_mode, plsmode,
-                     DVB_PLS_ROOT, DVB_PLS_GOLD, DVB_PLS_COMBO);
+                DVB_PLS_ROOT, DVB_PLS_GOLD, DVB_PLS_COMBO);
 
 static int
-dvb_mux_dvbs_class_frequency_set ( void *o, const void *v )
+dvb_mux_dvbs_class_frequency_set(void *o, const void *v)
 {
   dvb_mux_t *lm = o;
   uint32_t val = *(uint32_t *)v;
@@ -407,7 +407,7 @@ dvb_mux_dvbs_class_frequency_set ( void *o, const void *v )
 }
 
 static int
-dvb_mux_dvbs_class_symbol_rate_set ( void *o, const void *v )
+dvb_mux_dvbs_class_symbol_rate_set(void *o, const void *v)
 {
   dvb_mux_t *lm = o;
   uint32_t val = *(uint32_t *)v;
@@ -426,7 +426,7 @@ dvb_mux_dvbs_class_symbol_rate_set ( void *o, const void *v )
 #define dvb_mux_dvbs_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_dvbs_class_delsys_enum (void *o, const char *lang)
+dvb_mux_dvbs_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DVBS));
@@ -435,7 +435,7 @@ dvb_mux_dvbs_class_delsys_enum (void *o, const char *lang)
 }
 
 static const void *
-dvb_mux_dvbs_class_orbital_get ( void *o )
+dvb_mux_dvbs_class_orbital_get(void *o)
 {
   static char buf[16], *s = buf;
   dvb_mux_t *lm = o;
@@ -447,7 +447,7 @@ dvb_mux_dvbs_class_orbital_get ( void *o )
 }
 
 static int
-dvb_mux_dvbs_class_orbital_set ( void *o, const void *s )
+dvb_mux_dvbs_class_orbital_set(void *o, const void *s)
 {
   dvb_mux_t *lm = o;
   int pos;
@@ -587,7 +587,7 @@ const idclass_t dvb_mux_dvbs_class =
 #define dvb_mux_atsc_t_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_atsc_t_class_delsys_enum (void *o, const char *lang)
+dvb_mux_atsc_t_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_ATSC));
@@ -596,7 +596,7 @@ dvb_mux_atsc_t_class_delsys_enum (void *o, const char *lang)
 }
 
 dvb_mux_class_R(atsc_t, modulation, qam, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QAM_256, DVB_MOD_VSB_8);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QAM_256, DVB_MOD_VSB_8);
 
 /* clang-format off */
 const idclass_t dvb_mux_atsc_t_class =
@@ -634,7 +634,7 @@ const idclass_t dvb_mux_atsc_t_class =
 #define dvb_mux_atsc_c_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_atsc_c_class_delsys_enum (void *o, const char *lang)
+dvb_mux_atsc_c_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DVBC_ANNEX_B));
@@ -727,7 +727,7 @@ const idclass_t dvb_mux_cablecard_class =
 #define dvb_mux_isdb_t_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_isdb_t_class_delsys_enum (void *o, const char *lang)
+dvb_mux_isdb_t_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_ISDBT));
@@ -735,36 +735,36 @@ dvb_mux_isdb_t_class_delsys_enum (void *o, const char *lang)
 }
 
 dvb_mux_class_X(isdb_t, isdbt, bandwidth, bw, bw,
-                     DVB_BANDWIDTH_AUTO,  DVB_BANDWIDTH_10_MHZ,
-                     DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
-                     DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
-                     DVB_BANDWIDTH_1_712_MHZ);
+                DVB_BANDWIDTH_AUTO, DVB_BANDWIDTH_10_MHZ,
+                DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
+                DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
+                DVB_BANDWIDTH_1_712_MHZ);
 dvb_mux_class_X(isdb_t, isdbt, guard_interval, guard, guard,
-                     DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
-                     DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
-                     DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
-                     DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
+                DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
+                DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
+                DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
+                DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
 dvb_mux_class_X(isdb_t, isdbt, layers[0].modulation, isdbt_mod_a, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_256);
 dvb_mux_class_X(isdb_t, isdbt, layers[0].fec, isdbt_fec_a, fec,
-                     DVB_FEC_AUTO, DVB_FEC_NONE,
-                     DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
-                     DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
+                DVB_FEC_AUTO, DVB_FEC_NONE,
+                DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
+                DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
 dvb_mux_class_X(isdb_t, isdbt, layers[1].modulation, isdbt_mod_b, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_256);
 dvb_mux_class_X(isdb_t, isdbt, layers[1].fec, isdbt_fec_b, fec,
-                     DVB_FEC_AUTO, DVB_FEC_NONE,
-                     DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
-                     DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
+                DVB_FEC_AUTO, DVB_FEC_NONE,
+                DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
+                DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
 dvb_mux_class_X(isdb_t, isdbt, layers[2].modulation, isdbt_mod_c, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_256);
 dvb_mux_class_X(isdb_t, isdbt, layers[2].fec, isdbt_fec_c, fec,
-                     DVB_FEC_AUTO, DVB_FEC_NONE,
-                     DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
-                     DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
+                DVB_FEC_AUTO, DVB_FEC_NONE,
+                DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
+                DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
 
 /* clang-format off */
 const idclass_t dvb_mux_isdb_t_class =
@@ -941,7 +941,7 @@ const idclass_t dvb_mux_isdb_c_class =
 #define dvb_mux_isdb_s_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_isdb_s_class_delsys_enum (void *o, const char *lang)
+dvb_mux_isdb_s_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_ISDBS));
@@ -986,37 +986,37 @@ const idclass_t dvb_mux_isdb_s_class =
  */
 
 dvb_mux_class_X(dtmb, ofdm, bandwidth, bw, bw,
-                     DVB_BANDWIDTH_AUTO,  DVB_BANDWIDTH_10_MHZ,
-                     DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
-                     DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
-                     DVB_BANDWIDTH_1_712_MHZ);
+                DVB_BANDWIDTH_AUTO, DVB_BANDWIDTH_10_MHZ,
+                DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
+                DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_5_MHZ,
+                DVB_BANDWIDTH_1_712_MHZ);
 dvb_mux_class_R(dtmb, modulation, qam, qam,
-                     DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
-                     DVB_MOD_QAM_64, DVB_MOD_QAM_256);
+                DVB_MOD_QAM_AUTO, DVB_MOD_QPSK, DVB_MOD_QAM_16,
+                DVB_MOD_QAM_64, DVB_MOD_QAM_256);
 dvb_mux_class_X(dtmb, ofdm, transmission_mode, mode, mode,
-                     DVB_TRANSMISSION_MODE_AUTO, DVB_TRANSMISSION_MODE_32K,
-                     DVB_TRANSMISSION_MODE_16K, DVB_TRANSMISSION_MODE_8K,
-                     DVB_TRANSMISSION_MODE_2K, DVB_TRANSMISSION_MODE_1K);
+                DVB_TRANSMISSION_MODE_AUTO, DVB_TRANSMISSION_MODE_32K,
+                DVB_TRANSMISSION_MODE_16K, DVB_TRANSMISSION_MODE_8K,
+                DVB_TRANSMISSION_MODE_2K, DVB_TRANSMISSION_MODE_1K);
 dvb_mux_class_X(dtmb, ofdm, guard_interval, guard, guard,
-                     DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
-                     DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
-                     DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
-                     DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
+                DVB_GUARD_INTERVAL_AUTO, DVB_GUARD_INTERVAL_1_32,
+                DVB_GUARD_INTERVAL_1_16, DVB_GUARD_INTERVAL_1_8,
+                DVB_GUARD_INTERVAL_1_4, DVB_GUARD_INTERVAL_1_128,
+                DVB_GUARD_INTERVAL_19_128, DVB_GUARD_INTERVAL_19_256);
 dvb_mux_class_X(dtmb, ofdm, hierarchy_information, hier, hier,
-                     DVB_HIERARCHY_AUTO, DVB_HIERARCHY_NONE,
-                     DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4);
+                DVB_HIERARCHY_AUTO, DVB_HIERARCHY_NONE,
+                DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4);
 dvb_mux_class_X(dtmb, ofdm, code_rate_HP, fechi, fechi,
-                     DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
-                     DVB_FEC_3_5,  DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
+                DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
+                DVB_FEC_3_5, DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
 dvb_mux_class_X(dtmb, ofdm, code_rate_LP, feclo, feclo,
-                     DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
-                     DVB_FEC_3_5,  DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
+                DVB_FEC_AUTO, DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4,
+                DVB_FEC_3_5, DVB_FEC_4_5, DVB_FEC_5_6, DVB_FEC_7_8);
 
 #define dvb_mux_dtmb_class_delsys_get dvb_mux_class_delsys_get
 #define dvb_mux_dtmb_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_dtmb_class_delsys_enum (void *o, const char *lang)
+dvb_mux_dtmb_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DTMB));
@@ -1024,7 +1024,7 @@ dvb_mux_dtmb_class_delsys_enum (void *o, const char *lang)
 }
 
 static int
-dvb_mux_dtmb_class_frequency_set ( void *o, const void *v )
+dvb_mux_dtmb_class_frequency_set(void *o, const void *v)
 {
   dvb_mux_t *lm = o;
   uint32_t val = *(uint32_t *)v;
@@ -1123,7 +1123,7 @@ const idclass_t dvb_mux_dtmb_class =
 #define dvb_mux_dab_class_delsys_set dvb_mux_class_delsys_set
 
 static htsmsg_t *
-dvb_mux_dab_class_delsys_enum (void *o, const char *lang)
+dvb_mux_dab_class_delsys_enum(void *o, const char *lang)
 {
   htsmsg_t *list = htsmsg_create_list();
   htsmsg_add_str(list, NULL, dvb_delsys2str(DVB_SYS_DAB));
@@ -1159,7 +1159,7 @@ const idclass_t dvb_mux_dab_class =
  * *************************************************************************/
 
 static htsmsg_t *
-dvb_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )
+dvb_mux_config_save(mpegts_mux_t *mm, char *filename, size_t fsize)
 {
   char ubuf1[UUID_HEX_SIZE];
   char ubuf2[UUID_HEX_SIZE];
@@ -1176,10 +1176,10 @@ dvb_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )
 }
 
 static void
-dvb_mux_display_name ( mpegts_mux_t *mm, char *buf, size_t len )
+dvb_mux_display_name(mpegts_mux_t *mm, char *buf, size_t len)
 {
-  dvb_mux_t *lm = (dvb_mux_t*)mm;
-  dvb_network_t *ln = (dvb_network_t*)mm->mm_network;
+  dvb_mux_t *lm = (dvb_mux_t *)mm;
+  dvb_network_t *ln = (dvb_network_t *)mm->mm_network;
   uint32_t freq = lm->lm_tuning.dmc_fe_freq, freq2;
   char extra[8], buf2[5], *p;
 
@@ -1210,7 +1210,7 @@ dvb_mux_display_name ( mpegts_mux_t *mm, char *buf, size_t len )
 }
 
 static void
-dvb_mux_delete ( mpegts_mux_t *mm, int delconf )
+dvb_mux_delete(mpegts_mux_t *mm, int delconf)
 {
   char ubuf1[UUID_HEX_SIZE];
   char ubuf2[UUID_HEX_SIZE];
@@ -1218,8 +1218,8 @@ dvb_mux_delete ( mpegts_mux_t *mm, int delconf )
   /* Remove config */
   if (delconf)
     hts_settings_remove("input/dvb/networks/%s/muxes/%s",
-                      idnode_uuid_as_str(&mm->mm_network->mn_id, ubuf1),
-                      idnode_uuid_as_str(&mm->mm_id, ubuf2));
+                        idnode_uuid_as_str(&mm->mm_network->mn_id, ubuf1),
+                        idnode_uuid_as_str(&mm->mm_id, ubuf2));
 
   /* Delete the mux */
   mpegts_mux_delete(mm, delconf);
@@ -1230,10 +1230,9 @@ dvb_mux_delete ( mpegts_mux_t *mm, int delconf )
  * *************************************************************************/
 
 dvb_mux_t *
-dvb_mux_create0
-  ( dvb_network_t *ln,
-    uint32_t onid, uint32_t tsid, const dvb_mux_conf_t *dmc,
-    const char *uuid, htsmsg_t *conf )
+dvb_mux_create0(dvb_network_t *ln,
+                uint32_t onid, uint32_t tsid, const dvb_mux_conf_t *dmc,
+                const char *uuid, htsmsg_t *conf)
 {
   const idclass_t *idc;
   mpegts_mux_t *mm;
@@ -1285,14 +1284,14 @@ dvb_mux_create0
 
   /* Create */
   mm = tvh_calloc(1, sizeof(dvb_mux_t));
-  lm = (dvb_mux_t*)mm;
+  lm = (dvb_mux_t *)mm;
 
   /* Defaults */
-  dvb_mux_conf_init((mpegts_network_t*)ln, &lm->lm_tuning, delsys);
+  dvb_mux_conf_init((mpegts_network_t *)ln, &lm->lm_tuning, delsys);
 
   /* Parent init and load config */
   if (!(mm = mpegts_mux_create0(mm, idc, uuid,
-                                (mpegts_network_t*)ln, onid, tsid, conf))) {
+                                (mpegts_network_t *)ln, onid, tsid, conf))) {
     free(mm);
     return NULL;
   }
@@ -1303,9 +1302,9 @@ dvb_mux_create0
   lm->lm_tuning.dmc_fe_type = ln->ln_type;
 
   /* Callbacks */
-  lm->mm_delete           = dvb_mux_delete;
-  lm->mm_display_name     = dvb_mux_display_name;
-  lm->mm_config_save      = dvb_mux_config_save;
+  lm->mm_delete = dvb_mux_delete;
+  lm->mm_display_name = dvb_mux_display_name;
+  lm->mm_config_save = dvb_mux_config_save;
 
   mpegts_mux_update_nice_name(mm);
 
@@ -1333,8 +1332,7 @@ dvb_mux_create0
       /* Update the satellite position for the network settings */
       if (lm->lm_tuning.u.dmc_fe_qpsk.orbital_pos != INT_MAX)
         ln->mn_satpos = lm->lm_tuning.u.dmc_fe_qpsk.orbital_pos;
-    }
-    else {
+    } else {
       /* Update the satellite position for the mux setting */
       lm->lm_tuning.u.dmc_fe_qpsk.orbital_pos = ln->mn_satpos;
     }

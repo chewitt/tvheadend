@@ -72,8 +72,7 @@ tvh_codec_profile_aac_open(tvh_codec_profile_aac_t *self, AVDictionary **opts)
     // bit_rate or global_quality
     if (self->bit_rate) {
         AV_DICT_SET_BIT_RATE(LST_AAC, opts, self->bit_rate);
-    }
-    else {
+    } else {
         AV_DICT_SET_GLOBAL_QUALITY(LST_AAC, opts, self->qscale, 1);
     }
     AV_DICT_SET(LST_AAC, opts, "aac_coder", self->coder, 0);
@@ -85,9 +84,9 @@ static htsmsg_t *
 codec_profile_aac_class_coder_list(void *obj, const char *lang)
 {
     static const struct strtab_str tab[] = {
-        {N_("anmr: ANMR method (Not currently recommended)"), "anmr"},
-        {N_("twoloop: Two loop searching method"),            "twoloop"},
-        {N_("fast: Constant quantizer (Not recommended)"),    "fast"}
+        { N_("anmr: ANMR method (Not currently recommended)"), "anmr" },
+        { N_("twoloop: Two loop searching method"), "twoloop" },
+        { N_("fast: Constant quantizer (Not recommended)"), "fast" }
     };
     return strtab2htsmsg_str(tab, 1, lang);
 }

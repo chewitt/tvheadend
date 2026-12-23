@@ -20,9 +20,8 @@
 #include "input.h"
 
 void
-tsdebug_encode_keys
-  ( uint8_t *dst, uint16_t sid, uint16_t pid,
-    uint8_t keytype, uint8_t keylen, uint8_t *even, uint8_t *odd )
+tsdebug_encode_keys(uint8_t *dst, uint16_t sid, uint16_t pid,
+                    uint8_t keytype, uint8_t keylen, uint8_t *even, uint8_t *odd)
 {
   uint32_t pos = 0, crc;
 
@@ -50,14 +49,14 @@ tsdebug_encode_keys
 }
 
 void
-tsdebug_check_tspkt( mpegts_mux_t *mm, uint8_t *pkt, int len )
+tsdebug_check_tspkt(mpegts_mux_t *mm, uint8_t *pkt, int len)
 {
-  void tsdebugcw_new_keys(service_t *t, int type, uint16_t pid, uint8_t *odd, uint8_t *even);
+  void tsdebugcw_new_keys(service_t * t, int type, uint16_t pid, uint8_t *odd, uint8_t *even);
   uint32_t pos, type, keylen, sid, crc;
   uint16_t pid;
   mpegts_service_t *t;
 
-  for ( ; len > 0; pkt += 188, len -= 188) {
+  for (; len > 0; pkt += 188, len -= 188) {
     if (memcmp(pkt + 4, "TVHeadendDescramblerKeys", 24))
       continue;
     pos = 4 + 24;

@@ -38,7 +38,8 @@ extern gtimer_t epggrab_save_timer;
  * Module Access
  * *************************************************************************/
 
-epggrab_module_t* epggrab_module_find_by_id ( const char *id )
+epggrab_module_t *
+epggrab_module_find_by_id(const char *id)
 {
   epggrab_module_t *m;
   LIST_FOREACH(m, &epggrab_modules, link)
@@ -54,7 +55,7 @@ epggrab_module_type(epggrab_module_t *mod)
   case EPGGRAB_OTA: return N_("Over-the-air");
   case EPGGRAB_INT: return N_("Internal");
   case EPGGRAB_EXT: return N_("External");
-  default:          return N_("Unknown");
+  default: return N_("Unknown");
   }
 }
 
@@ -70,8 +71,8 @@ epggrab_module_get_status(epggrab_module_t *mod)
  * Class
  */
 
-static void epggrab_mod_class_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+static void
+epggrab_mod_class_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   epggrab_module_t *mod = (epggrab_module_t *)self;
   const char *s1 = tvh_gettext_lang(lang, epggrab_module_type(mod));
@@ -87,20 +88,22 @@ epggrab_mod_class_changed(idnode_t *self)
   idnode_changed(&epggrab_conf.idnode);
 }
 
-static const void *epggrab_mod_class_type_get(void *o)
+static const void *
+epggrab_mod_class_type_get(void *o)
 {
   static const char *s;
   s = epggrab_module_type((epggrab_module_t *)o);
   return &s;
 }
 
-static int epggrab_mod_class_type_set(void *o, const void *v)
+static int
+epggrab_mod_class_type_set(void *o, const void *v)
 {
   return 0;
 }
 
 static htsmsg_t *
-epggrab_module_ota_scrapper_config_list ( void *o, const char *lang )
+epggrab_module_ota_scrapper_config_list(void *o, const char *lang)
 {
   htsmsg_t *m = htsmsg_create_list();
   htsmsg_t *e = htsmsg_create_map();
@@ -112,7 +115,7 @@ epggrab_module_ota_scrapper_config_list ( void *o, const char *lang )
    * valid. This is a bit of overhead but we are rarely called since
    * this is for the configuration GUI drop-down.
    */
-  if((config = hts_settings_load_r(1, "epggrab/eit/scrape")) != NULL) {
+  if ((config = hts_settings_load_r(1, "epggrab/eit/scrape")) != NULL) {
     htsmsg_field_t *f;
     HTSMSG_FOREACH(f, config) {
       e = htsmsg_create_map();
@@ -345,18 +348,18 @@ const idclass_t epggrab_mod_ota_scraper_class = {
  * Generic module routines
  * *************************************************************************/
 
-epggrab_module_t *epggrab_module_create
-  ( epggrab_module_t *skel, const idclass_t *cls,
-    const char *id, int subsys, const char *saveid,
-    const char *name, int priority )
+epggrab_module_t *
+epggrab_module_create(epggrab_module_t *skel, const idclass_t *cls,
+                      const char *id, int subsys, const char *saveid,
+                      const char *name, int priority)
 {
   assert(skel);
 
   /* Setup */
-  skel->id       = tvh_strdup(id);
-  skel->subsys   = subsys;
-  skel->saveid   = tvh_strdup(saveid ?: id);
-  skel->name     = tvh_strdup(name);
+  skel->id = tvh_strdup(id);
+  skel->subsys = subsys;
+  skel->saveid = tvh_strdup(saveid ?: id);
+  skel->name = tvh_strdup(name);
   skel->priority = priority;
   RB_INIT(&skel->channels);
   TAILQ_INIT(&skel->data_queue);
@@ -374,7 +377,8 @@ epggrab_module_t *epggrab_module_create
 /*
  * Run the parse
  */
-void epggrab_module_parse( void *m, htsmsg_t *data )
+void
+epggrab_module_parse(void *m, htsmsg_t *data)
 {
   int64_t tm1, tm2;
   int save = 0;
@@ -389,7 +393,7 @@ void epggrab_module_parse( void *m, htsmsg_t *data )
   htsmsg_destroy(data);
 
   /* Debug stats */
-  tvhinfo(mod->subsys, "%s: parse took %"PRId64" seconds", mod->id, mono2sec(tm2 - tm1));
+  tvhinfo(mod->subsys, "%s: parse took %" PRId64 " seconds", mod->id, mono2sec(tm2 - tm1));
   tvhinfo(mod->subsys, "%s:  channels   tot=%5d new=%5d mod=%5d",
           mod->id, stats.channels.total, stats.channels.created,
           stats.channels.modified);
@@ -430,7 +434,8 @@ void epggrab_module_parse( void *m, htsmsg_t *data )
  * Module channel routines
  * *************************************************************************/
 
-void epggrab_module_channels_load ( const char *modid )
+void
+epggrab_module_channels_load(const char *modid)
 {
   epggrab_module_t *mod = NULL;
   htsmsg_t *m, *e;
@@ -456,7 +461,7 @@ void epggrab_module_channels_load ( const char *modid )
  * *************************************************************************/
 
 static void
-epggrab_module_int_done( void *m )
+epggrab_module_int_done(void *m)
 {
   epggrab_module_int_t *mod = m;
   mod->active = 0;
@@ -466,42 +471,43 @@ epggrab_module_int_done( void *m )
   mod->args = NULL;
 }
 
-epggrab_module_int_t *epggrab_module_int_create
-  ( epggrab_module_int_t *skel, const idclass_t *cls,
-    const char *id, int subsys, const char *saveid,
-    const char *name, int priority,
-    const char *path,
-    char* (*grab) (void*m),
-    int (*parse) (void *m, htsmsg_t *data, epggrab_stats_t *sta),
-    htsmsg_t* (*trans) (void *mod, char *data) )
+epggrab_module_int_t *
+epggrab_module_int_create(epggrab_module_int_t *skel, const idclass_t *cls,
+                          const char *id, int subsys, const char *saveid,
+                          const char *name, int priority,
+                          const char *path,
+                          char *(*grab)(void *m),
+                          int (*parse)(void *m, htsmsg_t *data, epggrab_stats_t *sta),
+                          htsmsg_t *(*trans)(void *mod, char *data))
 {
   /* Allocate data */
   if (!skel) skel = tvh_calloc(1, sizeof(epggrab_module_int_t));
 
   /* Pass through */
-  epggrab_module_create((epggrab_module_t*)skel,
+  epggrab_module_create((epggrab_module_t *)skel,
                         cls ?: &epggrab_mod_int_class,
                         id, subsys, saveid, name, priority);
 
   /* Int data */
-  skel->type     = EPGGRAB_INT;
-  skel->path     = tvh_strdup(path);
-  skel->args     = NULL;
-  skel->grab     = grab  ?: epggrab_module_grab_spawn;
-  skel->trans    = trans ?: epggrab_module_trans_xml;
-  skel->parse    = parse;
-  skel->done     = epggrab_module_int_done;
+  skel->type = EPGGRAB_INT;
+  skel->path = tvh_strdup(path);
+  skel->args = NULL;
+  skel->grab = grab ?: epggrab_module_grab_spawn;
+  skel->trans = trans ?: epggrab_module_trans_xml;
+  skel->parse = parse;
+  skel->done = epggrab_module_int_done;
 
   return skel;
 }
 
-char *epggrab_module_grab_spawn ( void *m )
+char *
+epggrab_module_grab_spawn(void *m)
 {
-  int        rd = -1, outlen;
-  char       *outbuf;
+  int rd = -1, outlen;
+  char *outbuf;
   epggrab_module_int_t *mod = m;
-  char      **argv = NULL;
-  char       *path;
+  char **argv = NULL;
+  char *path;
 
   /* Debug */
   tvhinfo(mod->subsys, "%s: grab %s", mod->id, mod->path);
@@ -547,10 +553,11 @@ error:
 
 
 
-htsmsg_t *epggrab_module_trans_xml ( void *m,  char *c )
+htsmsg_t *
+epggrab_module_trans_xml(void *m, char *c)
 {
   htsmsg_t *ret;
-  char     errbuf[100];
+  char errbuf[100];
   epggrab_module_t *mod = m;
 
   if (!c) return NULL;
@@ -569,7 +576,8 @@ htsmsg_t *epggrab_module_trans_xml ( void *m,  char *c )
 /*
  * Socket handler
  */
-static void _epggrab_socket_handler ( epggrab_module_ext_t *mod, int s )
+static void
+_epggrab_socket_handler(epggrab_module_ext_t *mod, int s)
 {
   size_t outlen;
   char *outbuf;
@@ -583,8 +591,8 @@ static void _epggrab_socket_handler ( epggrab_module_ext_t *mod, int s )
   time(&tm2);
 
   /* Process */
-  if ( data ) {
-    tvhinfo(mod->subsys, "%s: grab took %"PRItime_t" seconds", mod->id, tm2 - tm1);
+  if (data) {
+    tvhinfo(mod->subsys, "%s: grab took %" PRItime_t " seconds", mod->id, tm2 - tm1);
     epggrab_module_parse(mod, data);
 
   /* Failed */
@@ -597,10 +605,11 @@ static void _epggrab_socket_handler ( epggrab_module_ext_t *mod, int s )
 /*
  * External (socket) grab thread
  */
-static void *_epggrab_socket_thread ( void *p )
+static void *
+_epggrab_socket_thread(void *p)
 {
   int s, s1;
-  epggrab_module_ext_t *mod = (epggrab_module_ext_t*)p;
+  epggrab_module_ext_t *mod = (epggrab_module_ext_t *)p;
   tvhinfo(mod->subsys, "%s: external socket enabled", mod->id);
 
   while (mod->enabled && (s1 = atomic_get(&mod->sock)) >= 0) {
@@ -619,9 +628,9 @@ static void *_epggrab_socket_thread ( void *p )
  * Shutdown socket module
  */
 static void
-epggrab_module_done_socket( void *m )
+epggrab_module_done_socket(void *m)
 {
-  epggrab_module_ext_t *mod = (epggrab_module_ext_t*)m;
+  epggrab_module_ext_t *mod = (epggrab_module_ext_t *)m;
   int sock;
 
   assert(mod->type == EPGGRAB_EXT);
@@ -643,11 +652,11 @@ epggrab_module_done_socket( void *m )
  * Activate socket module
  */
 static int
-epggrab_module_activate_socket ( void *m, int a )
+epggrab_module_activate_socket(void *m, int a)
 {
   pthread_attr_t tattr;
   struct sockaddr_un addr;
-  epggrab_module_ext_t *mod = (epggrab_module_ext_t*)m;
+  epggrab_module_ext_t *mod = (epggrab_module_ext_t *)m;
   const char *path;
   assert(mod->type == EPGGRAB_EXT);
   int sock;
@@ -671,7 +680,7 @@ epggrab_module_activate_socket ( void *m, int a )
     memset(&addr, 0, sizeof(struct sockaddr_un));
     addr.sun_family = AF_UNIX;
     strlcpy(addr.sun_path, mod->path, sizeof(addr.sun_path));
-    if (bind(sock, (struct sockaddr*)&addr,
+    if (bind(sock, (struct sockaddr *)&addr,
              sizeof(struct sockaddr_un)) != 0) {
       tvherror(mod->subsys, "%s: failed to bind socket: %s", mod->id, strerror(errno));
       close(sock);
@@ -696,12 +705,12 @@ epggrab_module_activate_socket ( void *m, int a )
 /*
  * Create a module
  */
-epggrab_module_ext_t *epggrab_module_ext_create
-  ( epggrab_module_ext_t *skel, const idclass_t *cls,
-    const char *id, int subsys, const char *saveid,
-    const char *name, int priority, const char *sockid,
-    int (*parse) (void *m, htsmsg_t *data, epggrab_stats_t *sta),
-    htsmsg_t* (*trans) (void *mod, char *data) )
+epggrab_module_ext_t *
+epggrab_module_ext_create(epggrab_module_ext_t *skel, const idclass_t *cls,
+                          const char *id, int subsys, const char *saveid,
+                          const char *name, int priority, const char *sockid,
+                          int (*parse)(void *m, htsmsg_t *data, epggrab_stats_t *sta),
+                          htsmsg_t *(*trans)(void *mod, char *data))
 {
   char path[512];
 
@@ -712,15 +721,15 @@ epggrab_module_ext_t *epggrab_module_ext_create
   /* Pass through */
   if (hts_settings_buildpath(path, sizeof(path), "epggrab/%s.sock", sockid))
     path[0] = '\0';
-  epggrab_module_int_create((epggrab_module_int_t*)skel,
+  epggrab_module_int_create((epggrab_module_int_t *)skel,
                             cls ?: &epggrab_mod_ext_class,
                             id, subsys, saveid, name, priority, path,
                             NULL, parse, trans);
 
   /* Local */
-  skel->type     = EPGGRAB_EXT;
+  skel->type = EPGGRAB_EXT;
   skel->activate = epggrab_module_activate_socket;
-  skel->done     = epggrab_module_done_socket;
+  skel->done = epggrab_module_done_socket;
 
   return skel;
 }
@@ -729,29 +738,29 @@ epggrab_module_ext_t *epggrab_module_ext_create
  * OTA module functions
  * *************************************************************************/
 
-epggrab_module_ota_t *epggrab_module_ota_create
-  ( epggrab_module_ota_t *skel,
-    const char *id, int subsys, const char *saveid,
-    const char *name, int priority, const idclass_t *idclass,
-    const epggrab_ota_module_ops_t *ops )
+epggrab_module_ota_t *
+epggrab_module_ota_create(epggrab_module_ota_t *skel,
+                          const char *id, int subsys, const char *saveid,
+                          const char *name, int priority, const idclass_t *idclass,
+                          const epggrab_ota_module_ops_t *ops)
 {
   if (!skel) skel = tvh_calloc(1, sizeof(epggrab_module_ota_t));
 
   /* Pass through */
-  epggrab_module_create((epggrab_module_t*)skel,
+  epggrab_module_create((epggrab_module_t *)skel,
                         idclass ?: &epggrab_mod_ota_class,
                         id, subsys, saveid, name, priority);
 
   /* Setup */
-  skel->type         = EPGGRAB_OTA;
-  skel->activate     = ops->activate;
-  skel->start        = ops->start;
-  skel->stop         = ops->stop;
-  skel->handlers     = ops->handlers;
-  skel->done         = ops->done;
-  skel->tune         = ops->tune;
+  skel->type = EPGGRAB_OTA;
+  skel->activate = ops->activate;
+  skel->start = ops->start;
+  skel->stop = ops->stop;
+  skel->handlers = ops->handlers;
+  skel->done = ops->done;
+  skel->tune = ops->tune;
   skel->process_data = ops->process_data;
-  skel->opaque       = ops->opaque;
+  skel->opaque = ops->opaque;
 
   return skel;
 }

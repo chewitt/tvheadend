@@ -32,18 +32,18 @@
 #include <netdb.h>
 #include <net/if.h>
 #ifndef IPV6_ADD_MEMBERSHIP
-#define IPV6_ADD_MEMBERSHIP	IPV6_JOIN_GROUP
-#define IPV6_DROP_MEMBERSHIP	IPV6_LEAVE_GROUP
+#define IPV6_ADD_MEMBERSHIP  IPV6_JOIN_GROUP
+#define IPV6_DROP_MEMBERSHIP IPV6_LEAVE_GROUP
 #endif
 
 extern int tcp_preferred_address_family;
 
 static int
-udp_resolve( udp_connection_t *uc,
-             struct sockaddr_storage *ss,
-             const char *host,
-             int port, int *multicast,
-             int receiver )
+udp_resolve(udp_connection_t *uc,
+            struct sockaddr_storage *ss,
+            const char *host,
+            int port, int *multicast,
+            int receiver)
 {
   struct addrinfo hints, *res, *ressave, *use = NULL;
   char port_buf[6];
@@ -55,7 +55,7 @@ udp_resolve( udp_connection_t *uc,
   hints.ai_flags = (receiver ? AI_PASSIVE : 0) | AI_NUMERICSERV;
   hints.ai_family = AF_UNSPEC;
   hints.ai_socktype = SOCK_DGRAM;
-  
+
   x = getaddrinfo(host, port_buf, &hints, &res);
   if (x < 0) {
     tvhlog(LOG_ERR, uc->subsystem, "getaddrinfo: %s: %s",
@@ -75,16 +75,16 @@ udp_resolve( udp_connection_t *uc,
     res = res->ai_next;
   }
   if (use->ai_family == AF_INET6) {
-    ss->ss_family        = AF_INET6;
-    IP_AS_V6(ss, port)  = htons(port);
+    ss->ss_family = AF_INET6;
+    IP_AS_V6(ss, port) = htons(port);
     memcpy(&IP_AS_V6(ss, addr), &((struct sockaddr_in6 *)use->ai_addr)->sin6_addr,
-                                                             sizeof(struct in6_addr));
-    *multicast           = !!IN6_IS_ADDR_MULTICAST(&IP_AS_V6(ss, addr));
+           sizeof(struct in6_addr));
+    *multicast = !!IN6_IS_ADDR_MULTICAST(&IP_AS_V6(ss, addr));
   } else if (use->ai_family == AF_INET) {
-    ss->ss_family        = AF_INET;
-    IP_AS_V4(ss, port)  = htons(port);
-    IP_AS_V4(ss, addr)  = ((struct sockaddr_in *)use->ai_addr)->sin_addr;
-    *multicast           = !!IN_MULTICAST(ntohl(IP_AS_V4(ss, addr.s_addr)));
+    ss->ss_family = AF_INET;
+    IP_AS_V4(ss, port) = htons(port);
+    IP_AS_V4(ss, addr) = ((struct sockaddr_in *)use->ai_addr)->sin_addr;
+    *multicast = !!IN_MULTICAST(ntohl(IP_AS_V4(ss, addr.s_addr)));
   }
   freeaddrinfo(ressave);
   if (ss->ss_family != AF_INET && ss->ss_family != AF_INET6) {
@@ -95,7 +95,7 @@ udp_resolve( udp_connection_t *uc,
 }
 
 static inline int
-udp_ifindex_required( udp_connection_t *uc )
+udp_ifindex_required(udp_connection_t *uc)
 {
   if (!uc->multicast)
     return 0;
@@ -107,7 +107,7 @@ udp_ifindex_required( udp_connection_t *uc )
 }
 
 static int
-udp_get_ifindex( const char *ifname )
+udp_get_ifindex(const char *ifname)
 {
   unsigned int r;
 
@@ -121,26 +121,26 @@ udp_get_ifindex( const char *ifname )
 }
 
 static int
-udp_get_ifaddr( int fd, const char *ifname, struct in_addr *addr )
+udp_get_ifaddr(int fd, const char *ifname, struct in_addr *addr)
 {
   struct ifreq ifreq;
 
   if (tvh_str_default(ifname, NULL) == NULL)
     return -1;
-  
+
   memset(&ifreq, 0, sizeof(ifreq));
   strlcpy(ifreq.ifr_name, ifname, IFNAMSIZ);
-  
+
   if (ioctl(fd, SIOCGIFADDR, &ifreq) < 0)
     return -1;
 
-  memcpy(addr, &((struct sockaddr_in *) &ifreq.ifr_addr)->sin_addr,
+  memcpy(addr, &((struct sockaddr_in *)&ifreq.ifr_addr)->sin_addr,
          sizeof(struct in_addr));
   return 0;
 }
 
 static int
-udp_get_solip( void )
+udp_get_solip(void)
 {
 #ifdef SOL_IP
   return SOL_IP;
@@ -152,9 +152,9 @@ udp_get_solip( void )
 }
 
 udp_connection_t *
-udp_bind ( int subsystem, const char *name,
-           const char *bindaddr, int port, const char *multicast_src,
-           const char *ifname, int rxsize, int txsize, int bind_fail_allowed )
+udp_bind(int subsystem, const char *name,
+         const char *bindaddr, int port, const char *multicast_src,
+         const char *ifname, int rxsize, int txsize, int bind_fail_allowed)
 {
   int fd, ifindex, reuse = 1;
   udp_connection_t *uc;
@@ -162,14 +162,14 @@ udp_bind ( int subsystem, const char *name,
   socklen_t addrlen;
 
   uc = tvh_calloc(1, sizeof(udp_connection_t));
-  uc->fd                   = -1;
-  uc->host                 = bindaddr ? tvh_strdup(bindaddr) : NULL;
-  uc->port                 = port;
-  uc->ifname               = ifname ? tvh_strdup(ifname) : NULL;
-  uc->subsystem            = subsystem;
-  uc->name                 = name ? tvh_strdup(name) : NULL;
-  uc->rxsize               = rxsize;
-  uc->txsize               = txsize;
+  uc->fd = -1;
+  uc->host = bindaddr ? tvh_strdup(bindaddr) : NULL;
+  uc->port = port;
+  uc->ifname = ifname ? tvh_strdup(ifname) : NULL;
+  uc->subsystem = subsystem;
+  uc->name = name ? tvh_strdup(name) : NULL;
+  uc->rxsize = rxsize;
+  uc->txsize = txsize;
 
   if (udp_resolve(uc, &uc->ip, uc->host, port, &uc->multicast, 1)) {
     udp_close(uc);
@@ -206,15 +206,15 @@ udp_bind ( int subsystem, const char *name,
   if (uc->ip.ss_family == AF_INET) {
     /* Bind useful for receiver subsystem (not for udp streamer) */
     if (subsystem != LS_UDP) {
-    if (bind(fd, (struct sockaddr *)&uc->ip, sizeof(struct sockaddr_in))) {
-      if (!bind_fail_allowed) {
-        inet_ntop(AF_INET, &IP_AS_V4(&uc->ip, addr), buf, sizeof(buf));
-        tvherror(subsystem, "%s - cannot bind %s:%hu [e=%s]",
-                name, buf, ntohs(IP_AS_V4(&uc->ip, port)), strerror(errno));
+      if (bind(fd, (struct sockaddr *)&uc->ip, sizeof(struct sockaddr_in))) {
+        if (!bind_fail_allowed) {
+          inet_ntop(AF_INET, &IP_AS_V4(&uc->ip, addr), buf, sizeof(buf));
+          tvherror(subsystem, "%s - cannot bind %s:%hu [e=%s]",
+                   name, buf, ntohs(IP_AS_V4(&uc->ip, port)), strerror(errno));
+        }
+        goto error;
       }
-      goto error;
     }
-    }  
 
     if (uc->multicast) {
       /* Join multicast group */
@@ -242,27 +242,26 @@ udp_bind ( int subsystem, const char *name,
         if (setsockopt(fd, udp_get_solip(), IP_ADD_SOURCE_MEMBERSHIP,
                        &ms, sizeof(ms)) < 0) {
           tvherror(subsystem, "%s - setsockopt IP_ADD_SOURCE_MEMBERSHIP failed [e=%s]",
-                   name,  strerror(errno));
+                   name, strerror(errno));
           goto error;
         }
-      }
-      else {
+      } else {
         /* Standard multicast join (non-SSM) */
 #if defined(PLATFORM_DARWIN)
-        struct ip_mreq       m;
+        struct ip_mreq m;
 #else
-        struct ip_mreqn      m;
+        struct ip_mreqn m;
 #endif
-        memset(&m,   0, sizeof(m));
+        memset(&m, 0, sizeof(m));
 
-        m.imr_multiaddr      = IP_AS_V4(&uc->ip, addr);
+        m.imr_multiaddr = IP_AS_V4(&uc->ip, addr);
 #if !defined(PLATFORM_DARWIN)
         m.imr_address.s_addr = 0;
-        m.imr_ifindex        = ifindex;
+        m.imr_ifindex = ifindex;
 #else
         if (udp_get_ifaddr(fd, ifname, &m.imr_interface) == -1) {
           tvherror(subsystem, "%s - cannot find ip address for interface %s [e=%s]",
-                   name, ifname,  strerror(errno));
+                   name, ifname, strerror(errno));
           goto error;
         }
 #endif
@@ -273,12 +272,12 @@ udp_bind ( int subsystem, const char *name,
                   name, buf, strerror(errno));
         }
       }
-   }
+    }
 
   /* Bind to IPv6 group */
   } else {
     struct ipv6_mreq m;
-    memset(&m,   0, sizeof(m));
+    memset(&m, 0, sizeof(m));
 
     /* Bind */
     if (bind(fd, (struct sockaddr *)&uc->ip, sizeof(struct sockaddr_in6))) {
@@ -313,7 +312,7 @@ udp_bind ( int subsystem, const char *name,
              name, strerror(errno));
     goto error;
   }
-    
+
   /* Increase/Decrease RX buffer size */
   if (rxsize > 0 &&
       setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &rxsize, sizeof(rxsize)) == -1)
@@ -334,11 +333,11 @@ error:
 }
 
 int
-udp_bind_double ( udp_connection_t **_u1, udp_connection_t **_u2,
-                  int subsystem, const char *name1,
-                  const char *name2, const char *host, int port,
-                  const char *ifname, int rxsize1, int rxsize2,
-                  int txsize1, int txsize2, int bind_fail_allowed )
+udp_bind_double(udp_connection_t **_u1, udp_connection_t **_u2,
+                int subsystem, const char *name1,
+                const char *name2, const char *host, int port,
+                const char *ifname, int rxsize1, int rxsize2,
+                int txsize1, int txsize2, int bind_fail_allowed)
 {
   udp_connection_t *u1 = NULL, *u2 = NULL;
   udp_connection_t *ucs[10];
@@ -377,18 +376,18 @@ fail:
 }
 
 udp_connection_t *
-udp_sendinit ( int subsystem, const char *name,
-               const char *ifname, int txsize )
+udp_sendinit(int subsystem, const char *name,
+             const char *ifname, int txsize)
 {
   int fd, ifindex;
   udp_connection_t *uc;
 
   uc = tvh_calloc(1, sizeof(udp_connection_t));
-  uc->fd                   = -1;
-  uc->ifname               = ifname ? tvh_strdup(ifname) : NULL;
-  uc->subsystem            = subsystem;
-  uc->name                 = name ? tvh_strdup(name) : NULL;
-  uc->txsize               = txsize;
+  uc->fd = -1;
+  uc->ifname = ifname ? tvh_strdup(ifname) : NULL;
+  uc->subsystem = subsystem;
+  uc->name = name ? tvh_strdup(name) : NULL;
+  uc->txsize = txsize;
 
   /* Open socket */
   if ((fd = tvh_socket(uc->ip.ss_family, SOCK_DGRAM, 0)) == -1) {
@@ -418,7 +417,7 @@ udp_sendinit ( int subsystem, const char *name,
       struct in_addr m;
       if (udp_get_ifaddr(fd, ifname, &m) == -1) {
         tvherror(subsystem, "%s - cannot find ip address for interface %s [e=%s]",
-                 name, ifname,  strerror(errno));
+                 name, ifname, strerror(errno));
         goto error;
       }
 #endif
@@ -427,7 +426,7 @@ udp_sendinit ( int subsystem, const char *name,
                 name, ifname, strerror(errno));
     } else {
       struct ipv6_mreq m;
-      memset(&m,   0, sizeof(m));
+      memset(&m, 0, sizeof(m));
       m.ipv6mr_interface = ifindex;
 #ifdef SOL_IPV6
       if (setsockopt(fd, SOL_IPV6, IPV6_MULTICAST_IF, &m, sizeof(m))) {
@@ -454,8 +453,8 @@ error:
 }
 
 int
-udp_connect( udp_connection_t *uc, const char *name,
-              const char *host, int port )
+udp_connect(udp_connection_t *uc, const char *name,
+            const char *host, int port)
 {
   char buf[50];
   int r;
@@ -481,7 +480,7 @@ udp_connect( udp_connection_t *uc, const char *name,
 }
 
 void
-udp_close( udp_connection_t *uc )
+udp_close(udp_connection_t *uc)
 {
   if (uc == NULL || uc == UDP_FATAL_ERROR)
     return;
@@ -495,17 +494,16 @@ udp_close( udp_connection_t *uc )
 }
 
 int
-udp_write( udp_connection_t *uc, const void *buf, size_t len,
-           struct sockaddr_storage *storage )
+udp_write(udp_connection_t *uc, const void *buf, size_t len,
+          struct sockaddr_storage *storage)
 {
   int r;
 
   if (storage == NULL)
     storage = &uc->ip;
   while (len) {
-    r = sendto(uc->fd, buf, len, 0, (struct sockaddr*)storage,
-               storage->ss_family == AF_INET6 ?
-                 sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in));
+    r = sendto(uc->fd, buf, len, 0, (struct sockaddr *)storage,
+               storage->ss_family == AF_INET6 ? sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in));
     if (r < 0) {
       if (ERRNO_AGAIN(errno)) {
         tvh_safe_usleep(100);
@@ -520,8 +518,8 @@ udp_write( udp_connection_t *uc, const void *buf, size_t len,
 }
 
 int
-udp_write_queue( udp_connection_t *uc, htsbuf_queue_t *q,
-                 struct sockaddr_storage *storage )
+udp_write_queue(udp_connection_t *uc, htsbuf_queue_t *q,
+                struct sockaddr_storage *storage)
 {
   htsbuf_data_t *hd;
   int l, r = 0;
@@ -543,21 +541,22 @@ udp_write_queue( udp_connection_t *uc, htsbuf_queue_t *q,
  * UDP multi packet receive support
  */
 
-#if !defined (CONFIG_RECVMMSG) && defined(__linux__)
+#if !defined(CONFIG_RECVMMSG) && defined(__linux__)
 /* define the syscall - works only for linux */
 #include <linux/unistd.h>
 #ifdef __NR_recvmmsg
 
 struct mmsghdr {
   struct msghdr msg_hdr;
-  unsigned int  msg_len;
+  unsigned int msg_len;
 };
 
 int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
              unsigned int flags, struct timespec *timeout);
 
-int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
-             unsigned int flags, struct timespec *timeout)
+int
+recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
+         unsigned int flags, struct timespec *timeout)
 {
   return syscall(__NR_recvmmsg, sockfd, msgvec, vlen, flags, timeout);
 }
@@ -571,7 +570,7 @@ int recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
 
 struct mmsghdr {
   struct msghdr msg_hdr;
-  unsigned int  msg_len;
+  unsigned int msg_len;
 };
 
 #endif
@@ -608,42 +607,46 @@ recvmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
 #endif
 
 void
-udp_multirecv_init( udp_multirecv_t *um, int packets, int psize )
+udp_multirecv_init(udp_multirecv_t *um, int packets, int psize)
 {
   int i;
 
   assert(um);
-  um->um_psize   = psize;
+  um->um_psize = psize;
   um->um_packets = packets;
-  um->um_data    = tvh_malloc(packets * psize);
-  um->um_iovec   = tvh_malloc(packets * sizeof(struct iovec));
-  um->um_riovec  = tvh_malloc(packets * sizeof(struct iovec));
-  um->um_msg     = tvh_calloc(packets,  sizeof(struct mmsghdr));
+  um->um_data = tvh_malloc(packets * psize);
+  um->um_iovec = tvh_malloc(packets * sizeof(struct iovec));
+  um->um_riovec = tvh_malloc(packets * sizeof(struct iovec));
+  um->um_msg = tvh_calloc(packets, sizeof(struct mmsghdr));
   for (i = 0; i < packets; i++) {
-    ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iov    = &um->um_iovec[i];
+    ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iov = &um->um_iovec[i];
     ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iovlen = 1;
-    um->um_iovec[i].iov_base  = /* follow thru */
-    um->um_riovec[i].iov_base = um->um_data + i * psize;
-    um->um_iovec[i].iov_len   = psize;
+    um->um_iovec[i].iov_base = /* follow thru */
+      um->um_riovec[i].iov_base = um->um_data + i * psize;
+    um->um_iovec[i].iov_len = psize;
   }
 }
 
 void
-udp_multirecv_free( udp_multirecv_t *um )
+udp_multirecv_free(udp_multirecv_t *um)
 {
   if (um == NULL)
     return;
-  free(um->um_msg);    um->um_msg   = NULL;
-  free(um->um_riovec); um->um_riovec = NULL;
-  free(um->um_iovec);  um->um_iovec = NULL;
-  free(um->um_data);   um->um_data  = NULL;
-  um->um_psize   = 0;
+  free(um->um_msg);
+  um->um_msg = NULL;
+  free(um->um_riovec);
+  um->um_riovec = NULL;
+  free(um->um_iovec);
+  um->um_iovec = NULL;
+  free(um->um_data);
+  um->um_data = NULL;
+  um->um_psize = 0;
   um->um_packets = 0;
 }
 
 int
-udp_multirecv_read( udp_multirecv_t *um, int fd, int packets,
-                    struct iovec **iovec )
+udp_multirecv_read(udp_multirecv_t *um, int fd, int packets,
+                   struct iovec **iovec)
 {
   static char use_emul = 0;
   int n, i;
@@ -675,7 +678,7 @@ udp_multirecv_read( udp_multirecv_t *um, int fd, int packets,
  * UDP multi packet send support
  */
 
-#if !defined (CONFIG_SENDMMSG) && defined(__linux__)
+#if !defined(CONFIG_SENDMMSG) && defined(__linux__)
 /* define the syscall - works only for linux */
 #include <linux/unistd.h>
 #ifdef __NR_sendmmsg
@@ -683,8 +686,9 @@ udp_multirecv_read( udp_multirecv_t *um, int fd, int packets,
 int sendmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
              unsigned int flags);
 
-int sendmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
-             unsigned int flags)
+int
+sendmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
+         unsigned int flags)
 {
   return syscall(__NR_sendmmsg, sockfd, msgvec, vlen, flags);
 }
@@ -726,40 +730,43 @@ sendmmsg(int sockfd, struct mmsghdr *msgvec, unsigned int vlen,
 #endif
 
 void
-udp_multisend_init( udp_multisend_t *um, int packets, int psize,
-                    struct iovec **iovec )
+udp_multisend_init(udp_multisend_t *um, int packets, int psize,
+                   struct iovec **iovec)
 {
   int i;
 
   assert(um);
-  um->um_psize   = psize;
+  um->um_psize = psize;
   um->um_packets = packets;
-  um->um_data    = tvh_malloc(packets * psize);
-  um->um_iovec   = tvh_malloc(packets * sizeof(struct iovec));
-  um->um_msg     = tvh_calloc(packets,  sizeof(struct mmsghdr));
+  um->um_data = tvh_malloc(packets * psize);
+  um->um_iovec = tvh_malloc(packets * sizeof(struct iovec));
+  um->um_msg = tvh_calloc(packets, sizeof(struct mmsghdr));
   for (i = 0; i < packets; i++) {
-    ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iov    = &um->um_iovec[i];
+    ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iov = &um->um_iovec[i];
     ((struct mmsghdr *)um->um_msg)[i].msg_hdr.msg_iovlen = 1;
-    um->um_iovec[i].iov_base  = um->um_data + i * psize;
-    um->um_iovec[i].iov_len   = 0;
+    um->um_iovec[i].iov_base = um->um_data + i * psize;
+    um->um_iovec[i].iov_len = 0;
   }
   *iovec = um->um_iovec;
 }
 
 void
-udp_multisend_free( udp_multisend_t *um )
+udp_multisend_free(udp_multisend_t *um)
 {
   if (um == NULL)
     return;
-  free(um->um_msg);    um->um_msg   = NULL;
-  free(um->um_iovec);  um->um_iovec = NULL;
-  free(um->um_data);   um->um_data  = NULL;
-  um->um_psize   = 0;
+  free(um->um_msg);
+  um->um_msg = NULL;
+  free(um->um_iovec);
+  um->um_iovec = NULL;
+  free(um->um_data);
+  um->um_data = NULL;
+  um->um_psize = 0;
   um->um_packets = 0;
 }
 
 void
-udp_multisend_clean( udp_multisend_t *um )
+udp_multisend_clean(udp_multisend_t *um)
 {
   int i;
   for (i = 0; i < um->um_packets; i++)
@@ -767,7 +774,7 @@ udp_multisend_clean( udp_multisend_t *um )
 }
 
 int
-udp_multisend_send( udp_multisend_t *um, int fd, int packets )
+udp_multisend_send(udp_multisend_t *um, int fd, int packets)
 {
   static char use_emul = 0;
   int n, i;

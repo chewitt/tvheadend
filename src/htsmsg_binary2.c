@@ -31,13 +31,15 @@ static uint32_t htsmsg_binary2_count(htsmsg_t *msg);
 /*
  *
  */
-static inline uint32_t htsmsg_binary2_get_length(uint8_t const **_p, const uint8_t *end)
+static inline uint32_t
+htsmsg_binary2_get_length(uint8_t const **_p, const uint8_t *end)
 {
   uint32_t r = 0;
   const uint8_t *p = *_p;
   uint8_t c;
   while (p != end) {
-    c = *p; p++;
+    c = *p;
+    p++;
     r |= c & 0x7f;
     if ((c & 0x80) == 0)
       break;
@@ -47,7 +49,8 @@ static inline uint32_t htsmsg_binary2_get_length(uint8_t const **_p, const uint8
   return r;
 }
 
-static inline uint8_t *htsmsg_binary2_set_length(uint8_t *p, uint32_t len)
+static inline uint8_t *
+htsmsg_binary2_set_length(uint8_t *p, uint32_t len)
 {
   if (len < 0x80) {
     p[0] = len;
@@ -77,7 +80,8 @@ static inline uint8_t *htsmsg_binary2_set_length(uint8_t *p, uint32_t len)
   }
 }
 
-static inline uint32_t htsmsg_binary2_length_count(uint32_t len)
+static inline uint32_t
+htsmsg_binary2_length_count(uint32_t len)
 {
   uint32_t r;
   if (len == 0)
@@ -101,14 +105,14 @@ htsmsg_binary2_des0(htsmsg_t *msg, const uint8_t *buf, uint32_t len)
   uint64_t u64;
   int i, bin = 0;
 
-  while(len > 2) {
+  while (len > 2) {
 
-    type     = buf[0];
-    namelen  = buf[1];
-    p        = buf + 2;
-    datalen  = htsmsg_binary2_get_length(&p, buf + len);
-    len     -= p - buf;
-    buf      = p;
+    type = buf[0];
+    namelen = buf[1];
+    p = buf + 2;
+    datalen = htsmsg_binary2_get_length(&p, buf + len);
+    len -= p - buf;
+    buf = p;
 
     if (namelen > len || datalen > len - namelen)
       return -1;
@@ -131,10 +135,10 @@ htsmsg_binary2_des0(htsmsg_t *msg, const uint8_t *buf, uint32_t len)
     f->hmf_edata_size = tlen - sizeof(htsmsg_field_t);
     memoryinfo_alloc(&htsmsg_field_memoryinfo, tlen);
 #endif
-    f->hmf_type  = type;
+    f->hmf_type = type;
     f->hmf_flags = 0;
 
-    if(namelen > 0) {
+    if (namelen > 0) {
       memcpy((char *)f->_hmf_name, buf, namelen);
       ((char *)f->_hmf_name)[namelen] = 0;
 
@@ -144,7 +148,7 @@ htsmsg_binary2_des0(htsmsg_t *msg, const uint8_t *buf, uint32_t len)
       f->hmf_flags |= HMF_NONAME;
     }
 
-    switch(type) {
+    switch (type) {
     case HMF_STR:
       f->hmf_str = f->_hmf_name + nlen;
       memcpy((char *)f->hmf_str, buf, datalen);
@@ -165,7 +169,7 @@ htsmsg_binary2_des0(htsmsg_t *msg, const uint8_t *buf, uint32_t len)
 
     case HMF_S64:
       u64 = 0;
-      for(i = datalen - 1; i >= 0; i--)
+      for (i = datalen - 1; i >= 0; i--)
         u64 = (u64 << 8) | buf[i];
       f->hmf_s64 = u64;
       break;
@@ -244,8 +248,7 @@ htsmsg_binary2_deserialize0(const void *data, size_t len, const void *buf)
  *
  */
 int
-htsmsg_binary2_deserialize
-  (htsmsg_t **msg, const void *data, size_t *len, const void *buf)
+htsmsg_binary2_deserialize(htsmsg_t **msg, const void *data, size_t *len, const void *buf)
 {
   htsmsg_t *m;
   const uint8_t *p;
@@ -283,7 +286,7 @@ htsmsg_binary2_field_length(htsmsg_field_t *f)
   uint64_t u64;
   uint32_t l;
 
-  switch(f->hmf_type) {
+  switch (f->hmf_type) {
   case HMF_MAP:
   case HMF_LIST:
     return htsmsg_binary2_count(f->hmf_msg);
@@ -300,7 +303,7 @@ htsmsg_binary2_field_length(htsmsg_field_t *f)
   case HMF_S64:
     u64 = f->hmf_s64;
     l = 0;
-    while(u64 != 0) {
+    while (u64 != 0) {
       l++;
       u64 >>= 8;
     }
@@ -351,12 +354,12 @@ htsmsg_binary2_write(htsmsg_t *msg, uint8_t *ptr)
     l = htsmsg_binary2_field_length(f);
     ptr = htsmsg_binary2_set_length(ptr, l);
 
-    if(namelen > 0) {
+    if (namelen > 0) {
       memcpy(ptr, f->_hmf_name, namelen);
       ptr += namelen;
     }
 
-    switch(f->hmf_type) {
+    switch (f->hmf_type) {
     case HMF_MAP:
     case HMF_LIST:
       htsmsg_binary2_write(f->hmf_msg, ptr);
@@ -376,7 +379,7 @@ htsmsg_binary2_write(htsmsg_t *msg, uint8_t *ptr)
 
     case HMF_S64:
       u64 = f->hmf_s64;
-      for(i = 0; i < l; i++) {
+      for (i = 0; i < l; i++) {
         ptr[i] = u64;
         u64 >>= 8;
       }
@@ -398,14 +401,13 @@ htsmsg_binary2_write(htsmsg_t *msg, uint8_t *ptr)
  *
  */
 int
-htsmsg_binary2_serialize0
-  (htsmsg_t *msg, void **datap, size_t *lenp, size_t maxlen)
+htsmsg_binary2_serialize0(htsmsg_t *msg, void **datap, size_t *lenp, size_t maxlen)
 {
   uint32_t len;
   uint8_t *data;
 
   len = htsmsg_binary2_count(msg);
-  if((size_t)len > maxlen)
+  if ((size_t)len > maxlen)
     return -1;
 
   data = tvh_malloc(len);
@@ -413,7 +415,7 @@ htsmsg_binary2_serialize0
   htsmsg_binary2_write(msg, data);
 
   *datap = data;
-  *lenp  = len;
+  *lenp = len;
   return 0;
 }
 
@@ -421,15 +423,14 @@ htsmsg_binary2_serialize0
  *
  */
 int
-htsmsg_binary2_serialize
-  (htsmsg_t *msg, void **datap, size_t *lenp, size_t maxlen)
+htsmsg_binary2_serialize(htsmsg_t *msg, void **datap, size_t *lenp, size_t maxlen)
 {
   uint32_t len, llen;
   uint8_t *data, *p;
 
   len = htsmsg_binary2_count(msg);
   llen = htsmsg_binary2_length_count(len);
-  if((size_t)len + (size_t)llen > maxlen)
+  if ((size_t)len + (size_t)llen > maxlen)
     return -1;
 
   data = tvh_malloc(len + llen);
@@ -438,6 +439,6 @@ htsmsg_binary2_serialize
   htsmsg_binary2_write(msg, p);
 
   *datap = data;
-  *lenp  = len + llen;
+  *lenp = len + llen;
   return 0;
 }

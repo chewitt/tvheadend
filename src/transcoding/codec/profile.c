@@ -92,8 +92,8 @@ tvh_codec_profile_create2(htsmsg_field_t *config)
         if (tvh_codec_profile_find(name))
             return;
         if (tvh_codec_profile_create(conf, NULL, 1))
-          tvherror(LS_CODEC, "unable to create codec profile from config tree: '%s'",
-                   (name = htsmsg_get_str(conf, "name")) ? name : "<unknown>");
+            tvherror(LS_CODEC, "unable to create codec profile from config tree: '%s'",
+                     (name = htsmsg_get_str(conf, "name")) ? name : "<unknown>");
     }
 }
 
@@ -189,8 +189,8 @@ tvh_codec_profile_get_title(TVHCodecProfile *self)
 
     memset(profile_title, 0, sizeof(profile_title));
     if (str_snprintf(profile_title, sizeof(profile_title),
-            (self->description && strcmp(self->description, "")) ? "%s (%s)" : "%s%s",
-            self->name, self->description ? self->description : "")) {
+                     (self->description && strcmp(self->description, "")) ? "%s (%s)" : "%s%s",
+                     self->name, self->description ? self->description : "")) {
         return NULL;
     }
     return profile_title;

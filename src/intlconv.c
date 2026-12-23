@@ -8,21 +8,21 @@
 
 typedef struct intlconv_cache {
   RB_ENTRY(intlconv_cache) ic_link;
-  char    *ic_charset_id;
+  char *ic_charset_id;
   iconv_t ic_handle;
 } intlconv_cache_t;
 
-static RB_HEAD(,intlconv_cache) intlconv_all;
-static intlconv_cache_t        *intlconv_last_ic;
-tvh_mutex_t                 intlconv_lock;
+static RB_HEAD(, intlconv_cache) intlconv_all;
+static intlconv_cache_t *intlconv_last_ic;
+tvh_mutex_t intlconv_lock;
 
-static RB_HEAD(,intlconv_cache) intlconv_src_all;
-static intlconv_cache_t        *intlconv_last_src_ic;
-tvh_mutex_t                 intlconv_lock_src;
+static RB_HEAD(, intlconv_cache) intlconv_src_all;
+static intlconv_cache_t *intlconv_last_src_ic;
+tvh_mutex_t intlconv_lock_src;
 
 static inline size_t
 tvh_iconv(iconv_t cd, char **inbuf, size_t *inbytesleft,
-                      char **outbuf, size_t *outbytesleft)
+          char **outbuf, size_t *outbytesleft)
 {
   return iconv(cd, inbuf, inbytesleft, outbuf, outbytesleft);
 }
@@ -35,10 +35,10 @@ tvh_iconv(iconv_t cd, char **inbuf, size_t *inbytesleft,
  * conversion still happens.
  */
 static int intlconv_translit = -1;
-static int intlconv_ignore   = -1;
+static int intlconv_ignore = -1;
 
 static int
-intlconv_suffix_supported( const char *charset, int *cache )
+intlconv_suffix_supported(const char *charset, int *cache)
 {
   iconv_t ic;
 
@@ -61,13 +61,13 @@ intlconv_suffix_supported( const char *charset, int *cache )
 }
 
 int
-intlconv_translit_supported( void )
+intlconv_translit_supported(void)
 {
   return intlconv_suffix_supported("ASCII//TRANSLIT", &intlconv_translit);
 }
 
 static void
-intlconv_test( void )
+intlconv_test(void)
 {
   /* The string is "Yellow Horse" in Czech for the curiosity */
   const char *charset = intlconv_charset_id("ASCII", 1, 1);
@@ -86,7 +86,7 @@ intlconv_test( void )
 }
 
 void
-intlconv_init( void )
+intlconv_init(void)
 {
   tvh_mutex_init(&intlconv_lock, NULL);
   tvh_mutex_init(&intlconv_lock_src, NULL);
@@ -100,7 +100,7 @@ intlconv_init( void )
 }
 
 void
-intlconv_done( void )
+intlconv_done(void)
 {
   intlconv_cache_t *ic;
 
@@ -123,7 +123,7 @@ intlconv_done( void )
 }
 
 const char *
-intlconv_filesystem_charset( void )
+intlconv_filesystem_charset(void)
 {
   char *s = getenv("LANG");
   if (s && strstr(s, ".utf8"))
@@ -133,15 +133,15 @@ intlconv_filesystem_charset( void )
 }
 
 static int
-intlconv_cmp ( intlconv_cache_t *a, intlconv_cache_t *b )
+intlconv_cmp(intlconv_cache_t *a, intlconv_cache_t *b)
 {
   return strcmp(a->ic_charset_id, b->ic_charset_id);
 }
 
 char *
-intlconv_charset_id( const char *charset,
-                     int transil,
-                     int ignore_bad_chars )
+intlconv_charset_id(const char *charset,
+                    int transil,
+                    int ignore_bad_chars)
 {
   static __thread char buf[128];
   const char *delim;
@@ -156,8 +156,7 @@ intlconv_charset_id( const char *charset,
   if (ignore_bad_chars &&
       !intlconv_suffix_supported("ASCII//IGNORE", &intlconv_ignore))
     ignore_bad_chars = 0;
-  delim = index(charset, '/') ?
-            (charset[strlen(charset)-1] != '/' ? "/" : "") : "//";
+  delim = index(charset, '/') ? (charset[strlen(charset) - 1] != '/' ? "/" : "") : "//";
   if (transil && ignore_bad_chars)
     snprintf(buf, sizeof(buf), "%s%sTRANSLIT//IGNORE", charset, delim);
   else if (transil)
@@ -170,9 +169,9 @@ intlconv_charset_id( const char *charset,
 }
 
 ssize_t
-intlconv_utf8( char *dst, size_t dst_size,
-               const char *dst_charset_id,
-               const char *src_utf8 )
+intlconv_utf8(char *dst, size_t dst_size,
+              const char *dst_charset_id,
+              const char *src_utf8)
 {
   intlconv_cache_t templ, *ic;
   char **inbuf, **outbuf;
@@ -216,9 +215,9 @@ intlconv_utf8( char *dst, size_t dst_size,
   intlconv_last_ic = ic;
 found:
   tvh_mutex_unlock(&intlconv_lock);
-  inbuf       = (char **)&src_utf8;
-  inbuf_left  = strlen(src_utf8);
-  outbuf      = &dst;
+  inbuf = (char **)&src_utf8;
+  inbuf_left = strlen(src_utf8);
+  outbuf = &dst;
   outbuf_left = dst_size;
   res = tvh_iconv(ic->ic_handle, inbuf, &inbuf_left, outbuf, &outbuf_left);
   if (res == -1)
@@ -229,9 +228,9 @@ found:
 }
 
 char *
-intlconv_utf8safestr( const char *dst_charset_id,
-                      const char *src_utf8,
-                      size_t max_size )
+intlconv_utf8safestr(const char *dst_charset_id,
+                     const char *src_utf8,
+                     size_t max_size)
 {
   char *str, *res;
   ssize_t r;
@@ -258,9 +257,9 @@ intlconv_utf8safestr( const char *dst_charset_id,
 }
 
 ssize_t
-intlconv_to_utf8( char *dst, size_t dst_size,
-                  const char *src_charset_id,
-                  const char *src, size_t src_size )
+intlconv_to_utf8(char *dst, size_t dst_size,
+                 const char *src_charset_id,
+                 const char *src, size_t src_size)
 {
   intlconv_cache_t templ, *ic;
   char **inbuf, **outbuf;
@@ -304,9 +303,9 @@ intlconv_to_utf8( char *dst, size_t dst_size,
   intlconv_last_src_ic = ic;
 found:
   tvh_mutex_unlock(&intlconv_lock_src);
-  inbuf       = (char **)&src;
-  inbuf_left  = src_size;
-  outbuf      = &dst;
+  inbuf = (char **)&src;
+  inbuf_left = src_size;
+  outbuf = &dst;
   outbuf_left = dst_size;
   res = tvh_iconv(ic->ic_handle, inbuf, &inbuf_left, outbuf, &outbuf_left);
   if (res == -1)
@@ -317,9 +316,9 @@ found:
 }
 
 char *
-intlconv_to_utf8safestr( const char *src_charset_id,
-                         const char *src_str,
-                         size_t max_size )
+intlconv_to_utf8safestr(const char *src_charset_id,
+                        const char *src_str,
+                        size_t max_size)
 {
   char *str;
   ssize_t r;

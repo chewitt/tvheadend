@@ -30,9 +30,9 @@
 #include <sys/socket.h>
 #endif
 
-int              upnp_running;
+int upnp_running;
 static pthread_t upnp_tid;
-tvh_mutex_t      upnp_lock;
+tvh_mutex_t upnp_lock;
 
 TAILQ_HEAD(upnp_active_services, upnp_service);
 
@@ -53,7 +53,8 @@ static struct sockaddr_storage upnp_ipv4_multicast;
 /*
  *
  */
-upnp_service_t *upnp_service_create0( upnp_service_t *us )
+upnp_service_t *
+upnp_service_create0(upnp_service_t *us)
 {
   tvh_mutex_lock(&upnp_lock);
   TAILQ_INSERT_TAIL(&upnp_services, us, us_link);
@@ -61,7 +62,8 @@ upnp_service_t *upnp_service_create0( upnp_service_t *us )
   return us;
 }
 
-void upnp_service_destroy( upnp_service_t *us )
+void
+upnp_service_destroy(upnp_service_t *us)
 {
   tvh_mutex_lock(&upnp_lock);
   TAILQ_REMOVE(&upnp_services, us, us_link);
@@ -74,8 +76,8 @@ void upnp_service_destroy( upnp_service_t *us )
  *
  */
 void
-upnp_send( htsbuf_queue_t *q, struct sockaddr_storage *storage,
-           int delay_ms, int from_multicast )
+upnp_send(htsbuf_queue_t *q, struct sockaddr_storage *storage,
+          int delay_ms, int from_multicast)
 {
   upnp_data_t *data;
 
@@ -99,7 +101,7 @@ upnp_send( htsbuf_queue_t *q, struct sockaddr_storage *storage,
  *
  */
 static void
-upnp_dump_data( upnp_data_t *data )
+upnp_dump_data(upnp_data_t *data)
 {
 #if 0
   char tbuf[256];
@@ -113,7 +115,7 @@ upnp_dump_data( upnp_data_t *data )
  *  Discovery thread
  */
 static void *
-upnp_thread( void *aux )
+upnp_thread(void *aux)
 {
   char *bindaddr = aux;
   tvhpoll_t *poll = tvhpoll_create(2);
@@ -130,16 +132,16 @@ upnp_thread( void *aux )
 
   multicast = udp_bind(LS_UPNP, "upnp_thread_multicast",
                        "239.255.255.250", 1900, NULL,
-                       NULL, 32*1024, 32*1024, 0);
+                       NULL, 32 * 1024, 32 * 1024, 0);
   if (multicast == NULL || multicast == UDP_FATAL_ERROR)
     goto error;
   unicast = udp_bind(LS_UPNP, "upnp_thread_unicast", bindaddr, 0, NULL,
-                     NULL, 32*1024, 32*1024, 0);
+                     NULL, 32 * 1024, 32 * 1024, 0);
   if (unicast == NULL || unicast == UDP_FATAL_ERROR)
     goto error;
 
-  tvhpoll_event(ev+0, multicast->fd, TVHPOLL_IN, multicast);
-  tvhpoll_event(ev+1, unicast->fd, TVHPOLL_IN, unicast);
+  tvhpoll_event(ev + 0, multicast->fd, TVHPOLL_IN, multicast);
+  tvhpoll_event(ev + 1, unicast->fd, TVHPOLL_IN, unicast);
   tvhpoll_add(poll, ev, 2);
 
   delay_ms = 0;
@@ -154,13 +156,13 @@ upnp_thread( void *aux )
         conn = ev[r].ptr;
         iplen = sizeof(ip);
         size = recvfrom(conn->fd, buf, sizeof(buf), 0,
-                                           (struct sockaddr *)&ip, &iplen);
+                        (struct sockaddr *)&ip, &iplen);
         if (size > 0 && tvhtrace_enabled()) {
           char tbuf[256];
           inet_ntop(ip.ss_family, IP_IN_ADDR(ip), tbuf, sizeof(tbuf));
           tvhtrace(LS_UPNP, "%s - received data from %s:%hu [size=%zi]",
                    conn == multicast ? "multicast" : "unicast",
-                   tbuf, (unsigned short) ntohs(IP_PORT(ip)), size);
+                   tbuf, (unsigned short)ntohs(IP_PORT(ip)), size);
           tvhlog_hexdump(LS_UPNP, buf, size);
         }
         /* TODO: a filter */
@@ -226,7 +228,7 @@ upnp_server_init(const char *bindaddr)
   int r;
 
   memset(&upnp_ipv4_multicast, 0, sizeof(upnp_ipv4_multicast));
-  upnp_ipv4_multicast.ss_family       = AF_INET;
+  upnp_ipv4_multicast.ss_family = AF_INET;
   IP_AS_V4(&upnp_ipv4_multicast, port) = htons(1900);
   r = inet_pton(AF_INET, "239.255.255.250", &IP_AS_V4(&upnp_ipv4_multicast, addr));
   assert(r);

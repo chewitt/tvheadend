@@ -40,14 +40,14 @@ struct strtab_str {
 };
 
 static int str2val0(const char *str, const struct strtab tab[], int l)
-     __attribute((unused));
+  __attribute((unused));
 
 static inline int
 str2val0(const char *str, const struct strtab tab[], int l)
 {
   int i;
-  for(i = 0; i < l; i++)
-    if(!strcasecmp(str, tab[i].str))
+  for (i = 0; i < l; i++)
+    if (!strcasecmp(str, tab[i].str))
       return tab[i].val;
 
   return -1;
@@ -58,35 +58,35 @@ str2val0(const char *str, const struct strtab tab[], int l)
 
 
 static int str2val0_def(const char *str, struct strtab tab[], int l, int def)
-     __attribute((unused));
+  __attribute((unused));
 
 static inline int
 str2val0_def(const char *str, struct strtab tab[], int l, int def)
 {
   int i;
-  if(str) 
-    for(i = 0; i < l; i++)
-      if(!strcasecmp(str, tab[i].str))
-	return tab[i].val;
+  if (str)
+    for (i = 0; i < l; i++)
+      if (!strcasecmp(str, tab[i].str))
+        return tab[i].val;
   return def;
 }
 
 #define str2val_def(str, tab, def) \
- str2val0_def(str, tab, sizeof(tab) / sizeof(tab[0]), def)
+  str2val0_def(str, tab, sizeof(tab) / sizeof(tab[0]), def)
 
 
-static const char * val2str0(int val, const struct strtab tab[], int l)
-     __attribute__((unused));
+static const char *val2str0(int val, const struct strtab tab[], int l)
+  __attribute__((unused));
 
 static inline const char *
 val2str0(int val, const struct strtab tab[], int l)
 {
   int i;
-  for(i = 0; i < l; i++)
-    if(tab[i].val == val)
+  for (i = 0; i < l; i++)
+    if (tab[i].val == val)
       return tab[i].str;
   return NULL;
-} 
+}
 
 #define val2str(val, tab) val2str0(val, tab, sizeof(tab) / sizeof(tab[0]))
 
@@ -104,7 +104,7 @@ strtab2htsmsg0(const struct strtab tab[], int n, int i18n, const char *lang)
   return l;
 }
 
-#define strtab2htsmsg(tab,i18n,lang) strtab2htsmsg0(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
+#define strtab2htsmsg(tab, i18n, lang) strtab2htsmsg0(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
 
 static inline htsmsg_t *
 strtab2htsmsg0_u32(const struct strtab_u32 tab[], uint32_t n, int i18n, const char *lang)
@@ -120,7 +120,7 @@ strtab2htsmsg0_u32(const struct strtab_u32 tab[], uint32_t n, int i18n, const ch
   return l;
 }
 
-#define strtab2htsmsg_u32(tab,i18n,lang) strtab2htsmsg0_u32(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
+#define strtab2htsmsg_u32(tab, i18n, lang) strtab2htsmsg0_u32(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
 
 static inline htsmsg_t *
 strtab2htsmsg0_str(const struct strtab_str tab[], uint32_t n, int i18n, const char *lang)
@@ -134,6 +134,6 @@ strtab2htsmsg0_str(const struct strtab_str tab[], uint32_t n, int i18n, const ch
   return l;
 }
 
-#define strtab2htsmsg_str(tab,i18n,lang) strtab2htsmsg0_str(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
+#define strtab2htsmsg_str(tab, i18n, lang) strtab2htsmsg0_str(tab, sizeof(tab) / sizeof(tab[0]), i18n, lang)
 
 #endif /* STRTAB_H_ */

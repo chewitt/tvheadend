@@ -70,7 +70,7 @@ cc_service_ecm_pid_free(cc_service_t *ct)
 {
   cc_ecm_pid_t *ep;
 
-  while((ep = LIST_FIRST(&ct->cs_ecm_pids)) != NULL)
+  while ((ep = LIST_FIRST(&ct->cs_ecm_pids)) != NULL)
     cc_free_ecm_pid(ep);
 }
 
@@ -102,7 +102,7 @@ cc_free_cards(cclient_t *cc)
 {
   cc_card_data_t *cd;
 
-  while((cd = LIST_FIRST(&cc->cc_cards)) != NULL)
+  while ((cd = LIST_FIRST(&cc->cc_cards)) != NULL)
     cc_free_card(cd);
 }
 
@@ -126,8 +126,8 @@ provider_exists(cc_card_data_t *pcard, uint32_t providerid)
 {
   int i;
 
-  for(i = 0; i < pcard->cs_ra.providers_count; i++)
-    if(providerid == pcard->cs_ra.providers[i].id)
+  for (i = 0; i < pcard->cs_ra.providers_count; i++)
+    if (providerid == pcard->cs_ra.providers[i].id)
       return 1;
   return 0;
 }
@@ -138,7 +138,7 @@ provider_exists(cc_card_data_t *pcard, uint32_t providerid)
 static int
 verify_provider(cc_card_data_t *pcard, uint32_t providerid)
 {
-  if(providerid == 0)
+  if (providerid == 0)
     return 1;
 
   return provider_exists(pcard, providerid);
@@ -201,7 +201,7 @@ cc_new_card(cclient_t *cc, uint16_t caid, uint32_t cardid, uint8_t *ua,
       add_psa[add_pcount] = psa ? psa[i] : NULL;
       add_pcount++;
     }
-    
+
     start_index = pcard->cs_ra.providers_count;
     if (add_pcount == 0) {
       tvhdebug(cc->cc_subsys, "%s: All providers already registered [ID:%08X CAID:%04X]",
@@ -236,14 +236,14 @@ skip_providers:
 
   if (ua && (!add || ua_changed)) {
     tvhinfo(cc->cc_subsys, "%s: Connected as user %s "
-            "to a %s-card-%08x [CAID:%04x : %02x.%02x.%02x.%02x.%02x.%02x.%02x.%02x] "
-            "with %d provider%s%s",
+                           "to a %s-card-%08x [CAID:%04x : %02x.%02x.%02x.%02x.%02x.%02x.%02x.%02x] "
+                           "with %d provider%s%s",
             cc->cc_name, cc->cc_username, n, cardid, caid,
             ua[0], ua[1], ua[2], ua[3], ua[4], ua[5], ua[6], ua[7],
             pcount, pcount != 1 ? "s" : "", add ? " /ADD" : "");
   } else if (!add) {
     tvhinfo(cc->cc_subsys, "%s: Connected as user %s "
-            "to a %s-card-%08x [CAID:%04x] with %d provider%s",
+                           "to a %s-card-%08x [CAID:%04x] with %d provider%s",
             cc->cc_name, cc->cc_username, n, cardid, caid,
             pcount, pcount != 1 ? "s" : "");
   }
@@ -424,7 +424,7 @@ cc_ecm_reply(cc_service_t *ct, cc_ecm_section_t *es,
     if (es->es_nok < CC_MAX_NOKS)
       es->es_nok++;
 
-    if(es->es_keystate == ES_FORBIDDEN)
+    if (es->es_keystate == ES_FORBIDDEN)
       return; // We already know it's bad
 
     resolved = descrambler_resolved((service_t *)t, (th_descrambler_t *)ct);
@@ -439,7 +439,7 @@ cc_ecm_reply(cc_service_t *ct, cc_ecm_section_t *es,
 
     if (resolved) {
       tvhdebug(cc->cc_subsys,
-              "%s: NOK[%i] from %s: Already has a key for service \"%s\"",
+               "%s: NOK[%i] from %s: Already has a key for service \"%s\"",
                cc->cc_name, es->es_section, ct->td_nicename, t->s_dvb_svcname);
       es->es_nok = CC_MAX_NOKS; /* do not send more ECM requests */
       es->es_keystate = ES_IDLE;
@@ -449,21 +449,21 @@ cc_ecm_reply(cc_service_t *ct, cc_ecm_section_t *es,
 
     tvhdebug(cc->cc_subsys,
              "%s: Received NOK[%i] for service \"%s\"%s "
-             "(seqno: %d Req delay: %"PRId64" ms)",
+             "(seqno: %d Req delay: %" PRId64 " ms)",
              cc->cc_name, es->es_section, t->s_dvb_svcname, chaninfo, seq, delay);
 
 forbid:
     i = 0;
     LIST_FOREACH(ep, &ct->cs_ecm_pids, ep_link)
       LIST_FOREACH(es2, &ep->ep_sections, es_link)
-        if(es2 && es2 != es && es2->es_nok == 0) {
+        if (es2 && es2 != es && es2->es_nok == 0) {
           if (es2->es_pending)
             return;
           i++;
         }
     if (i && es->es_nok < CC_MAX_NOKS)
       return;
-    
+
     es->es_keystate = ES_FORBIDDEN;
     if (resolved) /* another reader handles those requests */
       return;
@@ -480,7 +480,7 @@ forbid:
     if (ep == NULL) { /* !UNKNOWN && !RESOLVED */
       tvherror(cc->cc_subsys,
                "%s: Can not descramble service \"%s\", access denied (seqno: %d "
-               "Req delay: %"PRId64" ms) from %s",
+               "Req delay: %" PRId64 " ms) from %s",
                cc->cc_name, t->s_dvb_svcname, seq, delay, ct->td_nicename);
       descrambler_change_keystate((th_descrambler_t *)ct, DS_FORBIDDEN, 1);
       ct->ecm_state = ECM_RESET;
@@ -497,23 +497,23 @@ forbid:
     ct->cs_capid = es->es_capid;
     ct->ecm_state = ECM_VALID;
 
-    if(t->s_dvb_prefcapid == 0 ||
-       (t->s_dvb_prefcapid != ct->cs_capid &&
-        t->s_dvb_prefcapid_lock == PREFCAPID_OFF)) {
+    if (t->s_dvb_prefcapid == 0 ||
+        (t->s_dvb_prefcapid != ct->cs_capid &&
+         t->s_dvb_prefcapid_lock == PREFCAPID_OFF)) {
       t->s_dvb_prefcapid = ct->cs_capid;
       tvhdebug(cc->cc_subsys, "%s: Saving prefered PID %d for %s",
                cc->cc_name, t->s_dvb_prefcapid, ct->td_nicename);
-      service_request_save((service_t*)t);
+      service_request_save((service_t *)t);
     }
 
     tvhdebug(cc->cc_subsys,
              "%s: Received ECM reply%s for service \"%s\" [%d] "
-             "(seqno: %d Req delay: %"PRId64" ms)",
+             "(seqno: %d Req delay: %" PRId64 " ms)",
              cc->cc_name, chaninfo, t->s_dvb_svcname, es->es_section, seq, delay);
 
-    if(es->es_keystate != ES_RESOLVED)
+    if (es->es_keystate != ES_RESOLVED)
       tvhdebug(cc->cc_subsys,
-               "%s: Obtained DES keys for service \"%s\" in %"PRId64" ms, from %s",
+               "%s: Obtained DES keys for service \"%s\" in %" PRId64 " ms, from %s",
                cc->cc_name, t->s_dvb_svcname, delay, ct->td_nicename);
     es->es_keystate = ES_RESOLVED;
     es->es_resolved = 1;
@@ -545,7 +545,7 @@ cc_find_pending_section(cclient_t *cc, uint32_t seq, cc_service_t **_ct)
   LIST_FOREACH(ct, &cc->cc_services, cs_link)
     LIST_FOREACH(ep, &ct->cs_ecm_pids, ep_link)
       LIST_FOREACH(es, &ep->ep_sections, es_link)
-        if(es->es_seq == seq) {
+        if (es->es_seq == seq) {
           if (es->es_resolved) {
             mpegts_service_t *t = (mpegts_service_t *)ct->td_service;
             tvhdebug(cc->cc_subsys,
@@ -746,11 +746,11 @@ cc_thread(void *aux)
 
   tvh_mutex_lock(&cc->cc_mutex);
 
-  while(cc->cc_running) {
+  while (cc->cc_running) {
 
     cc_invalidate_cards(cc);
     caclient_set_status((caclient_t *)cc, CACLIENT_STATUS_READY);
-    
+
     snprintf(name, sizeof(name), "%s:%d", cc->cc_hostname, cc->cc_port);
     cc->cc_name = name;
 
@@ -765,13 +765,13 @@ cc_thread(void *aux)
 
     tvh_mutex_lock(&cc->cc_mutex);
 
-    if(fd == -1) {
+    if (fd == -1) {
       attempts++;
       tvhinfo(cc->cc_subsys,
               "%s: Connection failed: %s", cc->cc_name, errbuf);
     } else {
 
-      if(cc->cc_running == 0) {
+      if (cc->cc_running == 0) {
         close(fd);
         break;
       }
@@ -789,8 +789,8 @@ cc_thread(void *aux)
       tvhinfo(cc->cc_subsys, "%s: Disconnected", cc->cc_name);
     }
 
-    if(cc->cc_running == 0) continue;
-    if(attempts == 1 || cc->cc_reconfigure) {
+    if (cc->cc_running == 0) continue;
+    if (attempts == 1 || cc->cc_reconfigure) {
       cc->cc_reconfigure = 0;
       continue; // Retry immediately
     }
@@ -801,7 +801,7 @@ cc_thread(void *aux)
 
     tvhinfo(cc->cc_subsys,
             "%s: Automatic connection attempt in %d seconds",
-            cc->cc_name, d-1);
+            cc->cc_name, d - 1);
 
     mono = mclk() + sec2mono(d);
     do {
@@ -903,7 +903,7 @@ cc_table_input(void *opaque, int pid, const uint8_t *data, int len, int emm)
 {
   cc_service_t *ct = opaque;
   elementary_stream_t *st;
-  mpegts_service_t *t = (mpegts_service_t*)ct->td_service;
+  mpegts_service_t *t = (mpegts_service_t *)ct->td_service;
   cclient_t *cc = ct->cs_client;
   int section, ecm;
   cc_ecm_pid_t *ep;
@@ -938,21 +938,21 @@ cc_table_input(void *opaque, int pid, const uint8_t *data, int len, int emm)
   }
 
   LIST_FOREACH(ep, &ct->cs_ecm_pids, ep_link)
-    if(ep->ep_capid == pid) break;
+    if (ep->ep_capid == pid) break;
 
-  if(ep == NULL) {
+  if (ep == NULL) {
     if (ct->ecm_state == ECM_INIT) {
       // Validate prefered ECM PID
       tvhdebug(cc->cc_subsys, "%s: ECM state INIT (PID %d)", cc->cc_name, pid);
 
-      if(t->s_dvb_prefcapid_lock != PREFCAPID_OFF) {
+      if (t->s_dvb_prefcapid_lock != PREFCAPID_OFF) {
         st = elementary_stream_find(&t->s_components, t->s_dvb_prefcapid);
         if (st && st->es_type == SCT_CA)
           LIST_FOREACH(c, &st->es_caids, link)
             LIST_FOREACH(pcard, &cc->cc_cards, cs_card)
-              if(pcard->cs_running &&
-                 pcard->cs_ra.caid == c->caid &&
-                 verify_provider(pcard, c->providerid))
+              if (pcard->cs_running &&
+                  pcard->cs_ra.caid == c->caid &&
+                  verify_provider(pcard, c->providerid))
                 goto prefcapid_ok;
         tvhdebug(cc->cc_subsys, "%s: Invalid prefered ECM (PID %d) found for service \"%s\"",
                  cc->cc_name, cc->cc_port, t->s_dvb_svcname);
@@ -960,8 +960,8 @@ cc_table_input(void *opaque, int pid, const uint8_t *data, int len, int emm)
       }
 
 prefcapid_ok:
-      if(t->s_dvb_prefcapid == pid || t->s_dvb_prefcapid == 0 ||
-         t->s_dvb_prefcapid_lock == PREFCAPID_OFF) {
+      if (t->s_dvb_prefcapid == pid || t->s_dvb_prefcapid == 0 ||
+          t->s_dvb_prefcapid_lock == PREFCAPID_OFF) {
         ep = tvh_calloc(1, sizeof(cc_ecm_pid_t));
         ep->ep_capid = pid;
         LIST_INSERT_HEAD(&ct->cs_ecm_pids, ep, ep_link);
@@ -969,7 +969,7 @@ prefcapid_ok:
                  cc->cc_name, t->s_dvb_prefcapid ? "preferred" : "new", pid, t->s_dvb_svcname);
       }
     }
-    if(ep == NULL)
+    if (ep == NULL)
       goto end;
   }
 
@@ -977,9 +977,9 @@ prefcapid_ok:
   if (st) {
     LIST_FOREACH(c, &st->es_caids, link)
       LIST_FOREACH(pcard, &cc->cc_cards, cs_card)
-        if(pcard->cs_running &&
-           pcard->cs_ra.caid == c->caid &&
-           verify_provider(pcard, c->providerid))
+        if (pcard->cs_running &&
+            pcard->cs_ra.caid == c->caid &&
+            verify_provider(pcard, c->providerid))
           goto found;
   }
 
@@ -1023,7 +1023,7 @@ found:
     memcpy(es->es_data, data, len);
     es->es_data_len = len;
 
-    if(cc->cc_fd == -1) {
+    if (cc->cc_fd == -1) {
       // New key, but we are not connected (anymore), can not descramble
       descrambler_change_keystate((th_descrambler_t *)ct, DS_READY, 0);
       goto end;
@@ -1139,9 +1139,9 @@ cc_service_start(caclient_t *cac, service_t *t)
     if (ct->td_service == t && ct->cs_client == cc)
       break;
   }
-  prefpid      = ((mpegts_service_t *)t)->s_dvb_prefcapid;
+  prefpid = ((mpegts_service_t *)t)->s_dvb_prefcapid;
   prefpid_lock = ((mpegts_service_t *)t)->s_dvb_prefcapid_lock;
-  forcecaid    = ((mpegts_service_t *)t)->s_dvb_forcecaid;
+  forcecaid = ((mpegts_service_t *)t)->s_dvb_forcecaid;
   LIST_FOREACH(pcard, &cc->cc_cards, cs_card) {
     if (!pcard->cs_running) continue;
     if (pcard->cs_ra.caid == 0) continue;
@@ -1158,7 +1158,7 @@ cc_service_start(caclient_t *cac, service_t *t)
     if (st) break;
   }
   if (!pcard) {
-    if (ct) cc_service_destroy0(cc, (th_descrambler_t*)ct);
+    if (ct) cc_service_destroy0(cc, (th_descrambler_t *)ct);
     goto end;
   }
   if (ct) {
@@ -1185,19 +1185,19 @@ cc_service_start(caclient_t *cac, service_t *t)
   } else {
     ct = tvh_calloc(1, sizeof(*ct));
   }
-  ct->cs_client        = cc;
-  ct->cs_capid         = 0xffff;
-  ct->cs_mux           = ((mpegts_service_t *)t)->s_dvb_mux;
-  ct->ecm_state        = ECM_INIT;
+  ct->cs_client = cc;
+  ct->cs_capid = 0xffff;
+  ct->cs_mux = ((mpegts_service_t *)t)->s_dvb_mux;
+  ct->ecm_state = ECM_INIT;
 
-  td                   = (th_descrambler_t *)ct;
+  td = (th_descrambler_t *)ct;
   snprintf(buf, sizeof(buf), "%s-%s-%04X",
            cc->cc_id, cc->cc_name, pcard->cs_ra.caid);
-  td->td_nicename      = tvh_strdup(buf);
-  td->td_service       = t;
-  td->td_stop          = cc_service_destroy;
-  td->td_ecm_reset     = cc_ecm_reset;
-  td->td_ecm_idle      = cc_ecm_idle;
+  td->td_nicename = tvh_strdup(buf);
+  td->td_service = t;
+  td->td_stop = cc_service_destroy;
+  td->td_ecm_reset = cc_ecm_reset;
+  td->td_ecm_idle = cc_ecm_idle;
   LIST_INSERT_HEAD(&t->s_descramblers, td, td_service_link);
 
   LIST_INSERT_HEAD(&cc->cc_services, ct, cs_link);
@@ -1245,7 +1245,7 @@ cc_free(caclient_t *cac)
   cclient_t *cc = (cclient_t *)cac;
   cc_service_t *ct;
 
-  while((ct = LIST_FIRST(&cc->cc_services)) != NULL)
+  while ((ct = LIST_FIRST(&cc->cc_services)) != NULL)
     cc_service_destroy((th_descrambler_t *)ct);
 
   cc_free_cards(cc);
@@ -1260,7 +1260,8 @@ cc_free(caclient_t *cac)
 void
 cc_caid_update(caclient_t *cac, mpegts_mux_t *mux, uint16_t caid, uint32_t prov, uint16_t pid, int valid)
 {
-  cclient_t *cc = (cclient_t *)cac;;
+  cclient_t *cc = (cclient_t *)cac;
+  ;
   cc_card_data_t *pcard;
   emm_provider_t *emmp;
   int i;
@@ -1278,10 +1279,10 @@ cc_caid_update(caclient_t *cac, mpegts_mux_t *mux, uint16_t caid, uint32_t prov,
           if (prov == emmp->id) {
             if (valid > 0) {
               pcard->cs_client = cc;
-              pcard->cs_mux    = mux;
+              pcard->cs_mux = mux;
               descrambler_open_emm(mux, pcard, caid, prov, cc_emm);
             } else {
-              pcard->cs_mux    = NULL;
+              pcard->cs_mux = NULL;
               descrambler_close_emm(mux, pcard, caid, prov);
             }
           }
@@ -1318,7 +1319,7 @@ cc_conf_changed(caclient_t *cac)
       return;
     }
     cc->cc_reconfigure = 1;
-    if(cc->cc_fd >= 0)
+    if (cc->cc_fd >= 0)
       shutdown(cc->cc_fd, SHUT_RDWR);
     tvh_cond_signal(&cc->cc_cond, 0);
     tvh_mutex_unlock(&cc->cc_mutex);

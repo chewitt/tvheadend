@@ -27,46 +27,44 @@
 #include "tvhpoll.h"
 #include "profile.h"
 
-#define IPTV_BUF_SIZE    (2000*188)
+#define IPTV_BUF_SIZE    (2000 * 188)
 #define IPTV_PKTS        32
 #define IPTV_PKT_PAYLOAD 1472
 
-typedef struct iptv_input   iptv_input_t;
+typedef struct iptv_input iptv_input_t;
 typedef struct iptv_network iptv_network_t;
-typedef struct iptv_mux     iptv_mux_t;
+typedef struct iptv_mux iptv_mux_t;
 typedef struct iptv_service iptv_service_t;
 typedef struct iptv_handler iptv_handler_t;
 
-struct iptv_handler
-{
+struct iptv_handler {
   const char *scheme;
 
   uint32_t buffer_limit;
 
-  int     (*start) ( iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url );
-  void    (*stop)  ( iptv_input_t *mi, iptv_mux_t *im );
-  ssize_t (*read)  ( iptv_input_t *mi, iptv_mux_t *im );
-  void    (*pause) ( iptv_input_t *mi, iptv_mux_t *im, int pause );
-  
+  int (*start)(iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url);
+  void (*stop)(iptv_input_t *mi, iptv_mux_t *im);
+  ssize_t (*read)(iptv_input_t *mi, iptv_mux_t *im);
+  void (*pause)(iptv_input_t *mi, iptv_mux_t *im, int pause);
+
   RB_ENTRY(iptv_handler) link;
 };
 
-void iptv_handler_register ( iptv_handler_t *ih, int num );
+void iptv_handler_register(iptv_handler_t *ih, int num);
 
-struct iptv_input
-{
+struct iptv_input {
   mpegts_input_t;
 
   void *mi_tpool;
 };
 
-int  iptv_input_fd_started ( iptv_input_t *mi, iptv_mux_t *im );
-void iptv_input_close_fds ( iptv_input_t *mi, iptv_mux_t *im );
-void iptv_input_mux_started ( iptv_input_t *mi, iptv_mux_t *im, int reset );
-int  iptv_input_recv_packets ( iptv_mux_t *im, ssize_t len );
-int  iptv_input_pause_check ( iptv_mux_t *im );
-void iptv_input_recv_flush ( iptv_mux_t *im );
-void iptv_input_pause_handler ( iptv_input_t *mi, iptv_mux_t *im, int pause );
+int iptv_input_fd_started(iptv_input_t *mi, iptv_mux_t *im);
+void iptv_input_close_fds(iptv_input_t *mi, iptv_mux_t *im);
+void iptv_input_mux_started(iptv_input_t *mi, iptv_mux_t *im, int reset);
+int iptv_input_recv_packets(iptv_mux_t *im, ssize_t len);
+int iptv_input_pause_check(iptv_mux_t *im);
+void iptv_input_recv_flush(iptv_mux_t *im);
+void iptv_input_pause_handler(iptv_input_t *mi, iptv_mux_t *im, int pause);
 
 /* clang-format off */
 struct iptv_network
@@ -106,7 +104,7 @@ struct iptv_network
 };
 /* clang-format on */
 
-iptv_network_t *iptv_network_create0 ( const char *uuid, htsmsg_t *conf, const idclass_t *idc );
+iptv_network_t *iptv_network_create0(const char *uuid, htsmsg_t *conf, const idclass_t *idc);
 
 typedef struct {
   /* Last transmitted packet timestamp */
@@ -204,18 +202,15 @@ struct iptv_mux
 };
 /* clang-format on */
 
-iptv_mux_t* iptv_mux_create0
-  ( iptv_network_t *in, const char *uuid, htsmsg_t *conf );
+iptv_mux_t *iptv_mux_create0(iptv_network_t *in, const char *uuid, htsmsg_t *conf);
 
-struct iptv_service
-{
+struct iptv_service {
   mpegts_service_t;
-  char * s_iptv_svcname;
+  char *s_iptv_svcname;
 };
 
-iptv_service_t *iptv_service_create0
-  ( iptv_mux_t *im, uint16_t sid, uint16_t pmt_pid,
-    const char *uuid, htsmsg_t *conf );
+iptv_service_t *iptv_service_create0(iptv_mux_t *im, uint16_t sid, uint16_t pmt_pid,
+                                     const char *uuid, htsmsg_t *conf);
 
 extern const idclass_t iptv_network_class;
 extern const idclass_t iptv_auto_network_class;
@@ -225,24 +220,24 @@ extern iptv_network_t *iptv_network;
 
 extern tvh_mutex_t iptv_lock;
 
-int iptv_url_set ( char **url, char **sane_url, const char *str, int allow_file, int allow_pipe );
+int iptv_url_set(char **url, char **sane_url, const char *str, int allow_file, int allow_pipe);
 
-void iptv_mux_load_all ( void );
+void iptv_mux_load_all(void);
 
-void iptv_auto_network_trigger( iptv_network_t *in );
-void iptv_auto_network_init( iptv_network_t *in );
-void iptv_auto_network_done( iptv_network_t *in );
+void iptv_auto_network_trigger(iptv_network_t *in);
+void iptv_auto_network_init(iptv_network_t *in);
+void iptv_auto_network_done(iptv_network_t *in);
 
-void iptv_http_init    ( void );
-void iptv_udp_init     ( void );
-void iptv_rtsp_init    ( void );
-void iptv_pipe_init    ( void );
-void iptv_file_init    ( void );
-void iptv_libav_init   ( void );
+void iptv_http_init(void);
+void iptv_udp_init(void);
+void iptv_rtsp_init(void);
+void iptv_pipe_init(void);
+void iptv_file_init(void);
+void iptv_libav_init(void);
 
 ssize_t iptv_rtp_read(iptv_mux_t *im, void (*pkt_cb)(iptv_mux_t *im, uint8_t *buf, int len));
 
-void iptv_input_unpause ( void *aux );
+void iptv_input_unpause(void *aux);
 
 #endif /* __IPTV_PRIVATE_H__ */
 

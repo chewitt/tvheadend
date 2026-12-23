@@ -27,7 +27,7 @@
 
 
 void
-urlreset ( url_t *url )
+urlreset(url_t *url)
 {
   free(url->scheme);
   free(url->user);
@@ -41,21 +41,21 @@ urlreset ( url_t *url )
 }
 
 void
-urlcopy ( url_t *dst, const url_t *src )
+urlcopy(url_t *dst, const url_t *src)
 {
   dst->scheme = src->scheme ? tvh_strdup(src->scheme) : NULL;
-  dst->user   = src->user ? tvh_strdup(src->user) : NULL;
-  dst->pass   = src->pass ? tvh_strdup(src->pass) : NULL;
-  dst->host   = src->host ? tvh_strdup(src->host) : NULL;
-  dst->port   = src->port;
-  dst->path   = src->path ? tvh_strdup(src->path) : NULL;
-  dst->query  = src->query ? tvh_strdup(src->query) : NULL;
-  dst->frag   = src->frag ? tvh_strdup(src->frag) : NULL;
-  dst->raw    = src->raw ? tvh_strdup(src->raw) : NULL;
+  dst->user = src->user ? tvh_strdup(src->user) : NULL;
+  dst->pass = src->pass ? tvh_strdup(src->pass) : NULL;
+  dst->host = src->host ? tvh_strdup(src->host) : NULL;
+  dst->port = src->port;
+  dst->path = src->path ? tvh_strdup(src->path) : NULL;
+  dst->query = src->query ? tvh_strdup(src->query) : NULL;
+  dst->frag = src->frag ? tvh_strdup(src->frag) : NULL;
+  dst->raw = src->raw ? tvh_strdup(src->raw) : NULL;
 }
 
 int
-urlrecompose( url_t *url )
+urlrecompose(url_t *url)
 {
   size_t len;
   char *raw, port[16];
@@ -96,7 +96,7 @@ urlrecompose( url_t *url )
 #include <uriparser/Uri.h>
 
 int
-urlparse ( const char *str, url_t *url )
+urlparse(const char *str, url_t *url)
 {
   UriParserStateA state;
   UriPathSegmentA *path;
@@ -114,31 +114,35 @@ urlparse ( const char *str, url_t *url )
     uriFreeUriMembersA(&uri);
     return -1;
   }
-  
+
   /* Store raw */
   url->raw = tvh_strdup(str);
 
   /* Copy */
-#define uri_copy(y, x)\
-  if (x.first) {\
-    size_t len = x.afterLast - x.first;\
-    y = tvh_strndup(x.first, len);\
+#define uri_copy(y, x)                  \
+  if (x.first) {                        \
+    size_t len = x.afterLast - x.first; \
+    y = tvh_strndup(x.first, len);      \
   }
-#define uri_copy_static(y, s, x)\
-  if (x.first) {\
-    size_t len = x.afterLast - x.first;\
-    if (len > sizeof(y) - 1) \
-    { y[0] = '\0'; s = tvh_strndup(x.first, len); } else \
-    { s = NULL; strlcpy(y, x.first, len + 1); }\
-  } else {\
-    s = NULL;\
-    y[0] = '\0';\
+#define uri_copy_static(y, s, x)        \
+  if (x.first) {                        \
+    size_t len = x.afterLast - x.first; \
+    if (len > sizeof(y) - 1) {          \
+      y[0] = '\0';                      \
+      s = tvh_strndup(x.first, len);    \
+    } else {                            \
+      s = NULL;                         \
+      strlcpy(y, x.first, len + 1);     \
+    }                                   \
+  } else {                              \
+    s = NULL;                           \
+    y[0] = '\0';                        \
   }
   uri_copy(url->scheme, uri.scheme);
-  uri_copy(url->host,   uri.hostText);
-  uri_copy(url->user,   uri.userInfo);
-  uri_copy(url->query,  uri.query);
-  uri_copy(url->frag,   uri.fragment);
+  uri_copy(url->host, uri.hostText);
+  uri_copy(url->user, uri.userInfo);
+  uri_copy(url->query, uri.query);
+  uri_copy(url->frag, uri.fragment);
   uri_copy_static(buf, s, uri.portText);
   if (s) {
     url->port = atoi(s);
@@ -147,7 +151,7 @@ urlparse ( const char *str, url_t *url )
     url->port = atoi(buf);
   else
     url->port = 0;
-  path       = uri.pathHead;
+  path = uri.pathHead;
   while (path) {
     uri_copy_static(buf, s, path->text);
     if (url->path)
@@ -176,7 +180,7 @@ urlparse ( const char *str, url_t *url )
 }
 
 void
-urlparse_done( void )
+urlparse_done(void)
 {
 }
 
@@ -185,15 +189,15 @@ urlparse_done( void )
 
 /* URL regexp - I probably found this online */
 // TODO: does not support ipv6
-#define UC "[a-z0-9_\\.!£$%^&-]"
-#define PC UC
-#define HC "[a-z0-9_\\.-]"
-#define URL_RE "^([A-Za-z]+)://(("UC"+)(:("PC"+))?@|@)?("HC"+)(:([0-9]+))?(/[^\\?]*)?(.([^#]*))?(#(.*))?"
+#define UC     "[a-z0-9_\\.!£$%^&-]"
+#define PC     UC
+#define HC     "[a-z0-9_\\.-]"
+#define URL_RE "^([A-Za-z]+)://((" UC "+)(:(" PC "+))?@|@)?(" HC "+)(:([0-9]+))?(/[^\\?]*)?(.([^#]*))?(#(.*))?"
 
 static regex_t *urlparse_exp = NULL;
 
 int
-urlparse ( const char *str, url_t *url )
+urlparse(const char *str, url_t *url)
 {
   regmatch_t m[16];
   char buf[16];
@@ -215,29 +219,31 @@ urlparse ( const char *str, url_t *url )
   /* Execute */
   if (regexec(urlparse_exp, str, ARRAY_SIZE(m), m, 0))
     return -1;
-    
+
   /* Extract data */
-#define copy(x, i)\
-  {\
-    x = tvh_strndup(str+m[i].rm_so, m[i].rm_eo - m[i].rm_so);\
-  }(void)0
-#define copy_static(x, i)\
-  {\
-    int len = m[i].rm_eo - m[i].rm_so;\
-    if (len >= sizeof(x) - 1)\
-      len = sizeof(x) - 1;\
-    memcpy(x, str+m[i].rm_so, len);\
-    x[len] = 0;\
-  }(void)0
+#define copy(x, i)                                              \
+  {                                                             \
+    x = tvh_strndup(str + m[i].rm_so, m[i].rm_eo - m[i].rm_so); \
+  }                                                             \
+  (void)0
+#define copy_static(x, i)              \
+  {                                    \
+    int len = m[i].rm_eo - m[i].rm_so; \
+    if (len >= sizeof(x) - 1)          \
+      len = sizeof(x) - 1;             \
+    memcpy(x, str + m[i].rm_so, len);  \
+    x[len] = 0;                        \
+  }                                    \
+  (void)0
   copy(url->scheme, 1);
-  copy(url->user,   3);
-  copy(url->pass,   5);
-  copy(url->host,   6);
-  copy(url->path,   9);
-  copy_static(buf,  8);
+  copy(url->user, 3);
+  copy(url->pass, 5);
+  copy(url->host, 6);
+  copy(url->path, 9);
+  copy_static(buf, 8);
   url->port = atoi(buf);
   copy(url->query, 11);
-  copy(url->frag,  13);
+  copy(url->frag, 13);
 
   url->raw = tvh_strdup(str);
 
@@ -245,7 +251,7 @@ urlparse ( const char *str, url_t *url )
 }
 
 void
-urlparse_done( void )
+urlparse_done(void)
 {
   if (urlparse_exp) {
     regfree(urlparse_exp);

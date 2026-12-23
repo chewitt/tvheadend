@@ -37,8 +37,7 @@ tvh_codec_audio_get_list_sample_fmts(TVHAudioCodec *self)
         if (!(map = htsmsg_create_map())) {
             htsmsg_destroy(list);
             list = NULL;
-        }
-        else {
+        } else {
             ADD_ENTRY(list, map, s32, f, str, AUTO_STR);
             for (i = 0; (f = sample_fmts[i]) != AV_SAMPLE_FMT_NONE; i++) {
                 if (!(f_str = av_get_sample_fmt_name(f)) ||
@@ -62,12 +61,11 @@ tvh_codec_audio_get_list_sample_rates(TVHAudioCodec *self)
     const int *sample_rates = self->sample_rates;
     int r = 0, i;
 
-   if (sample_rates && (list = htsmsg_create_list())) {
+    if (sample_rates && (list = htsmsg_create_list())) {
         if (!(map = htsmsg_create_map())) {
             htsmsg_destroy(list);
             list = NULL;
-        }
-        else {
+        } else {
             ADD_ENTRY(list, map, s32, r, str, AUTO_STR);
             for (i = 0; (r = sample_rates[i]); i++) {
                 if (!(map = htsmsg_create_map())) {
@@ -101,13 +99,12 @@ tvh_codec_audio_get_list_channel_layouts(TVHAudioCodec *self)
         if (!(map = htsmsg_create_map())) {
             htsmsg_destroy(list);
             list = NULL;
-        }
-        else {
+        } else {
 #if LIBAVCODEC_VERSION_MAJOR > 59
             l = channel_layouts;
             ADD_ENTRY(list, map, s64, 0, str, AUTO_STR);
             while (l->nb_channels != 0) {
-                if(av_channel_layout_describe(l, l_buf, sizeof(l_buf)) > 0) {
+                if (av_channel_layout_describe(l, l_buf, sizeof(l_buf)) > 0) {
                     if (!(map = htsmsg_create_map())) {
                         htsmsg_destroy(list);
                         list = NULL;
@@ -148,10 +145,10 @@ tvh_codec_profile_audio_is_copy(TVHAudioCodecProfile *self, tvh_ssc_t *ssc)
     int ssc_channels = ssc->es_channels ? ssc->es_channels : 2;
     int ssc_sr = ssc->es_sri ? sri_to_rate(ssc->es_sri) : 48000;
 #if LIBAVCODEC_VERSION_MAJOR > 59
-    AVChannelLayout ch_layout = {0};
+    AVChannelLayout ch_layout = { 0 };
     av_channel_layout_from_mask(&ch_layout, self->channel_layout);
     if ((self->channel_layout && ssc_channels != ch_layout.nb_channels) ||
-        (self->sample_rate      && ssc_sr != self->sample_rate)) {
+        (self->sample_rate && ssc_sr != self->sample_rate)) {
         av_channel_layout_uninit(&ch_layout);
         return 0;
     }
@@ -204,13 +201,11 @@ codec_profile_audio_class_language_list(void *obj, const char *lang)
         htsmsg_t *map = NULL;
         if (!strcmp(lc->code2b, "und")) {
             map = htsmsg_create_key_val("", tvh_gettext_lang(lang, N_("Use original")));
-        }
-        else {
+        } else {
             memset(lc_buf, 0, sizeof(lc_buf));
             if (!str_snprintf(lc_buf, sizeof(lc_buf), "%s (%s)", lc->desc, lc->code2b)) {
                 map = htsmsg_create_key_val(lc->code2b, lc_buf);
-            }
-            else {
+            } else {
                 htsmsg_destroy(list);
                 list = NULL;
                 break;

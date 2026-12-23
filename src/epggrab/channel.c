@@ -37,13 +37,13 @@ SKEL_DECLARE(epggrab_channel_skel, epggrab_channel_t);
  * *************************************************************************/
 
 static inline int
-is_paired( epggrab_channel_t *ec )
+is_paired(epggrab_channel_t *ec)
 {
   return ec->only_one && LIST_FIRST(&ec->channels);
 }
 
 static inline int
-epggrab_channel_check ( epggrab_channel_t *ec, channel_t *ch )
+epggrab_channel_check(epggrab_channel_t *ec, channel_t *ch)
 {
   if (!ec || !ch || !ch->ch_epgauto || !ch->ch_enabled)
     return 0;
@@ -55,7 +55,8 @@ epggrab_channel_check ( epggrab_channel_t *ec, channel_t *ch )
 }
 
 /* Check if channels match by epgid */
-int epggrab_channel_match_epgid ( epggrab_channel_t *ec, channel_t *ch )
+int
+epggrab_channel_match_epgid(epggrab_channel_t *ec, channel_t *ch)
 {
   const char *chid;
 
@@ -70,7 +71,8 @@ int epggrab_channel_match_epgid ( epggrab_channel_t *ec, channel_t *ch )
 }
 
 /* Check if channels match by name */
-int epggrab_channel_match_name ( epggrab_channel_t *ec, channel_t *ch )
+int
+epggrab_channel_match_name(epggrab_channel_t *ec, channel_t *ch)
 {
   const char *name, *s;
   htsmsg_field_t *f;
@@ -83,10 +85,9 @@ int epggrab_channel_match_name ( epggrab_channel_t *ec, channel_t *ch )
   channel_get_uuid(ch, ubuf);
   if (ec->names)
     HTSMSG_FOREACH(f, ec->names)
-      if ((s = htsmsg_field_get_str(f)) != NULL)
-      {
+      if ((s = htsmsg_field_get_str(f)) != NULL) {
         if (!strcasecmp(s, ubuf))
-          return 1;        
+          return 1;
       }
 
   name = channel_get_name(ch, NULL);
@@ -106,7 +107,8 @@ int epggrab_channel_match_name ( epggrab_channel_t *ec, channel_t *ch )
 }
 
 /* Check if channels match by number */
-int epggrab_channel_match_number ( epggrab_channel_t *ec, channel_t *ch )
+int
+epggrab_channel_match_number(epggrab_channel_t *ec, channel_t *ch)
 {
   if (ec->lcn == 0)
     return 0;
@@ -131,8 +133,7 @@ _epgggrab_channel_link_delete(idnode_list_mapping_t *ilm, int delconf)
 
 /* Destroy */
 void
-epggrab_channel_link_delete
-  ( epggrab_channel_t *ec, channel_t *ch, int delconf )
+epggrab_channel_link_delete(epggrab_channel_t *ec, channel_t *ch, int delconf)
 {
   idnode_list_mapping_t *ilm;
   LIST_FOREACH(ilm, &ec->channels, ilm_in1_link)
@@ -143,7 +144,8 @@ epggrab_channel_link_delete
 }
 
 /* Destroy all links */
-static void epggrab_channel_links_delete( epggrab_channel_t *ec, int delconf )
+static void
+epggrab_channel_links_delete(epggrab_channel_t *ec, int delconf)
 {
   idnode_list_mapping_t *ilm;
   while ((ilm = LIST_FIRST(&ec->channels)))
@@ -152,7 +154,7 @@ static void epggrab_channel_links_delete( epggrab_channel_t *ec, int delconf )
 
 /* Do update */
 static void
-epggrab_channel_sync( epggrab_channel_t *ec, channel_t *ch )
+epggrab_channel_sync(epggrab_channel_t *ec, channel_t *ch)
 {
   int save = 0;
 
@@ -168,7 +170,7 @@ epggrab_channel_sync( epggrab_channel_t *ec, channel_t *ch )
 
 /* Link epggrab channel to real channel */
 int
-epggrab_channel_link ( epggrab_channel_t *ec, channel_t *ch, void *origin )
+epggrab_channel_link(epggrab_channel_t *ec, channel_t *ch, void *origin)
 {
   idnode_list_mapping_t *ilm;
 
@@ -201,13 +203,14 @@ epggrab_channel_link ( epggrab_channel_t *ec, channel_t *ch, void *origin )
 }
 
 int
-epggrab_channel_map ( idnode_t *ec, idnode_t *ch, void *origin )
+epggrab_channel_map(idnode_t *ec, idnode_t *ch, void *origin)
 {
   return epggrab_channel_link((epggrab_channel_t *)ec, (channel_t *)ch, origin);
 }
 
 /* Set name */
-int epggrab_channel_set_name ( epggrab_channel_t *ec, const char *name )
+int
+epggrab_channel_set_name(epggrab_channel_t *ec, const char *name)
 {
   idnode_list_mapping_t *ilm;
   channel_t *ch;
@@ -233,13 +236,14 @@ int epggrab_channel_set_name ( epggrab_channel_t *ec, const char *name )
 }
 
 /* Set icon */
-int epggrab_channel_set_icon ( epggrab_channel_t *ec, const char *icon )
+int
+epggrab_channel_set_icon(epggrab_channel_t *ec, const char *icon)
 {
   idnode_list_mapping_t *ilm;
   channel_t *ch;
   int save = 0;
   if (!ec || !icon) return 0;
-  if (!ec->icon || strcmp(ec->icon, icon) ) {
+  if (!ec->icon || strcmp(ec->icon, icon)) {
     if (ec->icon) free(ec->icon);
     ec->icon = tvh_strdup(icon);
     if (epggrab_conf.channel_reicon) {
@@ -256,7 +260,8 @@ int epggrab_channel_set_icon ( epggrab_channel_t *ec, const char *icon )
 }
 
 /* Set channel number */
-int epggrab_channel_set_number ( epggrab_channel_t *ec, int major, int minor )
+int
+epggrab_channel_set_number(epggrab_channel_t *ec, int major, int minor)
 {
   idnode_list_mapping_t *ilm;
   channel_t *ch;
@@ -283,7 +288,7 @@ int epggrab_channel_set_number ( epggrab_channel_t *ec, int major, int minor )
 
 /* Autolink EPG channel to channel */
 static int
-epggrab_channel_autolink_one( epggrab_channel_t *ec, channel_t *ch )
+epggrab_channel_autolink_one(epggrab_channel_t *ec, channel_t *ch)
 {
   if (epggrab_channel_match_epgid(ec, ch))
     return epggrab_channel_link(ec, ch, NULL);
@@ -296,12 +301,11 @@ epggrab_channel_autolink_one( epggrab_channel_t *ec, channel_t *ch )
 
 /* Autolink EPG channel to channel */
 static int
-epggrab_channel_autolink( epggrab_channel_t *ec )
+epggrab_channel_autolink(epggrab_channel_t *ec)
 {
   channel_t *ch;
   int chnum = 0;  //Default to not searching channel numbers.
-  if (ec->mod->type == EPGGRAB_INT || ec->mod->type == EPGGRAB_EXT)
-  {
+  if (ec->mod->type == EPGGRAB_INT || ec->mod->type == EPGGRAB_EXT) {
     chnum = ((epggrab_module_ext_t *)ec->mod)->xmltv_chnum;  //This is the grabber 'Channel numbers (heuristic)' flag.
   }
 
@@ -311,12 +315,11 @@ epggrab_channel_autolink( epggrab_channel_t *ec )
         return 1;
 
   //Only test channel number if the module flag is set.
-  if(chnum)
-  {
+  if (chnum) {
     CHANNEL_FOREACH(ch)
       if (epggrab_channel_match_number(ec, ch))
         if (epggrab_channel_link(ec, ch, NULL))
-          return 1;              
+          return 1;
   }
 
   CHANNEL_FOREACH(ch)
@@ -328,7 +331,8 @@ epggrab_channel_autolink( epggrab_channel_t *ec )
 }
 
 /* Channel settings updated */
-void epggrab_channel_updated ( epggrab_channel_t *ec )
+void
+epggrab_channel_updated(epggrab_channel_t *ec)
 {
   if (!ec) return;
 
@@ -341,15 +345,16 @@ void epggrab_channel_updated ( epggrab_channel_t *ec )
 }
 
 /* ID comparison */
-static int _ch_id_cmp ( void *a, void *b )
+static int
+_ch_id_cmp(void *a, void *b)
 {
-  return strcmp(((epggrab_channel_t*)a)->id,
-                ((epggrab_channel_t*)b)->id);
+  return strcmp(((epggrab_channel_t *)a)->id,
+                ((epggrab_channel_t *)b)->id);
 }
 
 /* Create new entry */
-epggrab_channel_t *epggrab_channel_create
-  ( epggrab_module_t *owner, htsmsg_t *conf, const char *uuid )
+epggrab_channel_t *
+epggrab_channel_create(epggrab_module_t *owner, htsmsg_t *conf, const char *uuid)
 {
   epggrab_channel_t *ec;
 
@@ -384,8 +389,8 @@ epggrab_channel_t *epggrab_channel_create
 }
 
 /* Find/Create channel in the list */
-epggrab_channel_t *epggrab_channel_find
-  ( epggrab_module_t *mod, const char *id, int create, int *save )
+epggrab_channel_t *
+epggrab_channel_find(epggrab_module_t *mod, const char *id, int create, int *save)
 {
   char *s;
   epggrab_channel_t *ec;
@@ -413,23 +418,24 @@ epggrab_channel_t *epggrab_channel_find
   } else {
     ec = RB_INSERT_SORTED(&mod->channels, epggrab_channel_skel, link, _ch_id_cmp);
     if (!ec) {
-      ec       = epggrab_channel_skel;
+      ec = epggrab_channel_skel;
       SKEL_USED(epggrab_channel_skel);
       ec->enabled = 1;
-      ec->id   = tvh_strdup(ec->id);
-      ec->mod  = mod;
+      ec->id = tvh_strdup(ec->id);
+      ec->mod = mod;
       TAILQ_INSERT_TAIL(&epggrab_channel_entries, ec, all_link);
 
       if (idnode_insert(&ec->idnode, NULL, &epggrab_channel_class, 0))
         abort();
-      *save    = 1;
+      *save = 1;
       return ec;
     }
   }
   return ec;
 }
 
-void epggrab_channel_destroy( epggrab_channel_t *ec, int delconf, int rb_remove )
+void
+epggrab_channel_destroy(epggrab_channel_t *ec, int delconf, int rb_remove)
 {
   char ubuf[UUID_HEX_SIZE];
 
@@ -457,15 +463,16 @@ void epggrab_channel_destroy( epggrab_channel_t *ec, int delconf, int rb_remove 
   free(ec);
 }
 
-void epggrab_channel_flush
-  ( epggrab_module_t *mod, int delconf )
+void
+epggrab_channel_flush(epggrab_module_t *mod, int delconf)
 {
   epggrab_channel_t *ec;
   while ((ec = RB_FIRST(&mod->channels)) != NULL)
     epggrab_channel_destroy(ec, delconf, 1);
 }
 
-void epggrab_channel_begin_scan ( epggrab_module_t *mod )
+void
+epggrab_channel_begin_scan(epggrab_module_t *mod)
 {
   epggrab_channel_t *ec;
   lock_assert(&global_lock);
@@ -478,7 +485,8 @@ void epggrab_channel_begin_scan ( epggrab_module_t *mod )
   }
 }
 
-void epggrab_channel_end_scan ( epggrab_module_t *mod )
+void
+epggrab_channel_end_scan(epggrab_module_t *mod)
 {
   epggrab_channel_t *ec;
   lock_assert(&global_lock);
@@ -504,7 +512,8 @@ void epggrab_channel_end_scan ( epggrab_module_t *mod )
  * Global routines
  * *************************************************************************/
 
-void epggrab_channel_add ( channel_t *ch )
+void
+epggrab_channel_add(channel_t *ch)
 {
   epggrab_module_t *mod;
   epggrab_channel_t *ec;
@@ -516,7 +525,8 @@ void epggrab_channel_add ( channel_t *ch )
     }
 }
 
-void epggrab_channel_rem ( channel_t *ch )
+void
+epggrab_channel_rem(channel_t *ch)
 {
   idnode_list_mapping_t *ilm;
 
@@ -524,13 +534,14 @@ void epggrab_channel_rem ( channel_t *ch )
     idnode_list_unlink(ilm, ch);
 }
 
-void epggrab_channel_mod ( channel_t *ch )
+void
+epggrab_channel_mod(channel_t *ch)
 {
   return epggrab_channel_add(ch);
 }
 
 const char *
-epggrab_channel_get_id ( epggrab_channel_t *ec )
+epggrab_channel_get_id(epggrab_channel_t *ec)
 {
   static char buf[1024];
   epggrab_module_t *m = ec->mod;
@@ -539,7 +550,7 @@ epggrab_channel_get_id ( epggrab_channel_t *ec )
 }
 
 epggrab_channel_t *
-epggrab_channel_find_by_id ( const char *id )
+epggrab_channel_find_by_id(const char *id)
 {
   char buf[1024];
   char *mid, *cid;
@@ -552,7 +563,7 @@ epggrab_channel_find_by_id ( const char *id )
 }
 
 int
-epggrab_channel_is_ota ( epggrab_channel_t *ec )
+epggrab_channel_is_ota(epggrab_channel_t *ec)
 {
   return ec->mod->type == EPGGRAB_OTA;
 }
@@ -562,10 +573,9 @@ epggrab_channel_is_ota ( epggrab_channel_t *ec )
  */
 
 static void
-epggrab_channel_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+epggrab_channel_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
-  epggrab_channel_t *ec = (epggrab_channel_t*)self;
+  epggrab_channel_t *ec = (epggrab_channel_t *)self;
 
   snprintf(dst, dstsize, "%s: %s (%s)",
            ec->name ?: ec->id, ec->id, ec->mod->name);
@@ -591,7 +601,7 @@ epggrab_channel_class_delete(idnode_t *self)
 }
 
 static const void *
-epggrab_channel_class_modid_get ( void *obj )
+epggrab_channel_class_modid_get(void *obj)
 {
   epggrab_channel_t *ec = obj;
   snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", ec->mod->id ?: "");
@@ -599,13 +609,13 @@ epggrab_channel_class_modid_get ( void *obj )
 }
 
 static int
-epggrab_channel_class_modid_set ( void *obj, const void *p )
+epggrab_channel_class_modid_set(void *obj, const void *p)
 {
   return 0;
 }
 
 static const void *
-epggrab_channel_class_module_get ( void *obj )
+epggrab_channel_class_module_get(void *obj)
 {
   epggrab_channel_t *ec = obj;
   snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", ec->mod->name ?: "");
@@ -613,7 +623,7 @@ epggrab_channel_class_module_get ( void *obj )
 }
 
 static const void *
-epggrab_channel_class_path_get ( void *obj )
+epggrab_channel_class_path_get(void *obj)
 {
   epggrab_channel_t *ec = obj;
   if (ec->mod->type == EPGGRAB_INT || ec->mod->type == EPGGRAB_EXT)
@@ -624,7 +634,7 @@ epggrab_channel_class_path_get ( void *obj )
 }
 
 static const void *
-epggrab_channel_class_names_get ( void *obj )
+epggrab_channel_class_names_get(void *obj)
 {
   epggrab_channel_t *ec = obj;
   char *s = ec->names ? htsmsg_list_2_csv(ec->names, ',', 0) : NULL;
@@ -634,7 +644,7 @@ epggrab_channel_class_names_get ( void *obj )
 }
 
 static int
-epggrab_channel_class_names_set ( void *obj, const void *p )
+epggrab_channel_class_names_set(void *obj, const void *p)
 {
   htsmsg_t *m = htsmsg_csv_2_list(p, ',');
   epggrab_channel_t *ec = obj;
@@ -648,7 +658,7 @@ epggrab_channel_class_names_set ( void *obj, const void *p )
 }
 
 static void
-epggrab_channel_class_enabled_notify ( void *obj, const char *lang )
+epggrab_channel_class_enabled_notify(void *obj, const char *lang)
 {
   epggrab_channel_t *ec = obj;
   if (!ec->enabled) {
@@ -659,14 +669,14 @@ epggrab_channel_class_enabled_notify ( void *obj, const char *lang )
 }
 
 static const void *
-epggrab_channel_class_channels_get ( void *obj )
+epggrab_channel_class_channels_get(void *obj)
 {
   epggrab_channel_t *ec = obj;
   return idnode_list_get1(&ec->channels);
 }
 
 static int
-epggrab_channel_class_channels_set ( void *obj, const void *p )
+epggrab_channel_class_channels_set(void *obj, const void *p)
 {
   epggrab_channel_t *ec = obj;
   return idnode_list_set1(&ec->idnode, &ec->channels,
@@ -675,7 +685,7 @@ epggrab_channel_class_channels_set ( void *obj, const void *p )
 }
 
 static char *
-epggrab_channel_class_channels_rend ( void *obj, const char *lang )
+epggrab_channel_class_channels_rend(void *obj, const char *lang)
 {
   epggrab_channel_t *ec = obj;
   return idnode_list_get_csv1(&ec->channels, lang);
@@ -703,31 +713,31 @@ static idnode_slist_t epggrab_channel_class_update_slist[] = {
 /* clang-format on */
 
 static htsmsg_t *
-epggrab_channel_class_update_enum ( void *obj, const char *lang )
+epggrab_channel_class_update_enum(void *obj, const char *lang)
 {
   return idnode_slist_enum(obj, epggrab_channel_class_update_slist, lang);
 }
 
 static const void *
-epggrab_channel_class_update_get ( void *obj )
+epggrab_channel_class_update_get(void *obj)
 {
   return idnode_slist_get(obj, epggrab_channel_class_update_slist);
 }
 
 static char *
-epggrab_channel_class_update_rend ( void *obj, const char *lang )
+epggrab_channel_class_update_rend(void *obj, const char *lang)
 {
   return idnode_slist_rend(obj, epggrab_channel_class_update_slist, lang);
 }
 
 static int
-epggrab_channel_class_update_set ( void *obj, const void *p )
+epggrab_channel_class_update_set(void *obj, const void *p)
 {
   return idnode_slist_set(obj, epggrab_channel_class_update_slist, p);
 }
 
 static void
-epggrab_channel_class_update_notify ( void *obj, const char *lang )
+epggrab_channel_class_update_notify(void *obj, const char *lang)
 {
   epggrab_channel_t *ec = obj;
   channel_t *ch;
@@ -742,13 +752,13 @@ epggrab_channel_class_update_notify ( void *obj, const char *lang )
 }
 
 static void
-epggrab_channel_class_only_one_notify ( void *obj, const char *lang )
+epggrab_channel_class_only_one_notify(void *obj, const char *lang)
 {
   epggrab_channel_t *ec = obj;
   channel_t *ch, *first = NULL;
   idnode_list_mapping_t *ilm1, *ilm2;
   if (ec->only_one) {
-    for(ilm1 = LIST_FIRST(&ec->channels); ilm1; ilm1 = ilm2) {
+    for (ilm1 = LIST_FIRST(&ec->channels); ilm1; ilm1 = ilm2) {
       ilm2 = LIST_NEXT(ilm1, ilm_in1_link);
       ch = (channel_t *)ilm1->ilm_in2;
       if (!first)
@@ -922,14 +932,14 @@ const idclass_t epggrab_channel_class = {
  *
  */
 void
-epggrab_channel_init( void )
+epggrab_channel_init(void)
 {
   TAILQ_INIT(&epggrab_channel_entries);
   idclass_register(&epggrab_channel_class);
 }
 
 void
-epggrab_channel_done( void )
+epggrab_channel_done(void)
 {
   assert(TAILQ_FIRST(&epggrab_channel_entries) == NULL);
   SKEL_FREE(epggrab_channel_skel);

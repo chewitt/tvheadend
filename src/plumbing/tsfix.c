@@ -20,9 +20,9 @@
 #include "streaming.h"
 #include "tsfix.h"
 
-#define REF_OK       0
-#define REF_ERROR    1
-#define REF_DROP     2
+#define REF_OK    0
+#define REF_ERROR 1
+#define REF_DROP  2
 
 LIST_HEAD(tfstream_list, tfstream);
 
@@ -129,8 +129,8 @@ tsfix_ts_fold(int64_t d)
 static int
 tsfix_ts_step_ok(const tfstream_t *tfs, int64_t step)
 {
-  const int64_t nlimit =      -1; /* allow negative values - rounding errors? */
-  int64_t low          =   90000; /* one second */
+  const int64_t nlimit = -1; /* allow negative values - rounding errors? */
+  int64_t low = 90000; /* one second */
 
   if (tfs->tfs_subtitle || tfs->tfs_ait) {
     /*
@@ -182,7 +182,7 @@ tsfix_destroy_streams(tsfix_t *tf)
   tfstream_t *tfs;
   pktref_clear_queue(&tf->tf_ptsq);
   pktref_clear_queue(&tf->tf_backlog);
-  while((tfs = LIST_FIRST(&tf->tf_streams)) != NULL) {
+  while ((tfs = LIST_FIRST(&tf->tf_streams)) != NULL) {
     LIST_REMOVE(tfs, tfs_link);
     free(tfs);
   }
@@ -194,7 +194,7 @@ tfs_find(tsfix_t *tf, th_pkt_t *pkt)
 {
   tfstream_t *tfs;
   LIST_FOREACH(tfs, &tf->tf_streams, tfs_link)
-    if(pkt->pkt_componentindex == tfs->tfs_index)
+    if (pkt->pkt_componentindex == tfs->tfs_index)
       break;
   return tfs;
 }
@@ -238,7 +238,7 @@ tsfix_start(tsfix_t *tf, streaming_start_t *ss)
   int i, hasvideo = 0, vwait = 0;
   tfstream_t *tfs;
 
-  for(i = 0; i < ss->ss_num_components; i++) {
+  for (i = 0; i < ss->ss_num_components; i++) {
     const streaming_start_component_t *ssc = &ss->ss_components[i];
     tfs = tsfix_add_stream(tf, ssc->es_index, ssc->es_type);
     if (tfs->tfs_video) {
@@ -292,7 +292,7 @@ normalize_ts(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt, int backlog)
   int64_t ref, dts, odts, opts, d;
   int64_t epoch;
 
-  if(tf->tf_tsref == PTS_UNSET) {
+  if (tf->tf_tsref == PTS_UNSET) {
     if (backlog) {
       if (pkt->pkt_dts != PTS_UNSET)
         tfs->tfs_seen = 1;
@@ -351,12 +351,12 @@ normalize_ts(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt, int backlog)
   epoch = d - dts;
   dts = d;
 
-  if(pkt->pkt_pts != PTS_UNSET) {
+  if (pkt->pkt_pts != PTS_UNSET) {
     /* Compute delta between PTS and DTS (and watch out for 33 bit wrap) */
     d = ((pkt->pkt_pts & PTS_MASK) - pkt->pkt_dts) & PTS_MASK;
     pkt->pkt_pts = dts + d;
   }
-  if(pkt->pkt_pcr != PTS_UNSET) {
+  if (pkt->pkt_pcr != PTS_UNSET) {
     /* Compute delta between PCR and DTS (and watch out for 33 bit wrap) */
     d = ((pkt->pkt_pcr & PTS_MASK) - pkt->pkt_dts) & PTS_MASK;
     if (d > PTS_MASK / 2)
@@ -380,7 +380,7 @@ deliver:
   if (tvhtrace_enabled()) {
     char _odts[22], _opts[22];
     pkt_trace(LS_TSFIX, pkt,
-              "deliver odts %s opts %s ref %"PRId64" epoch %"PRId64,
+              "deliver odts %s opts %s ref %" PRId64 " epoch %" PRId64,
               pts_to_string(odts, _odts), pts_to_string(opts, _opts),
               ref, tfs->tfs_dts_epoch);
   }
@@ -426,7 +426,7 @@ tsfix_update_ref(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
   if (tfs->tfs_audio) {
     diff = tsfix_ts_diff(now, in);
     if (diff > 3 * 90000) {
-      tvhwarn(LS_TSFIX, "The timediff for %s is big (%"PRId64"), using current dts",
+      tvhwarn(LS_TSFIX, "The timediff for %s is big (%" PRId64 "), using current dts",
               streaming_component_type2txt(tfs->tfs_type), diff);
       tfs->tfs_local_ref = in;
       tfs->tfs_local_base = tf->tf_last_dts_norm;
@@ -440,7 +440,7 @@ tsfix_update_ref(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
       if (tfs2->tfs_audio && tfs2->tfs_last_dts_in != PTS_UNSET) {
         diff = tsfix_ts_diff(tfs2->tfs_last_dts_in, pkt->pkt_dts);
         if (diff > 6 * 90000) {
-          tvhwarn(LS_TSFIX, "The timediff for %s is big (%"PRId64"), using audio dts",
+          tvhwarn(LS_TSFIX, "The timediff for %s is big (%" PRId64 "), using audio dts",
                   streaming_component_type2txt(tfs->tfs_type), diff);
           tfs->tfs_parent = tfs2;
           tfs->tfs_local_ref = tfs2->tfs_local_ref;
@@ -456,7 +456,7 @@ tsfix_update_ref(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
   } else if (tfs->tfs_type == SCT_TELETEXT) {
     diff = tsfix_ts_diff(now, in);
     if (diff > 2 * 90000) {
-      tvhwarn(LS_TSFIX, "The timediff for TELETEXT is big (%"PRId64"), using current dts", diff);
+      tvhwarn(LS_TSFIX, "The timediff for TELETEXT is big (%" PRId64 "), using current dts", diff);
       tfs->tfs_local_ref = in;
       tfs->tfs_local_base = tf->tf_last_dts_norm;
       tfs->tfs_own_clock = 1;
@@ -477,7 +477,7 @@ tsfix_backlog(tsfix_t *tf)
   tfstream_t *tfs;
   int r;
 
-  while((pkt = pktref_get_first(&tf->tf_backlog)) != NULL) {
+  while ((pkt = pktref_get_first(&tf->tf_backlog)) != NULL) {
     tfs = tfs_find(tf, pkt);
     if (txfix_need_to_update_ref(tf, tfs, pkt)) {
       r = tsfix_update_ref(tf, tfs, pkt);
@@ -542,28 +542,28 @@ recover_pts(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
   int total;
 
   pktref_enqueue(&tf->tf_ptsq, pkt);
-  while((pkt = pktref_get_first(&tf->tf_ptsq)) != NULL) {
+  while ((pkt = pktref_get_first(&tf->tf_ptsq)) != NULL) {
     tfs = tfs_find(tf, pkt);
 
-    switch(tfs->tfs_type) {
+    switch (tfs->tfs_type) {
 
     case SCT_MPEG2VIDEO:
 
-      switch(pkt->v.pkt_frametype) {
+      switch (pkt->v.pkt_frametype) {
       case PKT_B_FRAME:
         if (pkt->pkt_pts == PTS_UNSET) {
-	  /* B-frames have same PTS as DTS, pass them on */
-	  tvhtrace(LS_TSFIX, "%-12s PTS b-frame set to %"PRId64" (old %"PRId64")",
-		   streaming_component_type2txt(tfs->tfs_type),
-		   pkt->pkt_dts, pkt->pkt_pts);
-	  pkt->pkt_pts = pkt->pkt_dts;
+   /* B-frames have same PTS as DTS, pass them on */
+          tvhtrace(LS_TSFIX, "%-12s PTS b-frame set to %" PRId64 " (old %" PRId64 ")",
+                   streaming_component_type2txt(tfs->tfs_type),
+                   pkt->pkt_dts, pkt->pkt_pts);
+          pkt->pkt_pts = pkt->pkt_dts;
         }
-	break;
-      
+        break;
+
       case PKT_I_FRAME:
       case PKT_P_FRAME:
         if (pkt->pkt_pts == PTS_UNSET) {
-	  /* Presentation occurs at DTS of next I or P frame,
+   /* Presentation occurs at DTS of next I or P frame,
 	     try to find it */
           total = 0;
           PKTREF_FOREACH(srch, &tf->tf_ptsq) {
@@ -573,12 +573,12 @@ recover_pts(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
             if (srch->pr_pkt->v.pkt_frametype <= PKT_P_FRAME &&
                 pts_is_greater_or_equal(pkt->pkt_dts, srch->pr_pkt->pkt_dts) > 0 &&
                 pts_diff(pkt->pkt_dts, srch->pr_pkt->pkt_dts) < 10 * 90000) {
-              tvhtrace(LS_TSFIX, "%-12s PTS *-frame set to %"PRId64" (old %"PRId64"), DTS %"PRId64,
-                          streaming_component_type2txt(tfs->tfs_type),
-                          srch->pr_pkt->pkt_dts, pkt->pkt_pts, pkt->pkt_dts);
+              tvhtrace(LS_TSFIX, "%-12s PTS *-frame set to %" PRId64 " (old %" PRId64 "), DTS %" PRId64,
+                       streaming_component_type2txt(tfs->tfs_type),
+                       srch->pr_pkt->pkt_dts, pkt->pkt_pts, pkt->pkt_dts);
               pkt->pkt_pts = srch->pr_pkt->pkt_dts;
               break;
-            }	  
+            }
           }
           if (srch == NULL) {
             if (total < 50) {
@@ -609,15 +609,15 @@ static void
 compute_pts(tsfix_t *tf, tfstream_t *tfs, th_pkt_t *pkt)
 {
   // If PTS is missing, set it to DTS if not video
-  if(pkt->pkt_pts == PTS_UNSET && !tfs->tfs_video) {
+  if (pkt->pkt_pts == PTS_UNSET && !tfs->tfs_video) {
     pkt->pkt_pts = pkt->pkt_dts;
-    tvhtrace(LS_TSFIX, "%-12s PTS set to %"PRId64,
-		streaming_component_type2txt(tfs->tfs_type),
-		pkt->pkt_pts);
+    tvhtrace(LS_TSFIX, "%-12s PTS set to %" PRId64,
+             streaming_component_type2txt(tfs->tfs_type),
+             pkt->pkt_pts);
   }
 
   /* PTS known and no other packets in queue, deliver at once */
-  if(pkt->pkt_pts != PTS_UNSET && TAILQ_FIRST(&tf->tf_ptsq) == NULL)
+  if (pkt->pkt_pts != PTS_UNSET && TAILQ_FIRST(&tf->tf_ptsq) == NULL)
     normalize_ts(tf, tfs, pkt, 1);
   else
     recover_pts(tf, tfs, pkt);
@@ -665,10 +665,10 @@ tsfix_input_packet(tsfix_t *tf, streaming_message_t *sm)
       if (diff > 160000)
         diff = 160000;
       tf->tf_tsref = (tf->tf_tsref - diff) % PTS_MASK;
-      tvhtrace(LS_TSFIX, "reference clock set to %"PRId64" (dts %"PRId64" pcr %"PRId64" backlog %"PRId64")", tf->tf_tsref, pkt->pkt_dts, pkt->pkt_pcr, diff2);
+      tvhtrace(LS_TSFIX, "reference clock set to %" PRId64 " (dts %" PRId64 " pcr %" PRId64 " backlog %" PRId64 ")", tf->tf_tsref, pkt->pkt_dts, pkt->pkt_pcr, diff2);
       tsfix_backlog(tf);
     } else {
-      tvhtrace(LS_TSFIX, "reference clock set to %"PRId64" (dts %"PRId64" pcr %"PRId64" backlog %"PRId64")", tf->tf_tsref, pkt->pkt_dts, pkt->pkt_pcr, diff2);
+      tvhtrace(LS_TSFIX, "reference clock set to %" PRId64 " (dts %" PRId64 " pcr %" PRId64 " backlog %" PRId64 ")", tf->tf_tsref, pkt->pkt_dts, pkt->pkt_pcr, diff2);
     }
   } else if (txfix_need_to_update_ref(tf, tfs, pkt)) {
     r = tsfix_update_ref(tf, tfs, pkt);
@@ -692,9 +692,9 @@ tsfix_input_packet(tsfix_t *tf, streaming_message_t *sm)
 
     if (pkt->pkt_payload != NULL || pkt->pkt_pts != PTS_UNSET) {
       pkt->pkt_dts = (tfs->tfs_last_dts_in + pdur) & PTS_MASK;
-      tvhtrace(LS_TSFIX, "%-12s DTS set to last %"PRId64" +%d == %"PRId64", PTS = %"PRId64,
-		streaming_component_type2txt(tfs->tfs_type),
-		tfs->tfs_last_dts_in, pdur, pkt->pkt_dts, pkt->pkt_pts);
+      tvhtrace(LS_TSFIX, "%-12s DTS set to last %" PRId64 " +%d == %" PRId64 ", PTS = %" PRId64,
+               streaming_component_type2txt(tfs->tfs_type),
+               tfs->tfs_last_dts_in, pdur, pkt->pkt_dts, pkt->pkt_pts);
     }
   }
 
@@ -715,7 +715,7 @@ tsfix_input(void *opaque, streaming_message_t *sm)
 {
   tsfix_t *tf = opaque;
 
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_PACKET:
     if (tf->tf_wait_for_video) {
       streaming_msg_free(sm);
@@ -735,7 +735,7 @@ tsfix_input(void *opaque, streaming_message_t *sm)
     tsfix_stop(tf);
     break;
   case SMT_TIMESHIFT_STATUS:
-    if(tf->dts_offset == PTS_UNSET) {
+    if (tf->dts_offset == PTS_UNSET) {
       timeshift_status_t *status;
       status = sm->sm_data;
       tf->dts_offset = status->shift;
@@ -743,7 +743,7 @@ tsfix_input(void *opaque, streaming_message_t *sm)
     streaming_msg_free(sm);
     return;
   case SMT_SKIP:
-    if(tf->dts_offset != PTS_UNSET && !tf->dts_offset_apply) {
+    if (tf->dts_offset != PTS_UNSET && !tf->dts_offset_apply) {
       tf->dts_offset_apply = 1;
       /* Move the session position to the offset domain that later
        * packets are normalised in */
@@ -775,7 +775,7 @@ tsfix_input_info(void *opaque, htsmsg_t *list)
 }
 
 static streaming_ops_t tsfix_input_ops = {
-  .st_cb   = tsfix_input,
+  .st_cb = tsfix_input,
   .st_info = tsfix_input_info
 };
 

@@ -26,20 +26,21 @@
 #include "settings.h"
 #include "atomic.h"
 
-static int                   timeshift_reaper_run;
+static int timeshift_reaper_run;
 static timeshift_file_list_t timeshift_reaper_list;
-static pthread_t             timeshift_reaper_thread;
-static tvh_mutex_t       timeshift_reaper_lock;
-static tvh_cond_t            timeshift_reaper_cond;
+static pthread_t timeshift_reaper_thread;
+static tvh_mutex_t timeshift_reaper_lock;
+static tvh_cond_t timeshift_reaper_cond;
 
-uint64_t                     timeshift_total_size;
-uint64_t                     timeshift_total_ram_size;
+uint64_t timeshift_total_size;
+uint64_t timeshift_total_ram_size;
 
 /* **************************************************************************
  * File reaper thread
  * *************************************************************************/
 
-static void* timeshift_reaper_callback ( void *p )
+static void *
+timeshift_reaper_callback(void *p)
 {
   char *dpath;
   timeshift_file_t *tsf;
@@ -68,7 +69,7 @@ static void* timeshift_reaper_callback ( void *p )
         if (errno != ENOTEMPTY)
           tvherror(LS_TIMESHIFT, "failed to remove %s [e=%s]", dpath, strerror(errno));
     } else {
-      tvhtrace(LS_TIMESHIFT, "remove RAM segment (time %"PRId64", size %"PRId64")",
+      tvhtrace(LS_TIMESHIFT, "remove RAM segment (time %" PRId64 ", size %" PRId64 ")",
                tsf->time, (int64_t)tsf->size);
     }
 
@@ -98,7 +99,8 @@ static void* timeshift_reaper_callback ( void *p )
   return NULL;
 }
 
-static void timeshift_reaper_remove ( timeshift_file_t *tsf )
+static void
+timeshift_reaper_remove(timeshift_file_t *tsf)
 {
   if (tvhtrace_enabled()) {
     if (tsf->path)
@@ -117,7 +119,7 @@ static void timeshift_reaper_remove ( timeshift_file_t *tsf )
  * *************************************************************************/
 
 void
-timeshift_filemgr_dump0 ( timeshift_t *ts )
+timeshift_filemgr_dump0(timeshift_t *ts)
 {
   timeshift_file_t *tsf;
 
@@ -126,7 +128,7 @@ timeshift_filemgr_dump0 ( timeshift_t *ts )
     return;
   }
   TAILQ_FOREACH(tsf, &ts->files, link) {
-    tvhtrace(LS_TIMESHIFT, "ts %d (full=%d) file dump tsf %p time %4"PRId64" last %10"PRId64" bad %d refcnt %d",
+    tvhtrace(LS_TIMESHIFT, "ts %d (full=%d) file dump tsf %p time %4" PRId64 " last %10" PRId64 " bad %d refcnt %d",
              ts->id, ts->full, tsf, tsf->time, tsf->last, tsf->bad, tsf->refcount);
   }
 }
@@ -137,7 +139,7 @@ timeshift_filemgr_dump0 ( timeshift_t *ts )
  * TODO: should this be fixed on startup?
  */
 static int
-timeshift_filemgr_get_root ( char *buf, size_t len )
+timeshift_filemgr_get_root(char *buf, size_t len)
 {
   const char *path = timeshift_conf.path;
   if (!path || !*path) {
@@ -151,18 +153,20 @@ timeshift_filemgr_get_root ( char *buf, size_t len )
 /*
  * Create timeshift directories (for a given instance)
  */
-int timeshift_filemgr_makedirs ( int index, char *buf, size_t len )
+int
+timeshift_filemgr_makedirs(int index, char *buf, size_t len)
 {
   if (timeshift_filemgr_get_root(buf, len))
     return 1;
-  snprintf(buf+strlen(buf), len-strlen(buf), "/%d", index);
+  snprintf(buf + strlen(buf), len - strlen(buf), "/%d", index);
   return makedirs(LS_TIMESHIFT, buf, 0700, 0, -1, -1);
 }
 
 /*
  * Close file
  */
-void timeshift_filemgr_close ( timeshift_file_t *tsf )
+void
+timeshift_filemgr_close(timeshift_file_t *tsf)
 {
   uint8_t *ram;
   ssize_t r = timeshift_write_eof(tsf);
@@ -189,17 +193,17 @@ void timeshift_filemgr_close ( timeshift_file_t *tsf )
 /*
  * Remove file
  */
-void timeshift_filemgr_remove
-  ( timeshift_t *ts, timeshift_file_t *tsf, int force )
+void
+timeshift_filemgr_remove(timeshift_t *ts, timeshift_file_t *tsf, int force)
 {
   if (tsf->wfd >= 0)
     close(tsf->wfd);
   assert(tsf->rfd < 0);
   if (tvhtrace_enabled()) {
     if (tsf->path)
-      tvhdebug(LS_TIMESHIFT, "ts %d remove %s (size %"PRId64")", ts->id, tsf->path, (int64_t)tsf->size);
+      tvhdebug(LS_TIMESHIFT, "ts %d remove %s (size %" PRId64 ")", ts->id, tsf->path, (int64_t)tsf->size);
     else
-      tvhdebug(LS_TIMESHIFT, "ts %d RAM segment remove time %"PRId64" (size %"PRId64", alloc size %"PRId64")",
+      tvhdebug(LS_TIMESHIFT, "ts %d RAM segment remove time %" PRId64 " (size %" PRId64 ", alloc size %" PRId64 ")",
                ts->id, tsf->time, (int64_t)tsf->size, (int64_t)tsf->ram_size);
   }
   TAILQ_REMOVE(&ts->files, tsf, link);
@@ -219,7 +223,8 @@ void timeshift_filemgr_remove
 /*
  * Flush all files
  */
-void timeshift_filemgr_flush ( timeshift_t *ts, timeshift_file_t *end )
+void
+timeshift_filemgr_flush(timeshift_t *ts, timeshift_file_t *end)
 {
   timeshift_file_t *tsf;
   while ((tsf = TAILQ_FIRST(&ts->files))) {
@@ -231,17 +236,17 @@ void timeshift_filemgr_flush ( timeshift_t *ts, timeshift_file_t *end )
 /*
  *
  */
-static timeshift_file_t * timeshift_filemgr_file_init
-  ( timeshift_t *ts, int64_t start_time )
+static timeshift_file_t *
+timeshift_filemgr_file_init(timeshift_t *ts, int64_t start_time)
 {
   timeshift_file_t *tsf;
 
   tsf = tvh_calloc(1, sizeof(timeshift_file_t));
   memoryinfo_alloc(&timeshift_memoryinfo, sizeof(*tsf));
-  tsf->time     = mono2sec(start_time) / TIMESHIFT_FILE_PERIOD;
-  tsf->last     = start_time;
-  tsf->wfd      = -1;
-  tsf->rfd      = -1;
+  tsf->time = mono2sec(start_time) / TIMESHIFT_FILE_PERIOD;
+  tsf->last = start_time;
+  tsf->wfd = -1;
+  tsf->rfd = -1;
   TAILQ_INIT(&tsf->iframes);
   TAILQ_INIT(&tsf->sstart);
   TAILQ_INSERT_TAIL(&ts->files, tsf, link);
@@ -252,7 +257,8 @@ static timeshift_file_t * timeshift_filemgr_file_init
 /*
  * Get current / new file
  */
-timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
+timeshift_file_t *
+timeshift_filemgr_get(timeshift_t *ts, int64_t start_time)
 {
   int fd;
   timeshift_file_t *tsf_tl, *tsf_hd, *tsf_tmp;
@@ -284,7 +290,7 @@ timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
     if (!timeshift_conf.unlimited_period &&
         ts->max_time && tsf_hd && tsf_tl) {
       time_t d = (tsf_tl->time - tsf_hd->time) * TIMESHIFT_FILE_PERIOD;
-      if (d > (ts->max_time+5)) {
+      if (d > (ts->max_time + 5)) {
         if (!tsf_hd->refcount) {
           timeshift_filemgr_remove(ts, tsf_hd, 0);
           tsf_hd = NULL;
@@ -317,21 +323,21 @@ timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
     tsf_tmp = NULL;
     if (!ts->full) {
 
-      tvhtrace(LS_TIMESHIFT, "ts %d RAM total %"PRId64" requested %"PRId64" segment %"PRId64,
-                   ts->id, atomic_pre_add_u64(&timeshift_total_ram_size, 0),
-                   timeshift_conf.ram_size, timeshift_conf.ram_segment_size);
+      tvhtrace(LS_TIMESHIFT, "ts %d RAM total %" PRId64 " requested %" PRId64 " segment %" PRId64,
+               ts->id, atomic_pre_add_u64(&timeshift_total_ram_size, 0),
+               timeshift_conf.ram_size, timeshift_conf.ram_segment_size);
       while (1) {
-        if (timeshift_conf.ram_size >= 8*1024*1024 &&
+        if (timeshift_conf.ram_size >= 8 * 1024 * 1024 &&
             atomic_pre_add_u64(&timeshift_total_ram_size, 0) <
               timeshift_conf.ram_size + (timeshift_conf.ram_segment_size / 2)) {
           tsf_tmp = timeshift_filemgr_file_init(ts, start_time);
-          tsf_tmp->ram_size = MIN(16*1024*1024, timeshift_conf.ram_segment_size);
+          tsf_tmp->ram_size = MIN(16 * 1024 * 1024, timeshift_conf.ram_segment_size);
           tsf_tmp->ram = malloc(tsf_tmp->ram_size);
           if (!tsf_tmp->ram) {
             free(tsf_tmp);
             tsf_tmp = NULL;
           } else {
-            tvhtrace(LS_TIMESHIFT, "ts %d create RAM segment with %"PRId64" bytes (time %"PRId64")",
+            tvhtrace(LS_TIMESHIFT, "ts %d create RAM segment with %" PRId64 " bytes (time %" PRId64 ")",
                      ts->id, tsf_tmp->ram_size, start_time);
             ts->ram_segments++;
             memoryinfo_alloc(&timeshift_memoryinfo_ram, tsf_tmp->ram_size);
@@ -341,14 +347,14 @@ timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
           tsf_hd = TAILQ_FIRST(&ts->files);
           if (timeshift_conf.ram_fit && tsf_hd && tsf_hd != tsf_tl &&
               !tsf_hd->refcount && tsf_hd->ram && ts->file_segments == 0) {
-            tvhtrace(LS_TIMESHIFT, "ts %d remove RAM segment %"PRId64" (fit)", ts->id, tsf_hd->time);
+            tvhtrace(LS_TIMESHIFT, "ts %d remove RAM segment %" PRId64 " (fit)", ts->id, tsf_hd->time);
             timeshift_filemgr_remove(ts, tsf_hd, 0);
           } else {
             break;
           }
         }
       }
-      
+
       if (!tsf_tmp && !timeshift_conf.ram_only) {
         /* Create directories */
         if (!ts->path) {
@@ -358,7 +364,7 @@ timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
         }
 
         /* Create File */
-        snprintf(path, sizeof(path), "%s/tvh-%"PRId64, ts->path, start_time);
+        snprintf(path, sizeof(path), "%s/tvh-%" PRId64, ts->path, start_time);
         tvhtrace(LS_TIMESHIFT, "ts %d create file %s", ts->id, path);
         if ((fd = tvh_open(path, O_WRONLY | O_CREAT, 0600)) > 0) {
           tsf_tmp = timeshift_filemgr_file_init(ts, start_time);
@@ -394,21 +400,21 @@ timeshift_file_t *timeshift_filemgr_get ( timeshift_t *ts, int64_t start_time )
   return timeshift_file_get(tsf_tl);
 }
 
-timeshift_file_t *timeshift_filemgr_next
-  ( timeshift_file_t *tsf, int *end, int keep )
+timeshift_file_t *
+timeshift_filemgr_next(timeshift_file_t *tsf, int *end, int keep)
 {
   timeshift_file_t *nxt = TAILQ_NEXT(tsf, link);
-  if (!nxt && end)  *end = 1;
+  if (!nxt && end) *end = 1;
   if (!nxt && keep) return tsf;
   timeshift_file_put(tsf);
   return timeshift_file_get(nxt);
 }
 
-timeshift_file_t *timeshift_filemgr_prev
-  ( timeshift_file_t *tsf, int *end, int keep )
+timeshift_file_t *
+timeshift_filemgr_prev(timeshift_file_t *tsf, int *end, int keep)
 {
   timeshift_file_t *prev = TAILQ_PREV(tsf, timeshift_file_list, link);
-  if (!prev && end)  *end = 1;
+  if (!prev && end) *end = 1;
   if (!prev && keep) return tsf;
   timeshift_file_put(tsf);
   return timeshift_file_get(prev);
@@ -417,7 +423,8 @@ timeshift_file_t *timeshift_filemgr_prev
 /*
  * Get the oldest file
  */
-timeshift_file_t *timeshift_filemgr_oldest ( timeshift_t *ts )
+timeshift_file_t *
+timeshift_filemgr_oldest(timeshift_t *ts)
 {
   timeshift_file_t *tsf = TAILQ_FIRST(&ts->files);
   return timeshift_file_get(tsf);
@@ -426,7 +433,8 @@ timeshift_file_t *timeshift_filemgr_oldest ( timeshift_t *ts )
 /*
  * Get the newest file
  */
-timeshift_file_t *timeshift_filemgr_newest ( timeshift_t *ts )
+timeshift_file_t *
+timeshift_filemgr_newest(timeshift_t *ts)
 {
   timeshift_file_t *tsf = TAILQ_LAST(&ts->files, timeshift_file_list);
   return timeshift_file_get(tsf);
@@ -439,12 +447,13 @@ timeshift_file_t *timeshift_filemgr_newest ( timeshift_t *ts )
 /*
  * Initialise global structures
  */
-void timeshift_filemgr_init ( void )
+void
+timeshift_filemgr_init(void)
 {
   char path[512];
 
   /* Try to remove any rubbish left from last run */
-  if(!timeshift_filemgr_get_root(path, sizeof(path)))
+  if (!timeshift_filemgr_get_root(path, sizeof(path)))
     rmtree(path);
 
   /* Size processing */
@@ -463,7 +472,8 @@ void timeshift_filemgr_init ( void )
 /*
  * Terminate
  */
-void timeshift_filemgr_term ( void )
+void
+timeshift_filemgr_term(void)
 {
   char path[512];
 

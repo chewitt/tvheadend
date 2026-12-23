@@ -31,8 +31,7 @@
  * slot structure, because there is 1:1 mapping.
  */
 
-static int en50221_slot_create
-  (en50221_transport_t *cit, uint8_t number, en50221_slot_t **cil);
+static int en50221_slot_create(en50221_transport_t *cit, uint8_t number, en50221_slot_t **cil);
 static void en50221_slot_destroy(en50221_slot_t *cil);
 static int en50221_slot_connection_initiated(en50221_slot_t *cil);
 static void en50221_slot_reset(en50221_slot_t *cil);
@@ -41,15 +40,12 @@ static int en50221_slot_trigger_write_queue(en50221_slot_t *cil);
 static int en50221_slot_session_create
   (en50221_slot_t *cil, uint32_t resource_id);
 #endif
-static int en50221_slot_spdu_recv
-  (en50221_slot_t *cil, const uint8_t *data, size_t datalen);
+static int en50221_slot_spdu_recv(en50221_slot_t *cil, const uint8_t *data, size_t datalen);
 static int en50221_slot_monitor(en50221_slot_t *cil, int64_t clock);
-static int en50221_create_app
-  (en50221_slot_t *cil, uint32_t resource_id,
-   uint16_t session_id, en50221_app_t **cia);
+static int en50221_create_app(en50221_slot_t *cil, uint32_t resource_id,
+                              uint16_t session_id, en50221_app_t **cia);
 static void en50221_app_destroy(en50221_app_t *cia);
-static int en50221_app_handle
-  (en50221_app_t *cia, uint8_t status, const uint8_t *data, size_t datalen);
+static int en50221_app_handle(en50221_app_t *cia, uint8_t status, const uint8_t *data, size_t datalen);
 static int en50221_app_open(en50221_app_t *cia);
 static int en50221_app_monitor(en50221_app_t *cia, int64_t clock);
 
@@ -57,59 +53,61 @@ static int en50221_app_monitor(en50221_app_t *cia, int64_t clock);
  * Misc
  */
 
-static inline uint32_t get32(const uint8_t *p)
+static inline uint32_t
+get32(const uint8_t *p)
 {
   return (((uint32_t)p[0]) << 24) |
          (((uint32_t)p[1]) << 16) |
-         (((uint32_t)p[2]) <<  8) |
-                     p[3];
+         (((uint32_t)p[2]) << 8) |
+         p[3];
 }
 
-static inline uint32_t getatag(const uint8_t *p, size_t l)
+static inline uint32_t
+getatag(const uint8_t *p, size_t l)
 {
   if (l < 3)
     return CICAM_AOT_NONE + l;
   return (((uint32_t)p[0]) << 16) |
-         (((uint32_t)p[1]) <<  8) |
-                     p[2];
+         (((uint32_t)p[1]) << 8) |
+         p[2];
 }
 
 /*
  * Transport layer
  */
 
-#define CICAM_TDPU_SIZE      4096
-#define CICAM_TDPU_DATA_SIZE (CICAM_TDPU_SIZE-7)
+#define CICAM_TDPU_SIZE                  4096
+#define CICAM_TDPU_DATA_SIZE             (CICAM_TDPU_SIZE - 7)
 
 /* EN50221, Annex A.4.1.13 (pg70) */
-#define CICAM_T_SB           0x80  /* SB                             h<--m */
-#define CICAM_T_RCV          0x81  /* receive                        h-->m */
-#define CICAM_T_CREATE_TC    0x82  /* create transport connection    h-->m */
-#define CICAM_T_CTC_REPLY    0x83  /* ctc reply                      h<--m */
-#define CICAM_T_DELETE_TC    0x84  /* delete tc                      h<->m */
-#define CICAM_T_DTC_REPLY    0x85  /* delete tc reply                h<->m */
-#define CICAM_T_REQUEST_TC   0x86  /* request transport connection   h<--m */
-#define CICAM_T_NEW_TC       0x87  /* new tc (reply to request)      h-->m */
-#define CICAM_T_TC_ERROR     0x88  /* error creating tc              h-->m */
-#define CICAM_T_DATA_LAST    0xA0  /* data transfer                  h<->m */
-#define CICAM_T_DATA_MORE    0xA1  /* data transfer                  h<->m */
+#define CICAM_T_SB                       0x80  /* SB                             h<--m */
+#define CICAM_T_RCV                      0x81  /* receive                        h-->m */
+#define CICAM_T_CREATE_TC                0x82  /* create transport connection    h-->m */
+#define CICAM_T_CTC_REPLY                0x83  /* ctc reply                      h<--m */
+#define CICAM_T_DELETE_TC                0x84  /* delete tc                      h<->m */
+#define CICAM_T_DTC_REPLY                0x85  /* delete tc reply                h<->m */
+#define CICAM_T_REQUEST_TC               0x86  /* request transport connection   h<--m */
+#define CICAM_T_NEW_TC                   0x87  /* new tc (reply to request)      h-->m */
+#define CICAM_T_TC_ERROR                 0x88  /* error creating tc              h-->m */
+#define CICAM_T_DATA_LAST                0xA0  /* data transfer                  h<->m */
+#define CICAM_T_DATA_MORE                0xA1  /* data transfer                  h<->m */
 
 /* Session tags */
-#define CICAM_ST_SESSION_NUMBER              0x90
-#define CICAM_ST_OPEN_SESSION_REQUEST        0x91
-#define CICAM_ST_OPEN_SESSION_RESPONSE       0x92
-#define CICAM_ST_CREATE_SESSION              0x93
-#define CICAM_ST_CREATE_SESSION_RESPONSE     0x94
-#define CICAM_ST_CLOSE_SESSION_REQUEST       0x95
-#define CICAM_ST_CLOSE_SESSION_RESPONSE      0x96
+#define CICAM_ST_SESSION_NUMBER          0x90
+#define CICAM_ST_OPEN_SESSION_REQUEST    0x91
+#define CICAM_ST_OPEN_SESSION_RESPONSE   0x92
+#define CICAM_ST_CREATE_SESSION          0x93
+#define CICAM_ST_CREATE_SESSION_RESPONSE 0x94
+#define CICAM_ST_CLOSE_SESSION_REQUEST   0x95
+#define CICAM_ST_CLOSE_SESSION_RESPONSE  0x96
 
 /* Session state codes */
-#define CICAM_SS_OK                          0x00
-#define CICAM_SS_NOT_ALLOCATED               0xF0
+#define CICAM_SS_OK                      0x00
+#define CICAM_SS_NOT_ALLOCATED           0xF0
 
-int en50221_create_transport
-  (en50221_ops_t *ops, void *ops_aux, int slots,
-   const char *name, en50221_transport_t **_cit)
+int
+en50221_create_transport(en50221_ops_t *ops, void *ops_aux, int slots,
+                         const char *name, en50221_transport_t **_cit)
 {
   en50221_transport_t *cit;
 
@@ -125,7 +123,8 @@ int en50221_create_transport
   return 0;
 }
 
-static void en50221_transport_destroy_slots(en50221_transport_t *cit)
+static void
+en50221_transport_destroy_slots(en50221_transport_t *cit)
 {
   en50221_slot_t *slot;
 
@@ -133,7 +132,8 @@ static void en50221_transport_destroy_slots(en50221_transport_t *cit)
     en50221_slot_destroy(slot);
 }
 
-void en50221_transport_destroy(en50221_transport_t *cit)
+void
+en50221_transport_destroy(en50221_transport_t *cit)
 {
   if (cit == NULL)
     return;
@@ -143,7 +143,8 @@ void en50221_transport_destroy(en50221_transport_t *cit)
   free(cit);
 }
 
-static int en50221_transport_build_slots(en50221_transport_t *cit)
+static int
+en50221_transport_build_slots(en50221_transport_t *cit)
 {
   int i, r;
   for (i = 0; i < cit->cit_slot_count; i++) {
@@ -154,7 +155,8 @@ static int en50221_transport_build_slots(en50221_transport_t *cit)
   return 0;
 }
 
-int en50221_transport_reset(en50221_transport_t *cit)
+int
+en50221_transport_reset(en50221_transport_t *cit)
 {
   int r;
 
@@ -180,7 +182,7 @@ en50221_transport_pdu_write(en50221_transport_t *cit,
 
   buf[0] = tag;
   datalen++;
-if (datalen < 0x80) {
+  if (datalen < 0x80) {
     buf[1] = datalen & 0x7f;
     hlen = 2;
   } else if (datalen < 0x100) {
@@ -209,9 +211,8 @@ if (datalen < 0x80) {
   buf[hlen++] = tcnum;
   if (datalen > 1)
     memcpy(buf + hlen, data, datalen - 1);
-  return
-    cit->cit_ops->cihw_pdu_write(cit->cit_ops_aux, cil, tcnum,
-                                 buf, datalen + hlen - 1);
+  return cit->cit_ops->cihw_pdu_write(cit->cit_ops_aux, cil, tcnum,
+                                      buf, datalen + hlen - 1);
 }
 
 en50221_slot_t *
@@ -225,17 +226,19 @@ en50221_transport_find_slot(en50221_transport_t *cit, uint8_t slotnum)
   return NULL;
 }
 
-static int en50221_transport_broken(en50221_transport_t *cit,
-                                const uint8_t *data, size_t datalen)
+static int
+en50221_transport_broken(en50221_transport_t *cit,
+                         const uint8_t *data, size_t datalen)
 {
   cit->cit_broken = 1;
   tvhlog_hexdump(LS_EN50221, data, datalen);
   return -ENXIO;
 }
 
-int en50221_transport_read(en50221_transport_t *cit,
-                           uint8_t slotnum, uint8_t tcnum,
-                           const uint8_t *data, size_t datalen)
+int
+en50221_transport_read(en50221_transport_t *cit,
+                       uint8_t slotnum, uint8_t tcnum,
+                       const uint8_t *data, size_t datalen)
 {
   const uint8_t *p, *end;
   uint8_t tag;
@@ -249,13 +252,13 @@ int en50221_transport_read(en50221_transport_t *cit,
   if (slotnum + 1 != tcnum) {
     tvherror(LS_EN50221, "%s: invalid slot number 0x%02x and "
                          "transport connection id (0x%02x)",
-                         cit->cit_name, slotnum, tcnum);
+             cit->cit_name, slotnum, tcnum);
     return en50221_transport_broken(cit, data, datalen);
   }
   slot = en50221_transport_find_slot(cit, slotnum);
   if (slot == NULL) {
     tvherror(LS_EN50221, "%s: invalid slot number 0x%02x",
-                         cit->cit_name, slotnum);
+             cit->cit_name, slotnum);
     return en50221_transport_broken(cit, data, datalen);
   }
   if (datalen > 0)
@@ -315,7 +318,8 @@ int en50221_transport_read(en50221_transport_t *cit,
         break;
       }
       if (l > 1) {
-        p++; l--; /* what's this byte? tcnum? */
+        p++;
+        l--; /* what's this byte? tcnum? */
         if (tag == CICAM_T_DATA_LAST) {
           if (cit->cit_rmsg.sb_ptr == 0) {
             r = en50221_slot_spdu_recv(slot, p, l);
@@ -328,7 +332,7 @@ int en50221_transport_read(en50221_transport_t *cit,
           if (r < 0)
             return en50221_transport_broken(cit, data, datalen);
         } else {
-         sbuf_append(&cit->cit_rmsg, p, l);
+          sbuf_append(&cit->cit_rmsg, p, l);
         }
       }
       break;
@@ -341,7 +345,8 @@ int en50221_transport_read(en50221_transport_t *cit,
   return 0;
 }
 
-int en50221_transport_monitor(en50221_transport_t *cit, int64_t clock)
+int
+en50221_transport_monitor(en50221_transport_t *cit, int64_t clock)
 {
   en50221_slot_t *slot;
   int r;
@@ -368,8 +373,7 @@ int en50221_transport_monitor(en50221_transport_t *cit, int64_t clock)
  *  Slot/connection layer
  */
 static int
-en50221_slot_create
-  (en50221_transport_t *cit, uint8_t number, en50221_slot_t **cil)
+en50221_slot_create(en50221_transport_t *cit, uint8_t number, en50221_slot_t **cil)
 {
   en50221_slot_t *slot;
   char buf[128];
@@ -431,9 +435,9 @@ en50221_slot_reset(en50221_slot_t *cil)
   cil->cil_tcnum = 0;
 }
 
-static inline int en50221_slot_pdu_send
-  (en50221_slot_t *cil, uint8_t tag, const uint8_t *data, size_t datalen,
-   int reply_is_expected)
+static inline int
+en50221_slot_pdu_send(en50221_slot_t *cil, uint8_t tag, const uint8_t *data, size_t datalen,
+                      int reply_is_expected)
 {
   en50221_slot_wmsg_t *wmsg;
 
@@ -447,7 +451,8 @@ static inline int en50221_slot_pdu_send
   return 0;
 }
 
-static int en50221_slot_trigger_write_queue(en50221_slot_t *cil)
+static int
+en50221_slot_trigger_write_queue(en50221_slot_t *cil)
 {
   en50221_slot_wmsg_t *wmsg;
   int r = 0;
@@ -520,7 +525,8 @@ en50221_slot_disable(en50221_slot_t *cil)
   return 0;
 }
 
-static int en50221_slot_connection_initiated(en50221_slot_t *cil)
+static int
+en50221_slot_connection_initiated(en50221_slot_t *cil)
 {
   cil->cil_initiate_connection = 0;
   return 0;
@@ -577,8 +583,8 @@ static int en50221_slot_session_create
 }
 #endif
 
-static int en50221_slot_spdu_recv
-  (en50221_slot_t *cil, const uint8_t *data, size_t datalen)
+static int
+en50221_slot_spdu_recv(en50221_slot_t *cil, const uint8_t *data, size_t datalen)
 {
   en50221_app_t *app;
   uint16_t session;
@@ -590,7 +596,7 @@ static int en50221_slot_spdu_recv
   case CICAM_ST_SESSION_NUMBER:
     if (datalen <= 4) {
       tvherror(LS_EN50221, "%s: unhandled session number length %zd",
-                           cil->cil_name, datalen);
+               cil->cil_name, datalen);
       return -EINVAL;
     }
     session = (data[2] << 8) | data[3];
@@ -598,14 +604,15 @@ static int en50221_slot_spdu_recv
     if (app == NULL) {
       tvherror(LS_EN50221, "%s: unhandled session message length %zd "
                            "session number 0x%04x",
-                           cil->cil_name, datalen, session);
+               cil->cil_name, datalen, session);
       return -EINVAL;
     }
     return en50221_app_handle(app, data[1], data + 4, datalen - 4);
   case CICAM_ST_OPEN_SESSION_REQUEST:
     if (datalen != 6 || data[1] != 4) {
       tvherror(LS_EN50221, "%s: unhandled open session request length %zd "
-                           "data1 0x%02x", cil->cil_name, datalen, data[1]);
+                           "data1 0x%02x",
+               cil->cil_name, datalen, data[1]);
       return -EINVAL;
     }
     ri = get32(data + 2);
@@ -633,14 +640,15 @@ static int en50221_slot_spdu_recv
   case CICAM_ST_CREATE_SESSION_RESPONSE:
     if (datalen != 9 || data[1] != 7) {
       tvherror(LS_EN50221, "%s: unhandled create session response length %zd "
-                           "data1 0x%02x", cil->cil_name, datalen, data[1]);
+                           "data1 0x%02x",
+               cil->cil_name, datalen, data[1]);
       return -EINVAL;
     }
     ri = get32(data + 3);
     session = (data[7] << 8) | data[8];
     if (data[2] != CICAM_SS_OK) {
       tvherror(LS_EN50221, "%s: CAM rejected to create session 0x%04x",
-                           cil->cil_name, session);
+               cil->cil_name, session);
       return -EINVAL;
     }
     app = en50221_slot_find_session(cil, session);
@@ -653,14 +661,16 @@ static int en50221_slot_spdu_recv
   case CICAM_ST_CLOSE_SESSION_REQUEST:
     if (datalen != 4 || data[1] != 2) {
       tvherror(LS_EN50221, "%s: unhandled close session request length %zd "
-                           "data1 0x%02x", cil->cil_name, datalen, data[1]);
+                           "data1 0x%02x",
+               cil->cil_name, datalen, data[1]);
       return -EINVAL;
     }
     session = (data[2] << 8) | data[3];
     app = en50221_slot_find_session(cil, session);
     if (app == NULL) {
       tvherror(LS_EN50221, "%s: unhandled close session request, "
-                           "session number 0x%04x not found", cil->cil_name, session);
+                           "session number 0x%04x not found",
+               cil->cil_name, session);
       return -EINVAL;
     }
     en50221_app_destroy(app);
@@ -674,7 +684,7 @@ static int en50221_slot_spdu_recv
     if (datalen != 5 || data[1] != 3 || data[2]) {
       tvherror(LS_EN50221, "%s: unhandled close session response length %zd "
                            "data1 0x%02x data2 0x%02x",
-                           cil->cil_name, datalen, data[1], data[2]);
+               cil->cil_name, datalen, data[1], data[2]);
       return -EINVAL;
     }
     session = (data[3] << 8) | data[4];
@@ -682,7 +692,7 @@ static int en50221_slot_spdu_recv
     if (app == NULL) {
       tvherror(LS_EN50221, "%s: unhandled close session response, "
                            "session number 0x%04x not found",
-                           cil->cil_name, session);
+               cil->cil_name, session);
       return -EINVAL;
     }
     en50221_app_destroy(app);
@@ -718,14 +728,15 @@ en50221_slot_monitor(en50221_slot_t *cil, int64_t clock)
  */
 static LIST_HEAD(, en50221_app_prop) en50221_app_props;
 
-void en50221_register_app(en50221_app_prop_t *prop)
+void
+en50221_register_app(en50221_app_prop_t *prop)
 {
   LIST_INSERT_HEAD(&en50221_app_props, prop, ciap_link);
 }
 
-static int en50221_create_app
-  (en50221_slot_t *cil, uint32_t resource_id,
-   uint16_t session_id, en50221_app_t **cia)
+static int
+en50221_create_app(en50221_slot_t *cil, uint32_t resource_id,
+                   uint16_t session_id, en50221_app_t **cia)
 {
   en50221_app_prop_t *prop;
   en50221_app_t *app;
@@ -736,12 +747,12 @@ static int en50221_create_app
       break;
   if (prop == NULL)
     tvherror(LS_EN50221, "%s: unknown resource id %08x",
-                         cil->cil_name, resource_id);
+             cil->cil_name, resource_id);
   app = calloc(1, prop ? prop->ciap_struct_size : 0);
   if (app == NULL)
     return -ENOMEM;
   snprintf(buf, sizeof(buf), "%s-app%08x/%04X", cil->cil_name,
-                             resource_id, session_id);
+           resource_id, session_id);
   app->cia_name = tvh_strdup(buf);
   app->cia_slot = cil;
   app->cia_resource_id = resource_id;
@@ -751,7 +762,7 @@ static int en50221_create_app
   if (cia)
     *cia = app;
   tvhtrace(LS_EN50221, "%s: registered (%s)", app->cia_name,
-                       prop ? prop->ciap_name : "???");
+           prop ? prop->ciap_name : "???");
   return 0;
 }
 
@@ -767,14 +778,14 @@ en50221_app_destroy(en50221_app_t *cia)
   if (prop && prop->ciap_destroy)
     prop->ciap_destroy(cia);
   tvhtrace(LS_EN50221, "%s: destroyed (%s)", cia->cia_name,
-                       prop ? prop->ciap_name : "???");
+           prop ? prop->ciap_name : "???");
   free(cia->cia_name);
   free(cia);
 }
 
-int en50221_app_pdu_send
-  (en50221_app_t *app, uint32_t atag, const uint8_t *data, size_t datalen,
-   int reply_is_expected)
+int
+en50221_app_pdu_send(en50221_app_t *app, uint32_t atag, const uint8_t *data, size_t datalen,
+                     int reply_is_expected)
 {
   en50221_slot_t *slot = app->cia_slot;
   en50221_transport_t *cit = slot->cil_transport;
@@ -840,8 +851,7 @@ int en50221_app_pdu_send
 }
 
 static int
-en50221_app_handle
-  (en50221_app_t *cia, uint8_t status, const uint8_t *data, size_t datalen)
+en50221_app_handle(en50221_app_t *cia, uint8_t status, const uint8_t *data, size_t datalen)
 {
   en50221_app_prop_t *prop = cia->cia_prop;
   uint32_t atag;
@@ -887,9 +897,8 @@ en50221_app_monitor(en50221_app_t *cia, int64_t clock)
  */
 
 int
-en50221_extract_len
-  (const uint8_t *data, size_t datalen, const uint8_t **ptr, size_t *len,
-   const char *prefix, const char *pdu_name)
+en50221_extract_len(const uint8_t *data, size_t datalen, const uint8_t **ptr, size_t *len,
+                    const char *prefix, const char *pdu_name)
 {
   const uint8_t *p, *end;
   uint32_t j;

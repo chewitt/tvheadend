@@ -26,12 +26,11 @@
 #include "intlconv.h"
 
 static int
-api_intlconv_charset_enum
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_intlconv_charset_enum(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   const char **chrst;
   htsmsg_t *l;
-  
+
   l = htsmsg_create_list();
   chrst = intlconv_charsets;
   while (*chrst) {
@@ -43,7 +42,8 @@ api_intlconv_charset_enum
   return 0;
 }
 
-void api_intlconv_init ( void )
+void
+api_intlconv_init(void)
 {
   static api_hook_t ah[] = {
 

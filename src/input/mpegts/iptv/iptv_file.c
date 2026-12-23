@@ -38,13 +38,13 @@ typedef struct file_priv {
  * Read thread
  */
 static void *
-iptv_file_thread ( void *aux )
+iptv_file_thread(void *aux)
 {
   iptv_mux_t *im = aux;
   file_priv_t *fp = im->im_data;
   ssize_t r;
   int fd = fp->fd, pause = 0;
-  char buf[32*1024];
+  char buf[32 * 1024];
   off_t off = 0;
   int64_t mono;
   int e;
@@ -94,8 +94,7 @@ iptv_file_thread ( void *aux )
  * Open file
  */
 static int
-iptv_file_start
-  ( iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url )
+iptv_file_start(iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *url)
 {
   file_priv_t *fp;
   int fd = tvh_open(raw + 7, O_RDONLY | O_NONBLOCK, 0);
@@ -115,8 +114,7 @@ iptv_file_start
 }
 
 static void
-iptv_file_stop
-  ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_file_stop(iptv_input_t *mi, iptv_mux_t *im)
 {
   file_priv_t *fp = im->im_data;
   int rd = fp->fd;
@@ -137,15 +135,13 @@ iptv_file_stop
  */
 
 void
-iptv_file_init ( void )
+iptv_file_init(void)
 {
   static iptv_handler_t ih[] = {
-    {
-      .scheme = "file",
+    { .scheme = "file",
       .buffer_limit = 5000,
-      .start  = iptv_file_start,
-      .stop   = iptv_file_stop
-    },
+      .start = iptv_file_start,
+      .stop = iptv_file_stop },
   };
   iptv_handler_register(ih, ARRAY_SIZE(ih));
 }

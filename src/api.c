@@ -24,21 +24,21 @@
 #include <string.h>
 
 typedef struct api_link {
-  const api_hook_t   *hook;
-  RB_ENTRY(api_link)  link;
+  const api_hook_t *hook;
+  RB_ENTRY(api_link) link;
 } api_link_t;
 
-RB_HEAD(,api_link) api_hook_tree;
+RB_HEAD(, api_link) api_hook_tree;
 SKEL_DECLARE(api_skel, api_link_t);
 
-static int ah_cmp
-  ( api_link_t *a, api_link_t *b )
+static int
+ah_cmp(api_link_t *a, api_link_t *b)
 {
   return strcmp(a->hook->ah_subsystem, b->hook->ah_subsystem);
 }
 
 void
-api_register ( const api_hook_t *hook )
+api_register(const api_hook_t *hook)
 {
   api_link_t *t;
   SKEL_ALLOC(api_skel);
@@ -53,7 +53,7 @@ api_register ( const api_hook_t *hook )
 }
 
 void
-api_register_all ( const api_hook_t *hooks )
+api_register_all(const api_hook_t *hooks)
 {
   while (hooks->ah_subsystem) {
     api_register(hooks);
@@ -62,8 +62,8 @@ api_register_all ( const api_hook_t *hooks )
 }
 
 int
-api_exec ( access_t *perm, const char *subsystem,
-           htsmsg_t *args, htsmsg_t **resp )
+api_exec(access_t *perm, const char *subsystem,
+         htsmsg_t *args, htsmsg_t **resp)
 {
   api_hook_t h;
   api_link_t *ah, skel;
@@ -78,7 +78,7 @@ api_exec ( access_t *perm, const char *subsystem,
   //       this is all setup during init (if this changes the code will
   //       need updating)
   h.ah_subsystem = subsystem;
-  skel.hook      = &h;
+  skel.hook = &h;
   ah = RB_FIND(&api_hook_tree, &skel, link, ah_cmp);
 
   if (!ah) {
@@ -104,15 +104,14 @@ api_exec ( access_t *perm, const char *subsystem,
 }
 
 static int
-api_serverinfo
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_serverinfo(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   *resp = htsmsg_create_map();
-  htsmsg_add_str(*resp, "sw_version",   tvheadend_version);
-  htsmsg_add_u32(*resp, "api_version",  TVH_API_VERSION);
-  htsmsg_add_str(*resp, "name",         "Tvheadend");
+  htsmsg_add_str(*resp, "sw_version", tvheadend_version);
+  htsmsg_add_u32(*resp, "api_version", TVH_API_VERSION);
+  htsmsg_add_str(*resp, "name", "Tvheadend");
   if (tvheadend_webroot)
-    htsmsg_add_str(*resp, "webroot",      tvheadend_webroot);
+    htsmsg_add_str(*resp, "webroot", tvheadend_webroot);
   htsmsg_add_msg(*resp, "capabilities", tvheadend_capabilities_list(1));
   /* The build date, which the classic about.html page also shows to
    * web interface users. */
@@ -125,8 +124,7 @@ api_serverinfo
  * admins. It has a call of its own, so serverinfo stays small.
  * API version 20. */
 static int
-api_serverinfo_build
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_serverinfo_build(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   *resp = htsmsg_create_map();
   htsmsg_add_str(*resp, "build_config", build_config_str);
@@ -134,8 +132,7 @@ api_serverinfo_build
 }
 
 static int
-api_pathlist
-  ( access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp )
+api_pathlist(access_t *perm, void *opaque, const char *op, htsmsg_t *args, htsmsg_t **resp)
 {
   api_link_t *t;
   *resp = htsmsg_create_list();
@@ -145,7 +142,8 @@ api_pathlist
   return 0;
 }
 
-void api_init ( void )
+void
+api_init(void)
 {
   static api_hook_t h[] = {
     { "serverinfo", ACCESS_ANONYMOUS, api_serverinfo, NULL },
@@ -182,7 +180,8 @@ void api_init ( void )
   api_wizard_init();
 }
 
-void api_done ( void )
+void
+api_done(void)
 {
   api_link_t *t;
 

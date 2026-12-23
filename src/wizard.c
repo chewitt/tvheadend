@@ -34,19 +34,22 @@
  *
  */
 
-static const void *empty_get(void *o)
+static const void *
+empty_get(void *o)
 {
   prop_sbuf[0] = '\0';
   return &prop_sbuf_ptr;
 }
 
-static const void *icon_get(void *o)
+static const void *
+icon_get(void *o)
 {
   strcpy(prop_sbuf, "static/img/logobig.png");
   return &prop_sbuf_ptr;
 }
 
-static const void *description_get(wizard_page_t *page, const char **doc)
+static const void *
+description_get(wizard_page_t *page, const char **doc)
 {
   htsbuf_queue_t q;
 
@@ -65,13 +68,14 @@ static const void *description_get(wizard_page_t *page, const char **doc)
   return &page->desc;
 }
 
-#define SPECIAL_PROP(idval, getfcn) { \
-  .type = PT_STR, \
-  .id   = idval, \
-  .name = "", \
-  .get  = getfcn, \
-  .opts = PO_RDONLY | PO_NOUI \
-}
+#define SPECIAL_PROP(idval, getfcn) \
+  {                                 \
+    .type = PT_STR,                 \
+    .id = idval,                    \
+    .name = "",                     \
+    .get = getfcn,                  \
+    .opts = PO_RDONLY | PO_NOUI     \
+  }
 
 #define PREV_BUTTON(page) SPECIAL_PROP("page_prev_" STRINGIFY(page), empty_get)
 #define NEXT_BUTTON(page) SPECIAL_PROP("page_next_" STRINGIFY(page), empty_get)
@@ -80,34 +84,35 @@ static const void *description_get(wizard_page_t *page, const char **doc)
 #define DESCRIPTION(page) SPECIAL_PROP("description", wizard_description_##page)
 #define PROGRESS(fcn)     SPECIAL_PROP("progress", fcn)
 
-#define DESCRIPTION_FCN(page) \
-extern const char *tvh_doc_wizard_##page[]; \
-static const void *wizard_description_##page(void *o) \
-{ \
-  return description_get(o, tvh_doc_wizard_##page); \
-}
+#define DESCRIPTION_FCN(page)                           \
+  extern const char *tvh_doc_wizard_##page[];           \
+  static const void *wizard_description_##page(void *o) \
+  {                                                     \
+    return description_get(o, tvh_doc_wizard_##page);   \
+  }
 
-#define BASIC_STR_OPS(stru, field) \
-static const void *wizard_get_value_##field(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  stru *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->field); \
-  return &prop_sbuf_ptr; \
-} \
-static int wizard_set_value_##field(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  stru *w = p->aux; \
-  snprintf(w->field, sizeof(w->field), "%s", (const char *)v); \
-  return 1; \
-}
+#define BASIC_STR_OPS(stru, field)                               \
+  static const void *wizard_get_value_##field(void *o)           \
+  {                                                              \
+    wizard_page_t *p = o;                                        \
+    stru *w = p->aux;                                            \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->field);          \
+    return &prop_sbuf_ptr;                                       \
+  }                                                              \
+  static int wizard_set_value_##field(void *o, const void *v)    \
+  {                                                              \
+    wizard_page_t *p = o;                                        \
+    stru *w = p->aux;                                            \
+    snprintf(w->field, sizeof(w->field), "%s", (const char *)v); \
+    return 1;                                                    \
+  }
 
 /*
  *
  */
 
-static void page_free(wizard_page_t *page)
+static void
+page_free(wizard_page_t *page)
 {
   free(page->desc);
   free(page->aux);
@@ -115,8 +120,8 @@ static void page_free(wizard_page_t *page)
   free(page);
 }
 
-static wizard_page_t *page_init
-  (const char *name, const char *class_name, const char *caption)
+static wizard_page_t *
+page_init(const char *name, const char *class_name, const char *caption)
 {
   wizard_page_t *page = tvh_calloc(1, sizeof(*page));
   idclass_t *ic = tvh_calloc(1, sizeof(*ic));
@@ -141,7 +146,8 @@ typedef struct wizard_hello {
 } wizard_hello_t;
 
 
-static void hello_changed(idnode_t *in)
+static void
+hello_changed(idnode_t *in)
 {
   wizard_page_t *p = (wizard_page_t *)in;
   wizard_hello_t *w = p->aux;
@@ -177,62 +183,55 @@ BASIC_STR_OPS(wizard_hello_t, epg_lang3)
 
 DESCRIPTION_FCN(hello)
 
-wizard_page_t *wizard_hello(const char *lang)
+wizard_page_t *
+wizard_hello(const char *lang)
 {
   static const property_group_t groups[] = {
     {
-      .name     = N_("Web interface"),
-      .number   = 1,
+      .name = N_("Web interface"),
+      .number = 1,
     },
     {
-      .name     = N_("EPG Language (priority order)"),
-      .number   = 2,
+      .name = N_("EPG Language (priority order)"),
+      .number = 2,
     },
     {}
   };
   static const property_t props[] = {
-    {
-      .type     = PT_STR,
-      .id       = "ui_lang",
-      .name     = N_("Language"),
-      .desc     = N_("Select the default user interface language. "
-                     "This can be overridden later in \"Access Entries\" "
-                     "on a per-user basis."),
-      .get      = wizard_get_value_ui_lang,
-      .set      = wizard_set_value_ui_lang,
-      .list     = language_get_ui_list,
-      .group    = 1
-    },
-    {
-      .type     = PT_STR,
-      .id       = "epg_lang1",
-      .name     = N_("Language 1"),
-      .desc     = N_("Select high priority (default) EPG language."),
-      .get      = wizard_get_value_epg_lang1,
-      .set      = wizard_set_value_epg_lang1,
-      .list     = language_get_list,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "epg_lang2",
-      .name     = N_("Language 2"),
-      .desc     = N_("Select medium priority EPG language."),
-      .get      = wizard_get_value_epg_lang2,
-      .set      = wizard_set_value_epg_lang2,
-      .list     = language_get_list,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "epg_lang3",
-      .name     = N_("Language 3"),
-      .desc     = N_("Select low priority EPG language."),
-      .get      = wizard_get_value_epg_lang3,
-      .set      = wizard_set_value_epg_lang3,
-      .list     = language_get_list,
-      .group    = 2
-    },
+    { .type = PT_STR,
+      .id = "ui_lang",
+      .name = N_("Language"),
+      .desc = N_("Select the default user interface language. "
+                 "This can be overridden later in \"Access Entries\" "
+                 "on a per-user basis."),
+      .get = wizard_get_value_ui_lang,
+      .set = wizard_set_value_ui_lang,
+      .list = language_get_ui_list,
+      .group = 1 },
+    { .type = PT_STR,
+      .id = "epg_lang1",
+      .name = N_("Language 1"),
+      .desc = N_("Select high priority (default) EPG language."),
+      .get = wizard_get_value_epg_lang1,
+      .set = wizard_set_value_epg_lang1,
+      .list = language_get_list,
+      .group = 2 },
+    { .type = PT_STR,
+      .id = "epg_lang2",
+      .name = N_("Language 2"),
+      .desc = N_("Select medium priority EPG language."),
+      .get = wizard_get_value_epg_lang2,
+      .set = wizard_set_value_epg_lang2,
+      .list = language_get_list,
+      .group = 2 },
+    { .type = PT_STR,
+      .id = "epg_lang3",
+      .name = N_("Language 3"),
+      .desc = N_("Select low priority EPG language."),
+      .get = wizard_get_value_epg_lang3,
+      .set = wizard_set_value_epg_lang3,
+      .list = language_get_list,
+      .group = 2 },
     ICON(),
     DESCRIPTION(hello),
     NEXT_BUTTON(login),
@@ -240,7 +239,7 @@ wizard_page_t *wizard_hello(const char *lang)
   };
   wizard_page_t *page =
     page_init("hello", "wizard_hello",
-    N_("Welcome"));
+              N_("Welcome"));
   idclass_t *ic = (idclass_t *)page->idnode.in_class;
   wizard_hello_t *w;
   htsmsg_t *m;
@@ -290,7 +289,8 @@ typedef struct wizard_login {
  * Does the username have an enabled password entry with a password
  * that the wizard does not replace?
  */
-static int login_has_other_password(const char *username)
+static int
+login_has_other_password(const char *username)
 {
   const passwd_entry_t *pw;
 
@@ -309,7 +309,8 @@ static int login_has_other_password(const char *username)
  * so a first run with it passes. Like wizard_admin_has_credentials(),
  * this ignores the allowed networks.
  */
-static int login_keeps_admin(const wizard_login_t *w)
+static int
+login_keeps_admin(const wizard_login_t *w)
 {
   extern const char *superuser_username;
   extern const char *superuser_password;
@@ -330,7 +331,8 @@ static int login_keeps_admin(const wizard_login_t *w)
   return 0;
 }
 
-static void login_changed(idnode_t *in)
+static void
+login_changed(idnode_t *in)
 {
   wizard_page_t *p = (wizard_page_t *)in;
   wizard_login_t *w = p->aux;
@@ -442,74 +444,65 @@ BASIC_STR_OPS(wizard_login_t, password)
 
 DESCRIPTION_FCN(login)
 
-wizard_page_t *wizard_login(const char *lang)
+wizard_page_t *
+wizard_login(const char *lang)
 {
   static const property_group_t groups[] = {
     {
-      .name     = N_("Network access"),
-      .number   = 1,
+      .name = N_("Network access"),
+      .number = 1,
     },
     {
-      .name     = N_("Administrator login"),
-      .number   = 2,
+      .name = N_("Administrator login"),
+      .number = 2,
     },
     {
-      .name     = N_("User login"),
-      .number   = 3,
+      .name = N_("User login"),
+      .number = 3,
     },
     {}
   };
   static const property_t props[] = {
-    {
-      .type     = PT_STR,
-      .id       = "network",
-      .name     = N_("Allowed network"),
-      .desc     = N_("Enter allowed network prefix(es). You can enter a "
-                     "comma-separated list of prefixes here."),
-      .get      = wizard_get_value_network,
-      .set      = wizard_set_value_network,
-      .group    = 1
-    },
-    {
-      .type     = PT_STR,
-      .id       = "admin_username",
-      .name     = N_("Admin username"),
-      .desc     = N_("Enter an administrator username. "
-                     "Note: do not use the same username as the "
-                     "superuser backdoor account."),
-      .get      = wizard_get_value_admin_username,
-      .set      = wizard_set_value_admin_username,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "admin_password",
-      .name     = N_("Admin password"),
-      .desc     = N_("Enter an administrator password."),
-      .get      = wizard_get_value_admin_password,
-      .set      = wizard_set_value_admin_password,
-      .opts     = PO_PASSWORD,
-      .group    = 2
-    },
-    {
-      .type     = PT_STR,
-      .id       = "username",
-      .name     = N_("Username"),
-      .desc     = N_("Enter a non-admin user username."),
-      .get      = wizard_get_value_username,
-      .set      = wizard_set_value_username,
-      .group    = 3
-    },
-    {
-      .type     = PT_STR,
-      .id       = "password",
-      .name     = N_("Password"),
-      .desc     = N_("Enter a non-admin user password."),
-      .get      = wizard_get_value_password,
-      .set      = wizard_set_value_password,
-      .opts     = PO_PASSWORD,
-      .group    = 3
-    },
+    { .type = PT_STR,
+      .id = "network",
+      .name = N_("Allowed network"),
+      .desc = N_("Enter allowed network prefix(es). You can enter a "
+                 "comma-separated list of prefixes here."),
+      .get = wizard_get_value_network,
+      .set = wizard_set_value_network,
+      .group = 1 },
+    { .type = PT_STR,
+      .id = "admin_username",
+      .name = N_("Admin username"),
+      .desc = N_("Enter an administrator username. "
+                 "Note: do not use the same username as the "
+                 "superuser backdoor account."),
+      .get = wizard_get_value_admin_username,
+      .set = wizard_set_value_admin_username,
+      .group = 2 },
+    { .type = PT_STR,
+      .id = "admin_password",
+      .name = N_("Admin password"),
+      .desc = N_("Enter an administrator password."),
+      .get = wizard_get_value_admin_password,
+      .set = wizard_set_value_admin_password,
+      .opts = PO_PASSWORD,
+      .group = 2 },
+    { .type = PT_STR,
+      .id = "username",
+      .name = N_("Username"),
+      .desc = N_("Enter a non-admin user username."),
+      .get = wizard_get_value_username,
+      .set = wizard_set_value_username,
+      .group = 3 },
+    { .type = PT_STR,
+      .id = "password",
+      .name = N_("Password"),
+      .desc = N_("Enter a non-admin user password."),
+      .get = wizard_get_value_password,
+      .set = wizard_set_value_password,
+      .opts = PO_PASSWORD,
+      .group = 3 },
     ICON(),
     DESCRIPTION(login),
     PREV_BUTTON(hello),
@@ -518,7 +511,7 @@ wizard_page_t *wizard_login(const char *lang)
   };
   wizard_page_t *page =
     page_init("login", "wizard_login",
-    N_("Access Control"));
+              N_("Access Control"));
   idclass_t *ic = (idclass_t *)page->idnode.in_class;
   wizard_login_t *w;
   access_entry_t *ae;
@@ -563,15 +556,16 @@ wizard_page_t *wizard_login(const char *lang)
 #define WIZARD_NETWORKS 6
 
 typedef struct wizard_network {
-  char lang        [64];
-  property_t props [WIZARD_NETWORKS * 3 + 10];
-  char tuner       [WIZARD_NETWORKS][64];
-  char tunerid     [WIZARD_NETWORKS][UUID_HEX_SIZE];
+  char lang[64];
+  property_t props[WIZARD_NETWORKS * 3 + 10];
+  char tuner[WIZARD_NETWORKS][64];
+  char tunerid[WIZARD_NETWORKS][UUID_HEX_SIZE];
   char network_type[WIZARD_NETWORKS][64];
   htsmsg_t *network_types[WIZARD_NETWORKS];
 } wizard_network_t;
 
-static void network_free(wizard_page_t *page)
+static void
+network_free(wizard_page_t *page)
 {
   wizard_network_t *w = page->aux;
   int idx;
@@ -581,7 +575,8 @@ static void network_free(wizard_page_t *page)
   page_free(page);
 }
 
-static void network_changed(idnode_t *in)
+static void
+network_changed(idnode_t *in)
 {
   wizard_page_t *p = (wizard_page_t *)in;
   wizard_network_t *w = p->aux;
@@ -611,82 +606,86 @@ static void network_changed(idnode_t *in)
   }
 }
 
-#define NETWORK_GROUP(num) { \
-  .name     = N_("Network " STRINGIFY(num)), \
-  .number   = num, \
-}
+#define NETWORK_GROUP(num)                 \
+  {                                        \
+    .name = N_("Network " STRINGIFY(num)), \
+    .number = num,                         \
+  }
 
-#define NETWORK(num) { \
-  .type = PT_STR, \
-  .id   = "tuner" STRINGIFY(num), \
-  .name = N_("Tuner"), \
-  .desc = N_("Name of the tuner."), \
-  .get  = network_get_tvalue##num, \
-  .opts = PO_RDONLY, \
-  .group = num, \
-}, { \
-  .type = PT_STR, \
-  .id   = "tunerid" STRINGIFY(num), \
-  .name = "Tuner", \
-  .desc = N_("Name of the tuner."), \
-  .get  = network_get_tidvalue##num, \
-  .set  = network_set_tidvalue##num, \
-  .opts = PO_PERSIST | PO_NOUI, \
-}, { \
-  .type = PT_STR, \
-  .id   = "network" STRINGIFY(num), \
-  .name = N_("Network type"), \
-  .desc = N_("Select an available network type for this tuner."), \
-  .get  = network_get_value##num, \
-  .set  = network_set_value##num, \
-  .list = network_get_list##num, \
-  .opts = PO_LISTONLY, \
-  .group = num, \
-}
+#define NETWORK(num)                                                \
+  {                                                                 \
+    .type = PT_STR,                                                 \
+    .id = "tuner" STRINGIFY(num),                                   \
+    .name = N_("Tuner"),                                            \
+    .desc = N_("Name of the tuner."),                               \
+    .get = network_get_tvalue##num,                                 \
+    .opts = PO_RDONLY,                                              \
+    .group = num,                                                   \
+  },                                                                \
+    {                                                               \
+      .type = PT_STR,                                               \
+      .id = "tunerid" STRINGIFY(num),                               \
+      .name = "Tuner",                                              \
+      .desc = N_("Name of the tuner."),                             \
+      .get = network_get_tidvalue##num,                             \
+      .set = network_set_tidvalue##num,                             \
+      .opts = PO_PERSIST | PO_NOUI,                                 \
+    },                                                              \
+  {                                                                 \
+    .type = PT_STR,                                                 \
+    .id = "network" STRINGIFY(num),                                 \
+    .name = N_("Network type"),                                     \
+    .desc = N_("Select an available network type for this tuner."), \
+    .get = network_get_value##num,                                  \
+    .set = network_set_value##num,                                  \
+    .list = network_get_list##num,                                  \
+    .opts = PO_LISTONLY,                                            \
+    .group = num,                                                   \
+  }
 
-#define NETWORK_FCN(num) \
-static const void *network_get_tvalue##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->tuner[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static const void *network_get_tidvalue##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->tunerid[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static int network_set_tidvalue##num(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  snprintf(w->tunerid[num-1], sizeof(w->tunerid[num-1]), "%s", (const char *)v); \
-  return 1; \
-} \
-static const void *network_get_value##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->network_type[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static int network_set_value##num(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  snprintf(w->network_type[num-1], sizeof(w->network_type[num-1]), "%s", (const char *)v); \
-  return 1; \
-} \
-static htsmsg_t *network_get_list##num(void *o, const char *lang) \
-{ \
-  if (o == NULL) return NULL; \
-  wizard_page_t *p = o; \
-  wizard_network_t *w = p->aux; \
-  return htsmsg_copy(w->network_types[num-1]); \
-}
+#define NETWORK_FCN(num)                                                                         \
+  static const void *network_get_tvalue##num(void *o)                                            \
+  {                                                                                              \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->tuner[num - 1]);                                 \
+    return &prop_sbuf_ptr;                                                                       \
+  }                                                                                              \
+  static const void *network_get_tidvalue##num(void *o)                                          \
+  {                                                                                              \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->tunerid[num - 1]);                               \
+    return &prop_sbuf_ptr;                                                                       \
+  }                                                                                              \
+  static int network_set_tidvalue##num(void *o, const void *v)                                   \
+  {                                                                                              \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    snprintf(w->tunerid[num - 1], sizeof(w->tunerid[num - 1]), "%s", (const char *)v);           \
+    return 1;                                                                                    \
+  }                                                                                              \
+  static const void *network_get_value##num(void *o)                                             \
+  {                                                                                              \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->network_type[num - 1]);                          \
+    return &prop_sbuf_ptr;                                                                       \
+  }                                                                                              \
+  static int network_set_value##num(void *o, const void *v)                                      \
+  {                                                                                              \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    snprintf(w->network_type[num - 1], sizeof(w->network_type[num - 1]), "%s", (const char *)v); \
+    return 1;                                                                                    \
+  }                                                                                              \
+  static htsmsg_t *network_get_list##num(void *o, const char *lang)                              \
+  {                                                                                              \
+    if (o == NULL) return NULL;                                                                  \
+    wizard_page_t *p = o;                                                                        \
+    wizard_network_t *w = p->aux;                                                                \
+    return htsmsg_copy(w->network_types[num - 1]);                                               \
+  }
 
 NETWORK_FCN(1)
 NETWORK_FCN(2)
@@ -697,7 +696,8 @@ NETWORK_FCN(6)
 
 DESCRIPTION_FCN(network)
 
-wizard_page_t *wizard_network(const char *lang)
+wizard_page_t *
+wizard_network(const char *lang)
 {
   static const property_group_t groups[] = {
     NETWORK_GROUP(1),
@@ -781,20 +781,22 @@ wizard_page_t *wizard_network(const char *lang)
  */
 
 typedef struct wizard_muxes {
-  char lang        [64];
-  property_t props [WIZARD_NETWORKS * 3 + 10];
-  char network     [WIZARD_NETWORKS][64];
-  char networkid   [WIZARD_NETWORKS][UUID_HEX_SIZE];
-  char muxes       [WIZARD_NETWORKS][64];
-  char iptv_url    [WIZARD_NETWORKS][512];
+  char lang[64];
+  property_t props[WIZARD_NETWORKS * 3 + 10];
+  char network[WIZARD_NETWORKS][64];
+  char networkid[WIZARD_NETWORKS][UUID_HEX_SIZE];
+  char muxes[WIZARD_NETWORKS][64];
+  char iptv_url[WIZARD_NETWORKS][512];
 } wizard_muxes_t;
 
-static void muxes_free(wizard_page_t *page)
+static void
+muxes_free(wizard_page_t *page)
 {
   page_free(page);
 }
 
-static void muxes_changed(idnode_t *in)
+static void
+muxes_changed(idnode_t *in)
 {
   wizard_page_t *p = (wizard_page_t *)in;
   wizard_muxes_t *w = p->aux;
@@ -814,7 +816,7 @@ static void muxes_changed(idnode_t *in)
 #endif
 #if ENABLE_IPTV
     if (idnode_is_instance(&mn->mn_id, &iptv_auto_network_class) &&
-               w->iptv_url[idx][0]) {
+        w->iptv_url[idx][0]) {
       htsmsg_t *m = htsmsg_create_map();
       htsmsg_add_str(m, "url", w->iptv_url[idx]);
       htsmsg_add_u32(m, "max_streams", 1);
@@ -827,7 +829,8 @@ static void muxes_changed(idnode_t *in)
   }
 }
 
-static const void *muxes_progress_get(void *o)
+static const void *
+muxes_progress_get(void *o)
 {
   wizard_page_t *p = o;
   wizard_muxes_t *w = p->aux;
@@ -835,78 +838,84 @@ static const void *muxes_progress_get(void *o)
   return &prop_sbuf_ptr;
 }
 
-#define MUXES(num) { \
-  .type = PT_STR, \
-  .id   = "network" STRINGIFY(num), \
-  .name = N_("Network"), \
-  .get  = muxes_get_nvalue##num, \
-  .opts = PO_RDONLY, \
-  .group = num, \
-}, { \
-  .type = PT_STR, \
-  .id   = "networkid" STRINGIFY(num), \
-  .name = "Network", \
-  .get  = muxes_get_idvalue##num, \
-  .set  = muxes_set_idvalue##num, \
-  .opts = PO_PERSIST | PO_NOUI, \
-}, { \
-  .type = PT_STR, \
-  .id   = "muxes" STRINGIFY(num), \
-  .name = N_("Pre-defined muxes"), \
-  .get  = muxes_get_value##num, \
-  .set  = muxes_set_value##num, \
-  .list = muxes_get_list##num, \
-  .group = num, \
-}
+#define MUXES(num)                      \
+  {                                     \
+    .type = PT_STR,                     \
+    .id = "network" STRINGIFY(num),     \
+    .name = N_("Network"),              \
+    .get = muxes_get_nvalue##num,       \
+    .opts = PO_RDONLY,                  \
+    .group = num,                       \
+  },                                    \
+    {                                   \
+      .type = PT_STR,                   \
+      .id = "networkid" STRINGIFY(num), \
+      .name = "Network",                \
+      .get = muxes_get_idvalue##num,    \
+      .set = muxes_set_idvalue##num,    \
+      .opts = PO_PERSIST | PO_NOUI,     \
+    },                                  \
+  {                                     \
+    .type = PT_STR,                     \
+    .id = "muxes" STRINGIFY(num),       \
+    .name = N_("Pre-defined muxes"),    \
+    .get = muxes_get_value##num,        \
+    .set = muxes_set_value##num,        \
+    .list = muxes_get_list##num,        \
+    .group = num,                       \
+  }
 
-#define MUXES_IPTV(num) { \
-  .type = PT_STR, \
-  .id   = "network" STRINGIFY(num), \
-  .name = N_("Network"), \
-  .desc = N_("Name of the network."), \
-  .get  = muxes_get_nvalue##num, \
-  .opts = PO_RDONLY, \
-  .group = num, \
-}, { \
-  .type = PT_STR, \
-  .id   = "networkid" STRINGIFY(num), \
-  .name = "Network", \
-  .desc = N_("ID of the network."), \
-  .get  = muxes_get_idvalue##num, \
-  .set  = muxes_set_idvalue##num, \
-  .opts = PO_PERSIST | PO_NOUI, \
-}, { \
-  .type = PT_STR, \
-  .id   = "muxes" STRINGIFY(num), \
-  .name = N_("URL"), \
-  .desc = N_("URL of the M3U playlist."), \
-  .get  = muxes_get_iptv_value##num, \
-  .set  = muxes_set_iptv_value##num, \
-  .group = num, \
-}
+#define MUXES_IPTV(num)                     \
+  {                                         \
+    .type = PT_STR,                         \
+    .id = "network" STRINGIFY(num),         \
+    .name = N_("Network"),                  \
+    .desc = N_("Name of the network."),     \
+    .get = muxes_get_nvalue##num,           \
+    .opts = PO_RDONLY,                      \
+    .group = num,                           \
+  },                                        \
+    {                                       \
+      .type = PT_STR,                       \
+      .id = "networkid" STRINGIFY(num),     \
+      .name = "Network",                    \
+      .desc = N_("ID of the network."),     \
+      .get = muxes_get_idvalue##num,        \
+      .set = muxes_set_idvalue##num,        \
+      .opts = PO_PERSIST | PO_NOUI,         \
+    },                                      \
+  {                                         \
+    .type = PT_STR,                         \
+    .id = "muxes" STRINGIFY(num),           \
+    .name = N_("URL"),                      \
+    .desc = N_("URL of the M3U playlist."), \
+    .get = muxes_get_iptv_value##num,       \
+    .set = muxes_set_iptv_value##num,       \
+    .group = num,                           \
+  }
 
-#define MUXES_FCN(num) \
-static const void *muxes_get_nvalue##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->network[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static const void *muxes_get_idvalue##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->networkid[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static int muxes_set_idvalue##num(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(w->networkid[num-1], sizeof(w->networkid[num-1]), "%s", (const char *)v); \
-  return 1; \
-}
+#define MUXES_FCN(num)                                                                     \
+  static const void *muxes_get_nvalue##num(void *o)                                        \
+  {                                                                                        \
+    wizard_page_t *p = o;                                                                  \
+    wizard_muxes_t *w = p->aux;                                                            \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->network[num - 1]);                         \
+    return &prop_sbuf_ptr;                                                                 \
+  }                                                                                        \
+  static const void *muxes_get_idvalue##num(void *o)                                       \
+  {                                                                                        \
+    wizard_page_t *p = o;                                                                  \
+    wizard_muxes_t *w = p->aux;                                                            \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->networkid[num - 1]);                       \
+    return &prop_sbuf_ptr;                                                                 \
+  }                                                                                        \
+  static int muxes_set_idvalue##num(void *o, const void *v)                                \
+  {                                                                                        \
+    wizard_page_t *p = o;                                                                  \
+    wizard_muxes_t *w = p->aux;                                                            \
+    snprintf(w->networkid[num - 1], sizeof(w->networkid[num - 1]), "%s", (const char *)v); \
+    return 1;                                                                              \
+  }
 
 MUXES_FCN(1)
 MUXES_FCN(2)
@@ -917,29 +926,29 @@ MUXES_FCN(6)
 
 #if ENABLE_MPEGTS_DVB
 
-#define MUXES_FCN_DVB(num) \
-static const void *muxes_get_value##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->muxes[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static int muxes_set_value##num(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(w->muxes[num-1], sizeof(w->muxes[num-1]), "%s", (const char *)v); \
-  return 1; \
-} \
-static htsmsg_t *muxes_get_list##num(void *o, const char *lang) \
-{ \
-  if (o == NULL) return NULL; \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  mpegts_network_t *mn = mpegts_network_find(w->networkid[num-1]); \
-  return mn ? dvb_network_class_scanfile_list(mn, lang) : NULL; \
-}
+#define MUXES_FCN_DVB(num)                                                         \
+  static const void *muxes_get_value##num(void *o)                                 \
+  {                                                                                \
+    wizard_page_t *p = o;                                                          \
+    wizard_muxes_t *w = p->aux;                                                    \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->muxes[num - 1]);                   \
+    return &prop_sbuf_ptr;                                                         \
+  }                                                                                \
+  static int muxes_set_value##num(void *o, const void *v)                          \
+  {                                                                                \
+    wizard_page_t *p = o;                                                          \
+    wizard_muxes_t *w = p->aux;                                                    \
+    snprintf(w->muxes[num - 1], sizeof(w->muxes[num - 1]), "%s", (const char *)v); \
+    return 1;                                                                      \
+  }                                                                                \
+  static htsmsg_t *muxes_get_list##num(void *o, const char *lang)                  \
+  {                                                                                \
+    if (o == NULL) return NULL;                                                    \
+    wizard_page_t *p = o;                                                          \
+    wizard_muxes_t *w = p->aux;                                                    \
+    mpegts_network_t *mn = mpegts_network_find(w->networkid[num - 1]);             \
+    return mn ? dvb_network_class_scanfile_list(mn, lang) : NULL;                  \
+  }
 
 
 MUXES_FCN_DVB(1)
@@ -953,21 +962,21 @@ MUXES_FCN_DVB(6)
 
 #if ENABLE_IPTV
 
-#define MUXES_IPTV_FCN(num) \
-static const void *muxes_get_iptv_value##num(void *o) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->iptv_url[num-1]); \
-  return &prop_sbuf_ptr; \
-} \
-static int muxes_set_iptv_value##num(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_muxes_t *w = p->aux; \
-  snprintf(w->iptv_url[num-1], sizeof(w->iptv_url[num-1]), "%s", (const char *)v); \
-  return 1; \
-}
+#define MUXES_IPTV_FCN(num)                                                              \
+  static const void *muxes_get_iptv_value##num(void *o)                                  \
+  {                                                                                      \
+    wizard_page_t *p = o;                                                                \
+    wizard_muxes_t *w = p->aux;                                                          \
+    snprintf(prop_sbuf, PROP_SBUF_LEN, "%s", w->iptv_url[num - 1]);                      \
+    return &prop_sbuf_ptr;                                                               \
+  }                                                                                      \
+  static int muxes_set_iptv_value##num(void *o, const void *v)                           \
+  {                                                                                      \
+    wizard_page_t *p = o;                                                                \
+    wizard_muxes_t *w = p->aux;                                                          \
+    snprintf(w->iptv_url[num - 1], sizeof(w->iptv_url[num - 1]), "%s", (const char *)v); \
+    return 1;                                                                            \
+  }
 
 MUXES_IPTV_FCN(1)
 MUXES_IPTV_FCN(2)
@@ -980,7 +989,8 @@ MUXES_IPTV_FCN(6)
 
 DESCRIPTION_FCN(muxes)
 
-wizard_page_t *wizard_muxes(const char *lang)
+wizard_page_t *
+wizard_muxes(const char *lang)
 {
   static const property_group_t groups[] = {
     NETWORK_GROUP(1),
@@ -1067,33 +1077,34 @@ wizard_page_t *wizard_muxes(const char *lang)
 
 DESCRIPTION_FCN(status)
 
-wizard_page_t *wizard_status(const char *lang)
+wizard_page_t *
+wizard_status(const char *lang)
 {
   static const property_group_t groups[] = {
     {
-      .name     = "",
-      .number   = 1,
+      .name = "",
+      .number = 1,
     },
     {}
   };
   static const property_t props[] = {
     {
-      .type     = PT_STR,
-      .id       = "muxes",
-      .name     = N_("Found muxes"),
-      .desc     = N_("Number of muxes found."),
-      .get      = empty_get,
-      .opts     = PO_RDONLY,
-      .group    = 1,
+      .type = PT_STR,
+      .id = "muxes",
+      .name = N_("Found muxes"),
+      .desc = N_("Number of muxes found."),
+      .get = empty_get,
+      .opts = PO_RDONLY,
+      .group = 1,
     },
     {
-      .type     = PT_STR,
-      .id       = "services",
-      .name     = N_("Found services"),
-      .desc     = N_("Total number of services found."),
-      .get      = empty_get,
-      .opts     = PO_RDONLY,
-      .group    = 1,
+      .type = PT_STR,
+      .id = "services",
+      .name = N_("Found services"),
+      .desc = N_("Total number of services found."),
+      .get = empty_get,
+      .opts = PO_RDONLY,
+      .group = 1,
     },
     PROGRESS(muxes_progress_get),
     ICON(),
@@ -1119,7 +1130,8 @@ typedef struct wizard_mapping {
   int nettags;
 } wizard_mapping_t;
 
-static void mapping_changed(idnode_t *in)
+static void
+mapping_changed(idnode_t *in)
 {
   wizard_page_t *p = (wizard_page_t *)in;
   wizard_mapping_t *w = p->aux;
@@ -1135,22 +1147,22 @@ static void mapping_changed(idnode_t *in)
   service_mapper_start(&conf, NULL);
 }
 
-#define MAPPING_FCN(name) \
-static const void *mapping_get_##name(void *o) \
-{ \
-  static int n; \
-  wizard_page_t *p = o; \
-  wizard_mapping_t *w = p->aux; \
-  n = w->name; \
-  return &n; \
-} \
-static int mapping_set_##name(void *o, const void *v) \
-{ \
-  wizard_page_t *p = o; \
-  wizard_mapping_t *w = p->aux; \
-  w->name = *(int *)v; \
-  return 1; \
-}
+#define MAPPING_FCN(name)                               \
+  static const void *mapping_get_##name(void *o)        \
+  {                                                     \
+    static int n;                                       \
+    wizard_page_t *p = o;                               \
+    wizard_mapping_t *w = p->aux;                       \
+    n = w->name;                                        \
+    return &n;                                          \
+  }                                                     \
+  static int mapping_set_##name(void *o, const void *v) \
+  {                                                     \
+    wizard_page_t *p = o;                               \
+    wizard_mapping_t *w = p->aux;                       \
+    w->name = *(int *)v;                                \
+    return 1;                                           \
+  }
 
 MAPPING_FCN(mapall)
 MAPPING_FCN(provtags)
@@ -1158,35 +1170,36 @@ MAPPING_FCN(nettags)
 
 DESCRIPTION_FCN(mapping)
 
-wizard_page_t *wizard_mapping(const char *lang)
+wizard_page_t *
+wizard_mapping(const char *lang)
 {
   static const property_t props[] = {
     {
-      .type     = PT_BOOL,
-      .id       = "mapall",
-      .name     = N_("Map all services"),
-      .desc     = N_("Automatically map all available services to "
-                     "channels."),
-      .get      = mapping_get_mapall,
-      .set      = mapping_set_mapall,
+      .type = PT_BOOL,
+      .id = "mapall",
+      .name = N_("Map all services"),
+      .desc = N_("Automatically map all available services to "
+                 "channels."),
+      .get = mapping_get_mapall,
+      .set = mapping_set_mapall,
     },
     {
-      .type     = PT_BOOL,
-      .id       = "provtags",
-      .name     = N_("Create provider tags"),
-      .desc     = N_("Create and associate a provider tag to created "
-                     "channels."),
-      .get      = mapping_get_provtags,
-      .set      = mapping_set_provtags,
+      .type = PT_BOOL,
+      .id = "provtags",
+      .name = N_("Create provider tags"),
+      .desc = N_("Create and associate a provider tag to created "
+                 "channels."),
+      .get = mapping_get_provtags,
+      .set = mapping_set_provtags,
     },
     {
-      .type     = PT_BOOL,
-      .id       = "nettags",
-      .name     = N_("Create network tags"),
-      .desc     = N_("Create and associate a network tag to created "
-                     "channels."),
-      .get      = mapping_get_nettags,
-      .set      = mapping_set_nettags,
+      .type = PT_BOOL,
+      .id = "nettags",
+      .name = N_("Create network tags"),
+      .desc = N_("Create and associate a network tag to created "
+                 "channels."),
+      .get = mapping_get_nettags,
+      .set = mapping_set_nettags,
     },
     ICON(),
     DESCRIPTION(mapping),
@@ -1216,7 +1229,8 @@ wizard_page_t *wizard_mapping(const char *lang)
  * does not accept. This checks the configured credentials only, not
  * whether the allowed network lets the admin in from a given address.
  */
-static int wizard_admin_has_credentials(void)
+static int
+wizard_admin_has_credentials(void)
 {
   access_entry_t *ae;
   passwd_entry_t *pw;
@@ -1234,7 +1248,8 @@ static int wizard_admin_has_credentials(void)
   return 0;
 }
 
-static void channels_changed(idnode_t *in)
+static void
+channels_changed(idnode_t *in)
 {
   access_entry_t *ae, *ae_next;
 
@@ -1255,7 +1270,8 @@ static void channels_changed(idnode_t *in)
 DESCRIPTION_FCN(channels)
 DESCRIPTION_FCN(channels2)
 
-wizard_page_t *wizard_channels(const char *lang)
+wizard_page_t *
+wizard_channels(const char *lang)
 {
   static const property_t props[] = {
     ICON(),

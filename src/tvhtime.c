@@ -18,8 +18,8 @@
 /*
  * NTP processing
  */
-#define NTPD_BASE	0x4e545030	/* "NTP0" */
-#define NTPD_UNIT	2
+#define NTPD_BASE 0x4e545030 /* "NTP0" */
+#define NTPD_UNIT 2
 
 #if !ENABLE_ANDROID
 /* clang-format off */
@@ -47,7 +47,7 @@ typedef struct
 /* clang-format on */
 
 static ntp_shm_t *
-ntp_shm_init ( void )
+ntp_shm_init(void)
 {
   int shmid, unit, mode;
   static ntp_shm_t *shmptr = NULL;
@@ -66,9 +66,9 @@ ntp_shm_init ( void )
 
   if (shmptr) {
     memset(shmptr, 0, sizeof(ntp_shm_t));
-    shmptr->mode      = 1;
+    shmptr->mode = 1;
     shmptr->precision = -1;
-    shmptr->nsamples  = 1;
+    shmptr->nsamples = 1;
   }
 
   return shmptr;
@@ -79,7 +79,7 @@ ntp_shm_init ( void )
  * Update time
  */
 void
-tvhtime_update ( time_t utc, const char *srcname )
+tvhtime_update(time_t utc, const char *srcname)
 {
 #if !ENABLE_ANDROID
   struct tm tm;
@@ -91,7 +91,7 @@ tvhtime_update ( time_t utc, const char *srcname )
 
   tvhtrace(LS_TIME, "%s - current time is %04d/%02d/%02d %02d:%02d:%02d",
            srcname,
-           tm.tm_year+1900, tm.tm_mon+1, tm.tm_mday,
+           tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
            tm.tm_hour, tm.tm_min, tm.tm_sec);
 
   gettimeofday(&tv, NULL);
@@ -112,7 +112,7 @@ tvhtime_update ( time_t utc, const char *srcname )
       tvhnotice(LS_TIME, "%s - stime(2) not implemented", srcname);
 #endif
     } else {
-      tvhwarn(LS_TIME, "%s - time not updated (diff %"PRId64")", srcname, diff);
+      tvhwarn(LS_TIME, "%s - time not updated (diff %" PRId64 ")", srcname, diff);
     }
   }
 
@@ -121,12 +121,12 @@ tvhtime_update ( time_t utc, const char *srcname )
     if (!(ntp_shm = ntp_shm_init()))
       return;
 
-    tvhtrace(LS_TIME, "ntp delta = %"PRId64" us\n", t2 - t1);
+    tvhtrace(LS_TIME, "ntp delta = %" PRId64 " us\n", t2 - t1);
     ntp_shm->valid = 0;
     ntp_shm->count++;
-    ntp_shm->clockTimeStampSec    = utc;
-    ntp_shm->clockTimeStampUSec   = 0;
-    ntp_shm->receiveTimeStampSec  = tv.tv_sec;
+    ntp_shm->clockTimeStampSec = utc;
+    ntp_shm->clockTimeStampUSec = 0;
+    ntp_shm->receiveTimeStampSec = tv.tv_sec;
     ntp_shm->receiveTimeStampUSec = (int)tv.tv_usec;
     ntp_shm->count++;
     ntp_shm->valid = 1;
@@ -135,7 +135,8 @@ tvhtime_update ( time_t utc, const char *srcname )
 }
 
 /* Initialise */
-void tvhtime_init ( void )
+void
+tvhtime_init(void)
 {
   if (config.tvhtime_tolerance == 0)
     config.tvhtime_tolerance = 5000;

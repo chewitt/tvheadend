@@ -20,7 +20,7 @@
 #include "notify.h"
 #include "access.h"
 
-tvh_input_list_t    tvh_inputs;
+tvh_input_list_t tvh_inputs;
 tvh_hardware_list_t tvh_hardware;
 
 /* clang-format off */
@@ -43,7 +43,7 @@ const idclass_t tvh_input_instance_class =
  *
  */
 void
-tvh_hardware_init ( void )
+tvh_hardware_init(void)
 {
   idclass_register(&tvh_input_class);
   idclass_register(&tvh_input_instance_class);
@@ -53,8 +53,7 @@ tvh_hardware_init ( void )
  * Create entry
  */
 void *
-tvh_hardware_create0
-  ( void *o, const idclass_t *idc, const char *uuid, htsmsg_t *conf )
+tvh_hardware_create0(void *o, const idclass_t *idc, const char *uuid, htsmsg_t *conf)
 {
   tvh_hardware_t *th = o;
 
@@ -63,16 +62,16 @@ tvh_hardware_create0
     free(o);
     return NULL;
   }
-  
+
   /* Update list */
   LIST_INSERT_HEAD(&tvh_hardware, th, th_link);
-  
+
   /* Load config */
   if (conf)
     idnode_load(&th->th_id, conf);
 
   notify_reload("hardware");
-  
+
   return o;
 }
 
@@ -81,7 +80,7 @@ tvh_hardware_create0
  */
 
 void
-tvh_hardware_delete ( tvh_hardware_t *th )
+tvh_hardware_delete(tvh_hardware_t *th)
 {
   // TODO
   LIST_REMOVE(th, th_link);
@@ -94,7 +93,7 @@ tvh_hardware_delete ( tvh_hardware_t *th )
  */
 
 void
-tvh_input_instance_clear_stats ( tvh_input_instance_t *tii )
+tvh_input_instance_clear_stats(tvh_input_instance_t *tii)
 {
   tvh_input_stream_stats_t *s = &tii->tii_stats;
 
@@ -111,8 +110,7 @@ tvh_input_instance_clear_stats ( tvh_input_instance_t *tii )
  */
 
 htsmsg_t *
-tvh_input_stream_create_msg
-  ( tvh_input_stream_t *st )
+tvh_input_stream_create_msg(tvh_input_stream_t *st)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_t *l = NULL;
@@ -121,7 +119,7 @@ tvh_input_stream_create_msg
 
   htsmsg_add_str(m, "uuid", st->uuid);
   if (st->input_name)
-    htsmsg_add_str(m, "input",  st->input_name);
+    htsmsg_add_str(m, "input", st->input_name);
   if (st->stream_name)
     htsmsg_add_str(m, "stream", st->stream_name);
   htsmsg_add_u32(m, "subs", st->subs_count);
@@ -153,8 +151,7 @@ tvh_input_stream_create_msg
 }
 
 void
-tvh_input_stream_destroy
-  ( tvh_input_stream_t *st )
+tvh_input_stream_destroy(tvh_input_stream_t *st)
 {
   free(st->uuid);
   free(st->input_name);

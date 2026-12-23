@@ -21,8 +21,7 @@
 
 #include "redblack.h"
 
-typedef struct lang_code
-{
+typedef struct lang_code {
   const char *code2b; ///< ISO 639-2 B
   const char *code1;  ///< ISO 639-1
   const char *code2t; ///< ISO 639-2 T
@@ -32,8 +31,7 @@ typedef struct lang_code
 
 extern const lang_code_t lang_codes[];
 
-typedef struct lang_code_list
-{
+typedef struct lang_code_list {
   RB_ENTRY(lang_code_list) link;
   const char *langs;
   int codeslen;
@@ -41,10 +39,11 @@ typedef struct lang_code_list
 } lang_code_list_t;
 
 /* Convert code to preferred internal code */
-const char *lang_code_get ( const char *code );
+const char *lang_code_get(const char *code);
 
 /* A code ISO 639-2 reserves for local use: qaa..qtz */
-static inline int lang_code_local ( const char *code )
+static inline int
+lang_code_local(const char *code)
 {
   return code[0] == 'q' && code[1] >= 'a' && code[1] <= 't' &&
          code[2] >= 'a' && code[2] <= 'z' && code[3] == '\0';
@@ -52,14 +51,14 @@ static inline int lang_code_local ( const char *code )
 
 /* All of them, where a language is chosen for a rule (no code of a stream) */
 #define LANG_CODE_LOCAL_ANY "q??"
-const char *lang_code_get2 ( const char *code, size_t len );
-const lang_code_t *lang_code_get3 ( const char *code );
+const char *lang_code_get2(const char *code, size_t len);
+const lang_code_t *lang_code_get3(const char *code);
 
-const char *lang_code_preferred( void );
-char *lang_code_user( const char *ucode );
+const char *lang_code_preferred(void);
+char *lang_code_user(const char *ucode);
 
 /* Split list of codes as per HTTP Language-Accept spec */
-const lang_code_list_t *lang_code_split ( const char *codes );
+const lang_code_list_t *lang_code_split(const char *codes);
 
 /* Efficient code lookup */
 typedef struct lang_code_lookup_element {
@@ -69,6 +68,6 @@ typedef struct lang_code_lookup_element {
 
 typedef RB_HEAD(lang_code_lookup, lang_code_lookup_element) lang_code_lookup_t;
 
-void lang_code_done( void );
+void lang_code_done(void);
 
 #endif /* __TVH_LANG_CODES_H__ */

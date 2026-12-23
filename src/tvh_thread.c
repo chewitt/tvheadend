@@ -38,13 +38,14 @@ static void tvh_thread_mutex_failed(tvh_mutex_t *mutex, const char *reason, cons
  * thread routines
  */
 
-static void doquit(int sig)
+static void
+doquit(int sig)
 {
 }
 
 struct
-thread_state {
-  void *(*run)(void*);
+  thread_state {
+  void *(*run)(void *);
   void *arg;
   char name[17];
 };
@@ -95,27 +96,27 @@ thread_wrapper(void *p)
 }
 
 int
-tvh_thread_create
-  (pthread_t *thread, const pthread_attr_t *attr,
-   void *(*start_routine) (void *), void *arg, const char *name)
+tvh_thread_create(pthread_t *thread, const pthread_attr_t *attr,
+                  void *(*start_routine)(void *), void *arg, const char *name)
 {
   int r;
   struct thread_state *ts = tvh_calloc(1, sizeof(struct thread_state));
   pthread_attr_t _attr;
   if (attr == NULL) {
     pthread_attr_init(&_attr);
-    pthread_attr_setstacksize(&_attr, 2*1024*1024);
+    pthread_attr_setstacksize(&_attr, 2 * 1024 * 1024);
     attr = &_attr;
   }
   strlcpy(ts->name, "tvh:", 5);
-  strlcpy(ts->name+4, name, sizeof(ts->name)-4);
-  ts->run  = start_routine;
-  ts->arg  = arg;
+  strlcpy(ts->name + 4, name, sizeof(ts->name) - 4);
+  ts->run = start_routine;
+  ts->arg = arg;
   r = pthread_create(thread, attr, thread_wrapper, ts);
   return r;
 }
 
-int tvh_thread_kill(pthread_t thread, int sig)
+int
+tvh_thread_kill(pthread_t thread, int sig)
 {
   return pthread_kill(thread, sig);
 }
@@ -139,7 +140,8 @@ tvh_thread_renice(int value)
 }
 
 #if ENABLE_TRACE
-static void tvh_mutex_check_magic(tvh_mutex_t *mutex, const char *filename, int lineno)
+static void
+tvh_mutex_check_magic(tvh_mutex_t *mutex, const char *filename, int lineno)
 {
   if (mutex &&
       mutex->magic1 == TVH_THREAD_MUTEX_MAGIC1 &&
@@ -148,12 +150,14 @@ static void tvh_mutex_check_magic(tvh_mutex_t *mutex, const char *filename, int 
   tvh_thread_mutex_failed(mutex, "magic", filename, lineno);
 }
 #else
-static inline void tvh_mutex_check_magic(tvh_mutex_t *mutex, const char *filename, int lineno)
+static inline void
+tvh_mutex_check_magic(tvh_mutex_t *mutex, const char *filename, int lineno)
 {
 }
 #endif
 
-int tvh_mutex_init(tvh_mutex_t *mutex, const pthread_mutexattr_t *attr)
+int
+tvh_mutex_init(tvh_mutex_t *mutex, const pthread_mutexattr_t *attr)
 {
   memset(mutex, 0, sizeof(*mutex));
 #if ENABLE_TRACE
@@ -163,14 +167,16 @@ int tvh_mutex_init(tvh_mutex_t *mutex, const pthread_mutexattr_t *attr)
   return pthread_mutex_init(&mutex->mutex, attr);
 }
 
-int tvh_mutex_destroy(tvh_mutex_t *mutex)
+int
+tvh_mutex_destroy(tvh_mutex_t *mutex)
 {
   tvh_mutex_check_magic(mutex, NULL, 0);
   return pthread_mutex_destroy(&mutex->mutex);
 }
 
 #if ENABLE_TRACE
-static void tvh_mutex_add_to_list(tvh_mutex_t *mutex, const char *filename, int lineno)
+static void
+tvh_mutex_add_to_list(tvh_mutex_t *mutex, const char *filename, int lineno)
 {
   pthread_mutex_lock(&thrwatch_mutex);
   if (filename != NULL) {
@@ -186,7 +192,8 @@ static void tvh_mutex_add_to_list(tvh_mutex_t *mutex, const char *filename, int 
 #endif
 
 #if ENABLE_TRACE
-static void tvh_mutex_check_interval(tvh_mutex_t *mutex)
+static void
+tvh_mutex_check_interval(tvh_mutex_t *mutex)
 {
   if (tvh_thread_debug > 10000) {
     int64_t ms = ((int64_t)tvh_thread_debug - 10000) * 1000;
@@ -200,7 +207,8 @@ static void tvh_mutex_check_interval(tvh_mutex_t *mutex)
 #endif
 
 #if ENABLE_TRACE
-static void tvh_mutex_remove_from_list(tvh_mutex_t *mutex, const char **filename, int *lineno)
+static void
+tvh_mutex_remove_from_list(tvh_mutex_t *mutex, const char **filename, int *lineno)
 {
   pthread_mutex_lock(&thrwatch_mutex);
   if (filename)
@@ -246,7 +254,8 @@ tvh_mutex_remove_from_waiters(tvh_mutex_waiter_t *w)
 #endif
 
 #if ENABLE_TRACE
-int tvh__mutex_lock(tvh_mutex_t *mutex, const char *filename, int lineno)
+int
+tvh__mutex_lock(tvh_mutex_t *mutex, const char *filename, int lineno)
 {
   tvh_mutex_waiter_t *w;
   tvh_mutex_check_magic(mutex, filename, lineno);
@@ -260,7 +269,8 @@ int tvh__mutex_lock(tvh_mutex_t *mutex, const char *filename, int lineno)
 #endif
 
 #if ENABLE_TRACE
-int tvh__mutex_trylock(tvh_mutex_t *mutex, const char *filename, int lineno)
+int
+tvh__mutex_trylock(tvh_mutex_t *mutex, const char *filename, int lineno)
 {
   tvh_mutex_check_magic(mutex, filename, lineno);
   int r = pthread_mutex_trylock(&mutex->mutex);
@@ -271,7 +281,8 @@ int tvh__mutex_trylock(tvh_mutex_t *mutex, const char *filename, int lineno)
 #endif
 
 #if ENABLE_TRACE
-int tvh__mutex_unlock(tvh_mutex_t *mutex)
+int
+tvh__mutex_unlock(tvh_mutex_t *mutex)
 {
   tvh_mutex_check_magic(mutex, NULL, 0);
   int r = pthread_mutex_unlock(&mutex->mutex);
@@ -282,14 +293,13 @@ int tvh__mutex_unlock(tvh_mutex_t *mutex)
 #endif
 
 int
-tvh_mutex_timedlock
-  ( tvh_mutex_t *mutex, int64_t usec )
+tvh_mutex_timedlock(tvh_mutex_t *mutex, int64_t usec)
 {
   int64_t finish = getfastmonoclock() + usec;
   int retcode;
 
   tvh_mutex_check_magic(mutex, NULL, 0);
-  while ((retcode = pthread_mutex_trylock (&mutex->mutex)) == EBUSY) {
+  while ((retcode = pthread_mutex_trylock(&mutex->mutex)) == EBUSY) {
     if (getfastmonoclock() >= finish)
       return ETIMEDOUT;
 
@@ -304,8 +314,7 @@ tvh_mutex_timedlock
  */
 
 int
-tvh_cond_init
-  ( tvh_cond_t *cond, int monotonic )
+tvh_cond_init(tvh_cond_t *cond, int monotonic)
 {
   int r;
 
@@ -331,15 +340,13 @@ tvh_cond_init
 }
 
 int
-tvh_cond_destroy
-  ( tvh_cond_t *cond )
+tvh_cond_destroy(tvh_cond_t *cond)
 {
   return pthread_cond_destroy(&cond->cond);
 }
 
 int
-tvh_cond_signal
-  ( tvh_cond_t *cond, int broadcast )
+tvh_cond_signal(tvh_cond_t *cond, int broadcast)
 {
   if (broadcast)
     return pthread_cond_broadcast(&cond->cond);
@@ -348,11 +355,10 @@ tvh_cond_signal
 }
 
 int
-tvh_cond_wait
-  ( tvh_cond_t *cond, tvh_mutex_t *mutex)
+tvh_cond_wait(tvh_cond_t *cond, tvh_mutex_t *mutex)
 {
   int r;
-  
+
 #if ENABLE_TRACE
   const char *filename = NULL;
   int lineno = -1;
@@ -369,8 +375,7 @@ tvh_cond_wait
 }
 
 int
-tvh_cond_timedwait
-  ( tvh_cond_t *cond, tvh_mutex_t *mutex, int64_t monoclock )
+tvh_cond_timedwait(tvh_cond_t *cond, tvh_mutex_t *mutex, int64_t monoclock)
 {
   int r;
 
@@ -381,7 +386,7 @@ tvh_cond_timedwait
   if (tvh_thread_debug > 0)
     tvh_mutex_remove_from_list(mutex, &filename, &lineno);
 #endif
-  
+
 #if defined(PLATFORM_DARWIN)
   /* Use a relative timedwait implementation */
   int64_t now = getmonoclock();
@@ -391,16 +396,16 @@ tvh_cond_timedwait
   if (relative < 0)
     return 0;
 
-  ts.tv_sec  = relative / MONOCLOCK_RESOLUTION;
+  ts.tv_sec = relative / MONOCLOCK_RESOLUTION;
   ts.tv_nsec = (relative % MONOCLOCK_RESOLUTION) *
-               (1000000000ULL/MONOCLOCK_RESOLUTION);
+               (1000000000ULL / MONOCLOCK_RESOLUTION);
 
   r = pthread_cond_timedwait_relative_np(&cond->cond, &mutex->mutex, &ts);
 #else
   struct timespec ts;
   ts.tv_sec = monoclock / MONOCLOCK_RESOLUTION;
   ts.tv_nsec = (monoclock % MONOCLOCK_RESOLUTION) *
-               (1000000000ULL/MONOCLOCK_RESOLUTION);
+               (1000000000ULL / MONOCLOCK_RESOLUTION);
   r = pthread_cond_timedwait(&cond->cond, &mutex->mutex, &ts);
 #endif
 
@@ -411,10 +416,11 @@ tvh_cond_timedwait
   return r;
 }
 
-int tvh_cond_timedwait_ts(tvh_cond_t *cond, tvh_mutex_t *mutex, struct timespec *ts)
+int
+tvh_cond_timedwait_ts(tvh_cond_t *cond, tvh_mutex_t *mutex, struct timespec *ts)
 {
   int r;
-  
+
 #if ENABLE_TRACE
   const char *filename = NULL;
   int lineno = -1;
@@ -430,7 +436,8 @@ int tvh_cond_timedwait_ts(tvh_cond_t *cond, tvh_mutex_t *mutex, struct timespec 
   return r;
 }
 
-int tvh_signal(int signal, void (*handler) (int))
+int
+tvh_signal(int signal, void (*handler)(int))
 {
   struct sigaction action;
   memset(&action, 0, sizeof(action));
@@ -447,7 +454,8 @@ tvh_mutex_not_held(const char *file, int line)
 }
 
 #if ENABLE_TRACE
-static void tvh_thread_deadlock_write(htsbuf_queue_t *q)
+static void
+tvh_thread_deadlock_write(htsbuf_queue_t *q)
 {
   size_t l;
   char *s, *s2, *saveptr;
@@ -464,7 +472,7 @@ static void tvh_thread_deadlock_write(htsbuf_queue_t *q)
   }
 
   saveptr = NULL;
-  for (; ; s = NULL) {
+  for (;; s = NULL) {
     s2 = strtok_r(s, "\n", &saveptr);
     if (s2 == NULL)
       break;
@@ -477,8 +485,7 @@ static void tvh_thread_deadlock_write(htsbuf_queue_t *q)
 
 #if ENABLE_TRACE
 static void
-tvh_thread_mutex_failed
-  (tvh_mutex_t *mutex, const char *reason, const char *filename, int lineno)
+tvh_thread_mutex_failed(tvh_mutex_t *mutex, const char *reason, const char *filename, int lineno)
 {
   htsbuf_queue_t q;
   tvh_mutex_t *m;
@@ -504,7 +511,8 @@ tvh_thread_mutex_failed
 #endif
 
 #if ENABLE_TRACE
-static void *tvh_thread_watch_thread(void *aux)
+static void *
+tvh_thread_watch_thread(void *aux)
 {
   int64_t now, limit;
   tvh_mutex_t *mutex, dmutex;
@@ -533,7 +541,8 @@ static void *tvh_thread_watch_thread(void *aux)
 }
 #endif
 
-void tvh_thread_init(int debug_level)
+void
+tvh_thread_init(int debug_level)
 {
 #if ENABLE_TRACE
   tvh_thread_debug = debug_level;
@@ -545,7 +554,8 @@ void tvh_thread_init(int debug_level)
 #endif
 }
 
-void tvh_thread_done(void)
+void
+tvh_thread_done(void)
 {
 #if ENABLE_TRACE
   if (tvh_thread_debug > 0) {

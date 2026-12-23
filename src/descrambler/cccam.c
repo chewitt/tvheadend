@@ -26,8 +26,8 @@
 /**
  *
  */
-#define CCCAM_KEEPALIVE_INTERVAL  0
-#define CCCAM_NETMSGSIZE          1024
+#define CCCAM_KEEPALIVE_INTERVAL 0
+#define CCCAM_NETMSGSIZE         1024
 
 
 typedef enum {
@@ -69,13 +69,25 @@ typedef enum {
 } cccam_version_t;
 
 static const char *cccam_version_str[CCCAM_VERSION_COUNT] = {
-  "2.0.11", "2.1.1", "2.1.2", "2.1.3",
-  "2.1.4",  "2.2.0", "2.2.1", "2.3.0",
+  "2.0.11",
+  "2.1.1",
+  "2.1.2",
+  "2.1.3",
+  "2.1.4",
+  "2.2.0",
+  "2.2.1",
+  "2.3.0",
 };
 
 static const char *cccam_build_str[CCCAM_VERSION_COUNT] = {
-  "2892",   "2971",  "3094",  "3165",
-  "3191",   "3290",  "3316",  "3367",
+  "2892",
+  "2971",
+  "3094",
+  "3165",
+  "3191",
+  "3290",
+  "3316",
+  "3367",
 };
 
 /**
@@ -119,7 +131,8 @@ static void cccam_send_oscam_extended(cccam_t *cccam);
 /**
  *
  */
-static inline const char *cccam_get_version_str(cccam_t *cccam)
+static inline const char *
+cccam_get_version_str(cccam_t *cccam)
 {
   int ver = MINMAX(cccam->cccam_version, 0, ARRAY_SIZE(cccam_version_str) - 1);
   return cccam_version_str[ver];
@@ -128,7 +141,8 @@ static inline const char *cccam_get_version_str(cccam_t *cccam)
 /**
  *
  */
-static inline const char *cccam_get_build_str(cccam_t *cccam)
+static inline const char *
+cccam_get_build_str(cccam_t *cccam)
 {
   int ver = MINMAX(cccam->cccam_version, 0, ARRAY_SIZE(cccam_version_str) - 1);
   return cccam_build_str[ver];
@@ -137,7 +151,8 @@ static inline const char *cccam_get_build_str(cccam_t *cccam)
 /**
  *
  */
-static inline int cccam_set_busy(cccam_t *cccam)
+static inline int
+cccam_set_busy(cccam_t *cccam)
 {
   if (cccam->cccam_extended)
     return 0;
@@ -150,7 +165,8 @@ static inline int cccam_set_busy(cccam_t *cccam)
 /**
  *
  */
-static inline void cccam_unset_busy(cccam_t *cccam)
+static inline void
+cccam_unset_busy(cccam_t *cccam)
 {
   cccam->cccam_busy = 0;
 }
@@ -161,7 +177,9 @@ static inline void cccam_unset_busy(cccam_t *cccam)
 static inline void
 uint8_swap(uint8_t *p1, uint8_t *p2)
 {
-  uint8_t tmp = *p1; *p1 = *p2; *p2 = tmp;
+  uint8_t tmp = *p1;
+  *p1 = *p2;
+  *p2 = tmp;
 }
 
 /**
@@ -214,8 +232,7 @@ cccam_decrypt(struct cccam_crypt_block *block, uint8_t *data, int32_t len)
     block->sum += block->keytable[block->counter];
     uint8_swap(&block->keytable[block->counter], &block->keytable[block->sum]);
     z = data[i];
-    data[i] = z ^ block->keytable[(block->keytable[block->counter] +
-              block->keytable[block->sum]) & 0xff] ^ block->state;
+    data[i] = z ^ block->keytable[(block->keytable[block->counter] + block->keytable[block->sum]) & 0xff] ^ block->state;
     z = data[i];
     block->state ^= z;
   }
@@ -234,8 +251,7 @@ cccam_encrypt(struct cccam_crypt_block *block, uint8_t *data, int32_t len)
     block->sum += block->keytable[block->counter];
     uint8_swap(&block->keytable[block->counter], &block->keytable[block->sum]);
     z = data[i];
-    data[i] = z ^ block->keytable[(block->keytable[block->counter] +
-              block->keytable[block->sum]) & 0xff] ^ block->state;
+    data[i] = z ^ block->keytable[(block->keytable[block->counter] + block->keytable[block->sum]) & 0xff] ^ block->state;
     block->state ^= z;
   }
 }
@@ -244,7 +260,7 @@ static void
 cccam_decrypt_cw(uint8_t *nodeid, uint32_t card_id, uint8_t *cws)
 {
   uint8_t tmp, i;
-  uint64_t node_id = be64toh(*((uint64_t *) nodeid));
+  uint64_t node_id = be64toh(*((uint64_t *)nodeid));
 
   for (i = 0; i < 16; i++) {
     tmp = cws[i] ^ (node_id >> (4 * i));
@@ -376,10 +392,10 @@ cccam_handle_keys(cccam_t *cccam, cc_service_t *ct, cc_ecm_section_t *es,
       memcpy(_dcw, buf + 4, 16);
     }
     dcw_even = _dcw;
-    dcw_odd  = _dcw + 8;
+    dcw_odd = _dcw + 8;
   } else {
     dcw_even = NULL;
-    dcw_odd  = NULL;
+    dcw_odd = NULL;
   }
 
   cc_ecm_reply(ct, es, DESCRAMBLER_CSA_CBC, dcw_even, dcw_odd, seq);
@@ -431,72 +447,72 @@ cccam_running_reply(cccam_t *cccam, uint8_t *buf, int len)
   tvhlog_hexdump(cccam->cc_subsys, buf, len);
 
   switch (buf[1]) {
-    case MSG_NEW_CARD_SIDINFO:
-    case MSG_NEW_CARD:
-      tvhtrace(cccam->cc_subsys, "%s: add card message received", cccam->cc_name);
-      cccam_decode_card_data_reply(cccam, buf);
-      break;
-    case MSG_CARD_REMOVED:
-      if (len >= 8) {
-        cardid = (buf[4] << 24) | (buf[5] << 16) | (buf[6] << 8) | buf[7];
-        tvhtrace(cccam->cc_subsys, "%s: del card %08X message received", cccam->cc_name, cardid);
-        cc_remove_card_by_id((cclient_t *)cccam, cardid);
-      }
-      break;
-    case MSG_KEEPALIVE:
-      tvhtrace(cccam->cc_subsys, "%s: keepalive", cccam->cc_name);
-      break;
-    case MSG_EMM_REQUEST:   /* emm ack */
-      tvhtrace(cccam->cc_subsys, "%s: EMM message ACK received", cccam->cc_name);
-      cccam_unset_busy(cccam);
-      break;
-    case MSG_SLEEPSEND:
-      tvhtrace(cccam->cc_subsys, "%s: Sleep send received", cccam->cc_name);
-      if (len >= 5) goto req;
-      break;
-    case MSG_ECM_NOK1:      /* retry */
-    case MSG_ECM_NOK2:      /* decode failed */
-      if (len >= 2 && len < 8) goto req;
-      if (len > 5) {
-        /* partner detection */
-        if (len >= 12 && strncmp((char *)buf + 4, "PARTNER:", 8) == 0) {
-          cccam_handle_partner(cccam, buf + 4);
-        } else {
-          goto req;
-        }
-      }
-      break;
-    //case MSG_CMD_05:      /* ? */
-    case MSG_ECM_REQUEST: { /* request reply */
-req:
-      seq = cccam->cccam_extended ? buf[0] : 1;
-      es = cc_find_pending_section((cclient_t *)cccam, seq, &ct);
-      if (es)
-        cccam_handle_keys(cccam, ct, es, buf, len, seq);
-      cccam_unset_busy(cccam);
-      return 0;
+  case MSG_NEW_CARD_SIDINFO:
+  case MSG_NEW_CARD:
+    tvhtrace(cccam->cc_subsys, "%s: add card message received", cccam->cc_name);
+    cccam_decode_card_data_reply(cccam, buf);
+    break;
+  case MSG_CARD_REMOVED:
+    if (len >= 8) {
+      cardid = (buf[4] << 24) | (buf[5] << 16) | (buf[6] << 8) | buf[7];
+      tvhtrace(cccam->cc_subsys, "%s: del card %08X message received", cccam->cc_name, cardid);
+      cc_remove_card_by_id((cclient_t *)cccam, cardid);
     }
-    case MSG_SRV_DATA:
-      if (len == 0x4c) {
-        tvhinfo(cccam->cc_subsys,
-                "%s: CCcam server version %s nodeid=%02x%02x%02x%02x%02x%02x%02x%02x",
-                cccam->cc_name, buf + 12,
-                buf[4], buf[5], buf[6], buf[7], buf[8], buf[9], buf[10], buf[11]);
-        if (cccam_oscam_nodeid_check(cccam, buf + 4))
-          cccam_send_oscam_extended(cccam);
+    break;
+  case MSG_KEEPALIVE:
+    tvhtrace(cccam->cc_subsys, "%s: keepalive", cccam->cc_name);
+    break;
+  case MSG_EMM_REQUEST:   /* emm ack */
+    tvhtrace(cccam->cc_subsys, "%s: EMM message ACK received", cccam->cc_name);
+    cccam_unset_busy(cccam);
+    break;
+  case MSG_SLEEPSEND:
+    tvhtrace(cccam->cc_subsys, "%s: Sleep send received", cccam->cc_name);
+    if (len >= 5) goto req;
+    break;
+  case MSG_ECM_NOK1:      /* retry */
+  case MSG_ECM_NOK2:      /* decode failed */
+    if (len >= 2 && len < 8) goto req;
+    if (len > 5) {
+        /* partner detection */
+      if (len >= 12 && strncmp((char *)buf + 4, "PARTNER:", 8) == 0) {
+        cccam_handle_partner(cccam, buf + 4);
       } else {
-        tvhtrace(cccam->cc_subsys, "%s: SRV_DATA: unknown length %d",
-                 cccam->cc_name, len);
+        goto req;
       }
-      break;
-    case MSG_CLI_DATA:
-      tvhinfo(cccam->cc_subsys, "%s: CCcam server authentication completed",
-              cccam->cc_name);
-      break;
-    default:
-      tvhwarn(cccam->cc_subsys, "%s: Unknown message received",
-              cccam->cc_name);
-      break;
+    }
+    break;
+    //case MSG_CMD_05:      /* ? */
+  case MSG_ECM_REQUEST: { /* request reply */
+req:
+    seq = cccam->cccam_extended ? buf[0] : 1;
+    es = cc_find_pending_section((cclient_t *)cccam, seq, &ct);
+    if (es)
+      cccam_handle_keys(cccam, ct, es, buf, len, seq);
+    cccam_unset_busy(cccam);
+    return 0;
+  }
+  case MSG_SRV_DATA:
+    if (len == 0x4c) {
+      tvhinfo(cccam->cc_subsys,
+              "%s: CCcam server version %s nodeid=%02x%02x%02x%02x%02x%02x%02x%02x",
+              cccam->cc_name, buf + 12,
+              buf[4], buf[5], buf[6], buf[7], buf[8], buf[9], buf[10], buf[11]);
+      if (cccam_oscam_nodeid_check(cccam, buf + 4))
+        cccam_send_oscam_extended(cccam);
+    } else {
+      tvhtrace(cccam->cc_subsys, "%s: SRV_DATA: unknown length %d",
+               cccam->cc_name, len);
+    }
+    break;
+  case MSG_CLI_DATA:
+    tvhinfo(cccam->cc_subsys, "%s: CCcam server authentication completed",
+            cccam->cc_name);
+    break;
+  default:
+    tvhwarn(cccam->cc_subsys, "%s: Unknown message received",
+            cccam->cc_name);
+    break;
   }
   return 0;
 }
@@ -731,7 +747,7 @@ cccam_init_session(void *cc)
    * Get init seed
    */
   tvhtrace(cccam->cc_subsys, "%s: init seed", cccam->cc_name);
-  if((r = cc_read(cc, buf, 16, 5000))) {
+  if ((r = cc_read(cc, buf, 16, 5000))) {
     tvhinfo(cccam->cc_subsys, "%s: init error (no init seed received)", cccam->cc_name);
     return -1;
   }
@@ -786,16 +802,16 @@ cccam_send_ecm(void *cc, cc_service_t *ct, cc_ecm_section_t *es,
   es->es_seq = seq & 0xff;
 
   buf = alloca(len + 13);
-  buf[ 0] = caid >> 8;
-  buf[ 1] = caid & 0xff;
-  buf[ 2] = provid >> 24;
-  buf[ 3] = provid >> 16;
-  buf[ 4] = provid >> 8;
-  buf[ 5] = provid & 0xff;
-  buf[ 6] = card_id >> 24;
-  buf[ 7] = card_id >> 16;
-  buf[ 8] = card_id >> 8;
-  buf[ 9] = card_id & 0xff;
+  buf[0] = caid >> 8;
+  buf[1] = caid & 0xff;
+  buf[2] = provid >> 24;
+  buf[3] = provid >> 16;
+  buf[4] = provid >> 8;
+  buf[5] = provid & 0xff;
+  buf[6] = card_id >> 24;
+  buf[7] = card_id >> 16;
+  buf[8] = card_id >> 8;
+  buf[9] = card_id & 0xff;
   buf[10] = sid >> 8;
   buf[11] = sid & 0xff;
   buf[12] = len;
@@ -834,16 +850,16 @@ cccam_send_emm(void *cc, cc_service_t *ct, cc_card_data_t *pcard,
   card_id = pcard->cs_id;
 
   buf = alloca(len + 12);
-  buf[ 0] = caid >> 8;
-  buf[ 1] = caid & 0xff;
-  buf[ 2] = 0;
-  buf[ 3] = provid >> 24;
-  buf[ 4] = provid >> 16;
-  buf[ 5] = provid >> 8;
-  buf[ 6] = provid & 0xff;
-  buf[ 7] = card_id >> 24;
-  buf[ 8] = card_id >> 16;
-  buf[ 9] = card_id >> 8;
+  buf[0] = caid >> 8;
+  buf[1] = caid & 0xff;
+  buf[2] = 0;
+  buf[3] = provid >> 24;
+  buf[4] = provid >> 16;
+  buf[5] = provid >> 8;
+  buf[6] = provid & 0xff;
+  buf[7] = card_id >> 24;
+  buf[8] = card_id >> 16;
+  buf[9] = card_id >> 8;
   buf[10] = card_id & 0xff;
   buf[11] = len;
   memcpy(buf + 12, msg, len);
@@ -910,7 +926,7 @@ cccam_conf_changed(caclient_t *cac)
 static int
 nibble(char c)
 {
-  switch(c) {
+  switch (c) {
   case '0' ... '9':
     return c - '0';
   case 'a' ... 'f':
@@ -934,15 +950,15 @@ caclient_cccam_nodeid_set(void *o, const void *v)
   int i, u, l;
   uint64_t node_id;
 
-  for(i = 0; i < ARRAY_SIZE(key); i++) {
-    while(*s != 0 && !isxdigit(*s)) s++;
+  for (i = 0; i < ARRAY_SIZE(key); i++) {
+    while (*s != 0 && !isxdigit(*s)) s++;
     u = *s ? nibble(*s++) : 0;
-    while(*s != 0 && !isxdigit(*s)) s++;
+    while (*s != 0 && !isxdigit(*s)) s++;
     l = *s ? nibble(*s++) : 0;
     key[i] = (u << 4) | l;
   }
 
-  node_id = be64toh(*((uint64_t*) key));
+  node_id = be64toh(*((uint64_t *)key));
   if (!node_id)
     uuid_random(key, 8);
 
@@ -969,7 +985,7 @@ caclient_cccam_nodeid_get(void *o)
 }
 
 static htsmsg_t *
-caclient_cccam_class_cccam_extended_list ( void *o, const char *lang )
+caclient_cccam_class_cccam_extended_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("None"), CCCAM_EXTENDED_NONE },
@@ -979,17 +995,17 @@ caclient_cccam_class_cccam_extended_list ( void *o, const char *lang )
 }
 
 static htsmsg_t *
-caclient_cccam_class_cccam_version_list ( void *o, const char *lang )
+caclient_cccam_class_cccam_version_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
     { N_("2.0.11"), CCCAM_VERSION_2_0_11 },
-    { N_("2.1.1"),  CCCAM_VERSION_2_1_1 },
-    { N_("2.1.2"),  CCCAM_VERSION_2_1_2 },
-    { N_("2.1.3"),  CCCAM_VERSION_2_1_3 },
-    { N_("2.1.4"),  CCCAM_VERSION_2_1_4 },
-    { N_("2.2.0"),  CCCAM_VERSION_2_2_0 },
-    { N_("2.2.1"),  CCCAM_VERSION_2_2_1 },
-    { N_("2.3.0"),  CCCAM_VERSION_2_3_0 },
+    { N_("2.1.1"), CCCAM_VERSION_2_1_1 },
+    { N_("2.1.2"), CCCAM_VERSION_2_1_2 },
+    { N_("2.1.3"), CCCAM_VERSION_2_1_3 },
+    { N_("2.1.4"), CCCAM_VERSION_2_1_4 },
+    { N_("2.2.0"), CCCAM_VERSION_2_2_0 },
+    { N_("2.2.1"), CCCAM_VERSION_2_2_1 },
+    { N_("2.3.0"), CCCAM_VERSION_2_3_0 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -1049,26 +1065,27 @@ const idclass_t caclient_cccam_class =
 /*
  *
  */
-caclient_t *cccam_create(void)
+caclient_t *
+cccam_create(void)
 {
   cccam_t *cccam = tvh_calloc(1, sizeof(*cccam));
 
   cccam->cc_subsys = LS_CCCAM;
-  cccam->cc_id     = "cccam";
+  cccam->cc_id = "cccam";
 
   tvh_mutex_init(&cccam->cc_mutex, NULL);
   tvh_cond_init(&cccam->cc_cond, 1);
-  cccam->cac_free         = cc_free;
-  cccam->cac_start        = cc_service_start;
+  cccam->cac_free = cc_free;
+  cccam->cac_start = cc_service_start;
   cccam->cac_conf_changed = cccam_conf_changed;
-  cccam->cac_caid_update  = cc_caid_update;
+  cccam->cac_caid_update = cc_caid_update;
   cccam->cc_keepalive_interval = CCCAM_KEEPALIVE_INTERVAL;
-  cccam->cccam_version    = CCCAM_VERSION_2_3_0;
-  cccam->cc_init_session  = cccam_init_session;
-  cccam->cc_read          = cccam_read;
-  cccam->cc_send_ecm      = cccam_send_ecm;
-  cccam->cc_send_emm      = cccam_send_emm;
-  cccam->cc_keepalive     = cccam_send_ka;
-  cccam->cc_no_services   = cccam_no_services;
+  cccam->cccam_version = CCCAM_VERSION_2_3_0;
+  cccam->cc_init_session = cccam_init_session;
+  cccam->cc_read = cccam_read;
+  cccam->cc_send_ecm = cccam_send_ecm;
+  cccam->cc_send_emm = cccam_send_emm;
+  cccam->cc_keepalive = cccam_send_ka;
+  cccam->cc_no_services = cccam_no_services;
   return (caclient_t *)cccam;
 }

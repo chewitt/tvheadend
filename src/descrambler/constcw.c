@@ -26,7 +26,7 @@
  *
  */
 typedef struct constcw_service {
-  th_descrambler_t;  
+  th_descrambler_t;
   LIST_ENTRY(constcw_service) cs_link;
 } constcw_service_t;
 
@@ -36,15 +36,15 @@ typedef struct constcw_service {
 typedef struct constcw {
   caclient_t;
 
-  char     ccw_name[128];
+  char ccw_name[128];
 
   /* From configuration */
   uint16_t ccw_caid;           /* CA ID */
   uint32_t ccw_providerid;     /* CA provider ID */
   uint16_t ccw_tsid;           /* transponder ID */
   uint16_t ccw_sid;            /* service ID */
-  uint8_t  ccw_key_even[16];   /* DES or AES key */
-  uint8_t  ccw_key_odd [16];   /* DES or AES key */
+  uint8_t ccw_key_even[16];   /* DES or AES key */
+  uint8_t ccw_key_odd[16];   /* DES or AES key */
   LIST_HEAD(, constcw_service) ccw_services; /* active services */
 } constcw_t;
 
@@ -100,16 +100,16 @@ constcw_ecm_reset(th_descrambler_t *th)
 /**
  * s_stream_mutex is held
  */
-static void 
+static void
 constcw_service_destroy(th_descrambler_t *td)
 {
-  constcw_service_t *ct = (constcw_service_t *)td; 
-  
+  constcw_service_t *ct = (constcw_service_t *)td;
+
   LIST_REMOVE(td, td_service_link);
   LIST_REMOVE(ct, cs_link);
   free(ct->td_nicename);
   free(ct);
-}   
+}
 
 /**
  * global_lock is held. Not that we care about that, but either way, it is.
@@ -160,13 +160,13 @@ constcw_service_start(caclient_t *cac, service_t *t)
       return;
   }
 
-  ct                   = tvh_calloc(1, sizeof(constcw_service_t));
-  td                   = (th_descrambler_t *)ct;
+  ct = tvh_calloc(1, sizeof(constcw_service_t));
+  td = (th_descrambler_t *)ct;
   snprintf(buf, sizeof(buf), "constcw-%s", constcw_name(ccw));
-  td->td_nicename      = tvh_strdup(buf);
-  td->td_service       = t;
-  td->td_stop          = constcw_service_destroy;
-  td->td_ecm_reset     = constcw_ecm_reset;
+  td->td_nicename = tvh_strdup(buf);
+  td->td_service = t;
+  td->td_stop = constcw_service_destroy;
+  td->td_ecm_reset = constcw_ecm_reset;
   LIST_INSERT_HEAD(&t->s_descramblers, td, td_service_link);
 
   LIST_INSERT_HEAD(&ccw->ccw_services, ct, cs_link);
@@ -185,7 +185,7 @@ constcw_free(caclient_t *cac)
   constcw_t *ccw = (constcw_t *)cac;
   constcw_service_t *ct;
 
-  while((ct = LIST_FIRST(&ccw->ccw_services)) != NULL) {
+  while ((ct = LIST_FIRST(&ccw->ccw_services)) != NULL) {
     service_t *t = ct->td_service;
     tvh_mutex_lock(&t->s_stream_mutex);
     constcw_service_destroy((th_descrambler_t *)ct);
@@ -199,7 +199,7 @@ constcw_free(caclient_t *cac)
 static int
 nibble(char c)
 {
-  switch(c) {
+  switch (c) {
   case '0' ... '9':
     return c - '0';
   case 'a' ... 'f':
@@ -235,10 +235,10 @@ constcw_class_key_set(void *o, const void *v, uint8_t *dkey)
   char key[16];
   int i, u, l;
 
-  for(i = 0; i < keysize; i++) {
-    while(*s != 0 && !isxdigit(*s)) s++;
+  for (i = 0; i < keysize; i++) {
+    while (*s != 0 && !isxdigit(*s)) s++;
     u = *s ? nibble(*s++) : 0;
-    while(*s != 0 && !isxdigit(*s)) s++;
+    while (*s != 0 && !isxdigit(*s)) s++;
     l = *s ? nibble(*s++) : 0;
     key[i] = (u << 4) | l;
   }
@@ -608,12 +608,13 @@ const idclass_t caclient_ccw_aes128_ecb_class =
 /*
  *
  */
-caclient_t *constcw_create(void)
+caclient_t *
+constcw_create(void)
 {
   constcw_t *ccw = tvh_calloc(1, sizeof(*ccw));
 
-  ccw->cac_free         = constcw_free;
-  ccw->cac_start        = constcw_service_start;
+  ccw->cac_free = constcw_free;
+  ccw->cac_start = constcw_service_start;
   ccw->cac_conf_changed = constcw_conf_changed;
   return (caclient_t *)ccw;
 }

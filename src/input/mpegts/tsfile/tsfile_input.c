@@ -35,7 +35,7 @@ extern const idclass_t mpegts_input_class;
 
 
 static void *
-tsfile_input_thread ( void *aux )
+tsfile_input_thread(void *aux)
 {
   int fd = -1, nfds;
   size_t len, rem;
@@ -55,8 +55,8 @@ tsfile_input_thread ( void *aux )
   tvh_mutex_lock(&global_lock);
 
   if ((mmi = LIST_FIRST(&mi->mi_mux_active))) {
-    tmi = (tsfile_mux_instance_t*)mmi;
-    fd  = tvh_open(tmi->mmi_tsfile_path, O_RDONLY | O_NONBLOCK, 0);
+    tmi = (tsfile_mux_instance_t *)mmi;
+    fd = tvh_open(tmi->mmi_tsfile_path, O_RDONLY | O_NONBLOCK, 0);
     if (fd == -1)
       tvherror(LS_TSFILE, "open(%s) failed %d (%s)",
                tmi->mmi_tsfile_path, errno, strerror(errno));
@@ -65,7 +65,7 @@ tsfile_input_thread ( void *aux )
   }
   tvh_mutex_unlock(&global_lock);
   if (fd == -1) return NULL;
-  
+
   /* Polling */
   efd = tvhpoll_create(2);
   tvhpoll_add1(efd, mi->ti_thread_pipe.rd, TVHPOLL_IN, NULL);
@@ -87,12 +87,12 @@ tsfile_input_thread ( void *aux )
            mi->mi_instance, (intmax_t)st.st_size, rem);
 
   pcr_last_mono = getfastmonoclock();
-  
+
   /* Process input */
   while (1) {
-      
+
     /* Find PCR PID */
-    if (tmi->mmi_tsfile_pcr_pid == MPEGTS_PID_NONE) { 
+    if (tmi->mmi_tsfile_pcr_pid == MPEGTS_PID_NONE) {
       mpegts_service_t *s;
       tvh_mutex_lock(&tsfile_lock);
       LIST_FOREACH(s, &tmi->mmi_mux->mm_services, s_dvb_mux_link) {
@@ -101,11 +101,11 @@ tsfile_input_thread ( void *aux )
       }
       tvh_mutex_unlock(&tsfile_lock);
     }
-    
+
     /* Check for terminate */
     nfds = tvhpoll_wait(efd, &ev, 1, 0);
     if (nfds == 1) break;
-    
+
     /* Read */
     c = sbuf_read(&buf, fd);
     if (c < 0) {
@@ -129,8 +129,8 @@ tsfile_input_thread ( void *aux )
     /* Process */
     if (c > 0) {
       pcr.pcr_first = PTS_UNSET;
-      pcr.pcr_last  = PTS_UNSET;
-      pcr.pcr_pid   = tmi->mmi_tsfile_pcr_pid;
+      pcr.pcr_last = PTS_UNSET;
+      pcr.pcr_pid = tmi->mmi_tsfile_pcr_pid;
       mpegts_input_recv_packets(mmi, &buf, 0, &pcr);
       if (pcr.pcr_pid)
         tmi->mmi_tsfile_pcr_pid = pcr.pcr_pid;
@@ -152,7 +152,7 @@ tsfile_input_thread ( void *aux )
             r = tvh_usleep_abs(pcr_last_mono + delta);
           } while (ERRNO_AGAIN(r) || r > 0);
         }
-        pcr_last      = pcr.pcr_first;
+        pcr_last = pcr.pcr_first;
         pcr_last_mono = getfastmonoclock();
       }
     }
@@ -167,10 +167,10 @@ exit:
 }
 
 static void
-tsfile_input_stop_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
+tsfile_input_stop_mux(mpegts_input_t *mi, mpegts_mux_instance_t *mmi)
 {
   int err;
-  tsfile_input_t *ti = (tsfile_input_t*)mi;
+  tsfile_input_t *ti = (tsfile_input_t *)mi;
 
   /* Stop thread */
   if (ti->ti_thread_pipe.rd != -1) {
@@ -187,12 +187,12 @@ tsfile_input_stop_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi )
 }
 
 static int
-tsfile_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *t, int weight )
+tsfile_input_start_mux(mpegts_input_t *mi, mpegts_mux_instance_t *t, int weight)
 {
   struct stat st;
-  mpegts_mux_t          *mm  = t->mmi_mux;
-  tsfile_mux_instance_t *mmi = (tsfile_mux_instance_t*)t;
-  tsfile_input_t        *ti  = (tsfile_input_t*)mi;
+  mpegts_mux_t *mm = t->mmi_mux;
+  tsfile_mux_instance_t *mmi = (tsfile_mux_instance_t *)t;
+  tsfile_input_t *ti = (tsfile_input_t *)mi;
   tvhtrace(LS_TSFILE, "adapter %d starting mmi %p", mi->mi_instance, mmi);
 
   /* Already tuned */
@@ -232,19 +232,19 @@ tsfile_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *t, int weigh
 }
 
 tsfile_input_t *
-tsfile_input_create ( int idx )
+tsfile_input_create(int idx)
 {
   tsfile_input_t *mi;
 
   /* Create object */
-  mi = (tsfile_input_t*)
+  mi = (tsfile_input_t *)
     mpegts_input_create0(tvh_calloc(1, sizeof(tsfile_input_t)),
                          &mpegts_input_class,
                          NULL, NULL);
-  mi->mi_instance       = idx;
-  mi->mi_enabled        = 1;
-  mi->mi_start_mux      = tsfile_input_start_mux;
-  mi->mi_stop_mux       = tsfile_input_stop_mux;
+  mi->mi_instance = idx;
+  mi->mi_enabled = 1;
+  mi->mi_start_mux = tsfile_input_start_mux;
+  mi->mi_stop_mux = tsfile_input_stop_mux;
   LIST_INSERT_HEAD(&tsfile_inputs, mi, tsi_link);
   if (!mi->mi_name)
     mi->mi_name = tvh_strdup("TSFile");

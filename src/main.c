@@ -96,12 +96,12 @@
 
 pthread_t main_tid;
 
-int64_t   __mdispatch_clock;
-time_t    __gdispatch_clock;
+int64_t __mdispatch_clock;
+time_t __gdispatch_clock;
 
 /* Command line option struct */
 typedef struct {
-  const char  sopt;
+  const char sopt;
   const char *lopt;
   const char *desc;
   enum {
@@ -109,12 +109,12 @@ typedef struct {
     OPT_INT,
     OPT_BOOL,
     OPT_STR_LIST,
-  }          type;
-  void       *param;
+  } type;
+  void *param;
 } cmdline_opt_t;
 
-static cmdline_opt_t* cmdline_opt_find
-  ( cmdline_opt_t *opts, int num, const char *arg )
+static cmdline_opt_t *
+cmdline_opt_find(cmdline_opt_t *opts, int num, const char *arg)
 {
   int i;
   int isshort = 0;
@@ -144,15 +144,15 @@ static cmdline_opt_t* cmdline_opt_find
 /*
  * Globals
  */
-int              tvheadend_running; /* do not use directly: tvheadend_is_running() */
-int              tvheadend_mainloop;
-int              tvheadend_webui_port;
-int              tvheadend_webui_debug;
-int              tvheadend_htsp_port;
-int              tvheadend_htsp_port_extra;
-const char      *tvheadend_cwd0;
-const char      *tvheadend_cwd;
-const char      *tvheadend_webroot;
+int tvheadend_running; /* do not use directly: tvheadend_is_running() */
+int tvheadend_mainloop;
+int tvheadend_webui_port;
+int tvheadend_webui_debug;
+int tvheadend_htsp_port;
+int tvheadend_htsp_port_extra;
+const char *tvheadend_cwd0;
+const char *tvheadend_cwd;
+const char *tvheadend_webroot;
 const tvh_caps_t tvheadend_capabilities[] = {
 #if ENABLE_CWC || ENABLE_CAPMT || ENABLE_CONSTCW || ENABLE_CCCAM || ENABLE_LINUXDVB_CA
   { "caclient", NULL },
@@ -170,10 +170,10 @@ const tvh_caps_t tvheadend_capabilities[] = {
   { "timeshift", (uint32_t *)&timeshift_conf.enabled },
 #endif
 #if ENABLE_TRACE
-  { "trace",     NULL },
+  { "trace", NULL },
 #endif
 #if ENABLE_LIBAV
-  { "libav",     NULL },
+  { "libav", NULL },
 #endif
   { NULL, NULL }
 };
@@ -232,17 +232,17 @@ doexit(int x)
 }
 
 static int
-get_user_groups (const struct passwd *pw, gid_t* glist, size_t gmax)
+get_user_groups(const struct passwd *pw, gid_t *glist, size_t gmax)
 {
   int num = 0;
 #if !ENABLE_ANDROID
   struct group *gr;
   char **mem;
   glist[num++] = pw->pw_gid;
-  for ( gr = getgrent(); (gr != NULL) && (num < gmax); gr = getgrent() ) {
+  for (gr = getgrent(); (gr != NULL) && (num < gmax); gr = getgrent()) {
     if (gr->gr_gid == pw->pw_gid) continue;
     for (mem = gr->gr_mem; *mem; mem++) {
-      if(!strcmp(*mem, pw->pw_name)) glist[num++] = gr->gr_gid;
+      if (!strcmp(*mem, pw->pw_name)) glist[num++] = gr->gr_gid;
     }
   }
 #endif
@@ -262,7 +262,8 @@ mtimercmp(mtimer_t *a, mtimer_t *b)
 }
 
 #if ENABLE_TRACE
-static void mtimer_magic_check(mtimer_t *mti)
+static void
+mtimer_magic_check(mtimer_t *mti)
 {
   if (mti->mti_magic1 != MTIMER_MAGIC1) {
     tvhdbg(LS_MAIN, "mtimer magic check failed for %p", mti);
@@ -271,7 +272,8 @@ static void mtimer_magic_check(mtimer_t *mti)
   }
 }
 #else
-static inline void mtimer_magic_check(mtimer_t *mti)
+static inline void
+mtimer_magic_check(mtimer_t *mti)
 {
 }
 #endif
@@ -280,8 +282,7 @@ static inline void mtimer_magic_check(mtimer_t *mti)
  * this routine can be called inside any locks
  */
 void
-GTIMER_FCN(mtimer_arm_abs)
-  (GTIMER_TRACEID_ mtimer_t *mti, mti_callback_t *callback, void *opaque, int64_t when)
+GTIMER_FCN(mtimer_arm_abs)(GTIMER_TRACEID_ mtimer_t *mti, mti_callback_t *callback, void *opaque, int64_t when)
 {
   tvh_mutex_lock(&mtimer_lock);
 
@@ -291,13 +292,13 @@ GTIMER_FCN(mtimer_arm_abs)
   }
 
 #if ENABLE_TRACE
-  mti->mti_magic1   = MTIMER_MAGIC1;
+  mti->mti_magic1 = MTIMER_MAGIC1;
 #endif
   mti->mti_callback = callback;
-  mti->mti_opaque   = opaque;
-  mti->mti_expire   = when;
+  mti->mti_opaque = opaque;
+  mti->mti_expire = when;
 #if ENABLE_GTIMER_CHECK
-  mti->mti_id       = id;
+  mti->mti_id = id;
 #endif
 
   LIST_INSERT_SORTED(&mtimers, mti, mti_link, mtimercmp);
@@ -312,11 +313,11 @@ GTIMER_FCN(mtimer_arm_abs)
  *
  */
 void
-GTIMER_FCN(mtimer_arm_rel)
-  (GTIMER_TRACEID_ mtimer_t *gti, mti_callback_t *callback, void *opaque, int64_t delta)
+GTIMER_FCN(mtimer_arm_rel)(GTIMER_TRACEID_ mtimer_t *gti, mti_callback_t *callback, void *opaque, int64_t delta)
 {
 #if ENABLE_GTIMER_CHECK
-  GTIMER_FCN(mtimer_arm_abs)(id, gti, callback, opaque, mclk() + delta);
+  GTIMER_FCN(mtimer_arm_abs)
+  (id, gti, callback, opaque, mclk() + delta);
 #else
   mtimer_arm_abs(gti, callback, opaque, mclk() + delta);
 #endif
@@ -350,7 +351,8 @@ gtimercmp(gtimer_t *a, gtimer_t *b)
 }
 
 #if ENABLE_TRACE
-static void gtimer_magic_check(gtimer_t *gti)
+static void
+gtimer_magic_check(gtimer_t *gti)
 {
   if (gti->gti_magic1 != GTIMER_MAGIC1) {
     tvhdbg(LS_MAIN, "gtimer magic check failed for %p", gti);
@@ -359,7 +361,8 @@ static void gtimer_magic_check(gtimer_t *gti)
   }
 }
 #else
-static inline void gtimer_magic_check(gtimer_t *gti)
+static inline void
+gtimer_magic_check(gtimer_t *gti)
 {
 }
 #endif
@@ -368,8 +371,7 @@ static inline void gtimer_magic_check(gtimer_t *gti)
  * this routine can be called inside any locks
  */
 void
-GTIMER_FCN(gtimer_arm_absn)
-  (GTIMER_TRACEID_ gtimer_t *gti, gti_callback_t *callback, void *opaque, time_t when)
+GTIMER_FCN(gtimer_arm_absn)(GTIMER_TRACEID_ gtimer_t *gti, gti_callback_t *callback, void *opaque, time_t when)
 {
   tvh_mutex_lock(&gtimer_lock);
 
@@ -379,13 +381,13 @@ GTIMER_FCN(gtimer_arm_absn)
   }
 
 #if ENABLE_TRACE
-  gti->gti_magic1   = GTIMER_MAGIC1;
+  gti->gti_magic1 = GTIMER_MAGIC1;
 #endif
   gti->gti_callback = callback;
-  gti->gti_opaque   = opaque;
-  gti->gti_expire   = when;
+  gti->gti_opaque = opaque;
+  gti->gti_expire = when;
 #if ENABLE_GTIMER_CHECK
-  gti->gti_id       = id;
+  gti->gti_id = id;
 #endif
 
   LIST_INSERT_SORTED(&gtimers, gti, gti_link, gtimercmp);
@@ -400,11 +402,11 @@ GTIMER_FCN(gtimer_arm_absn)
  *
  */
 void
-GTIMER_FCN(gtimer_arm_rel)
-  (GTIMER_TRACEID_ gtimer_t *gti, gti_callback_t *callback, void *opaque, time_t delta)
+GTIMER_FCN(gtimer_arm_rel)(GTIMER_TRACEID_ gtimer_t *gti, gti_callback_t *callback, void *opaque, time_t delta)
 {
 #if ENABLE_GTIMER_CHECK
-  GTIMER_FCN(gtimer_arm_absn)(id, gti, callback, opaque, gclk() + delta);
+  GTIMER_FCN(gtimer_arm_absn)
+  (id, gti, callback, opaque, gclk() + delta);
 #else
   gtimer_arm_absn(gti, callback, opaque, gclk() + delta);
 #endif
@@ -455,7 +457,7 @@ tasklet_arm(tasklet_t *tsk, tsk_callback_t *callback, void *opaque)
     TAILQ_REMOVE(&tasklets, tsk, tsk_link);
 
   tsk->tsk_callback = callback;
-  tsk->tsk_opaque   = opaque;
+  tsk->tsk_opaque = opaque;
 
   TAILQ_INSERT_TAIL(&tasklets, tsk, tsk_link);
 
@@ -473,7 +475,7 @@ tasklet_disarm(tasklet_t *tsk)
 {
   tvh_mutex_lock(&tasklet_lock);
 
-  if(tsk->tsk_callback) {
+  if (tsk->tsk_callback) {
     TAILQ_REMOVE(&tasklets, tsk, tsk_link);
     tsk->tsk_callback(tsk->tsk_opaque, 1);
     tsk->tsk_callback = NULL;
@@ -507,7 +509,7 @@ tasklet_flush()
  *
  */
 static void *
-tasklet_thread ( void *aux )
+tasklet_thread(void *aux)
 {
   tasklet_t *tsk;
   tsk_callback_t *tsk_cb;
@@ -557,8 +559,7 @@ show_version(const char *argv0)
  *
  */
 static void
-show_usage
-  (const char *argv0, cmdline_opt_t *opts, int num, const char *err, ...)
+show_usage(const char *argv0, cmdline_opt_t *opts, int num, const char *err, ...)
 {
   int i;
   char buf[256];
@@ -579,7 +580,7 @@ show_usage
         strcpy(sopt, "   ");
       snprintf(buf, sizeof(buf), "  %s --%s", sopt, opts[i].lopt);
       desc = tvh_strdup(tvh_gettext(opts[i].desc));
-      tok  = strtok(desc, "\n");
+      tok = strtok(desc, "\n");
       while (tok) {
         printf("%-30s%s\n", buf, tok);
         tok = buf;
@@ -738,7 +739,7 @@ mainloop(void)
 
   while (tvheadend_is_running()) {
     now = gdispatch_clock_update();
-    ts.tv_sec  = now + 3600;
+    ts.tv_sec = now + 3600;
     ts.tv_nsec = 0;
 
     while (1) {
@@ -790,8 +791,8 @@ main(int argc, char **argv)
 #if ENABLE_MPEGTS
   uint32_t adapter_mask = 0;
 #endif
-  int  log_level   = LOG_INFO;
-  int  log_options = TVHLOG_OPT_MILLIS | TVHLOG_OPT_STDERR | TVHLOG_OPT_SYSLOG;
+  int log_level = LOG_INFO;
+  int log_options = TVHLOG_OPT_MILLIS | TVHLOG_OPT_STDERR | TVHLOG_OPT_SYSLOG;
   const char *log_debug = NULL, *log_trace = NULL;
   gid_t gid = -1;
   uid_t uid = -1;
@@ -822,146 +823,146 @@ main(int argc, char **argv)
   TAILQ_INIT(&tasklets);
 
   /* Defaults */
-  tvheadend_webui_port      = 9981;
-  tvheadend_webroot         = NULL;
-  tvheadend_htsp_port       = 9982;
+  tvheadend_webui_port = 9981;
+  tvheadend_webroot = NULL;
+  tvheadend_htsp_port = 9982;
   tvheadend_htsp_port_extra = 0;
   __mdispatch_clock = getmonoclock();
   __gdispatch_clock = time(NULL);
 
   /* Command line options */
-  int         opt_help         = 0,
-              opt_version      = 0,
-              opt_fork         = 0,
-              opt_firstrun     = 0,
-              opt_stderr       = 0,
-              opt_nostderr     = 0,
-              opt_syslog       = 0,
-              opt_nosyslog     = 0,
-              opt_uidebug      = 0,
-              opt_abort        = 0,
-              opt_noacl        = 0,
-              opt_fileline     = 0,
-              opt_threadid     = 0,
-              opt_libav        = 0,
-              opt_ipv6         = 0,
-              opt_nosatipcli   = 0,
-              opt_satip_rtsp   = 0,
+  int opt_help = 0,
+      opt_version = 0,
+      opt_fork = 0,
+      opt_firstrun = 0,
+      opt_stderr = 0,
+      opt_nostderr = 0,
+      opt_syslog = 0,
+      opt_nosyslog = 0,
+      opt_uidebug = 0,
+      opt_abort = 0,
+      opt_noacl = 0,
+      opt_fileline = 0,
+      opt_threadid = 0,
+      opt_libav = 0,
+      opt_ipv6 = 0,
+      opt_nosatipcli = 0,
+      opt_satip_rtsp = 0,
 #if ENABLE_TSFILE || ENABLE_TSDEBUG
-              opt_tsfile_tuner = 0,
+      opt_tsfile_tuner = 0,
 #endif
-              opt_dump         = 0,
-              opt_xspf         = 0,
-              opt_dbus         = 0,
-              opt_dbus_session = 0,
-              opt_nobackup     = 0,
-              opt_nobat        = 0,
-              opt_subsystems   = 0,
-              opt_tprofile     = 0,
-              opt_thread_debug = 0;
-  const char *opt_config       = NULL,
-             *opt_user         = NULL,
-             *opt_group        = NULL,
-             *opt_logpath      = NULL,
-             *opt_log_debug    = NULL,
-             *opt_log_trace    = NULL,
-             *opt_pidpath      = "/run/tvheadend.pid",
+      opt_dump = 0,
+      opt_xspf = 0,
+      opt_dbus = 0,
+      opt_dbus_session = 0,
+      opt_nobackup = 0,
+      opt_nobat = 0,
+      opt_subsystems = 0,
+      opt_tprofile = 0,
+      opt_thread_debug = 0;
+  const char *opt_config = NULL,
+             *opt_user = NULL,
+             *opt_group = NULL,
+             *opt_logpath = NULL,
+             *opt_log_debug = NULL,
+             *opt_log_trace = NULL,
+             *opt_pidpath = "/run/tvheadend.pid",
 #if ENABLE_LINUXDVB
              *opt_dvb_adapters = NULL,
 #endif
-             *opt_bindaddr     = NULL,
-             *opt_subscribe    = NULL,
-             *opt_user_agent   = NULL,
+             *opt_bindaddr = NULL,
+             *opt_subscribe = NULL,
+             *opt_user_agent = NULL,
              *opt_satip_bindaddr = NULL;
   static char *__opt_satip_xml[10];
-  str_list_t  opt_satip_xml    = { .max = 10, .num = 0, .str = __opt_satip_xml };
+  str_list_t opt_satip_xml = { .max = 10, .num = 0, .str = __opt_satip_xml };
 #if ENABLE_TSFILE || ENABLE_TSDEBUG
   static char *__opt_tsfile[10];
-  str_list_t  opt_tsfile       = { .max = 10, .num = 0, .str = __opt_tsfile };
+  str_list_t opt_tsfile = { .max = 10, .num = 0, .str = __opt_tsfile };
 #endif
   cmdline_opt_t cmdline_opts[] = {
-    {   0, NULL,        N_("Generic options"),         OPT_BOOL, NULL         },
-    { 'h', "help",      N_("Show this page"),          OPT_BOOL, &opt_help    },
-    { 'v', "version",   N_("Show version information"),OPT_BOOL, &opt_version },
+    { 0, NULL, N_("Generic options"), OPT_BOOL, NULL },
+    { 'h', "help", N_("Show this page"), OPT_BOOL, &opt_help },
+    { 'v', "version", N_("Show version information"), OPT_BOOL, &opt_version },
 
-    {   0, NULL,        N_("Service configuration"),   OPT_BOOL, NULL         },
-    { 'c', "config",    N_("Alternate configuration path"), OPT_STR,  &opt_config  },
-    { 'B', "nobackup",  N_("Don't back up configuration tree at upgrade"), OPT_BOOL, &opt_nobackup },
-    { 'f', "fork",      N_("Fork and run as daemon"),  OPT_BOOL, &opt_fork    },
-    { 'u', "user",      N_("Run as user"),             OPT_STR,  &opt_user    },
-    { 'g', "group",     N_("Run as group"),            OPT_STR,  &opt_group   },
-    { 'p', "pid",       N_("Alternate PID path"),      OPT_STR,  &opt_pidpath },
-    { 'C', "firstrun",  N_("If no user account exists then create one with\n"
-	                   "no username and no password. Use with care as\n"
-	                   "it will allow world-wide administrative access\n"
-	                   "to your Tvheadend installation until you create or edit\n"
-	                   "the access control from within the Tvheadend web interface."),
+    { 0, NULL, N_("Service configuration"), OPT_BOOL, NULL },
+    { 'c', "config", N_("Alternate configuration path"), OPT_STR, &opt_config },
+    { 'B', "nobackup", N_("Don't back up configuration tree at upgrade"), OPT_BOOL, &opt_nobackup },
+    { 'f', "fork", N_("Fork and run as daemon"), OPT_BOOL, &opt_fork },
+    { 'u', "user", N_("Run as user"), OPT_STR, &opt_user },
+    { 'g', "group", N_("Run as group"), OPT_STR, &opt_group },
+    { 'p', "pid", N_("Alternate PID path"), OPT_STR, &opt_pidpath },
+    { 'C', "firstrun", N_("If no user account exists then create one with\n"
+                          "no username and no password. Use with care as\n"
+                          "it will allow world-wide administrative access\n"
+                          "to your Tvheadend installation until you create or edit\n"
+                          "the access control from within the Tvheadend web interface."),
       OPT_BOOL, &opt_firstrun },
 #if ENABLE_DBUS_1
-    { 'U', "dbus",      N_("Enable DBus"),
+    { 'U', "dbus", N_("Enable DBus"),
       OPT_BOOL, &opt_dbus },
     { 'e', "dbus_session", N_("DBus - use the session message bus instead of the system one"),
       OPT_BOOL, &opt_dbus_session },
 #endif
 #if ENABLE_LINUXDVB
-    { 'a', "adapters",  N_("Only use specified DVB adapters (comma-separated, -1 = none)"),
+    { 'a', "adapters", N_("Only use specified DVB adapters (comma-separated, -1 = none)"),
       OPT_STR, &opt_dvb_adapters },
 #endif
 #if ENABLE_SATIP_SERVER
-    {   0, "satip_bindaddr", N_("Specify bind address for SAT>IP server"),
+    { 0, "satip_bindaddr", N_("Specify bind address for SAT>IP server"),
       OPT_STR, &opt_satip_bindaddr },
-    {   0, "satip_rtsp", N_("SAT>IP RTSP port number for server\n"
-                            "(default: -1 = disable, 0 = webconfig, standard port is 554)"),
+    { 0, "satip_rtsp", N_("SAT>IP RTSP port number for server\n"
+                          "(default: -1 = disable, 0 = webconfig, standard port is 554)"),
       OPT_INT, &opt_satip_rtsp },
 #endif
 #if ENABLE_SATIP_CLIENT
-    {   0, "nosatip",    N_("Disable SAT>IP client (deprecated flag, use nosatipcli)"),
+    { 0, "nosatip", N_("Disable SAT>IP client (deprecated flag, use nosatipcli)"),
       OPT_BOOL, &opt_nosatipcli },
-    {   0, "nosatipcli",    N_("Disable SAT>IP client"),
+    { 0, "nosatipcli", N_("Disable SAT>IP client"),
       OPT_BOOL, &opt_nosatipcli },
-    {   0, "satip_xml",  N_("URL with the SAT>IP server XML location"),
+    { 0, "satip_xml", N_("URL with the SAT>IP server XML location"),
       OPT_STR_LIST, &opt_satip_xml },
 #endif
-    {   0, NULL,         N_("Server connectivity"),    OPT_BOOL, NULL         },
-    { '6', "ipv6",       N_("Listen on IPv6"),         OPT_BOOL, &opt_ipv6    },
-    { 'b', "bindaddr",   N_("Specify bind address"),   OPT_STR,  &opt_bindaddr},
-    {   0, "http_port",  N_("Specify alternative http port"),
+    { 0, NULL, N_("Server connectivity"), OPT_BOOL, NULL },
+    { '6', "ipv6", N_("Listen on IPv6"), OPT_BOOL, &opt_ipv6 },
+    { 'b', "bindaddr", N_("Specify bind address"), OPT_STR, &opt_bindaddr },
+    { 0, "http_port", N_("Specify alternative http port"),
       OPT_INT, &tvheadend_webui_port },
-    {   0, "http_root",  N_("Specify alternative http webroot"),
+    { 0, "http_root", N_("Specify alternative http webroot"),
       OPT_STR, &tvheadend_webroot },
-    {   0, "htsp_port",  N_("Specify alternative htsp port"),
+    { 0, "htsp_port", N_("Specify alternative htsp port"),
       OPT_INT, &tvheadend_htsp_port },
-    {   0, "htsp_port2", N_("Specify extra htsp port"),
+    { 0, "htsp_port2", N_("Specify extra htsp port"),
       OPT_INT, &tvheadend_htsp_port_extra },
-    {   0, "useragent",  N_("Specify User-Agent header for the http client"),
+    { 0, "useragent", N_("Specify User-Agent header for the http client"),
       OPT_STR, &opt_user_agent },
-    {   0, "xspf",       N_("Use XSPF playlist instead of M3U"),
+    { 0, "xspf", N_("Use XSPF playlist instead of M3U"),
       OPT_BOOL, &opt_xspf },
 
-    {   0, NULL,        N_("Debug options"),           OPT_BOOL, NULL         },
-    { 'd', "stderr",    N_("Enable debug on stderr"),  OPT_BOOL, &opt_stderr  },
-    { 'n', "nostderr",  N_("Disable debug on stderr"), OPT_BOOL, &opt_nostderr },
-    { 's', "syslog",    N_("Enable debug to syslog"),  OPT_BOOL, &opt_syslog  },
-    { 'S', "nosyslog",  N_("Disable syslog (all messages)"), OPT_BOOL, &opt_nosyslog },
-    { 'l', "logfile",   N_("Enable debug to file"),    OPT_STR,  &opt_logpath },
-    {   0, "debug",     N_("Enable debug subsystems"),  OPT_STR,  &opt_log_debug },
+    { 0, NULL, N_("Debug options"), OPT_BOOL, NULL },
+    { 'd', "stderr", N_("Enable debug on stderr"), OPT_BOOL, &opt_stderr },
+    { 'n', "nostderr", N_("Disable debug on stderr"), OPT_BOOL, &opt_nostderr },
+    { 's', "syslog", N_("Enable debug to syslog"), OPT_BOOL, &opt_syslog },
+    { 'S', "nosyslog", N_("Disable syslog (all messages)"), OPT_BOOL, &opt_nosyslog },
+    { 'l', "logfile", N_("Enable debug to file"), OPT_STR, &opt_logpath },
+    { 0, "debug", N_("Enable debug subsystems"), OPT_STR, &opt_log_debug },
 #if ENABLE_TRACE
-    {   0, "trace",     N_("Enable trace subsystems"), OPT_STR,  &opt_log_trace },
+    { 0, "trace", N_("Enable trace subsystems"), OPT_STR, &opt_log_trace },
 #endif
-    {   0, "subsystems",N_("List subsystems"),         OPT_BOOL, &opt_subsystems },
-    {   0, "fileline",  N_("Add file and line numbers to debug"), OPT_BOOL, &opt_fileline },
-    {   0, "threadid",  N_("Add the thread ID to debug"), OPT_BOOL, &opt_threadid },
+    { 0, "subsystems", N_("List subsystems"), OPT_BOOL, &opt_subsystems },
+    { 0, "fileline", N_("Add file and line numbers to debug"), OPT_BOOL, &opt_fileline },
+    { 0, "threadid", N_("Add the thread ID to debug"), OPT_BOOL, &opt_threadid },
 #if ENABLE_LIBAV
-    {   0, "libav",     N_("More verbose libav log"),  OPT_BOOL, &opt_libav },
+    { 0, "libav", N_("More verbose libav log"), OPT_BOOL, &opt_libav },
 #endif
-    {   0, "uidebug",   N_("Enable web UI debug (non-minified JS)"), OPT_BOOL, &opt_uidebug },
-    { 'A', "abort",     N_("Immediately abort"),       OPT_BOOL, &opt_abort   },
-    { 'D', "dump",      N_("Enable coredumps for daemon"), OPT_BOOL, &opt_dump },
-    {   0, "noacl",     N_("Disable all access control checks"),
+    { 0, "uidebug", N_("Enable web UI debug (non-minified JS)"), OPT_BOOL, &opt_uidebug },
+    { 'A', "abort", N_("Immediately abort"), OPT_BOOL, &opt_abort },
+    { 'D', "dump", N_("Enable coredumps for daemon"), OPT_BOOL, &opt_dump },
+    { 0, "noacl", N_("Disable all access control checks"),
       OPT_BOOL, &opt_noacl },
-    {   0, "nobat",     N_("Disable DVB bouquets"),
+    { 0, "nobat", N_("Disable DVB bouquets"),
       OPT_BOOL, &opt_nobat },
-    { 'j', "join",      N_("Subscribe to a service permanently"),
+    { 'j', "join", N_("Subscribe to a service permanently"),
       OPT_STR, &opt_subscribe },
 
 
@@ -994,8 +995,7 @@ main(int argc, char **argv)
   for (i = 1; i < argc; i++) {
 
     /* Find option */
-    cmdline_opt_t *opt
-      = cmdline_opt_find(cmdline_opts, ARRAY_SIZE(cmdline_opts), argv[i]);
+    cmdline_opt_t *opt = cmdline_opt_find(cmdline_opts, ARRAY_SIZE(cmdline_opts), argv[i]);
     if (!opt) {
       show_usage(argv[0], cmdline_opts, ARRAY_SIZE(cmdline_opts),
                  _("invalid option specified [%s]"), argv[i]);
@@ -1004,19 +1004,18 @@ main(int argc, char **argv)
 
     /* Process */
     if (opt->type == OPT_BOOL)
-      *((int*)opt->param) = 1;
+      *((int *)opt->param) = 1;
     else if (++i == argc)
       show_usage(argv[0], cmdline_opts, ARRAY_SIZE(cmdline_opts),
                  _("option %s requires a value"), opt->lopt);
     else if (opt->type == OPT_INT)
-      *((int*)opt->param) = atoi(argv[i]);
+      *((int *)opt->param) = atoi(argv[i]);
     else if (opt->type == OPT_STR_LIST) {
       str_list_t *strl = opt->param;
       if (strl->num < strl->max)
         strl->str[strl->num++] = argv[i];
-    }
-    else
-      *((char**)opt->param) = argv[i];
+    } else
+      *((char **)opt->param) = argv[i];
 
     /* Stop processing */
     if (opt_help)
@@ -1066,12 +1065,12 @@ main(int argc, char **argv)
     if (*tvheadend_webroot == '/')
       tmp = tvh_strdup(tvheadend_webroot);
     else {
-      tmp = tvh_malloc(strlen(tvheadend_webroot)+2);
+      tmp = tvh_malloc(strlen(tvheadend_webroot) + 2);
       *tmp = '/';
-      strcpy(tmp+1, tvheadend_webroot);
+      strcpy(tmp + 1, tvheadend_webroot);
     }
-    if (tmp[strlen(tmp)-1] == '/')
-      tmp[strlen(tmp)-1] = '\0';
+    if (tmp[strlen(tmp) - 1] == '/')
+      tmp[strlen(tmp) - 1] = '\0';
     if (tmp[0]) {
       tvheadend_webroot = tmp;
     } else {
@@ -1088,19 +1087,19 @@ main(int argc, char **argv)
     log_options |= TVHLOG_OPT_DECORATE;
   if (opt_stderr || opt_syslog || opt_logpath) {
     if (!opt_log_trace && !opt_log_debug)
-      log_debug      = "all";
-    log_level      = LOG_DEBUG;
+      log_debug = "all";
+    log_level = LOG_DEBUG;
     if (opt_stderr)
-      log_options   |= TVHLOG_OPT_DBG_STDERR;
+      log_options |= TVHLOG_OPT_DBG_STDERR;
     if (opt_syslog)
-      log_options   |= TVHLOG_OPT_DBG_SYSLOG;
+      log_options |= TVHLOG_OPT_DBG_SYSLOG;
     if (opt_logpath)
-      log_options   |= TVHLOG_OPT_DBG_FILE;
+      log_options |= TVHLOG_OPT_DBG_FILE;
   }
   if (opt_nostderr)
-    log_options &= ~(TVHLOG_OPT_DECORATE|TVHLOG_OPT_STDERR|TVHLOG_OPT_DBG_STDERR);
+    log_options &= ~(TVHLOG_OPT_DECORATE | TVHLOG_OPT_STDERR | TVHLOG_OPT_DBG_STDERR);
   if (opt_nosyslog)
-    log_options &= ~(TVHLOG_OPT_SYSLOG|TVHLOG_OPT_DBG_SYSLOG);
+    log_options &= ~(TVHLOG_OPT_SYSLOG | TVHLOG_OPT_DBG_SYSLOG);
   if (opt_fileline)
     log_options |= TVHLOG_OPT_FILELINE;
   if (opt_threadid)
@@ -1108,11 +1107,11 @@ main(int argc, char **argv)
   if (opt_libav)
     log_options |= TVHLOG_OPT_LIBAV;
   if (opt_log_trace) {
-    log_level  = LOG_TRACE;
-    log_trace  = opt_log_trace;
+    log_level = LOG_TRACE;
+    log_trace = opt_log_trace;
   }
   if (opt_log_debug)
-    log_debug  = opt_log_debug;
+    log_debug = opt_log_debug;
 
   tvh_thread_init(opt_thread_debug);
 
@@ -1128,12 +1127,12 @@ main(int argc, char **argv)
     tvhwarn(LS_START, "Forking without --user or --config may use unexpected configuration location");
 
   /* Set privileges */
-  if((opt_fork && getuid() == 0) || opt_group || opt_user) {
+  if ((opt_fork && getuid() == 0) || opt_group || opt_user) {
     const char *homedir;
-    struct group  *grp = getgrnam(opt_group ?: "video");
-    struct passwd *pw  = getpwnam(opt_user ?: "daemon");
+    struct group *grp = getgrnam(opt_group ?: "video");
+    struct passwd *pw = getpwnam(opt_user ?: "daemon");
 
-    if(grp != NULL) {
+    if (grp != NULL) {
       gid = grp->gr_gid;
     } else {
       gid = 1;
@@ -1151,11 +1150,11 @@ main(int argc, char **argv)
             snprintf(buf + strlen(buf), sizeof(buf) - 1 - strlen(buf),
                      ",%d", glist[i]);
           tvhlog(LOG_ALERT, LS_START,
-                 "setgroups(%s) failed, do you have permission?", buf+1);
+                 "setgroups(%s) failed, do you have permission?", buf + 1);
           return 1;
         }
       }
-      uid     = pw->pw_uid;
+      uid = pw->pw_uid;
       homedir = pw->pw_dir;
       setenv("HOME", homedir, 1);
     } else {
@@ -1171,7 +1170,7 @@ main(int argc, char **argv)
   config_boot(opt_config, gid, uid, opt_user_agent);
   tcp_server_preinit(opt_ipv6);
   http_server_init(opt_bindaddr);    // bind to ports only
-  htsp_init(opt_bindaddr);	     // bind to ports only
+  htsp_init(opt_bindaddr);      // bind to ports only
   satip_server_init(opt_satip_bindaddr, opt_satip_rtsp); // bind to ports only
 
   if (opt_fork)
@@ -1189,11 +1188,11 @@ main(int argc, char **argv)
   }
 
   /* Daemonise */
-  if(opt_fork) {
-    if(daemon(0, 0)) {
+  if (opt_fork) {
+    if (daemon(0, 0)) {
       exit(2);
     }
-    if(pidfile != NULL) {
+    if (pidfile != NULL) {
       fprintf(pidfile, "%d\n", getpid());
       fclose(pidfile);
     }
@@ -1213,9 +1212,9 @@ main(int argc, char **argv)
   }
 
   memset(&rl, 0, sizeof(rl));
-  if (getrlimit(RLIMIT_STACK, &rl) || rl.rlim_cur < 2*1024*1024) {
+  if (getrlimit(RLIMIT_STACK, &rl) || rl.rlim_cur < 2 * 1024 * 1024) {
     rlim_t rl2 = rl.rlim_cur;
-    rl.rlim_cur = 2*1024*1024;
+    rl.rlim_cur = 2 * 1024 * 1024;
     if (setrlimit(RLIMIT_STACK, &rl)) {
       tvhlog(LOG_ALERT, LS_START, "too small stack size - %ld", (long)rl2);
       return 1;
@@ -1346,7 +1345,7 @@ main(int argc, char **argv)
   tvhftrace(LS_MAIN, satip_server_register);
   tvhftrace(LS_MAIN, htsp_register);
 
-  if(opt_subscribe != NULL)
+  if (opt_subscribe != NULL)
     subscription_dummy_join(opt_subscribe, 1);
 
   tvhftrace(LS_MAIN, avahi_init);
@@ -1373,12 +1372,12 @@ main(int argc, char **argv)
   pthread_sigmask(SIG_UNBLOCK, &set, NULL);
 
   tvhlog(LOG_NOTICE, LS_START, "HTS Tvheadend version %s started, "
-         "running as PID:%d UID:%d GID:%d, CWD:%s CNF:%s",
+                               "running as PID:%d UID:%d GID:%d, CWD:%s CNF:%s",
          tvheadend_version,
          getpid(), getuid(), getgid(), getcwd(buf, sizeof(buf)),
          hts_settings_get_root());
 
-  if(opt_abort)
+  if (opt_abort)
     abort();
 
   tvh_mutex_lock(&mtimer_lock);
@@ -1472,7 +1471,7 @@ main(int argc, char **argv)
 
   tvh_thread_done();
 
-  if(opt_fork)
+  if (opt_fork)
     unlink(opt_pidpath);
 
 #if OPENSSL_VERSION_NUMBER < 0x10100000L
@@ -1523,7 +1522,7 @@ tvh_str_set(char **strp, const char *src)
 int
 tvh_str_update(char **strp, const char *src)
 {
-  if(src == NULL)
+  if (src == NULL)
     return 0;
   free(*strp);
   *strp = tvh_strdup(src);
@@ -1534,7 +1533,8 @@ tvh_str_update(char **strp, const char *src)
 /**
  *
  */
-htsmsg_t *tvheadend_capabilities_list(int check)
+htsmsg_t *
+tvheadend_capabilities_list(int check)
 {
   const tvh_caps_t *tc = tvheadend_capabilities;
   htsmsg_t *r = htsmsg_create_list();
@@ -1551,7 +1551,8 @@ htsmsg_t *tvheadend_capabilities_list(int check)
 /**
  *
  */
-void time_t_out_of_range_notify(int64_t val)
+void
+time_t_out_of_range_notify(int64_t val)
 {
-  tvherror(LS_MAIN, "time value out of range (%"PRId64") of time_t", val);
+  tvherror(LS_MAIN, "time value out of range (%" PRId64 ") of time_t", val);
 }

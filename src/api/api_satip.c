@@ -26,7 +26,7 @@
 #if ENABLE_SATIP_SERVER
 
 void
-api_satip_server_init ( void )
+api_satip_server_init(void)
 {
   static api_hook_t ah[] = {
     { "satips/config/load", ACCESS_ADMIN, api_idnode_load_simple, &satip_server_conf },
@@ -39,8 +39,8 @@ api_satip_server_init ( void )
 
 #else /* ENABLE_SATIP_SERVER */
 
-void 
-api_satip_server_init ( void )
+void
+api_satip_server_init(void)
 {
 }
 

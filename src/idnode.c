@@ -31,30 +31,29 @@
 #include "uuid.h"
 #include "access.h"
 
-static const idnodes_rb_t * idnode_domain ( const idclass_t *idc );
-static idnodes_rb_t * idclass_find_domain ( const idclass_t *idc );
+static const idnodes_rb_t *idnode_domain(const idclass_t *idc);
+static idnodes_rb_t *idclass_find_domain(const idclass_t *idc);
 
-typedef struct idclass_link
-{
-  const idclass_t       *idc;
-  idnodes_rb_t           nodes;
+typedef struct idclass_link {
+  const idclass_t *idc;
+  idnodes_rb_t nodes;
   RB_ENTRY(idclass_link) link;
 } idclass_link_t;
 
-tvh_mutex_t                     idnode_mutex;
-static idnodes_rb_t             idnodes;
-static RB_HEAD(,idclass_link)   idclasses;
-static RB_HEAD(,idclass_link)   idrootclasses;
-static TAILQ_HEAD(,idnode_save) idnodes_save;
+tvh_mutex_t idnode_mutex;
+static idnodes_rb_t idnodes;
+static RB_HEAD(, idclass_link) idclasses;
+static RB_HEAD(, idclass_link) idrootclasses;
+static TAILQ_HEAD(, idnode_save) idnodes_save;
 
 static tvh_cond_t save_cond;
-static pthread_t  save_tid;
-static int        save_running;
-static mtimer_t   save_timer;
+static pthread_t save_tid;
+static int save_running;
+static mtimer_t save_timer;
 
 static tvh_mutex_t idnode_lnotify_mutex = TVH_THREAD_MUTEX_INITIALIZER;
-static tvh_uuid_set_t  idnode_lnotify_set;
-static tvh_uuid_set_t  idnode_lnotify_title_set;
+static tvh_uuid_set_t idnode_lnotify_set;
+static tvh_uuid_set_t idnode_lnotify_title_set;
 
 SKEL_DECLARE(idclasses_skel, idclass_link_t);
 
@@ -72,7 +71,7 @@ in_cmp(const idnode_t *a, const idnode_t *b)
 }
 
 static int
-ic_cmp ( const idclass_link_t *a, const idclass_link_t *b )
+ic_cmp(const idclass_link_t *a, const idclass_link_t *b)
 {
   assert(a->idc->ic_class);
   assert(b->idc->ic_class);
@@ -135,7 +134,7 @@ idnode_insert(idnode_t *in, const char *uuid, const idclass_t *class, int flags)
 
   } while (c != NULL && --retries > 0);
 
-  if(c != NULL) {
+  if (c != NULL) {
     tvherror(LS_IDNODE, "Id node collission (%s) %s",
              uuid, (flags & IDNODE_SHORT_UUID) ? " (short)" : "");
     fprintf(stderr, "Id node collision (%s) %s\n",
@@ -223,7 +222,7 @@ idnode_movedown(idnode_t *in)
  * *************************************************************************/
 
 uint32_t
-idnode_get_short_uuid (const idnode_t *in)
+idnode_get_short_uuid(const idnode_t *in)
 {
   uint32_t u32;
   memcpy(&u32, in->in_uuid.bin, sizeof(u32));
@@ -247,8 +246,8 @@ idnode_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 {
   static char ubuf[UUID_HEX_SIZE];
   const idclass_t *ic = in->in_class;
-  for(; ic != NULL; ic = ic->ic_super) {
-    if(ic->ic_get_title != NULL) {
+  for (; ic != NULL; ic = ic->ic_super) {
+    if (ic->ic_get_title != NULL) {
       ic->ic_get_title(in, lang, dst, dstsize);
       return dst;
     }
@@ -264,12 +263,12 @@ idnode_get_title(idnode_t *in, const char *lang, char *dst, size_t dstsize)
 idnode_set_t *
 idnode_get_childs(idnode_t *in)
 {
-  if(in == NULL)
+  if (in == NULL)
     return NULL;
 
   const idclass_t *ic = in->in_class;
-  for(; ic != NULL; ic = ic->ic_super) {
-    if(ic->ic_get_childs != NULL)
+  for (; ic != NULL; ic = ic->ic_super) {
+    if (ic->ic_get_childs != NULL)
       return ic->ic_get_childs(in);
   }
   return NULL;
@@ -282,8 +281,8 @@ int
 idnode_is_leaf(idnode_t *in)
 {
   const idclass_t *ic = in->in_class;
-  for(; ic != NULL; ic = ic->ic_super) {
-    if(ic->ic_get_childs != NULL)
+  for (; ic != NULL; ic = ic->ic_super) {
+    if (ic->ic_get_childs != NULL)
       return 0;
   }
   return 1;
@@ -293,7 +292,7 @@ int
 idnode_is_instance(idnode_t *in, const idclass_t *idc)
 {
   const idclass_t *ic = in->in_class;
-  for(; ic != NULL; ic = ic->ic_super) {
+  for (; ic != NULL; ic = ic->ic_super) {
     if (ic == idc) return 1;
   }
   return 0;
@@ -304,8 +303,7 @@ idnode_is_instance(idnode_t *in, const idclass_t *idc)
  * *************************************************************************/
 
 static const property_t *
-idnode_find_prop
-  ( idnode_t *self, const char *key )
+idnode_find_prop(idnode_t *self, const char *key)
 {
   const idclass_t *idc = self->in_class;
   const property_t *p;
@@ -320,15 +318,14 @@ idnode_find_prop
  * Get display value
  */
 static char *
-idnode_get_display
-  ( idnode_t *self, const property_t *p, const char *lang )
+idnode_get_display(idnode_t *self, const property_t *p, const char *lang)
 {
   char *r = NULL;
   if (p) {
     if (p->rend)
       r = p->rend(self, lang);
     else if (p->islist) {
-      htsmsg_t *l = (htsmsg_t*)p->get(self);
+      htsmsg_t *l = (htsmsg_t *)p->get(self);
       if (l) {
         r = htsmsg_list_2_csv(l, ',', 1);
         htsmsg_destroy(l);
@@ -358,8 +355,7 @@ idnode_get_display
  * Get field as string
  */
 const char *
-idnode_get_str
-  ( idnode_t *self, const char *key )
+idnode_get_str(idnode_t *self, const char *key)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p && p->type == PT_STR) {
@@ -367,8 +363,8 @@ idnode_get_str
     if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
-    return *(const char**)ptr;
+      ptr = ((void *)self) + p->off;
+    return *(const char **)ptr;
   }
 
   return NULL;
@@ -378,8 +374,7 @@ idnode_get_str
  * Get field as unsigned int
  */
 int
-idnode_get_u32
-  ( idnode_t *self, const char *key, uint32_t *u32 )
+idnode_get_u32(idnode_t *self, const char *key, uint32_t *u32)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p) {
@@ -389,21 +384,21 @@ idnode_get_u32
     else if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_INT:
-      case PT_DYN_INT:
-      case PT_BOOL:
-        *u32 = *(int*)ptr;
-        return 0;
-      case PT_U16:
-        *u32 = *(uint16_t*)ptr;
-        return 0;
-      case PT_U32:
-        *u32 = *(uint32_t*)ptr;
-        return 0;
-      default:
-        break;
+    case PT_INT:
+    case PT_DYN_INT:
+    case PT_BOOL:
+      *u32 = *(int *)ptr;
+      return 0;
+    case PT_U16:
+      *u32 = *(uint16_t *)ptr;
+      return 0;
+    case PT_U32:
+      *u32 = *(uint32_t *)ptr;
+      return 0;
+    default:
+      break;
     }
   }
   return 1;
@@ -413,8 +408,7 @@ idnode_get_u32
  * Get field as signed 64-bit int
  */
 int
-idnode_get_s64
-  ( idnode_t *self, const char *key, int64_t *s64 )
+idnode_get_s64(idnode_t *self, const char *key, int64_t *s64)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p) {
@@ -424,30 +418,30 @@ idnode_get_s64
     else if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_INT:
-      case PT_DYN_INT:
-      case PT_BOOL:
-        *s64 = *(int*)ptr;
-        return 0;
-      case PT_U16:
-        *s64 = *(uint16_t*)ptr;
-        return 0;
-      case PT_U32:
-        *s64 = *(uint32_t*)ptr;
-        return 0;
-      case PT_S64:
-        *s64 = *(int64_t*)ptr;
-        return 0;
-      case PT_DBL:
-        *s64 = *(double*)ptr;
-        return 0;
-      case PT_TIME:
-        *s64 = *(time_t*)ptr;
-        return 0;
-      default:
-        break;
+    case PT_INT:
+    case PT_DYN_INT:
+    case PT_BOOL:
+      *s64 = *(int *)ptr;
+      return 0;
+    case PT_U16:
+      *s64 = *(uint16_t *)ptr;
+      return 0;
+    case PT_U32:
+      *s64 = *(uint32_t *)ptr;
+      return 0;
+    case PT_S64:
+      *s64 = *(int64_t *)ptr;
+      return 0;
+    case PT_DBL:
+      *s64 = *(double *)ptr;
+      return 0;
+    case PT_TIME:
+      *s64 = *(time_t *)ptr;
+      return 0;
+    default:
+      break;
     }
   }
   return 1;
@@ -457,8 +451,7 @@ idnode_get_s64
  * Get field as signed 64-bit int
  */
 int
-idnode_get_s64_atomic
-  ( idnode_t *self, const char *key, int64_t *s64 )
+idnode_get_s64_atomic(idnode_t *self, const char *key, int64_t *s64)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p) {
@@ -468,13 +461,13 @@ idnode_get_s64_atomic
     else if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_S64_ATOMIC:
-        *s64 = atomic_get_s64((int64_t*)ptr);
-        return 0;
-      default:
-        break;
+    case PT_S64_ATOMIC:
+      *s64 = atomic_get_s64((int64_t *)ptr);
+      return 0;
+    default:
+      break;
     }
   }
   return 1;
@@ -484,8 +477,7 @@ idnode_get_s64_atomic
  * Get field as double
  */
 int
-idnode_get_dbl
-  ( idnode_t *self, const char *key, double *dbl )
+idnode_get_dbl(idnode_t *self, const char *key, double *dbl)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p) {
@@ -495,30 +487,30 @@ idnode_get_dbl
     else if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_INT:
-      case PT_DYN_INT:
-      case PT_BOOL:
-        *dbl = *(int*)ptr;
-        return 0;
-      case PT_U16:
-        *dbl = *(uint16_t*)ptr;
-        return 0;
-      case PT_U32:
-        *dbl = *(uint32_t*)ptr;
-        return 0;
-      case PT_S64:
-        *dbl = *(int64_t*)ptr;
-        return 0;
-      case PT_DBL:
-        *dbl = *(double *)ptr;
-        return 0;
-      case PT_TIME:
-        *dbl = *(time_t*)ptr;
-        return 0;
-      default:
-        break;
+    case PT_INT:
+    case PT_DYN_INT:
+    case PT_BOOL:
+      *dbl = *(int *)ptr;
+      return 0;
+    case PT_U16:
+      *dbl = *(uint16_t *)ptr;
+      return 0;
+    case PT_U32:
+      *dbl = *(uint32_t *)ptr;
+      return 0;
+    case PT_S64:
+      *dbl = *(int64_t *)ptr;
+      return 0;
+    case PT_DBL:
+      *dbl = *(double *)ptr;
+      return 0;
+    case PT_TIME:
+      *dbl = *(time_t *)ptr;
+      return 0;
+    default:
+      break;
     }
   }
   return 1;
@@ -528,35 +520,33 @@ idnode_get_dbl
  * Get field as BOOL
  */
 int
-idnode_get_bool
-  ( idnode_t *self, const char *key, int *b )
+idnode_get_bool(idnode_t *self, const char *key, int *b)
 {
   const property_t *p = idnode_find_prop(self, key);
- if (p) {
+  if (p) {
     const void *ptr;
     if (p->islist)
       return 1;
     else if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_BOOL:
-        *b = *(int*)ptr;
-        return 0;
-      default:
-        break;
+    case PT_BOOL:
+      *b = *(int *)ptr;
+      return 0;
+    default:
+      break;
     }
   }
-  return 1; 
+  return 1;
 }
 
 /*
  * Get field as time
  */
 int
-idnode_get_time
-  ( idnode_t *self, const char *key, time_t *tm )
+idnode_get_time(idnode_t *self, const char *key, time_t *tm)
 {
   const property_t *p = idnode_find_prop(self, key);
   if (p) {
@@ -566,13 +556,13 @@ idnode_get_time
     if (p->get)
       ptr = p->get(self);
     else
-      ptr = ((void*)self) + p->off;
+      ptr = ((void *)self) + p->off;
     switch (p->type) {
-      case PT_TIME:
-        *tm = *(time_t*)ptr;
-        return 0;
-      default:
-        break;
+    case PT_TIME:
+      *tm = *(time_t *)ptr;
+      return 0;
+    default:
+      break;
     }
   }
   return 1;
@@ -626,7 +616,7 @@ idnode_domain(const idclass_t *idc)
 }
 
 static idnode_t *
-idnode_find_ ( idnode_t *skel, const idclass_t *idc, const idnodes_rb_t *domain )
+idnode_find_(idnode_t *skel, const idclass_t *idc, const idnodes_rb_t *domain)
 {
   idnode_t *r;
 
@@ -636,10 +626,10 @@ idnode_find_ ( idnode_t *skel, const idclass_t *idc, const idnodes_rb_t *domain 
     r = RB_FIND(&idnodes, skel, in_link, in_cmp);
   else
     r = RB_FIND(domain, skel, in_domain_link, in_cmp);
-  if(r != NULL && idc != NULL) {
+  if (r != NULL && idc != NULL) {
     const idclass_t *c = r->in_class;
-    for(;c != NULL; c = c->ic_super) {
-      if(idc == c)
+    for (; c != NULL; c = c->ic_super) {
+      if (idc == c)
         return r;
     }
     return NULL;
@@ -648,7 +638,7 @@ idnode_find_ ( idnode_t *skel, const idclass_t *idc, const idnodes_rb_t *domain 
 }
 
 void *
-idnode_find0 ( tvh_uuid_t *uuid, const idclass_t *idc, const idnodes_rb_t *domain )
+idnode_find0(tvh_uuid_t *uuid, const idclass_t *idc, const idnodes_rb_t *domain)
 {
   char buf[UUID_HEX_SIZE];
   idnode_t skel;
@@ -659,19 +649,19 @@ idnode_find0 ( tvh_uuid_t *uuid, const idclass_t *idc, const idnodes_rb_t *domai
 }
 
 void *
-idnode_find ( const char *uuid, const idclass_t *idc, const idnodes_rb_t *domain )
+idnode_find(const char *uuid, const idclass_t *idc, const idnodes_rb_t *domain)
 {
   idnode_t skel;
   tvhtrace(LS_IDNODE, "find node %s class %s", uuid, idc ? idc->ic_class : NULL);
-  if(uuid == NULL || strlen(uuid) != UUID_HEX_SIZE - 1)
+  if (uuid == NULL || strlen(uuid) != UUID_HEX_SIZE - 1)
     return NULL;
-  if(hex2bin(skel.in_uuid.bin, sizeof(skel.in_uuid.bin), uuid))
+  if (hex2bin(skel.in_uuid.bin, sizeof(skel.in_uuid.bin), uuid))
     return NULL;
   return idnode_find_(&skel, idc, domain);
 }
 
 idnode_set_t *
-idnode_find_all ( const idclass_t *idc, const idnodes_rb_t *domain )
+idnode_find_all(const idclass_t *idc, const idnodes_rb_t *domain)
 {
   idnode_t *in;
   const idclass_t *ic;
@@ -713,11 +703,10 @@ idnode_find_all ( const idclass_t *idc, const idnodes_rb_t *domain )
  * *************************************************************************/
 
 static int
-idnode_cmp_title
-  ( const void *a, const void *b, void *lang )
+idnode_cmp_title(const void *a, const void *b, void *lang)
 {
-  idnode_t      *ina  = *(idnode_t**)a;
-  idnode_t      *inb  = *(idnode_t**)b;
+  idnode_t *ina = *(idnode_t **)a;
+  idnode_t *inb = *(idnode_t **)b;
   char bufa[384];
   char bufb[384];
   idnode_get_title(ina, (const char *)lang, bufa, sizeof(bufa));
@@ -728,11 +717,10 @@ idnode_cmp_title
 #define safecmp(a, b) ((a) > (b) ? 1 : ((a) < (b) ? -1 : 0))
 
 static int
-idnode_cmp_sort
-  ( const void *a, const void *b, void *s )
+idnode_cmp_sort(const void *a, const void *b, void *s)
 {
-  idnode_t      *ina  = *(idnode_t**)a;
-  idnode_t      *inb  = *(idnode_t**)b;
+  idnode_t *ina = *(idnode_t **)a;
+  idnode_t *inb = *(idnode_t **)b;
   idnode_sort_t *sort = s;
   const property_t *p = idnode_find_prop(ina, sort->key);
   if (!p) return 0;
@@ -752,99 +740,84 @@ idnode_cmp_sort
   }
 
   switch (p->type) {
-    case PT_STR:
-      {
-        int r;
-        const char *stra = tvh_strdupa(idnode_get_str(ina, sort->key) ?: "");
-        const char *strb = idnode_get_str(inb, sort->key) ?: "";
-        if (sort->dir == IS_ASC)
-          r = strcmp(stra, strb);
-        else
-          r = strcmp(strb, stra);
-        return r;
-      }
-      break;
-    case PT_INT:
-    case PT_DYN_INT:
-    case PT_U16:
-    case PT_BOOL:
-    case PT_PERM:
-      {
-        int32_t i32a = 0, i32b = 0;
-        idnode_get_u32(ina, sort->key, (uint32_t *)&i32a);
-        idnode_get_u32(inb, sort->key, (uint32_t *)&i32b);
-        if (sort->dir == IS_ASC)
-          return safecmp(i32a, i32b);
-        else
-          return safecmp(i32b, i32a);
-      }
-      break;
-    case PT_U32:
-      {
-        uint32_t u32a = 0, u32b = 0;
-        idnode_get_u32(ina, sort->key, &u32a);
-        idnode_get_u32(inb, sort->key, &u32b);
-        if (sort->dir == IS_ASC)
-          return safecmp(u32a, u32b);
-        else
-          return safecmp(u32b, u32a);
-      }
-      break;
-    case PT_S64:
-      {
-        int64_t s64a = 0, s64b = 0;
-        idnode_get_s64(ina, sort->key, &s64a);
-        idnode_get_s64(inb, sort->key, &s64b);
-        if (sort->dir == IS_ASC)
-          return safecmp(s64a, s64b);
-        else
-          return safecmp(s64b, s64a);
-      }
-      break;
-    case PT_S64_ATOMIC:
-      {
-        int64_t s64a = 0, s64b = 0;
-        idnode_get_s64_atomic(ina, sort->key, &s64a);
-        idnode_get_s64_atomic(inb, sort->key, &s64b);
-        if (sort->dir == IS_ASC)
-          return safecmp(s64a, s64b);
-        else
-          return safecmp(s64b, s64a);
-      }
-      break;
-    case PT_DBL:
-      {
-        double dbla = 0, dblb = 0;
-        idnode_get_dbl(ina, sort->key, &dbla);
-        idnode_get_dbl(inb, sort->key, &dblb);
-        if (sort->dir == IS_ASC)
-          return safecmp(dbla, dblb);
-        else
-          return safecmp(dblb, dbla);
-      }
-      break;
-    case PT_TIME:
-      {
-        time_t ta = 0, tb = 0;
-        idnode_get_time(ina, sort->key, &ta);
-        idnode_get_time(inb, sort->key, &tb);
-        if (sort->dir == IS_ASC)
-          return safecmp(ta, tb);
-        else
-          return safecmp(tb, ta);
-      }
-      break;
-    case PT_LANGSTR:
+  case PT_STR: {
+    int r;
+    const char *stra = tvh_strdupa(idnode_get_str(ina, sort->key) ?: "");
+    const char *strb = idnode_get_str(inb, sort->key) ?: "";
+    if (sort->dir == IS_ASC)
+      r = strcmp(stra, strb);
+    else
+      r = strcmp(strb, stra);
+    return r;
+  } break;
+  case PT_INT:
+  case PT_DYN_INT:
+  case PT_U16:
+  case PT_BOOL:
+  case PT_PERM: {
+    int32_t i32a = 0, i32b = 0;
+    idnode_get_u32(ina, sort->key, (uint32_t *)&i32a);
+    idnode_get_u32(inb, sort->key, (uint32_t *)&i32b);
+    if (sort->dir == IS_ASC)
+      return safecmp(i32a, i32b);
+    else
+      return safecmp(i32b, i32a);
+  } break;
+  case PT_U32: {
+    uint32_t u32a = 0, u32b = 0;
+    idnode_get_u32(ina, sort->key, &u32a);
+    idnode_get_u32(inb, sort->key, &u32b);
+    if (sort->dir == IS_ASC)
+      return safecmp(u32a, u32b);
+    else
+      return safecmp(u32b, u32a);
+  } break;
+  case PT_S64: {
+    int64_t s64a = 0, s64b = 0;
+    idnode_get_s64(ina, sort->key, &s64a);
+    idnode_get_s64(inb, sort->key, &s64b);
+    if (sort->dir == IS_ASC)
+      return safecmp(s64a, s64b);
+    else
+      return safecmp(s64b, s64a);
+  } break;
+  case PT_S64_ATOMIC: {
+    int64_t s64a = 0, s64b = 0;
+    idnode_get_s64_atomic(ina, sort->key, &s64a);
+    idnode_get_s64_atomic(inb, sort->key, &s64b);
+    if (sort->dir == IS_ASC)
+      return safecmp(s64a, s64b);
+    else
+      return safecmp(s64b, s64a);
+  } break;
+  case PT_DBL: {
+    double dbla = 0, dblb = 0;
+    idnode_get_dbl(ina, sort->key, &dbla);
+    idnode_get_dbl(inb, sort->key, &dblb);
+    if (sort->dir == IS_ASC)
+      return safecmp(dbla, dblb);
+    else
+      return safecmp(dblb, dbla);
+  } break;
+  case PT_TIME: {
+    time_t ta = 0, tb = 0;
+    idnode_get_time(ina, sort->key, &ta);
+    idnode_get_time(inb, sort->key, &tb);
+    if (sort->dir == IS_ASC)
+      return safecmp(ta, tb);
+    else
+      return safecmp(tb, ta);
+  } break;
+  case PT_LANGSTR:
       // TODO?
-    case PT_NONE:
-      break;
+  case PT_NONE:
+    break;
   }
   return 0;
 }
 
 static void
-idnode_filter_init
-  ( idnode_t *in, idnode_filter_t *filter )
+idnode_filter_init(idnode_t *in, idnode_filter_t *filter)
 {
   idnode_filter_ele_t *f;
   const property_t *p;
@@ -871,24 +844,23 @@ idnode_filter_init
  * (<0 / 0 / >0) of comparing the row value against the filter value;
  * returns 1 when the row FAILS the filter. */
 static int
-idnode_filter_cmp_fails ( int cmp, idnode_filter_comp_t comp )
+idnode_filter_cmp_fails(int cmp, idnode_filter_comp_t comp)
 {
   switch (comp) {
-    case IC_EQ: return cmp != 0;
-    case IC_LT: return cmp >= 0;
-    case IC_GT: return cmp <= 0;
-    case IC_GE: return cmp < 0;
-    case IC_LE: return cmp > 0;
-    case IC_NE: return cmp == 0;
-    case IC_IN:
-    case IC_RE: return 0; // Note: invalid for ordered comparisons
+  case IC_EQ: return cmp != 0;
+  case IC_LT: return cmp >= 0;
+  case IC_GT: return cmp <= 0;
+  case IC_GE: return cmp < 0;
+  case IC_LE: return cmp > 0;
+  case IC_NE: return cmp == 0;
+  case IC_IN:
+  case IC_RE: return 0; // Note: invalid for ordered comparisons
   }
   return 0;
 }
 
 int
-idnode_filter
-  ( idnode_t *in, idnode_filter_t *filter, const char *lang )
+idnode_filter(idnode_t *in, idnode_filter_t *filter, const char *lang)
 {
   idnode_filter_ele_t *f;
 
@@ -934,11 +906,10 @@ idnode_filter
 }
 
 void
-idnode_filter_add_str
-  ( idnode_filter_t *filt, const char *key, const char *val, int comp )
+idnode_filter_add_str(idnode_filter_t *filt, const char *key, const char *val, int comp)
 {
   idnode_filter_ele_t *ele = tvh_calloc(1, sizeof(idnode_filter_ele_t));
-  ele->key  = tvh_strdup(key);
+  ele->key = tvh_strdup(key);
   ele->type = IF_STR;
   ele->comp = comp;
   if (comp == IC_RE) {
@@ -948,16 +919,15 @@ idnode_filter_add_str
       return;
     }
   } else
-    ele->u.s  = tvh_strdup(val);
+    ele->u.s = tvh_strdup(val);
   LIST_INSERT_HEAD(filt, ele, link);
 }
 
 void
-idnode_filter_add_num
-  ( idnode_filter_t *filt, const char *key, int64_t val, int comp, int64_t intsplit )
+idnode_filter_add_num(idnode_filter_t *filt, const char *key, int64_t val, int comp, int64_t intsplit)
 {
   idnode_filter_ele_t *ele = tvh_calloc(1, sizeof(idnode_filter_ele_t));
-  ele->key  = tvh_strdup(key);
+  ele->key = tvh_strdup(key);
   ele->type = IF_NUM;
   ele->comp = comp;
   ele->u.n.n = val;
@@ -966,32 +936,29 @@ idnode_filter_add_num
 }
 
 void
-idnode_filter_add_dbl
-  ( idnode_filter_t *filt, const char *key, double dbl, int comp )
+idnode_filter_add_dbl(idnode_filter_t *filt, const char *key, double dbl, int comp)
 {
   idnode_filter_ele_t *ele = tvh_calloc(1, sizeof(idnode_filter_ele_t));
-  ele->key   = tvh_strdup(key);
-  ele->type  = IF_DBL;
-  ele->comp  = comp;
+  ele->key = tvh_strdup(key);
+  ele->type = IF_DBL;
+  ele->comp = comp;
   ele->u.dbl = dbl;
   LIST_INSERT_HEAD(filt, ele, link);
 }
 
 void
-idnode_filter_add_bool
-  ( idnode_filter_t *filt, const char *key, int val, int comp )
+idnode_filter_add_bool(idnode_filter_t *filt, const char *key, int val, int comp)
 {
   idnode_filter_ele_t *ele = tvh_calloc(1, sizeof(idnode_filter_ele_t));
-  ele->key  = tvh_strdup(key);
+  ele->key = tvh_strdup(key);
   ele->type = IF_BOOL;
   ele->comp = comp;
-  ele->u.b  = val;
+  ele->u.b = val;
   LIST_INSERT_HEAD(filt, ele, link);
 }
 
 void
-idnode_filter_clear
-  ( idnode_filter_t *filt )
+idnode_filter_clear(idnode_filter_t *filt)
 {
   idnode_filter_ele_t *ele;
   while ((ele = LIST_FIRST(filt))) {
@@ -1008,22 +975,20 @@ idnode_filter_clear
 }
 
 void
-idnode_set_alloc
-  ( idnode_set_t *is, size_t alloc )
+idnode_set_alloc(idnode_set_t *is, size_t alloc)
 {
   if (is->is_alloc < alloc) {
     is->is_alloc = alloc;
-    is->is_array = tvh_realloc(is->is_array, alloc * sizeof(idnode_t*));
+    is->is_array = tvh_realloc(is->is_array, alloc * sizeof(idnode_t *));
   }
 }
 
 void
-idnode_set_add
-  ( idnode_set_t *is, idnode_t *in, idnode_filter_t *filt, const char *lang )
+idnode_set_add(idnode_set_t *is, idnode_t *in, idnode_filter_t *filt, const char *lang)
 {
   if (filt && idnode_filter(in, filt, lang))
     return;
-  
+
   /* Allocate more space */
   if (is->is_alloc == is->is_count)
     idnode_set_alloc(is, MAX(100, is->is_alloc * 2));
@@ -1039,8 +1004,7 @@ idnode_set_add
 }
 
 ssize_t
-idnode_set_find_index
-  ( idnode_set_t *is, idnode_t *in )
+idnode_set_find_index(idnode_set_t *is, idnode_t *in)
 {
   ssize_t i;
 
@@ -1066,13 +1030,12 @@ idnode_set_find_index
 }
 
 int
-idnode_set_remove
-  ( idnode_set_t *is, idnode_t *in )
+idnode_set_remove(idnode_set_t *is, idnode_t *in)
 {
   ssize_t i = idnode_set_find_index(is, in);
   if (i >= 0) {
     if (is->is_count > 1)
-      memmove(&is->is_array[i], &is->is_array[i+1],
+      memmove(&is->is_array[i], &is->is_array[i + 1],
               (is->is_count - i - 1) * sizeof(idnode_t *));
     is->is_count--;
     return 1;
@@ -1081,22 +1044,19 @@ idnode_set_remove
 }
 
 void
-idnode_set_sort
-  ( idnode_set_t *is, idnode_sort_t *sort )
+idnode_set_sort(idnode_set_t *is, idnode_sort_t *sort)
 {
-  tvh_qsort_r(is->is_array, is->is_count, sizeof(idnode_t*), idnode_cmp_sort, (void*)sort);
+  tvh_qsort_r(is->is_array, is->is_count, sizeof(idnode_t *), idnode_cmp_sort, (void *)sort);
 }
 
 void
-idnode_set_sort_by_title
-  ( idnode_set_t *is, const char *lang )
+idnode_set_sort_by_title(idnode_set_t *is, const char *lang)
 {
-  tvh_qsort_r(is->is_array, is->is_count, sizeof(idnode_t*), idnode_cmp_title, (void*)lang);
+  tvh_qsort_r(is->is_array, is->is_count, sizeof(idnode_t *), idnode_cmp_title, (void *)lang);
 }
 
 htsmsg_t *
-idnode_set_as_htsmsg
-  ( idnode_set_t *is )
+idnode_set_as_htsmsg(idnode_set_t *is)
 {
   htsmsg_t *l = htsmsg_create_list();
   int i;
@@ -1106,7 +1066,7 @@ idnode_set_as_htsmsg
 }
 
 void
-idnode_set_clear ( idnode_set_t *is )
+idnode_set_clear(idnode_set_t *is)
 {
   free(is->is_array);
   is->is_array = NULL;
@@ -1114,7 +1074,7 @@ idnode_set_clear ( idnode_set_t *is )
 }
 
 void
-idnode_set_free ( idnode_set_t *is )
+idnode_set_free(idnode_set_t *is)
 {
   free(is->is_array);
   free(is);
@@ -1125,8 +1085,7 @@ idnode_set_free ( idnode_set_t *is )
  * *************************************************************************/
 
 static int
-idnode_class_write_values
-  ( idnode_t *self, const idclass_t *idc, htsmsg_t *c, int optmask )
+idnode_class_write_values(idnode_t *self, const idclass_t *idc, htsmsg_t *c, int optmask)
 {
   int save = 0;
   if (idc->ic_super)
@@ -1136,7 +1095,7 @@ idnode_class_write_values
 }
 
 static void
-idnode_changedfn ( idnode_t *self )
+idnode_changedfn(idnode_t *self)
 {
   const idclass_t *idc = self->in_class;
   while (idc) {
@@ -1149,7 +1108,7 @@ idnode_changedfn ( idnode_t *self )
 }
 
 htsmsg_t *
-idnode_savefn ( idnode_t *self, char *filename, size_t fsize )
+idnode_savefn(idnode_t *self, char *filename, size_t fsize)
 {
   const idclass_t *idc = self->in_class;
   while (idc) {
@@ -1161,7 +1120,7 @@ idnode_savefn ( idnode_t *self, char *filename, size_t fsize )
 }
 
 void
-idnode_loadfn ( idnode_t *self, htsmsg_t *conf )
+idnode_loadfn(idnode_t *self, htsmsg_t *conf)
 {
   const idclass_t *idc = self->in_class;
   while (idc) {
@@ -1175,13 +1134,13 @@ idnode_loadfn ( idnode_t *self, htsmsg_t *conf )
 }
 
 static void
-idnode_save_trigger_thread_cb( void *aux )
+idnode_save_trigger_thread_cb(void *aux)
 {
   tvh_cond_signal(&save_cond, 0);
 }
 
 static void
-idnode_save_queue ( idnode_t *self )
+idnode_save_queue(idnode_t *self)
 {
   idnode_save_t *ise;
 
@@ -1202,7 +1161,7 @@ idnode_save_queue ( idnode_t *self )
  * destroyed before it (a channel its services).
  */
 void
-idnode_save_flush ( void )
+idnode_save_flush(void)
 {
   idnode_save_t *ise;
   char filename[PATH_MAX];
@@ -1223,7 +1182,7 @@ idnode_save_flush ( void )
 }
 
 void
-idnode_save_check ( idnode_t *self, int weak )
+idnode_save_check(idnode_t *self, int weak)
 {
   char filename[PATH_MAX];
   htsmsg_t *m;
@@ -1246,7 +1205,7 @@ idnode_save_check ( idnode_t *self, int weak )
 }
 
 int
-idnode_write0 ( idnode_t *self, htsmsg_t *c, int optmask, int dosave )
+idnode_write0(idnode_t *self, htsmsg_t *c, int optmask, int dosave)
 {
   int save = 0;
   const idclass_t *idc = self->in_class;
@@ -1266,7 +1225,7 @@ idnode_write0 ( idnode_t *self, htsmsg_t *c, int optmask, int dosave )
 }
 
 void
-idnode_changed( idnode_t *self )
+idnode_changed(idnode_t *self)
 {
   idnode_notify_changed(self);
   idnode_changedfn(self);
@@ -1278,8 +1237,8 @@ idnode_changed( idnode_t *self )
  * *************************************************************************/
 
 void
-idnode_read0 ( idnode_t *self, htsmsg_t *c, htsmsg_t *list,
-               int optmask, const char *lang )
+idnode_read0(idnode_t *self, htsmsg_t *c, htsmsg_t *list,
+             int optmask, const char *lang)
 {
   const idclass_t *idc = self->in_class;
   for (; idc; idc = idc->ic_super)
@@ -1290,12 +1249,11 @@ idnode_read0 ( idnode_t *self, htsmsg_t *c, htsmsg_t *list,
  * Recursive to get superclass nodes first
  */
 static void
-add_params
-  (struct idnode *self, const idclass_t *ic, htsmsg_t *p, htsmsg_t *list,
-   int optmask, const char *lang)
+add_params(struct idnode *self, const idclass_t *ic, htsmsg_t *p, htsmsg_t *list,
+           int optmask, const char *lang)
 {
   /* Parent first */
-  if(ic->ic_super != NULL)
+  if (ic->ic_super != NULL)
     add_params(self, ic->ic_super, p, list, optmask, lang);
 
   /* Seperator (if not empty) */
@@ -1313,17 +1271,16 @@ add_params
 }
 
 static htsmsg_t *
-idnode_params
-  (const idclass_t *idc, idnode_t *self, htsmsg_t *list,
-   int optmask, const char *lang)
+idnode_params(const idclass_t *idc, idnode_t *self, htsmsg_t *list,
+              int optmask, const char *lang)
 {
-  htsmsg_t *p  = htsmsg_create_list();
+  htsmsg_t *p = htsmsg_create_list();
   add_params(self, idc, p, list, optmask, lang);
   return p;
 }
 
 const char *
-idclass_get_caption (const idclass_t *idc, const char *lang)
+idclass_get_caption(const idclass_t *idc, const char *lang)
 {
   while (idc) {
     if (idc->ic_caption)
@@ -1334,7 +1291,7 @@ idclass_get_caption (const idclass_t *idc, const char *lang)
 }
 
 static const char *
-idclass_get_class (const idclass_t *idc)
+idclass_get_class(const idclass_t *idc)
 {
   while (idc) {
     if (idc->ic_class)
@@ -1345,7 +1302,7 @@ idclass_get_class (const idclass_t *idc)
 }
 
 static const char *
-idclass_get_event (const idclass_t *idc)
+idclass_get_event(const idclass_t *idc)
 {
   while (idc) {
     if (idc->ic_event)
@@ -1356,7 +1313,7 @@ idclass_get_event (const idclass_t *idc)
 }
 
 static const char *
-idclass_get_order (const idclass_t *idc)
+idclass_get_order(const idclass_t *idc)
 {
   while (idc) {
     if (idc->ic_order)
@@ -1367,7 +1324,7 @@ idclass_get_order (const idclass_t *idc)
 }
 
 const char **
-idclass_get_doc (const idclass_t *idc)
+idclass_get_doc(const idclass_t *idc)
 {
   while (idc) {
     if (idc->ic_doc)
@@ -1378,7 +1335,7 @@ idclass_get_doc (const idclass_t *idc)
 }
 
 static htsmsg_t *
-idclass_get_property_groups (const idclass_t *idc, const char *lang)
+idclass_get_property_groups(const idclass_t *idc, const char *lang)
 {
   const property_group_t *g;
   htsmsg_t *e, *m;
@@ -1390,7 +1347,7 @@ idclass_get_property_groups (const idclass_t *idc, const char *lang)
       for (g = idc->ic_groups; g->number && g->name; g++) {
         e = htsmsg_create_map();
         htsmsg_add_u32(e, "number", g->number);
-        htsmsg_add_str(e, "name",   tvh_gettext_lang(lang, g->name));
+        htsmsg_add_str(e, "name", tvh_gettext_lang(lang, g->name));
         if (g->parent)
           htsmsg_add_u32(e, "parent", g->parent);
         if (g->column)
@@ -1456,7 +1413,7 @@ idclass_register(const idclass_t *idc)
 }
 
 const idclass_t *
-idclass_find ( const char *class )
+idclass_find(const char *class)
 {
   idclass_link_t *t, skel;
   idclass_t idc;
@@ -1538,7 +1495,7 @@ idclass_serialize0(const idclass_t *idc, htsmsg_t *list, int optmask, const char
   /* Props */
   if ((p = idnode_params(idc, NULL, list, optmask, lang)))
     htsmsg_add_msg(m, "props", p);
-  
+
   return m;
 }
 
@@ -1555,7 +1512,7 @@ idnode_serialize0(idnode_t *self, htsmsg_t *list, int optmask, const char *lang)
   htsmsg_t *m = htsmsg_create_map();
   if (!idc->ic_snode) {
     htsmsg_add_uuid(m, "uuid", &self->in_uuid);
-    htsmsg_add_uuid(m, "id",   &self->in_uuid);
+    htsmsg_add_uuid(m, "id", &self->in_uuid);
   }
   htsmsg_add_str(m, "text", idnode_get_title(self, lang, buf, sizeof(buf)) ?: "");
   if ((s = idclass_get_caption(idc, lang)))
@@ -1575,7 +1532,7 @@ idnode_serialize0(idnode_t *self, htsmsg_t *list, int optmask, const char *lang)
  * *************************************************************************/
 
 htsmsg_t *
-idnode_slist_enum ( idnode_t *in, idnode_slist_t *options, const char *lang )
+idnode_slist_enum(idnode_t *in, idnode_slist_t *options, const char *lang)
 {
   htsmsg_t *l = htsmsg_create_list(), *m;
 
@@ -1587,7 +1544,7 @@ idnode_slist_enum ( idnode_t *in, idnode_slist_t *options, const char *lang )
 }
 
 htsmsg_t *
-idnode_slist_get ( idnode_t *in, idnode_slist_t *options )
+idnode_slist_get(idnode_t *in, idnode_slist_t *options)
 {
   htsmsg_t *l = htsmsg_create_list();
   int val;
@@ -1606,7 +1563,7 @@ idnode_slist_get ( idnode_t *in, idnode_slist_t *options )
 }
 
 int
-idnode_slist_set ( idnode_t *in, idnode_slist_t *options, const htsmsg_t *vals )
+idnode_slist_set(idnode_t *in, idnode_slist_t *options, const htsmsg_t *vals)
 {
   idnode_slist_t *o;
   htsmsg_field_t *f;
@@ -1644,7 +1601,7 @@ idnode_slist_set ( idnode_t *in, idnode_slist_t *options, const htsmsg_t *vals )
 }
 
 char *
-idnode_slist_rend ( idnode_t *in, idnode_slist_t *options, const char *lang )
+idnode_slist_rend(idnode_t *in, idnode_slist_t *options, const char *lang)
 {
   int *ip;
   size_t l = 0;
@@ -1653,7 +1610,7 @@ idnode_slist_rend ( idnode_t *in, idnode_slist_t *options, const char *lang )
   for (; options->id; options++) {
     ip = (void *)in + options->off;
     if (*ip)
-     tvh_strlcatf(prop_sbuf, PROP_SBUF_LEN, l, "%s%s", prop_sbuf[0] ? "," : "",
+      tvh_strlcatf(prop_sbuf, PROP_SBUF_LEN, l, "%s%s", prop_sbuf[0] ? "," : "",
                    tvh_gettext_lang(lang, options->name));
   }
   return tvh_strdup(prop_sbuf);
@@ -1664,7 +1621,7 @@ idnode_slist_rend ( idnode_t *in, idnode_slist_t *options, const char *lang )
  * *************************************************************************/
 
 static void
-idnode_list_notify ( idnode_list_mapping_t *ilm, void *origin )
+idnode_list_notify(idnode_list_mapping_t *ilm, void *origin)
 {
   if (origin == NULL)
     return;
@@ -1684,9 +1641,9 @@ idnode_list_notify ( idnode_list_mapping_t *ilm, void *origin )
  * Link class1 and class2
  */
 idnode_list_mapping_t *
-idnode_list_link ( idnode_t *in1, idnode_list_head_t *in1_list,
-                   idnode_t *in2, idnode_list_head_t *in2_list,
-                   void *origin, uint32_t savemask )
+idnode_list_link(idnode_t *in1, idnode_list_head_t *in1_list,
+                 idnode_t *in2, idnode_list_head_t *in2_list,
+                 void *origin, uint32_t savemask)
 {
   idnode_list_mapping_t *ilm;
 
@@ -1715,7 +1672,7 @@ idnode_list_link ( idnode_t *in1, idnode_list_head_t *in1_list,
 }
 
 void
-idnode_list_unlink ( idnode_list_mapping_t *ilm, void *origin )
+idnode_list_unlink(idnode_list_mapping_t *ilm, void *origin)
 {
   LIST_REMOVE(ilm, ilm_in1_link);
   LIST_REMOVE(ilm, ilm_in2_link);
@@ -1733,8 +1690,7 @@ idnode_list_destroy(idnode_list_head_t *ilh, void *origin)
 }
 
 static int
-idnode_list_clean1
-  ( idnode_t *in1, idnode_list_head_t *in1_list )
+idnode_list_clean1(idnode_t *in1, idnode_list_head_t *in1_list)
 {
   int save = 0;
   idnode_list_mapping_t *ilm, *n;
@@ -1750,8 +1706,7 @@ idnode_list_clean1
 }
 
 static int
-idnode_list_clean2
-  ( idnode_t *in2, idnode_list_head_t *in2_list )
+idnode_list_clean2(idnode_t *in2, idnode_list_head_t *in2_list)
 {
   int save = 0;
   idnode_list_mapping_t *ilm, *n;
@@ -1767,8 +1722,7 @@ idnode_list_clean2
 }
 
 htsmsg_t *
-idnode_list_get1
-  ( idnode_list_head_t *in1_list )
+idnode_list_get1(idnode_list_head_t *in1_list)
 {
   idnode_list_mapping_t *ilm;
   htsmsg_t *l = htsmsg_create_list();
@@ -1779,8 +1733,7 @@ idnode_list_get1
 }
 
 htsmsg_t *
-idnode_list_get2
-  ( idnode_list_head_t *in2_list )
+idnode_list_get2(idnode_list_head_t *in2_list)
 {
   idnode_list_mapping_t *ilm;
   htsmsg_t *l = htsmsg_create_list();
@@ -1791,8 +1744,7 @@ idnode_list_get2
 }
 
 char *
-idnode_list_get_csv1
-  ( idnode_list_head_t *in1_list, const char *lang )
+idnode_list_get_csv1(idnode_list_head_t *in1_list, const char *lang)
 {
   char *str;
   idnode_list_mapping_t *ilm;
@@ -1808,8 +1760,7 @@ idnode_list_get_csv1
 }
 
 char *
-idnode_list_get_csv2
-  ( idnode_list_head_t *in2_list, const char *lang )
+idnode_list_get_csv2(idnode_list_head_t *in2_list, const char *lang)
 {
   char *str;
   idnode_list_mapping_t *ilm;
@@ -1825,10 +1776,9 @@ idnode_list_get_csv2
 }
 
 int
-idnode_list_set1
-  ( idnode_t *in1, idnode_list_head_t *in1_list,
-    const idclass_t *in2_class, htsmsg_t *in2_list,
-    int (*in2_create)(idnode_t *in1, idnode_t *in2, void *origin) )
+idnode_list_set1(idnode_t *in1, idnode_list_head_t *in1_list,
+                 const idclass_t *in2_class, htsmsg_t *in2_list,
+                 int (*in2_create)(idnode_t *in1, idnode_t *in2, void *origin))
 {
   const char *str;
   htsmsg_field_t *f;
@@ -1864,10 +1814,9 @@ idnode_list_set1
 }
 
 int
-idnode_list_set2
-  ( idnode_t *in2, idnode_list_head_t *in2_list,
-    const idclass_t *in1_class, htsmsg_t *in1_list,
-    int (*in1_create)(idnode_t *in1, idnode_t *in2, void *origin) )
+idnode_list_set2(idnode_t *in2, idnode_list_head_t *in2_list,
+                 const idclass_t *in1_class, htsmsg_t *in1_list,
+                 int (*in1_create)(idnode_t *in1, idnode_t *in2, void *origin))
 {
   const char *str;
   htsmsg_field_t *f;
@@ -1911,7 +1860,7 @@ idnode_list_set2
  * Notify about a change
  */
 void
-idnode_notify ( idnode_t *in, const char *action )
+idnode_notify(idnode_t *in, const char *action)
 {
   const idclass_t *ic = in->in_class;
   char ubuf[UUID_HEX_SIZE];
@@ -1932,13 +1881,13 @@ idnode_notify ( idnode_t *in, const char *action )
 }
 
 void
-idnode_notify_changed (void *in)
+idnode_notify_changed(void *in)
 {
   idnode_notify(in, "change");
 }
 
 void
-idnode_notify_title_changed (void *in)
+idnode_notify_title_changed(void *in)
 {
   htsmsg_t *m = htsmsg_create_map();
   htsmsg_add_uuid(m, "uuid", &((idnode_t *)in)->in_uuid);
@@ -1947,7 +1896,7 @@ idnode_notify_title_changed (void *in)
 }
 
 void
-idnode_notify_title_changed_lang (void *in, const char *lang)
+idnode_notify_title_changed_lang(void *in, const char *lang)
 {
   return idnode_notify_title_changed(in);
 }
@@ -1957,7 +1906,7 @@ idnode_notify_title_changed_lang (void *in, const char *lang)
  * *************************************************************************/
 
 static void *
-save_thread ( void *aux )
+save_thread(void *aux)
 {
   idnode_save_t *ise;
   idnode_t *in;
@@ -2017,7 +1966,7 @@ lnotifygo:
       UUID_SET_FOREACH(uuid, &set, u32) {
         in = idnode_find0(uuid, NULL, NULL);
         if (in)
-         idnode_notify_changed(in);
+          idnode_notify_changed(in);
       }
       uuid_set_free(&set);
     }
@@ -2054,7 +2003,8 @@ lnotifygo:
  * Light update - outside global lock
  * *************************************************************************/
 
-void idnode_lnotify_changed( void *in )
+void
+idnode_lnotify_changed(void *in)
 {
   tvh_mutex_lock(&idnode_lnotify_mutex);
   uuid_set_add(&idnode_lnotify_set, &((idnode_t *)in)->in_uuid);
@@ -2062,7 +2012,8 @@ void idnode_lnotify_changed( void *in )
   tvh_cond_signal(&save_cond, 0);
 }
 
-void idnode_lnotify_title_changed( void *in )
+void
+idnode_lnotify_title_changed(void *in)
 {
   tvh_mutex_lock(&idnode_lnotify_mutex);
   uuid_set_add(&idnode_lnotify_title_set, &((idnode_t *)in)->in_uuid);

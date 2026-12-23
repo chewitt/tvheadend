@@ -85,8 +85,8 @@ vaapi_decode_setup_context(AVCodecContext *avctx)
     /* Open VAAPI device and create an AVHWDeviceContext for it*/
     if ((ret = av_hwdevice_ctx_create(&self->hw_device_ref, AV_HWDEVICE_TYPE_VAAPI, ctx->hw_accel_device, NULL, 0)) < 0) {
         tvherror_transcode(LST_VAAPI, "Decode: Failed to Open VAAPI device and create an AVHWDeviceContext for device: "
-                            "%s with error code: %s", 
-                            ctx->hw_accel_device, av_err2str(ret));
+                                      "%s with error code: %s",
+                           ctx->hw_accel_device, av_err2str(ret));
         free(self);
         self = NULL;
         return ret;
@@ -95,8 +95,8 @@ vaapi_decode_setup_context(AVCodecContext *avctx)
     /* set hw_frames_ctx for decoder's AVCodecContext */
     avctx->hw_device_ctx = av_buffer_ref(self->hw_device_ref);
     if (!avctx->hw_device_ctx) {
-        tvherror_transcode(LST_VAAPI, "Decode: Failed to create a hardware device reference for device: %s.", 
-                        ctx->hw_accel_device);
+        tvherror_transcode(LST_VAAPI, "Decode: Failed to create a hardware device reference for device: %s.",
+                           ctx->hw_accel_device);
         // unref hw_device_ref
         av_buffer_unref(&self->hw_device_ref);
         self->hw_device_ref = NULL;
@@ -145,7 +145,7 @@ vaapi_get_deint_filter(AVCodecContext *avctx, char *filter, size_t filter_len)
     mode = (mode < 0 || mode > 4) ? 0 : mode;  // check we have valid deinterlace_vaapi mode
 
     if (str_snprintf(filter, filter_len, "deinterlace_vaapi=mode=%d:rate=%d:auto=%d",
-                                         mode, rate, enable_auto)) {
+                     mode, rate, enable_auto)) {
         return -1;
     }
 
@@ -171,7 +171,8 @@ vaapi_get_sharpness_filter(AVCodecContext *avctx, int value, char *filter, size_
 /* encoding ================================================================= */
 
 // lifted from ffmpeg-6.1.1/doc/examples/vaapi_encode.c line 41
-static int set_hwframe_ctx(AVCodecContext *ctx, AVBufferRef *hw_device_ctx)
+static int
+set_hwframe_ctx(AVCodecContext *ctx, AVBufferRef *hw_device_ctx)
 {
     AVBufferRef *hw_frames_ref;
     AVHWFramesContext *frames_ctx = NULL;
@@ -182,14 +183,15 @@ static int set_hwframe_ctx(AVCodecContext *ctx, AVBufferRef *hw_device_ctx)
         return AVERROR(ENOMEM);
     }
     frames_ctx = (AVHWFramesContext *)(hw_frames_ref->data);
-    frames_ctx->format    = AV_PIX_FMT_VAAPI;
+    frames_ctx->format = AV_PIX_FMT_VAAPI;
     frames_ctx->sw_format = AV_PIX_FMT_NV12;
-    frames_ctx->width     = ctx->width;
-    frames_ctx->height    = ctx->height;
+    frames_ctx->width = ctx->width;
+    frames_ctx->height = ctx->height;
     frames_ctx->initial_pool_size = 20;
     if ((err = av_hwframe_ctx_init(hw_frames_ref)) < 0) {
         tvherror_transcode(LST_VAAPI, "Encode: Failed to initialize VAAPI frame context."
-                "Error code: %s",av_err2str(err));
+                                      "Error code: %s",
+                           av_err2str(err));
         av_buffer_unref(&hw_frames_ref);
         return err;
     }
@@ -197,7 +199,8 @@ static int set_hwframe_ctx(AVCodecContext *ctx, AVBufferRef *hw_device_ctx)
     if (!ctx->hw_frames_ctx) {
         err = AVERROR(ENOMEM);
         tvherror_transcode(LST_VAAPI, "Encode: Failed to create a hardware device reference."
-                "Error code: %s",av_err2str(err));
+                                      "Error code: %s",
+                           av_err2str(err));
     }
     av_buffer_unref(&hw_frames_ref);
     return err;
@@ -214,14 +217,16 @@ vaapi_encode_setup_context(AVCodecContext *avctx)
     /* Open VAAPI device and create an AVHWDeviceContext for it*/
     if ((ret = av_hwdevice_ctx_create(&ctx->hw_device_octx, AV_HWDEVICE_TYPE_VAAPI, NULL, NULL, 0)) < 0) {
         tvherror_transcode(LST_VAAPI, "Encode: Failed to open VAAPI device and create an AVHWDeviceContext for it."
-                "Error code: %s",av_err2str(ret));
+                                      "Error code: %s",
+                           av_err2str(ret));
         return ret;
     }
     // lifted from ffmpeg-6.1.1/doc/examples/vaapi_encode.c line 152
     /* set hw_frames_ctx for encoder's AVCodecContext */
     if ((ret = set_hwframe_ctx(avctx, ctx->hw_device_octx)) < 0) {
         tvherror_transcode(LST_VAAPI, "Encode: Failed to set hwframe context."
-                "Error code: %s",av_err2str(ret));
+                                      "Error code: %s",
+                           av_err2str(ret));
         av_buffer_unref(&ctx->hw_device_octx);
     }
     return ret;

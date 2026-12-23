@@ -37,7 +37,7 @@ rtp_write_sdes(char *b, u_int32_t src, int argc,
                rtcp_sdes_type_t type[], char *value[],
                int length[])
 {
-  rtcp_sdes_t *s = (rtcp_sdes_t *) b;
+  rtcp_sdes_t *s = (rtcp_sdes_t *)b;
   rtcp_sdes_item_t *rsp;
   int i;
   int len;
@@ -48,24 +48,22 @@ rtp_write_sdes(char *b, u_int32_t src, int argc,
   rsp = &s->item[0];
 
   /* SDES items */
-  for (i = 0; i < argc; i++)
-  {
+  for (i = 0; i < argc; i++) {
     rsp->type = type[i];
     len = length[i];
-    if (len > RTP_MAX_SDES)
-    {
+    if (len > RTP_MAX_SDES) {
       /* invalid length, may want to take other action */
       len = RTP_MAX_SDES;
     }
     rsp->length = len;
     memcpy(rsp->data, value[i], len);
-    rsp = (rtcp_sdes_item_t *) & rsp->data[len];
+    rsp = (rtcp_sdes_item_t *)&rsp->data[len];
   }
 
   /* terminate with end marker and pad to next 4-octet boundary */
-  len = ((char *) rsp) - b;
+  len = ((char *)rsp) - b;
   pad = 4 - (len & 0x3);
-  b = (char *) rsp;
+  b = (char *)rsp;
   while (pad--) *b++ = RTCP_SDES_END;
 
   return b;
@@ -115,7 +113,7 @@ rtcp_interval(int members, int senders, double rtcp_bw, int we_sent, double avg_
    * a network partition.
    */
   double const RTCP_MIN_TIME = 5.;
-  
+
   /*
    * Fraction of the RTCP bandwidth to be shared among active
    * senders.  (This fraction was chosen so that in a typical
@@ -126,7 +124,7 @@ rtcp_interval(int members, int senders, double rtcp_bw, int we_sent, double avg_
    */
   double const RTCP_SENDER_BW_FRACTION = 0.25;
   double const RTCP_RCVR_BW_FRACTION = (1 - RTCP_SENDER_BW_FRACTION);
-  
+
   /* To compensate for "timer reconsideration" converging to a
    * value below the intended average.
    */
@@ -143,8 +141,7 @@ rtcp_interval(int members, int senders, double rtcp_bw, int we_sent, double avg_
    * sources so the report interval will converge to the correct
    * interval more quickly.
    */
-  if (initial)
-  {
+  if (initial) {
     rtcp_min_time /= 2;
   }
   /*
@@ -153,14 +150,11 @@ rtcp_interval(int members, int senders, double rtcp_bw, int we_sent, double avg_
    * more than that fraction.
    */
   n = members;
-  if (senders <= members * RTCP_SENDER_BW_FRACTION)
-  {
-    if (we_sent)
-    {
+  if (senders <= members * RTCP_SENDER_BW_FRACTION) {
+    if (we_sent) {
       rtcp_bw *= RTCP_SENDER_BW_FRACTION;
       n = senders;
-    } else
-    {
+    } else {
       rtcp_bw *= RTCP_RCVR_BW_FRACTION;
       n -= senders;
     }
@@ -216,12 +210,12 @@ rtcp_append_rr(sbuf_t *buffer, rtcp_rr_t *packet)
 {
   uint8_t byte = 0;
   rtcp_rr_block_t report = packet->rr[0];
-  
+
   sbuf_append(buffer, &packet->ssrc, sizeof(packet->ssrc));
   sbuf_append(buffer, &report.ssrc, sizeof(report.ssrc));
   byte = report.fraction;
   sbuf_put_byte(buffer, byte);
-  
+
   // Set the lost number in 3 times
   byte = (report.lost & 0xff0000) >> 16;
   sbuf_put_byte(buffer, byte);
@@ -229,7 +223,7 @@ rtcp_append_rr(sbuf_t *buffer, rtcp_rr_t *packet)
   sbuf_put_byte(buffer, byte);
   byte = report.lost & 0x0000ff;
   sbuf_put_byte(buffer, byte);
-  
+
   sbuf_append(buffer, &report.last_seq, sizeof(report.last_seq));
   sbuf_append(buffer, &report.jitter, sizeof(report.jitter));
   sbuf_append(buffer, &report.lsr, sizeof(report.lsr));
@@ -256,7 +250,7 @@ rtcp_send(rtcp_t *info, sbuf_t *buffer)
 {
   tvhdebug(LS_IPTV, "RTCP: Sending receiver report");
   // We don't care of the result right now
-  udp_write(info->connection, buffer->sb_data, buffer->sb_ptr, & info->connection->peer);
+  udp_write(info->connection, buffer->sb_data, buffer->sb_ptr, &info->connection->peer);
 }
 
 /*
@@ -270,7 +264,7 @@ rtcp_send_rr(rtcp_t *info)
   rtcp_header_t header;
   rtcp_rr_t packet;
   report.ssrc = htonl(info->source_ssrc);
-  
+
   // Fill in the extended last sequence
   union {
     uint16_t buffer[2];
@@ -279,16 +273,16 @@ rtcp_send_rr(rtcp_t *info)
   join2.buffer[0] = htons(info->sequence_cycle);
   join2.buffer[1] = htons(info->last_received_sequence);
   report.last_seq = join2.result;
-  
+
   // We don't compute this for now
   report.fraction = 0;
   report.lost = -1;
   report.lsr = htonl(0);
   report.dlsr = htonl(0);
-  
+
   // TODO: see how to put something meaningful
   report.jitter = htonl(12);
-  
+
   // Build the full packet
   header.pt = RTCP_RR;
   header.count = 1;
@@ -296,18 +290,18 @@ rtcp_send_rr(rtcp_t *info)
   header.length = htons(7);
   packet.ssrc = htonl(info->my_ssrc);
   packet.rr[0] = report;
-  
+
   // Build the network packet
   sbuf_t network_buffer;
   sbuf_init(&network_buffer);
   rtcp_append_headers(&network_buffer, &header);
   rtcp_append_rr(&network_buffer, &packet);
-  
+
   // Send it
   rtcp_send(info, &network_buffer);
-  
+
   // TODO : send also the SDES CNAME packet
-  
+
   // Cleanup
   sbuf_free(&network_buffer);
 }
@@ -327,8 +321,8 @@ rtcp_send_nak(rtcp_t *rtcp_info, uint32_t ssrc, uint16_t seqn, uint16_t len)
     len = rtcp_info->nak_req_limit;
   }
   tvhinfo(LS_IPTV,
-      "RTCP: Sending NAK report for SSRC 0x%x, missing: %d, following packets: %d",
-      ssrc, seqn, len - 1);
+          "RTCP: Sending NAK report for SSRC 0x%x, missing: %d, following packets: %d",
+          ssrc, seqn, len - 1);
 
   rtcp_info->last_received_sequence = seqn;
   rtcp_info->ce_cnt = len;
@@ -367,8 +361,8 @@ rtcp_send_nak(rtcp_t *rtcp_info, uint32_t ssrc, uint16_t seqn, uint16_t len)
     n = udp_write(uc, network_buffer.sb_data, network_buffer.sb_ptr, &uc->peer);
     if (n) {
       tvhwarn(LS_IPTV,
-          "RTCP: Sending NAK report for SSRC 0x%x failed, no data send %d %d",
-          ssrc, n, (uint32_t )sizeof(network_buffer));
+              "RTCP: Sending NAK report for SSRC 0x%x failed, no data send %d %d",
+              ssrc, n, (uint32_t)sizeof(network_buffer));
     }
 
     // Cleanup
@@ -378,17 +372,17 @@ rtcp_send_nak(rtcp_t *rtcp_info, uint32_t ssrc, uint16_t seqn, uint16_t len)
 }
 
 int
-rtcp_connect(rtcp_t * info, char *url, char *host, int port, char *interface, char *nicename)
+rtcp_connect(rtcp_t *info, char *url, char *host, int port, char *interface, char *nicename)
 {
   udp_connection_t *rtcp_conn;
   url_t rtcp_url;
 
   if (info->connection == NULL) {
     rtcp_conn = udp_bind(LS_IPTV, nicename, NULL, 0, NULL, interface,
-    IPTV_BUF_SIZE, 1024, 0);
+                         IPTV_BUF_SIZE, 1024, 0);
     if (rtcp_conn == NULL || rtcp_conn == UDP_FATAL_ERROR) {
       tvhwarn(LS_IPTV, "%s - Unable to bind, RTCP won't be available",
-          nicename);
+              nicename);
       return -1;
     }
     info->connection_fd = rtcp_conn->fd;
@@ -397,9 +391,9 @@ rtcp_connect(rtcp_t * info, char *url, char *host, int port, char *interface, ch
 
   urlinit(&rtcp_url);
   if (host == NULL) {
-    if (urlparse(url ? : "", &rtcp_url)) {
+    if (urlparse(url ?: "", &rtcp_url)) {
       tvhwarn(LS_IPTV, "%s - invalid RTCP URL, should be rtp://HOST:PORT [%s]",
-          nicename, url);
+              nicename, url);
       goto fail;
     }
     host = rtcp_url.host;
@@ -408,7 +402,7 @@ rtcp_connect(rtcp_t * info, char *url, char *host, int port, char *interface, ch
 
   if (udp_connect(info->connection, "rtcp", host, port)) {
     tvhwarn(LS_IPTV, "%s - Unable to connect, RTCP won't be available",
-        nicename);
+            nicename);
     goto fail;
   }
   urlreset(&rtcp_url);
@@ -419,7 +413,7 @@ fail:
 }
 
 int
-rtcp_init(rtcp_t * info)
+rtcp_init(rtcp_t *info)
 {
   info->last_ts = 0;
   info->next_ts = 0;
@@ -431,7 +425,7 @@ rtcp_init(rtcp_t * info)
   info->average_packet_size = 52;
   info->my_ssrc = 0; // Since we are not transmitting, set this to 0
   info->nak_req_limit = 128; // This appears to be a safe limit
-  
+
   return 0;
 }
 
@@ -454,9 +448,8 @@ rtcp_receiver_update(rtcp_t *info, uint8_t *buffer)
   join2.bytes[0] = buffer[2];
   join2.bytes[1] = buffer[3];
   int new_sequence = ntohs(join2.n);
-  
-  if(new_sequence < info->last_received_sequence)
-  {
+
+  if (new_sequence < info->last_received_sequence) {
     ++info->sequence_cycle;
   }
   info->last_received_sequence = new_sequence;
@@ -470,18 +463,17 @@ rtcp_receiver_update(rtcp_t *info, uint8_t *buffer)
   join4.bytes[2] = buffer[10];
   join4.bytes[3] = buffer[11];
   info->source_ssrc = ntohl(join4.n);
-  
+
   time_t current_time = time(NULL);
-  if(info->next_ts < current_time)
-  {
+  if (info->next_ts < current_time) {
     // Re-send
     rtcp_send_rr(info);
-    
+
     // Re-schedule
     double interval = rtcp_interval(info->members, info->senders, 12, 0, info->average_packet_size, info->last_ts == 0);
     info->next_ts = current_time + interval;
     info->last_ts = current_time;
   }
-  
+
   return 0;
 }

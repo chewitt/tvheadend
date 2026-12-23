@@ -54,9 +54,9 @@ static htsmsg_t *
 codec_profile_libvpx_class_deadline_list(void *obj, const char *lang)
 {
     static const struct strtab tab[] = {
-        {N_("best"),     VPX_DL_BEST_QUALITY},
-        {N_("good"),     VPX_DL_GOOD_QUALITY},
-        {N_("realtime"), VPX_DL_REALTIME}
+        { N_("best"), VPX_DL_BEST_QUALITY },
+        { N_("good"), VPX_DL_GOOD_QUALITY },
+        { N_("realtime"), VPX_DL_REALTIME }
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -66,8 +66,8 @@ static htsmsg_t *
 codec_profile_libvpx_class_tune_list(void *obj, const char *lang)
 {
     static const struct strtab tab[] = {
-        {N_("psnr"), VP8_TUNE_PSNR},
-        {N_("ssim"), VP8_TUNE_SSIM}
+        { N_("psnr"), VP8_TUNE_PSNR },
+        { N_("ssim"), VP8_TUNE_SSIM }
     };
     return strtab2htsmsg(tab, 1, lang);
 }
@@ -172,8 +172,8 @@ TVHVideoCodec tvh_codec_libvpx_vp8 = {
 /* libvpx_vp9 =============================================================== */
 
 TVHVideoCodec tvh_codec_libvpx_vp9 = {
-    .name    = "libvpx-vp9",
-    .size    = sizeof(tvh_codec_profile_libvpx_t),
+    .name = "libvpx-vp9",
+    .size = sizeof(tvh_codec_profile_libvpx_t),
     .idclass = &codec_profile_libvpx_class,
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,

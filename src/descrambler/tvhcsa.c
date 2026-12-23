@@ -38,15 +38,13 @@ static dvbcsa_dl_bs_key_set_type dvbcsa_dl_bs_key_set_ecm;
 #endif
 
 static void
-tvhcsa_empty_flush
-  ( tvhcsa_t *csa, struct mpegts_service *s )
+tvhcsa_empty_flush(tvhcsa_t *csa, struct mpegts_service *s)
 {
   /* empty - no queue */
 }
 
 static void
-tvhcsa_aes_ecb_descramble
-  ( tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len )
+tvhcsa_aes_ecb_descramble(tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len)
 {
   const uint8_t *tsb2, *end2;
 
@@ -56,8 +54,7 @@ tvhcsa_aes_ecb_descramble
 }
 
 static void
-tvhcsa_aes128_ecb_descramble
-  ( tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len )
+tvhcsa_aes128_ecb_descramble(tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len)
 {
   const uint8_t *tsb2, *end2;
 
@@ -67,8 +64,7 @@ tvhcsa_aes128_ecb_descramble
 }
 
 static void
-tvhcsa_des_ncb_descramble
-  ( tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len )
+tvhcsa_des_ncb_descramble(tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int len)
 {
   const uint8_t *tsb2, *end2;
 
@@ -78,19 +74,18 @@ tvhcsa_des_ncb_descramble
 }
 
 static void
-tvhcsa_csa_cbc_flush
-  ( tvhcsa_t *csa, struct mpegts_service *s )
+tvhcsa_csa_cbc_flush(tvhcsa_t *csa, struct mpegts_service *s)
 {
 #if ENABLE_DVBCSA
   tvhtrace(LS_CSA, "%p: CSA flush - descramble packets for service \"%s\" MAX=%d even=%d odd=%d fill=%d",
-           csa,((mpegts_service_t *)s)->s_dvb_svcname, csa->csa_cluster_size,csa->csa_fill_even,csa->csa_fill_odd,csa->csa_fill);
+           csa, ((mpegts_service_t *)s)->s_dvb_svcname, csa->csa_cluster_size, csa->csa_fill_even, csa->csa_fill_odd, csa->csa_fill);
 
-  if(csa->csa_fill_even) {
+  if (csa->csa_fill_even) {
     csa->csa_tsbbatch_even[csa->csa_fill_even].data = NULL;
     dvbcsa_bs_decrypt(csa->csa_key_even, csa->csa_tsbbatch_even, 184);
     csa->csa_fill_even = 0;
   }
-  if(csa->csa_fill_odd) {
+  if (csa->csa_fill_odd) {
     csa->csa_tsbbatch_odd[csa->csa_fill_odd].data = NULL;
     dvbcsa_bs_decrypt(csa->csa_key_odd, csa->csa_tsbbatch_odd, 184);
     csa->csa_fill_odd = 0;
@@ -106,8 +101,7 @@ tvhcsa_csa_cbc_flush
 }
 
 static void
-tvhcsa_csa_cbc_descramble
-  ( tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int tsb_len )
+tvhcsa_csa_cbc_descramble(tvhcsa_t *csa, struct mpegts_service *s, const uint8_t *tsb, int tsb_len)
 {
   const uint8_t *tsb_end = tsb + tsb_len;
 
@@ -119,50 +113,49 @@ tvhcsa_csa_cbc_descramble
   int_fast16_t len;
   int_fast16_t offset;
 
-  for ( ; tsb < tsb_end; tsb += 188) {
+  for (; tsb < tsb_end; tsb += 188) {
 
-   pkt = csa->csa_tsbcluster + csa->csa_fill * 188;
-   memcpy(pkt, tsb, 188);
-   csa->csa_fill++;
+    pkt = csa->csa_tsbcluster + csa->csa_fill * 188;
+    memcpy(pkt, tsb, 188);
+    csa->csa_fill++;
 
-   do { 			// handle this packet
-     if((pkt[3] & 0x80) == 0)	// clear or reserved (0x40)
-       break;
-     ev_od = pkt[3] & 0x40;
-     pkt[3] &= 0x3f; 		// consider it decrypted now
-     if(pkt[3] & 0x20) {	// incomplete packet
-       if(!(pkt[3] & 0x10))     // no payload - but why scrambled???
-         break;
-       offset = 4 + pkt[4] + 1;
-       if (offset >= 188){	// invalid offset (residue handling?)
-         if (tvhlog_limit(&csa->tvhcsa_loglimit, 30))
-           tvhtrace(LS_CSA, "invalid payload offset in packet for service \"%s\" (offset=%d pkt[3]=0x%02x pkt[4]=0x%02x)",
-                            ((mpegts_service_t *)s)->s_dvb_svcname, (int)offset, pkt[3], pkt[4]);
-         break;			// no more processing
-       }
-       len = 188 - offset;
-     } else {
-       len = 184;
-       offset = 4;
-     }
-     if(ev_od == 0) {
-       csa->csa_tsbbatch_even[csa->csa_fill_even].data = pkt + offset;
-       csa->csa_tsbbatch_even[csa->csa_fill_even].len = len;
-       csa->csa_fill_even++;
-       if(csa->csa_fill_even == csa->csa_cluster_size)
-         tvhcsa_csa_cbc_flush(csa, s);
-     } else {
-       csa->csa_tsbbatch_odd[csa->csa_fill_odd].data = pkt + offset;
-       csa->csa_tsbbatch_odd[csa->csa_fill_odd].len = len;
-       csa->csa_fill_odd++;
-       if(csa->csa_fill_odd == csa->csa_cluster_size)
-         tvhcsa_csa_cbc_flush(csa, s);
-     }
-   } while(0);
+    do {    // handle this packet
+      if ((pkt[3] & 0x80) == 0) // clear or reserved (0x40)
+        break;
+      ev_od = pkt[3] & 0x40;
+      pkt[3] &= 0x3f;   // consider it decrypted now
+      if (pkt[3] & 0x20) { // incomplete packet
+        if (!(pkt[3] & 0x10))     // no payload - but why scrambled???
+          break;
+        offset = 4 + pkt[4] + 1;
+        if (offset >= 188) { // invalid offset (residue handling?)
+          if (tvhlog_limit(&csa->tvhcsa_loglimit, 30))
+            tvhtrace(LS_CSA, "invalid payload offset in packet for service \"%s\" (offset=%d pkt[3]=0x%02x pkt[4]=0x%02x)",
+                     ((mpegts_service_t *)s)->s_dvb_svcname, (int)offset, pkt[3], pkt[4]);
+          break;   // no more processing
+        }
+        len = 188 - offset;
+      } else {
+        len = 184;
+        offset = 4;
+      }
+      if (ev_od == 0) {
+        csa->csa_tsbbatch_even[csa->csa_fill_even].data = pkt + offset;
+        csa->csa_tsbbatch_even[csa->csa_fill_even].len = len;
+        csa->csa_fill_even++;
+        if (csa->csa_fill_even == csa->csa_cluster_size)
+          tvhcsa_csa_cbc_flush(csa, s);
+      } else {
+        csa->csa_tsbbatch_odd[csa->csa_fill_odd].data = pkt + offset;
+        csa->csa_tsbbatch_odd[csa->csa_fill_odd].len = len;
+        csa->csa_fill_odd++;
+        if (csa->csa_fill_odd == csa->csa_cluster_size)
+          tvhcsa_csa_cbc_flush(csa, s);
+      }
+    } while (0);
 
-   if(csa->csa_fill == csa->csa_fill_size )
-     tvhcsa_csa_cbc_flush(csa, s);
-
+    if (csa->csa_fill == csa->csa_fill_size)
+      tvhcsa_csa_cbc_flush(csa, s);
   }
 
 #else
@@ -171,7 +164,7 @@ tvhcsa_csa_cbc_descramble
 }
 
 int
-tvhcsa_set_type( tvhcsa_t *csa, struct mpegts_service *s, int type )
+tvhcsa_set_type(tvhcsa_t *csa, struct mpegts_service *s, int type)
 {
   if (csa->csa_type == type)
     return 0;
@@ -179,45 +172,45 @@ tvhcsa_set_type( tvhcsa_t *csa, struct mpegts_service *s, int type )
     return -1;
   switch (type) {
   case DESCRAMBLER_CSA_CBC:
-    csa->csa_descramble    = tvhcsa_csa_cbc_descramble;
-    csa->csa_flush         = tvhcsa_csa_cbc_flush;
-    csa->csa_keylen        = 8;
+    csa->csa_descramble = tvhcsa_csa_cbc_descramble;
+    csa->csa_flush = tvhcsa_csa_cbc_flush;
+    csa->csa_keylen = 8;
 #if ENABLE_DVBCSA
-    csa->csa_cluster_size  = dvbcsa_bs_batch_size();
+    csa->csa_cluster_size = dvbcsa_bs_batch_size();
 #else
-    csa->csa_cluster_size  = 0;
+    csa->csa_cluster_size = 0;
 #endif
-    csa->csa_fill_size  = 3 * csa->csa_cluster_size;
+    csa->csa_fill_size = 3 * csa->csa_cluster_size;
     tvhtrace(LS_CSA, "%p: service \"%s\" using CSA batch size = %d for decryption",
-             csa, ((mpegts_service_t *)s)->s_dvb_svcname, csa->csa_cluster_size );
+             csa, ((mpegts_service_t *)s)->s_dvb_svcname, csa->csa_cluster_size);
 
-    csa->csa_tsbcluster    = tvh_malloc(csa->csa_fill_size * 188);
+    csa->csa_tsbcluster = tvh_malloc(csa->csa_fill_size * 188);
 #if ENABLE_DVBCSA
     csa->csa_tsbbatch_even = tvh_malloc((csa->csa_cluster_size + 1) *
                                         sizeof(struct dvbcsa_bs_batch_s));
-    csa->csa_tsbbatch_odd  = tvh_malloc((csa->csa_cluster_size + 1) *
-                                        sizeof(struct dvbcsa_bs_batch_s));
-    csa->csa_key_even      = dvbcsa_bs_key_alloc();
-    csa->csa_key_odd       = dvbcsa_bs_key_alloc();
+    csa->csa_tsbbatch_odd = tvh_malloc((csa->csa_cluster_size + 1) *
+                                       sizeof(struct dvbcsa_bs_batch_s));
+    csa->csa_key_even = dvbcsa_bs_key_alloc();
+    csa->csa_key_odd = dvbcsa_bs_key_alloc();
 #endif
     break;
   case DESCRAMBLER_DES_NCB:
-    csa->csa_priv          = des_get_priv_struct();
-    csa->csa_descramble    = tvhcsa_des_ncb_descramble;
-    csa->csa_flush         = tvhcsa_empty_flush;
-    csa->csa_keylen        = 8;
+    csa->csa_priv = des_get_priv_struct();
+    csa->csa_descramble = tvhcsa_des_ncb_descramble;
+    csa->csa_flush = tvhcsa_empty_flush;
+    csa->csa_keylen = 8;
     break;
   case DESCRAMBLER_AES_ECB:
-    csa->csa_priv          = aes_get_priv_struct();
-    csa->csa_descramble    = tvhcsa_aes_ecb_descramble;
-    csa->csa_flush         = tvhcsa_empty_flush;
-    csa->csa_keylen        = 8;
+    csa->csa_priv = aes_get_priv_struct();
+    csa->csa_descramble = tvhcsa_aes_ecb_descramble;
+    csa->csa_flush = tvhcsa_empty_flush;
+    csa->csa_keylen = 8;
     break;
   case DESCRAMBLER_AES128_ECB:
-    csa->csa_priv          = aes128_get_priv_struct();
-    csa->csa_descramble    = tvhcsa_aes128_ecb_descramble;
-    csa->csa_flush         = tvhcsa_empty_flush;
-    csa->csa_keylen        = 16;
+    csa->csa_priv = aes128_get_priv_struct();
+    csa->csa_descramble = tvhcsa_aes128_ecb_descramble;
+    csa->csa_flush = tvhcsa_empty_flush;
+    csa->csa_keylen = 16;
     break;
   default:
     assert(0);
@@ -227,7 +220,8 @@ tvhcsa_set_type( tvhcsa_t *csa, struct mpegts_service *s, int type )
 }
 
 
-void tvhcsa_set_key_even( tvhcsa_t *csa, const uint8_t *even )
+void
+tvhcsa_set_key_even(tvhcsa_t *csa, const uint8_t *even)
 {
   switch (csa->csa_type) {
   case DESCRAMBLER_CSA_CBC:
@@ -248,7 +242,8 @@ void tvhcsa_set_key_even( tvhcsa_t *csa, const uint8_t *even )
   }
 }
 
-void tvhcsa_set_key_odd( tvhcsa_t *csa, const uint8_t *odd )
+void
+tvhcsa_set_key_odd(tvhcsa_t *csa, const uint8_t *odd)
 {
   assert(csa->csa_type);
   switch (csa->csa_type) {
@@ -272,27 +267,26 @@ void tvhcsa_set_key_odd( tvhcsa_t *csa, const uint8_t *odd )
 }
 
 void
-tvhcsa_init ( tvhcsa_t *csa )
+tvhcsa_init(tvhcsa_t *csa)
 {
 #if ENABLE_DVBCSA
-  if (!dvbcsa_dl_scanned)
-  {
+  if (!dvbcsa_dl_scanned) {
     dvbcsa_dl_scanned++;
 #if defined RTLD_DEFAULT
-    dvbcsa_dl_bs_key_set_ecm = (dvbcsa_dl_bs_key_set_type) dlsym(RTLD_DEFAULT, "dvbcsa_bs_key_set_ecm");
+    dvbcsa_dl_bs_key_set_ecm = (dvbcsa_dl_bs_key_set_type)dlsym(RTLD_DEFAULT, "dvbcsa_bs_key_set_ecm");
     tvhinfo(LS_DESCRAMBLER, "dvbcsa_bs_key_set_ecm() function%s detected in libdvbcsa", dvbcsa_dl_bs_key_set_ecm ? "" : " not");
 #else
-    dvbcsa_dl_bs_key_set_ecm = (dvbcsa_dl_bs_key_set_type) NULL;
+    dvbcsa_dl_bs_key_set_ecm = (dvbcsa_dl_bs_key_set_type)NULL;
     tvhinfo(LS_DESCRAMBLER, "can not detect dvbcsa_bs_key_set_ecm() function: RTLD_DEFAULT not defined on this system");
 #endif
   }
 #endif
-  csa->csa_type          = 0;
-  csa->csa_keylen        = 0;
+  csa->csa_type = 0;
+  csa->csa_keylen = 0;
 }
 
 void
-tvhcsa_destroy ( tvhcsa_t *csa )
+tvhcsa_destroy(tvhcsa_t *csa)
 {
 #if ENABLE_DVBCSA
   if (csa->csa_key_odd)

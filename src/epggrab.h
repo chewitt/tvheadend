@@ -26,15 +26,15 @@
  * Typedefs/Forward decls
  * *************************************************************************/
 
-typedef struct epggrab_queued_data  epggrab_queued_data_t;
-typedef struct epggrab_module       epggrab_module_t;
-typedef struct epggrab_module_int   epggrab_module_int_t;
-typedef struct epggrab_module_ext   epggrab_module_ext_t;
-typedef struct epggrab_module_ota   epggrab_module_ota_t;
-typedef struct epggrab_module_ota_scraper   epggrab_module_ota_scraper_t;
-typedef struct epggrab_ota_mux      epggrab_ota_mux_t;
-typedef struct epggrab_ota_mux_eit_plist    epggrab_ota_mux_eit_plist_t;
-typedef struct epggrab_ota_map      epggrab_ota_map_t;
+typedef struct epggrab_queued_data epggrab_queued_data_t;
+typedef struct epggrab_module epggrab_module_t;
+typedef struct epggrab_module_int epggrab_module_int_t;
+typedef struct epggrab_module_ext epggrab_module_ext_t;
+typedef struct epggrab_module_ota epggrab_module_ota_t;
+typedef struct epggrab_module_ota_scraper epggrab_module_ota_scraper_t;
+typedef struct epggrab_ota_mux epggrab_ota_mux_t;
+typedef struct epggrab_ota_mux_eit_plist epggrab_ota_mux_eit_plist_t;
+typedef struct epggrab_ota_map epggrab_ota_map_t;
 typedef struct epggrab_ota_svc_link epggrab_ota_svc_link_t;
 
 LIST_HEAD(epggrab_module_list, epggrab_module);
@@ -47,15 +47,13 @@ struct channel;
  * Grabber Stats
  * *************************************************************************/
 
-typedef struct epggrab_stats_part
-{
+typedef struct epggrab_stats_part {
   int created;
   int modified;
   int total;
 } epggrab_stats_part_t;
 
-typedef struct epggrab_stats
-{
+typedef struct epggrab_stats {
   epggrab_stats_part_t channels;
   epggrab_stats_part_t brands;
   epggrab_stats_part_t seasons;
@@ -112,31 +110,31 @@ typedef struct epggrab_channel
 /*
  * Access functions
  */
-htsmsg_t *epggrab_channel_list      ( int ota );
+htsmsg_t *epggrab_channel_list(int ota);
 
 /*
  * Mutators
  */
-int epggrab_channel_set_name     ( epggrab_channel_t *ch, const char *name );
-int epggrab_channel_set_icon     ( epggrab_channel_t *ch, const char *icon );
-int epggrab_channel_set_number   ( epggrab_channel_t *ch, int major, int minor );
+int epggrab_channel_set_name(epggrab_channel_t *ch, const char *name);
+int epggrab_channel_set_icon(epggrab_channel_t *ch, const char *icon);
+int epggrab_channel_set_number(epggrab_channel_t *ch, int major, int minor);
 
 /*
  * Updated/link
  */
-void epggrab_channel_updated     ( epggrab_channel_t *ch );
-void epggrab_channel_link_delete ( epggrab_channel_t *ec, struct channel *ch, int delconf );
-int  epggrab_channel_link        ( epggrab_channel_t *ec, struct channel *ch, void *origin );
-int  epggrab_channel_map         ( idnode_t *ec, idnode_t *ch, void *origin );
+void epggrab_channel_updated(epggrab_channel_t *ch);
+void epggrab_channel_link_delete(epggrab_channel_t *ec, struct channel *ch, int delconf);
+int epggrab_channel_link(epggrab_channel_t *ec, struct channel *ch, void *origin);
+int epggrab_channel_map(idnode_t *ec, idnode_t *ch, void *origin);
 
 /* ID */
-const char *epggrab_channel_get_id ( epggrab_channel_t *ch );
-epggrab_channel_t *epggrab_channel_find_by_id ( const char *id );
+const char *epggrab_channel_get_id(epggrab_channel_t *ch);
+epggrab_channel_t *epggrab_channel_find_by_id(const char *id);
 
 /*
  * Check type
  */
-int epggrab_channel_is_ota ( epggrab_channel_t *ec );
+int epggrab_channel_is_ota(epggrab_channel_t *ec);
 
 /* **************************************************************************
  * Grabber Modules
@@ -145,11 +143,10 @@ int epggrab_channel_is_ota ( epggrab_channel_t *ec );
 /*
  * Data queue
  */
-struct epggrab_queued_data
-{
+struct epggrab_queued_data {
   TAILQ_ENTRY(epggrab_queued_data) eq_link;
-  uint32_t                         eq_len;
-  uint8_t                          eq_data[0]; ///< Data are allocated at the end of structure
+  uint32_t eq_len;
+  uint8_t eq_data[0]; ///< Data are allocated at the end of structure
 };
 
 /*
@@ -224,19 +221,17 @@ struct epggrab_module_int
 /*
  * External grabber
  */
-struct epggrab_module_ext
-{
-  epggrab_module_int_t         ;          ///< Parent object
+struct epggrab_module_ext {
+  epggrab_module_int_t;          ///< Parent object
 
-  int                          sock;      ///< Socket descriptor
+  int sock;      ///< Socket descriptor
 
-  pthread_t                    tid;       ///< Thread ID
+  pthread_t tid;       ///< Thread ID
 };
 
-struct epggrab_ota_svc_link
-{
-  tvh_uuid_t                     uuid;
-  uint64_t                       last_tune_count;
+struct epggrab_ota_svc_link {
+  tvh_uuid_t uuid;
+  uint64_t last_tune_count;
   RB_ENTRY(epggrab_ota_svc_link) link;
 };
 
@@ -284,44 +279,41 @@ struct epggrab_ota_mux
 /*
  * Link between ota_mux and ota_module
  */
-struct epggrab_ota_map
-{
-  LIST_ENTRY(epggrab_ota_map)         om_link;
-  epggrab_module_ota_t               *om_module;
-  int                                 om_complete;
-  uint8_t                             om_first;
-  uint64_t                            om_tune_count;
-  RB_HEAD(,epggrab_ota_svc_link)      om_svcs;         ///< Services we carry data for
-  void                               *om_opaque;
+struct epggrab_ota_map {
+  LIST_ENTRY(epggrab_ota_map) om_link;
+  epggrab_module_ota_t *om_module;
+  int om_complete;
+  uint8_t om_first;
+  uint64_t om_tune_count;
+  RB_HEAD(, epggrab_ota_svc_link) om_svcs;         ///< Services we carry data for
+  void *om_opaque;
 };
 
 /*
  * Over the air grabber
  */
-struct epggrab_module_ota
-{
-  epggrab_module_t               ;      ///< Parent object
+struct epggrab_module_ota {
+  epggrab_module_t;      ///< Parent object
 
   /* Transponder tuning */
-  int  (*start) ( epggrab_ota_map_t *map, struct mpegts_mux *mm );
-  int  (*stop)  ( epggrab_ota_map_t *map, struct mpegts_mux *mm );
-  void (*handlers) (epggrab_ota_map_t *map, struct mpegts_mux *mm );
-  int  (*tune)  ( epggrab_ota_map_t *map, epggrab_ota_mux_t *om,
-                  struct mpegts_mux *mm );
-  void  *opaque;
+  int (*start)(epggrab_ota_map_t *map, struct mpegts_mux *mm);
+  int (*stop)(epggrab_ota_map_t *map, struct mpegts_mux *mm);
+  void (*handlers)(epggrab_ota_map_t *map, struct mpegts_mux *mm);
+  int (*tune)(epggrab_ota_map_t *map, epggrab_ota_mux_t *om,
+              struct mpegts_mux *mm);
+  void *opaque;
 };
 
 /*
  * Over the air grabber that supports configurable scraping of data.
  */
-struct epggrab_module_ota_scraper
-{
-  epggrab_module_ota_t             ;      ///< Parent object
-  char                   *scrape_config;  ///< Config to use or blank/NULL for default.
-  int                     scrape_episode; ///< Scrape season/episode from EIT summary
-  int                     scrape_title;   ///< Scrape title from EIT title + summary
-  int                     scrape_subtitle;///< Scrape subtitle from EIT summary
-  int                     scrape_summary; ///< Scrape summary from EIT summary
+struct epggrab_module_ota_scraper {
+  epggrab_module_ota_t;      ///< Parent object
+  char *scrape_config;  ///< Config to use or blank/NULL for default.
+  int scrape_episode; ///< Scrape season/episode from EIT summary
+  int scrape_title;   ///< Scrape title from EIT title + summary
+  int scrape_subtitle;///< Scrape subtitle from EIT summary
+  int scrape_summary; ///< Scrape summary from EIT summary
 };
 
 /*
@@ -336,12 +328,12 @@ struct epggrab_module_ota_scraper
  * other-TS for it so a neighbouring multiplex's coarse description
  * cannot overwrite the service's detailed schedule.
  */
-#define EIT_PROCESSING_DEFAULT       0   /* per-service only: use global */
-#define EIT_PROCESSING_NONE          1
-#define EIT_PROCESSING_ACTUAL_ONLY   2
-#define EIT_PROCESSING_OTHER_ONLY    3
-#define EIT_PROCESSING_EITHER        4
-#define EIT_PROCESSING_ADAPTIVE      5
+#define EIT_PROCESSING_DEFAULT     0   /* per-service only: use global */
+#define EIT_PROCESSING_NONE        1
+#define EIT_PROCESSING_ACTUAL_ONLY 2
+#define EIT_PROCESSING_OTHER_ONLY  3
+#define EIT_PROCESSING_EITHER      4
+#define EIT_PROCESSING_ADAPTIVE    5
 
 /* clang-format off */
 typedef struct epggrab_conf {
@@ -377,9 +369,9 @@ extern struct epggrab_channel_queue epggrab_channel_entries;
 /*
  * Access the Module list
  */
-epggrab_module_t* epggrab_module_find_by_id ( const char *id );
-const char * epggrab_module_type(epggrab_module_t *mod);
-const char * epggrab_module_get_status(epggrab_module_t *mod);
+epggrab_module_t *epggrab_module_find_by_id(const char *id);
+const char *epggrab_module_type(epggrab_module_t *mod);
+const char *epggrab_module_get_status(epggrab_module_t *mod);
 
 /*
  * Data queue
@@ -396,27 +388,27 @@ void epggrab_queue_data(epggrab_module_t *mod,
  * Configuration
  */
 extern epggrab_module_list_t epggrab_modules;
-extern tvh_mutex_t           epggrab_mutex;
-extern int                   epggrab_running;
-extern int                   epggrab_ota_running;
+extern tvh_mutex_t epggrab_mutex;
+extern int epggrab_running;
+extern int epggrab_ota_running;
 
 /*
  * Set configuration
  */
-int epggrab_activate_module            ( epggrab_module_t *mod, int activate );
-void epggrab_ota_set_cron              ( void );
-void epggrab_ota_set_genre_translation ( void );
-void epggrab_ota_trigger               ( int secs );
-void epggrab_rerun_internal            ( void );
+int epggrab_activate_module(epggrab_module_t *mod, int activate);
+void epggrab_ota_set_cron(void);
+void epggrab_ota_set_genre_translation(void);
+void epggrab_ota_trigger(int secs);
+void epggrab_rerun_internal(void);
 
 /*
  * Load/Save
  */
-void epggrab_init                 ( void );
-void epggrab_done                 ( void );
-void epggrab_ota_init             ( void );
-void epggrab_ota_post             ( void );
-void epggrab_ota_shutdown         ( void );
+void epggrab_init(void);
+void epggrab_done(void);
+void epggrab_ota_init(void);
+void epggrab_ota_post(void);
+void epggrab_ota_shutdown(void);
 
 /* **************************************************************************
  * Global Functions
@@ -425,22 +417,22 @@ void epggrab_ota_shutdown         ( void );
 /*
  * Channel handling
  */
-void epggrab_channel_add ( struct channel *ch );
-void epggrab_channel_rem ( struct channel *ch );
-void epggrab_channel_mod ( struct channel *ch );
+void epggrab_channel_add(struct channel *ch);
+void epggrab_channel_rem(struct channel *ch);
+void epggrab_channel_mod(struct channel *ch);
 
 /*
  * OTA kick
  */
-void epggrab_ota_queue_mux( struct mpegts_mux *mm );
-epggrab_ota_mux_t *epggrab_ota_find_mux ( struct mpegts_mux *mm );
-htsmsg_t *epggrab_ota_module_id_list( const char *lang );
-const char *epggrab_ota_check_module_id( const char *id );
+void epggrab_ota_queue_mux(struct mpegts_mux *mm);
+epggrab_ota_mux_t *epggrab_ota_find_mux(struct mpegts_mux *mm);
+htsmsg_t *epggrab_ota_module_id_list(const char *lang);
+const char *epggrab_ota_check_module_id(const char *id);
 
 /*
  * Global variable for genre translation
  */
-extern unsigned char                *epggrab_ota_genre_translation;
+extern unsigned char *epggrab_ota_genre_translation;
 
 /*
  * Get the next execution times

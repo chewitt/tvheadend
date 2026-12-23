@@ -28,7 +28,7 @@
 #error "Wrong openssl!"
 #endif
 
-#define HLS_SI_TBL_ANALYZE (4*188)
+#define HLS_SI_TBL_ANALYZE (4 * 188)
 
 /* clang-format off */
 typedef struct http_priv {
@@ -63,13 +63,13 @@ typedef struct http_priv {
 
 /***/
 
-static int iptv_http_complete_key ( http_client_t *hc );
+static int iptv_http_complete_key(http_client_t *hc);
 
 /*
  *
  */
 static char *
-iptv_http_get_url( http_priv_t *hp, htsmsg_t *m )
+iptv_http_get_url(http_priv_t *hp, htsmsg_t *m)
 {
   htsmsg_t *items, *item, *inf, *sel = NULL, *key;
   htsmsg_field_t *f;
@@ -152,7 +152,7 @@ iptv_http_get_url( http_priv_t *hp, htsmsg_t *m )
   if (sel && hp->hls_url == NULL) {
     inf = htsmsg_get_map(sel, "stream-inf");
     bandwidth = htsmsg_get_s64_or_default(inf, "BANDWIDTH", 0);
-    tvhdebug(LS_IPTV, "HLS - selected stream %s, %"PRId64"kb/s, %s",
+    tvhdebug(LS_IPTV, "HLS - selected stream %s, %" PRId64 "kb/s, %s",
              htsmsg_get_str(inf, "RESOLUTION"),
              bandwidth / 1024,
              htsmsg_get_str(inf, "CODECS"));
@@ -170,11 +170,11 @@ iptv_http_get_url( http_priv_t *hp, htsmsg_t *m )
  *
  */
 static void
-iptv_http_data_aes128 ( http_priv_t *hp, sbuf_t *sb, int off )
+iptv_http_data_aes128(http_priv_t *hp, sbuf_t *sb, int off)
 {
-  unsigned char *in  = sb->sb_data + off;
+  unsigned char *in = sb->sb_data + off;
   unsigned char *out = in;
-  size_t size        = sb->sb_ptr - off;
+  size_t size = sb->sb_ptr - off;
 
   AES_cbc_encrypt(in, out, size, &hp->hls_aes128.key, hp->hls_aes128.iv, AES_DECRYPT);
 }
@@ -183,7 +183,7 @@ iptv_http_data_aes128 ( http_priv_t *hp, sbuf_t *sb, int off )
  *
  */
 static void
-iptv_http_kick_cb( void *aux )
+iptv_http_kick_cb(void *aux)
 {
   http_client_t *hc = aux;
   http_priv_t *hp;
@@ -206,7 +206,7 @@ iptv_http_kick_cb( void *aux )
  * Connected
  */
 static int
-iptv_http_header ( http_client_t *hc )
+iptv_http_header(http_client_t *hc)
 {
   http_priv_t *hp = hc->hc_aux;
   iptv_mux_t *im;
@@ -257,8 +257,7 @@ iptv_http_header ( http_client_t *hc )
  * Receive data
  */
 static int
-iptv_http_data
-  ( http_client_t *hc, void *buf, size_t len )
+iptv_http_data(http_client_t *hc, void *buf, size_t len)
 {
   http_priv_t *hp = hc->hc_aux;
   iptv_mux_t *im;
@@ -330,7 +329,7 @@ iptv_http_data
  * Complete data
  */
 static void
-iptv_http_reconnect ( http_client_t *hc, const char *url )
+iptv_http_reconnect(http_client_t *hc, const char *url)
 {
   url_t u;
   int r;
@@ -352,8 +351,9 @@ iptv_http_reconnect ( http_client_t *hc, const char *url )
 /*
  * Return the index of the last occurrence of character `x` in string `s`
  */
-static
-int last_index_of(const char *s, char x) {
+static int
+last_index_of(const char *s, char x)
+{
   int i;
   int len = strlen(s);
   assert(s != NULL);
@@ -368,15 +368,17 @@ int last_index_of(const char *s, char x) {
 /*
  * Allocates a string with the absolute URL obtained by merging the absolute base and the relative URLs
  */
-static char * merge_absolute_and_relative_urls(const char * absolute_url, const char * relative_url) {
+static char *
+merge_absolute_and_relative_urls(const char *absolute_url, const char *relative_url)
+{
   size_t absoute_key_url_len, last_slash_pos;
-  char * absolute_key_url;
+  char *absolute_key_url;
   const unsigned int max_levels = 100;
   int i;
 
   // allocate enough memory to contain `s` + `url` + \0
   absoute_key_url_len = strlen(absolute_url) + strlen(relative_url) + 1;
-  absolute_key_url = (char*)tvh_malloc(absoute_key_url_len);
+  absolute_key_url = (char *)tvh_malloc(absoute_key_url_len);
   memset(absolute_key_url, 0, absoute_key_url_len);
 
   // copy the url up to the last /
@@ -384,7 +386,7 @@ static char * merge_absolute_and_relative_urls(const char * absolute_url, const 
   last_slash_pos = last_index_of(absolute_url, '/');
   assert(last_slash_pos < absoute_key_url_len);
   assert(last_slash_pos > 0);
-  memcpy(absolute_key_url, absolute_url, last_slash_pos+1);
+  memcpy(absolute_key_url, absolute_url, last_slash_pos + 1);
 
   for (i = 0; i < max_levels && (strncmp(relative_url, "../", strlen("../")) == 0); i++) {
     // skip `../` in relative_url
@@ -402,26 +404,25 @@ static char * merge_absolute_and_relative_urls(const char * absolute_url, const 
     last_slash_pos = last_index_of(absolute_key_url, '/');
     assert(last_slash_pos < absoute_key_url_len);
     assert(last_slash_pos > 0);
-    absolute_key_url[last_slash_pos+1] = 0;
+    absolute_key_url[last_slash_pos + 1] = 0;
   }
 
   // concat `s` to the base URL
   assert(strlen(absolute_key_url) + strlen(relative_url) < absoute_key_url_len);
-  memcpy(absolute_key_url+strlen(absolute_key_url), relative_url, strlen(relative_url)+1);
+  memcpy(absolute_key_url + strlen(absolute_key_url), relative_url, strlen(relative_url) + 1);
 
   return absolute_key_url;
 }
 
 static int
-iptv_http_complete
-  ( http_client_t *hc )
+iptv_http_complete(http_client_t *hc)
 {
   http_priv_t *hp = hc->hc_aux;
   const char *s;
   char *url;
   htsmsg_t *m, *m2;
   int r;
-  char * absolute_key_url = NULL;
+  char *absolute_key_url = NULL;
 
   if (hp == NULL || hp->shutdown || hp->im == NULL)
     return 0;
@@ -513,8 +514,7 @@ fin:
 }
 
 static int
-iptv_http_complete_key
-  ( http_client_t *hc )
+iptv_http_complete_key(http_client_t *hc)
 {
   http_priv_t *hp = hc->hc_aux;
 
@@ -539,8 +539,7 @@ iptv_http_complete_key
  * Custom headers
  */
 static void
-iptv_http_create_header
-  ( http_client_t *hc, http_arg_list_t *h, const url_t *url, int keepalive )
+iptv_http_create_header(http_client_t *hc, http_arg_list_t *h, const url_t *url, int keepalive)
 {
   http_priv_t *hp = hc->hc_aux;
 
@@ -554,7 +553,7 @@ iptv_http_create_header
  *
  */
 static void
-iptv_http_free( http_priv_t *hp )
+iptv_http_free(http_priv_t *hp)
 {
   if (hp->hc)
     http_client_close(hp->hc);
@@ -573,8 +572,7 @@ iptv_http_free( http_priv_t *hp )
  * Setup HTTP(S) connection
  */
 static int
-iptv_http_start
-  ( iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *u )
+iptv_http_start(iptv_input_t *mi, iptv_mux_t *im, const char *raw, const url_t *u)
 {
   http_priv_t *hp;
   http_client_t *hc;
@@ -590,12 +588,12 @@ iptv_http_start
     iptv_http_free(hp);
     return SM_CODE_TUNING_FAILED;
   }
-  hc->hc_hdr_create      = iptv_http_create_header;
-  hc->hc_hdr_received    = iptv_http_header;
-  hc->hc_data_received   = iptv_http_data;
-  hc->hc_data_complete   = iptv_http_complete;
+  hc->hc_hdr_create = iptv_http_create_header;
+  hc->hc_hdr_received = iptv_http_header;
+  hc->hc_data_received = iptv_http_data;
+  hc->hc_data_complete = iptv_http_complete;
   hc->hc_handle_location = 1;        /* allow redirects */
-  hc->hc_io_size         = 128*1024; /* increase buffering */
+  hc->hc_io_size = 128 * 1024; /* increase buffering */
   hp->hc = hc;
   im->im_data = hp;
   sbuf_init(&hp->m3u_sbuf);
@@ -616,8 +614,7 @@ iptv_http_start
  * Stop connection
  */
 static void
-iptv_http_stop
-  ( iptv_input_t *mi, iptv_mux_t *im )
+iptv_http_stop(iptv_input_t *mi, iptv_mux_t *im)
 {
   http_priv_t *hp = im->im_data;
 
@@ -636,8 +633,7 @@ iptv_http_stop
  * Pause/Unpause
  */
 static void
-iptv_http_pause
-  ( iptv_input_t *mi, iptv_mux_t *im, int pause )
+iptv_http_pause(iptv_input_t *mi, iptv_mux_t *im, int pause)
 {
   http_priv_t *hp = im->im_data;
 
@@ -650,23 +646,19 @@ iptv_http_pause
  */
 
 void
-iptv_http_init ( void )
+iptv_http_init(void)
 {
   static iptv_handler_t ih[] = {
-    {
-      .scheme = "http",
+    { .scheme = "http",
       .buffer_limit = 5000,
-      .start  = iptv_http_start,
-      .stop   = iptv_http_stop,
-      .pause  = iptv_http_pause
-    },
-    {
-      .scheme  = "https",
+      .start = iptv_http_start,
+      .stop = iptv_http_stop,
+      .pause = iptv_http_pause },
+    { .scheme = "https",
       .buffer_limit = 5000,
-      .start  = iptv_http_start,
-      .stop   = iptv_http_stop,
-      .pause  = iptv_http_pause
-    }
+      .start = iptv_http_start,
+      .stop = iptv_http_stop,
+      .pause = iptv_http_pause }
   };
   iptv_handler_register(ih, 2);
 }

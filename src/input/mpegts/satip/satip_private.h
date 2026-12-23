@@ -27,21 +27,20 @@
 #include "http.h"
 #include "satip.h"
 
-#define SATIP_BUF_SIZE    (4000*188)
+#define SATIP_BUF_SIZE             (4000 * 188)
 
-#define SATIP_DEFAULT_ROLLOFF_AUTO	0
-#define SATIP_DEFAULT_ROLLOFF_35	1
-#define SATIP_DEFAULT_ROLLOFF_25	2
-#define SATIP_DEFAULT_ROLLOFF_20	3
+#define SATIP_DEFAULT_ROLLOFF_AUTO 0
+#define SATIP_DEFAULT_ROLLOFF_35   1
+#define SATIP_DEFAULT_ROLLOFF_25   2
+#define SATIP_DEFAULT_ROLLOFF_20   3
 
 typedef struct satip_device_info satip_device_info_t;
-typedef struct satip_device      satip_device_t;
-typedef struct satip_tune_req    satip_tune_req_t;
-typedef struct satip_frontend    satip_frontend_t;
-typedef struct satip_satconf     satip_satconf_t;
+typedef struct satip_device satip_device_t;
+typedef struct satip_tune_req satip_tune_req_t;
+typedef struct satip_frontend satip_frontend_t;
+typedef struct satip_satconf satip_satconf_t;
 
-struct satip_device_info
-{
+struct satip_device_info {
   char *myaddr;       /* IP address of this host received data from the SAT>IP device */
   char *addr;         /* IP address */
   char *uuid;
@@ -125,10 +124,10 @@ struct satip_tune_req {
 /* clang-format on */
 
 struct satip_udppkt {
-  TAILQ_ENTRY(satip_udppkt)  up_link;
-  uint8_t                   *up_data;
-  uint16_t                   up_data_len;
-  uint16_t                   up_data_seq;
+  TAILQ_ENTRY(satip_udppkt) up_link;
+  uint8_t *up_data;
+  uint16_t up_data_len;
+  uint16_t up_data_seq;
 };
 
 /* clang-format off */
@@ -242,78 +241,74 @@ extern const idclass_t satip_satconf_class;
 /*
  * Methods
  */
-  
-void satip_device_init ( void );
 
-void satip_device_done ( void );
+void satip_device_init(void);
 
-static inline void satip_device_changed ( satip_device_t *sd )
-  { idnode_changed(&sd->th_id); }
+void satip_device_done(void);
 
-void satip_device_destroy ( satip_device_t *sd );
+static inline void
+satip_device_changed(satip_device_t *sd)
+{
+  idnode_changed(&sd->th_id);
+}
 
-void satip_device_destroy_later( satip_device_t *sd, int after_ms );
+void satip_device_destroy(satip_device_t *sd);
 
-char *satip_device_nicename ( satip_device_t *sd, char *buf, int len );
+void satip_device_destroy_later(satip_device_t *sd, int after_ms);
 
-int satip_frontend_match_satcfg
-  ( satip_frontend_t *lfe2, mpegts_mux_t *mm2, int flags, int weight );
+char *satip_device_nicename(satip_device_t *sd, char *buf, int len);
+
+int satip_frontend_match_satcfg(satip_frontend_t *lfe2, mpegts_mux_t *mm2, int flags, int weight);
 
 satip_frontend_t *
-satip_frontend_create
-  ( htsmsg_t *conf, satip_device_t *sd, dvb_fe_type_t type, int v2, int num );
+satip_frontend_create(htsmsg_t *conf, satip_device_t *sd, dvb_fe_type_t type, int v2, int num);
 
-void satip_frontend_save ( satip_frontend_t *lfe, htsmsg_t *m );
+void satip_frontend_save(satip_frontend_t *lfe, htsmsg_t *m);
 
-void satip_frontend_delete ( satip_frontend_t *lfe );
+void satip_frontend_delete(satip_frontend_t *lfe);
 
 /*
  * SAT>IP Satconf configuration
  */
-void satip_satconf_save ( satip_frontend_t *lfe, htsmsg_t *m );
+void satip_satconf_save(satip_frontend_t *lfe, htsmsg_t *m);
 
-void satip_satconf_destroy ( satip_frontend_t *lfe );
+void satip_satconf_destroy(satip_frontend_t *lfe);
 
-void satip_satconf_create
-  ( satip_frontend_t *lfe, htsmsg_t *conf, int def_positions );
+void satip_satconf_create(satip_frontend_t *lfe, htsmsg_t *conf, int def_positions);
 
-void satip_satconf_updated_positions
-  ( satip_frontend_t *lfe );
+void satip_satconf_updated_positions(satip_frontend_t *lfe);
 
-int satip_satconf_get_priority
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm );
+int satip_satconf_get_priority(satip_frontend_t *lfe, mpegts_mux_t *mm);
 
-int satip_satconf_get_grace
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm );
+int satip_satconf_get_grace(satip_frontend_t *lfe, mpegts_mux_t *mm);
 
-satip_satconf_t *satip_satconf_get_position
-  ( satip_frontend_t *lfe, mpegts_mux_t *mm, int *hash,
-    int check, int flags, int weight );
+satip_satconf_t *satip_satconf_get_position(satip_frontend_t *lfe, mpegts_mux_t *mm, int *hash,
+                                            int check, int flags, int weight);
 
 /*
  * RTSP part
  */
 
-#define SATIP_SETUP_TCP        (1<<0)
-#define SATIP_SETUP_PLAY       (1<<1)
-#define SATIP_SETUP_PILOT_ON   (1<<2)
-#define SATIP_SETUP_ROLLOFF_20 (1<<3)
-#define SATIP_SETUP_ROLLOFF_25 (1<<4)
-#define SATIP_SETUP_ROLLOFF_35 (1<<5)
-#define SATIP_SETUP_PIDS21     (1<<6)
-#define SATIP_SETUP_FE         (1<<7)
-#define SATIP_SETUP_SPECINV0   (1<<8)
-#define SATIP_SETUP_SPECINV1   (1<<9)
+#define SATIP_SETUP_TCP        (1 << 0)
+#define SATIP_SETUP_PLAY       (1 << 1)
+#define SATIP_SETUP_PILOT_ON   (1 << 2)
+#define SATIP_SETUP_ROLLOFF_20 (1 << 3)
+#define SATIP_SETUP_ROLLOFF_25 (1 << 4)
+#define SATIP_SETUP_ROLLOFF_35 (1 << 5)
+#define SATIP_SETUP_PIDS21     (1 << 6)
+#define SATIP_SETUP_FE         (1 << 7)
+#define SATIP_SETUP_SPECINV0   (1 << 8)
+#define SATIP_SETUP_SPECINV1   (1 << 9)
 
 int
-satip_rtsp_setup( http_client_t *hc,
-                  int src, int fe, int udp_port,
-                  const dvb_mux_conf_t *dmc,
-                  int flags, int weight );
+satip_rtsp_setup(http_client_t *hc,
+                 int src, int fe, int udp_port,
+                 const dvb_mux_conf_t *dmc,
+                 int flags, int weight);
 
 int
-satip_rtsp_play( http_client_t *hc, const char *pids,
-                 const char *addpids, const char *delpids,
-                 int max_pids_len, int weight );
+satip_rtsp_play(http_client_t *hc, const char *pids,
+                const char *addpids, const char *delpids,
+                int max_pids_len, int weight);
 
 #endif /* __TVH_SATIP_PRIVATE_H__ */

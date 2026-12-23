@@ -17,7 +17,7 @@
  */
 
 #ifndef RTCP_H
-#define	RTCP_H
+#define RTCP_H
 
 #include "iptv_private.h"
 #include "udp.h"
@@ -25,32 +25,30 @@
 /*
  * Current protocol version.
  */
-#define RTP_VERSION    2
+#define RTP_VERSION  2
 
-#define RTP_SEQ_MOD (1<<16)
+#define RTP_SEQ_MOD  (1 << 16)
 #define RTP_MAX_SDES 255      /* maximum text length for SDES */
 
-typedef enum
-{
-  RTCP_SR   = 200,
-  RTCP_RR   = 201,
+typedef enum {
+  RTCP_SR = 200,
+  RTCP_RR = 201,
   RTCP_SDES = 202,
-  RTCP_BYE  = 203,
-  RTCP_APP  = 204,
-  RTCP_GF   = 205
+  RTCP_BYE = 203,
+  RTCP_APP = 204,
+  RTCP_GF = 205
 } rtcp_type_t;
 
-typedef enum
-{
-  RTCP_SDES_END   = 0,
+typedef enum {
+  RTCP_SDES_END = 0,
   RTCP_SDES_CNAME = 1,
-  RTCP_SDES_NAME  = 2,
+  RTCP_SDES_NAME = 2,
   RTCP_SDES_EMAIL = 3,
   RTCP_SDES_PHONE = 4,
-  RTCP_SDES_LOC   = 5,
-  RTCP_SDES_TOOL  = 6,
-  RTCP_SDES_NOTE  = 7,
-  RTCP_SDES_PRIV  = 8
+  RTCP_SDES_LOC = 5,
+  RTCP_SDES_TOOL = 6,
+  RTCP_SDES_NOTE = 7,
+  RTCP_SDES_PRIV = 8
 } rtcp_sdes_type_t;
 
 /*
@@ -58,10 +56,10 @@ typedef enum
  */
 typedef struct
 {
-  unsigned int version : 2;   /* protocol version */
-  unsigned int p : 1;         /* padding flag */
-  unsigned int count : 5;     /* varies by packet type */
-  unsigned int pt : 8;        /* RTCP packet type */
+  unsigned int version:2;   /* protocol version */
+  unsigned int p:1;         /* padding flag */
+  unsigned int count:5;     /* varies by packet type */
+  unsigned int pt:8;        /* RTCP packet type */
   uint16_t length;           /* pkt len in words, w/o this word */
 } rtcp_header_t;
 
@@ -69,7 +67,7 @@ typedef struct
 /*
  * Big-endian mask for version, padding bit and packet type pair
  */
-#define RTCP_VALID_MASK (0xc000 | 0x2000 | 0xfe)
+#define RTCP_VALID_MASK  (0xc000 | 0x2000 | 0xfe)
 #define RTCP_VALID_VALUE ((RTP_VERSION << 14) | RTCP_SR)
 
 /*
@@ -78,9 +76,9 @@ typedef struct
 typedef struct
 {
   uint32_t ssrc;             /* data source being reported */
-  unsigned int fraction : 8;  /* fraction lost since last SR/RR */
+  unsigned int fraction:8;  /* fraction lost since last SR/RR */
 
-  int lost : 24;              /* cumul. no. pkts lost (signed!) */
+  int lost:24;              /* cumul. no. pkts lost (signed!) */
   uint32_t last_seq;         /* extended last seq. no. received */
   uint32_t jitter;           /* interarrival jitter */
   uint32_t lsr;              /* last SR packet from this source */
@@ -110,8 +108,7 @@ typedef struct
   char data[1];             /* text, not null-terminated */
 } rtcp_sdes_item_t;
 
-typedef struct rtcp_sdes
-{
+typedef struct rtcp_sdes {
   uint32_t src;      /* first SSRC/CSRC */
   rtcp_sdes_item_t item[1]; /* list of SDES items */
 } rtcp_sdes_t;
@@ -143,6 +140,5 @@ int rtcp_destroy(rtcp_t *info);
  */
 int rtcp_receiver_update(rtcp_t *info, uint8_t *rtp_packet);
 ssize_t rtcp_send_nak(rtcp_t *rtcp_info, uint32_t ssrc, uint16_t seqn, uint16_t len);
-int rtcp_connect(rtcp_t * info, char *url, char *host, int port, char *interface, char *nicename);
-#endif	/* IPTV_RTCP_H */
-
+int rtcp_connect(rtcp_t *info, char *url, char *host, int port, char *interface, char *nicename);
+#endif /* IPTV_RTCP_H */

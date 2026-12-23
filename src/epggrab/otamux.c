@@ -32,55 +32,55 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
-#define EPGGRAB_OTA_MIN_TIMEOUT     30
+#define EPGGRAB_OTA_MIN_TIMEOUT   30
 #define EPGGRAB_OTA_MAX_TIMEOUT   7200
 
-#define EPGGRAB_OTA_DONE_COMPLETE    0
-#define EPGGRAB_OTA_DONE_TIMEOUT     1
-#define EPGGRAB_OTA_DONE_NO_DATA     2
-#define EPGGRAB_OTA_DONE_STOLEN      3
+#define EPGGRAB_OTA_DONE_COMPLETE 0
+#define EPGGRAB_OTA_DONE_TIMEOUT  1
+#define EPGGRAB_OTA_DONE_NO_DATA  2
+#define EPGGRAB_OTA_DONE_STOLEN   3
 
-typedef TAILQ_HEAD(epggrab_ota_head,epggrab_ota_mux) epggrab_ota_head_t;
+typedef TAILQ_HEAD(epggrab_ota_head, epggrab_ota_mux) epggrab_ota_head_t;
 
-cron_multi_t                *epggrab_ota_cron_multi;
+cron_multi_t *epggrab_ota_cron_multi;
 
-RB_HEAD(,epggrab_ota_mux)    epggrab_ota_all;
-epggrab_ota_head_t           epggrab_ota_pending;
-epggrab_ota_head_t           epggrab_ota_active;
+RB_HEAD(, epggrab_ota_mux) epggrab_ota_all;
+epggrab_ota_head_t epggrab_ota_pending;
+epggrab_ota_head_t epggrab_ota_active;
 
-mtimer_t                     epggrab_ota_kick_timer;
-gtimer_t                     epggrab_ota_start_timer;
+mtimer_t epggrab_ota_kick_timer;
+gtimer_t epggrab_ota_start_timer;
 
-int                          epggrab_ota_running;
-int                          epggrab_ota_pending_flag;
+int epggrab_ota_running;
+int epggrab_ota_pending_flag;
 
-tvh_mutex_t                  epggrab_ota_mutex;
+tvh_mutex_t epggrab_ota_mutex;
 
 //If the pointer is not null, translation values have also been loaded.
-unsigned char                *epggrab_ota_genre_translation = NULL;
+unsigned char *epggrab_ota_genre_translation = NULL;
 
 SKEL_DECLARE(epggrab_ota_mux_skel, epggrab_ota_mux_t);
 SKEL_DECLARE(epggrab_svc_link_skel, epggrab_ota_svc_link_t);
 
-static void epggrab_ota_kick ( int delay );
+static void epggrab_ota_kick(int delay);
 
-static void epggrab_ota_timeout_cb ( void *p );
-static void epggrab_ota_data_timeout_cb ( void *p );
-static void epggrab_ota_handlers_timeout_cb ( void *p );
-static void epggrab_ota_kick_cb ( void *p );
+static void epggrab_ota_timeout_cb(void *p);
+static void epggrab_ota_data_timeout_cb(void *p);
+static void epggrab_ota_handlers_timeout_cb(void *p);
+static void epggrab_ota_kick_cb(void *p);
 
-static void epggrab_mux_start ( mpegts_mux_t *mm, void *p );
+static void epggrab_mux_start(mpegts_mux_t *mm, void *p);
 
-static void epggrab_ota_save ( epggrab_ota_mux_t *ota );
+static void epggrab_ota_save(epggrab_ota_mux_t *ota);
 
-static void epggrab_ota_free ( epggrab_ota_head_t *head, epggrab_ota_mux_t *ota );
+static void epggrab_ota_free(epggrab_ota_head_t *head, epggrab_ota_mux_t *ota);
 
 /* **************************************************************************
  * Utilities
  * *************************************************************************/
 
-epggrab_ota_map_t *epggrab_ota_find_map
-  ( epggrab_ota_mux_t *om, epggrab_module_ota_t *m )
+epggrab_ota_map_t *
+epggrab_ota_find_map(epggrab_ota_mux_t *om, epggrab_module_ota_t *m)
 {
   epggrab_ota_map_t *map;
 
@@ -90,7 +90,8 @@ epggrab_ota_map_t *epggrab_ota_find_map
   return NULL;
 }
 
-htsmsg_t *epggrab_ota_module_id_list( const char *lang )
+htsmsg_t *
+epggrab_ota_module_id_list(const char *lang)
 {
   htsmsg_t *l = eit_module_id_list(lang);
   htsmsg_concat(l, opentv_module_id_list(lang));
@@ -98,21 +99,21 @@ htsmsg_t *epggrab_ota_module_id_list( const char *lang )
   return l;
 }
 
-const char *epggrab_ota_check_module_id( const char *id )
+const char *
+epggrab_ota_check_module_id(const char *id)
 {
-  return eit_check_module_id(id) ?:
-         opentv_check_module_id(id) ?:
-         psip_check_module_id(id);
+  return eit_check_module_id(id) ?: opentv_check_module_id(id) ?
+                                                               : psip_check_module_id(id);
 }
 
 static int
-om_id_cmp   ( epggrab_ota_mux_t *a, epggrab_ota_mux_t *b )
+om_id_cmp(epggrab_ota_mux_t *a, epggrab_ota_mux_t *b)
 {
   return uuid_cmp(&a->om_mux_uuid, &b->om_mux_uuid);
 }
 
 static int
-om_mux_cmp  ( epggrab_ota_mux_t *a, epggrab_ota_mux_t *b )
+om_mux_cmp(epggrab_ota_mux_t *a, epggrab_ota_mux_t *b)
 {
   mpegts_mux_t *a1 = mpegts_mux_find0(&a->om_mux_uuid);
   mpegts_mux_t *b1 = mpegts_mux_find0(&b->om_mux_uuid);
@@ -125,13 +126,13 @@ om_mux_cmp  ( epggrab_ota_mux_t *a, epggrab_ota_mux_t *b )
 }
 
 static int
-om_svcl_cmp ( epggrab_ota_svc_link_t *a, epggrab_ota_svc_link_t *b )
+om_svcl_cmp(epggrab_ota_svc_link_t *a, epggrab_ota_svc_link_t *b)
 {
   return uuid_cmp(&a->uuid, &b->uuid);
 }
 
 static int
-epggrab_ota_timeout_get ( void )
+epggrab_ota_timeout_get(void)
 {
   int timeout = epggrab_conf.ota_timeout;
 
@@ -144,7 +145,7 @@ epggrab_ota_timeout_get ( void )
 }
 
 void
-epggrab_ota_free_eit_plist ( epggrab_ota_mux_t *ota )
+epggrab_ota_free_eit_plist(epggrab_ota_mux_t *ota)
 {
   epggrab_ota_mux_eit_plist_t *plist;
 
@@ -155,7 +156,7 @@ epggrab_ota_free_eit_plist ( epggrab_ota_mux_t *ota )
 }
 
 static int
-epggrab_ota_queue_one( epggrab_ota_mux_t *om )
+epggrab_ota_queue_one(epggrab_ota_mux_t *om)
 {
   om->om_done = 0;
   om->om_requeue = 1;
@@ -166,7 +167,8 @@ epggrab_ota_queue_one( epggrab_ota_mux_t *om )
   return 1;
 }
 
-epggrab_ota_mux_t *epggrab_ota_find_mux ( mpegts_mux_t *mm )
+epggrab_ota_mux_t *
+epggrab_ota_find_mux(mpegts_mux_t *mm)
 {
   epggrab_ota_mux_t *om, tmp;
   tmp.om_mux_uuid = mm->mm_id.in_uuid;
@@ -175,7 +177,7 @@ epggrab_ota_mux_t *epggrab_ota_find_mux ( mpegts_mux_t *mm )
 }
 
 void
-epggrab_ota_queue_mux( mpegts_mux_t *mm )
+epggrab_ota_queue_mux(mpegts_mux_t *mm)
 {
   epggrab_ota_mux_t *om;
   int epg_flag;
@@ -194,7 +196,7 @@ epggrab_ota_queue_mux( mpegts_mux_t *mm )
 }
 
 static void
-epggrab_ota_requeue ( void )
+epggrab_ota_requeue(void)
 {
   epggrab_ota_mux_t *om;
 
@@ -206,7 +208,7 @@ epggrab_ota_requeue ( void )
 }
 
 static void
-epggrab_ota_kick ( int delay )
+epggrab_ota_kick(int delay)
 {
   /* next round is pending? queue rest of ota muxes */
   if (epggrab_ota_pending_flag) {
@@ -221,13 +223,13 @@ epggrab_ota_kick ( int delay )
 }
 
 static void
-epggrab_ota_done ( epggrab_ota_mux_t *om, int reason )
+epggrab_ota_done(epggrab_ota_mux_t *om, int reason)
 {
   static const char *reasons[] = {
-    [EPGGRAB_OTA_DONE_COMPLETE]    = "complete",
-    [EPGGRAB_OTA_DONE_TIMEOUT]     = "timeout",
-    [EPGGRAB_OTA_DONE_NO_DATA]     = "no data",
-    [EPGGRAB_OTA_DONE_STOLEN]      = "stolen"
+    [EPGGRAB_OTA_DONE_COMPLETE] = "complete",
+    [EPGGRAB_OTA_DONE_TIMEOUT] = "timeout",
+    [EPGGRAB_OTA_DONE_NO_DATA] = "no data",
+    [EPGGRAB_OTA_DONE_STOLEN] = "stolen"
   };
   char ubuf[UUID_HEX_SIZE];
   mpegts_mux_t *mm;
@@ -281,7 +283,7 @@ epggrab_ota_done ( epggrab_ota_mux_t *om, int reason )
 }
 
 static void
-epggrab_ota_complete_mark ( epggrab_ota_mux_t *om, int done )
+epggrab_ota_complete_mark(epggrab_ota_mux_t *om, int done)
 {
   om->om_done = 1;
   if (!om->om_complete) {
@@ -291,7 +293,7 @@ epggrab_ota_complete_mark ( epggrab_ota_mux_t *om, int done )
 }
 
 static void
-epggrab_ota_start ( epggrab_ota_mux_t *om, mpegts_mux_t *mm )
+epggrab_ota_start(epggrab_ota_mux_t *om, mpegts_mux_t *mm)
 {
   epggrab_module_t *m;
   epggrab_module_ota_t *omod;
@@ -351,9 +353,9 @@ epggrab_ota_start ( epggrab_ota_mux_t *om, mpegts_mux_t *mm )
  * *************************************************************************/
 
 static void
-epggrab_mux_start ( mpegts_mux_t *mm, void *p )
+epggrab_mux_start(mpegts_mux_t *mm, void *p)
 {
-  epggrab_module_t  *m;
+  epggrab_module_t *m;
   epggrab_ota_mux_t *ota;
 
   int epg_flag = mm->mm_is_epg(mm);
@@ -377,7 +379,7 @@ epggrab_mux_start ( mpegts_mux_t *mm, void *p )
 }
 
 static void
-epggrab_mux_stop ( mpegts_mux_t *mm, void *p, int reason )
+epggrab_mux_stop(mpegts_mux_t *mm, void *p, int reason)
 {
   epggrab_ota_mux_t *ota;
   int done = EPGGRAB_OTA_DONE_STOLEN;
@@ -398,8 +400,7 @@ epggrab_mux_stop ( mpegts_mux_t *mm, void *p, int reason )
  * *************************************************************************/
 
 epggrab_ota_mux_t *
-epggrab_ota_register
-  ( epggrab_module_ota_t *mod, epggrab_ota_mux_t *ota, mpegts_mux_t *mm )
+epggrab_ota_register(epggrab_module_ota_t *mod, epggrab_ota_mux_t *ota, mpegts_mux_t *mm)
 {
   int save = 0;
   epggrab_ota_map_t *map;
@@ -415,7 +416,7 @@ epggrab_ota_register
     ota = RB_INSERT_SORTED(&epggrab_ota_all, epggrab_ota_mux_skel, om_global_link, om_id_cmp);
     if (!ota) {
       tvhinfo(LS_EPGGRAB, "%s - registering mux for OTA EPG", mm->mm_nicename);
-      ota  = epggrab_ota_mux_skel;
+      ota = epggrab_ota_mux_skel;
       SKEL_USED(epggrab_ota_mux_skel);
       TAILQ_INSERT_SORTED(&epggrab_ota_pending, ota, om_q_link, om_mux_cmp);
       ota->om_q_type = EPGGRAB_OTA_MUX_PENDING;
@@ -430,7 +431,7 @@ epggrab_ota_register
   if (!map) {
     map = tvh_calloc(1, sizeof(epggrab_ota_map_t));
     RB_INIT(&map->om_svcs);
-    map->om_module   = mod;
+    map->om_module = mod;
     LIST_INSERT_HEAD(&ota->om_modules, map, om_link);
     save = 1;
   }
@@ -442,8 +443,7 @@ epggrab_ota_register
 }
 
 void
-epggrab_ota_complete
-  ( epggrab_module_ota_t *mod, epggrab_ota_mux_t *ota )
+epggrab_ota_complete(epggrab_module_ota_t *mod, epggrab_ota_mux_t *ota)
 {
   int done = 1;
   epggrab_ota_map_t *map;
@@ -460,7 +460,7 @@ epggrab_ota_complete
       done = 0;
     }
     tvhtrace(LS_EPGGRAB, "%s complete %i first %i",
-                        map->om_module->id, map->om_complete, map->om_first);
+             map->om_module->id, map->om_complete, map->om_first);
   }
 
   epggrab_ota_complete_mark(ota, done);
@@ -481,7 +481,7 @@ epggrab_ota_complete
  * *************************************************************************/
 
 static void
-epggrab_ota_timeout_cb ( void *p )
+epggrab_ota_timeout_cb(void *p)
 {
   epggrab_ota_mux_t *om = p;
 
@@ -498,7 +498,7 @@ epggrab_ota_timeout_cb ( void *p )
 }
 
 static void
-epggrab_ota_data_timeout_cb ( void *p )
+epggrab_ota_data_timeout_cb(void *p)
 {
   epggrab_ota_mux_t *om = p;
   epggrab_ota_map_t *map;
@@ -525,7 +525,7 @@ epggrab_ota_data_timeout_cb ( void *p )
 }
 
 static void
-epggrab_ota_handlers_timeout2_cb ( void *p )
+epggrab_ota_handlers_timeout2_cb(void *p)
 {
   epggrab_ota_mux_t *om = p;
   epggrab_ota_map_t *map;
@@ -548,7 +548,7 @@ epggrab_ota_handlers_timeout2_cb ( void *p )
 }
 
 static void
-epggrab_ota_handlers_timeout_cb ( void *p )
+epggrab_ota_handlers_timeout_cb(void *p)
 {
   epggrab_ota_mux_t *om = p;
   epggrab_ota_map_t *map;
@@ -575,7 +575,7 @@ epggrab_ota_handlers_timeout_cb ( void *p )
 }
 
 static void
-epggrab_ota_kick_cb ( void *p )
+epggrab_ota_kick_cb(void *p)
 {
   extern const idclass_t mpegts_mux_class;
   epggrab_ota_map_t *map;
@@ -585,7 +585,7 @@ epggrab_ota_kick_cb ( void *p )
     mpegts_network_t *net;
     uint8_t failed;
     uint8_t fatal;
-  } networks[64], *net;	/* more than 64 networks? - you're a king */
+  } networks[64], *net; /* more than 64 networks? - you're a king */
   int i, r, networks_count = 0, epg_flag, kick = 1;
   const char *modname;
 
@@ -676,8 +676,8 @@ next_one:
   if ((r = mpegts_mux_subscribe(mm, NULL, "epggrab",
                                 SUBSCRIPTION_PRIO_EPG,
                                 SUBSCRIPTION_EPG |
-                                SUBSCRIPTION_ONESHOT |
-                                SUBSCRIPTION_TABLES))) {
+                                  SUBSCRIPTION_ONESHOT |
+                                  SUBSCRIPTION_TABLES))) {
     if (r != SM_CODE_NO_ADAPTERS) {
       tvhtrace(LS_EPGGRAB, "subscription failed for %s (result %d)", mm->mm_nicename, r);
       TAILQ_INSERT_TAIL(&epggrab_ota_pending, om, om_q_link);
@@ -721,18 +721,18 @@ done:
  */
 
 static void
-epggrab_ota_start_cb ( void *p );
+epggrab_ota_start_cb(void *p);
 
 static void
-epggrab_ota_next_arm( time_t next )
+epggrab_ota_next_arm(time_t next)
 {
-  tvhtrace(LS_EPGGRAB, "next ota start event in %"PRItime_t" seconds", next - time(NULL));
+  tvhtrace(LS_EPGGRAB, "next ota start event in %" PRItime_t " seconds", next - time(NULL));
   gtimer_arm_absn(&epggrab_ota_start_timer, epggrab_ota_start_cb, NULL, next);
   dbus_emit_signal_s64("/epggrab/ota", "next", next);
 }
 
 static void
-epggrab_ota_start_cb ( void *p )
+epggrab_ota_start_cb(void *p)
 {
   time_t next;
 
@@ -751,7 +751,7 @@ epggrab_ota_start_cb ( void *p )
 }
 
 static void
-epggrab_ota_arm ( time_t last )
+epggrab_ota_arm(time_t last)
 {
   time_t next;
 
@@ -774,9 +774,9 @@ epggrab_ota_arm ( time_t last )
  */
 
 static void
-epggrab_ota_service_trace ( epggrab_ota_mux_t *ota,
-                            epggrab_ota_svc_link_t *svcl,
-                            const char *op )
+epggrab_ota_service_trace(epggrab_ota_mux_t *ota,
+                          epggrab_ota_svc_link_t *svcl,
+                          const char *op)
 {
   mpegts_mux_t *mm;
   mpegts_service_t *svc;
@@ -795,8 +795,8 @@ epggrab_ota_service_trace ( epggrab_ota_mux_t *ota,
 }
 
 void
-epggrab_ota_service_add ( epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
-                          tvh_uuid_t *uuid, int save )
+epggrab_ota_service_add(epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
+                        tvh_uuid_t *uuid, int save)
 {
   epggrab_ota_svc_link_t *svcl;
 
@@ -816,8 +816,8 @@ epggrab_ota_service_add ( epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
 }
 
 void
-epggrab_ota_service_del ( epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
-                          epggrab_ota_svc_link_t *svcl, int save )
+epggrab_ota_service_del(epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
+                        epggrab_ota_svc_link_t *svcl, int save)
 {
   if (svcl == NULL || (!atomic_get(&epggrab_ota_running) && save))
     return;
@@ -833,7 +833,7 @@ epggrab_ota_service_del ( epggrab_ota_map_t *map, epggrab_ota_mux_t *ota,
  * *************************************************************************/
 
 static void
-epggrab_ota_save ( epggrab_ota_mux_t *ota )
+epggrab_ota_save(epggrab_ota_mux_t *ota)
 {
   epggrab_ota_map_t *map;
   epggrab_ota_svc_link_t *svcl;
@@ -860,8 +860,7 @@ epggrab_ota_save ( epggrab_ota_mux_t *ota )
 }
 
 static void
-epggrab_ota_load_one
-  ( const char *uuid, htsmsg_t *c )
+epggrab_ota_load_one(const char *uuid, htsmsg_t *c)
 {
   htsmsg_t *l, *l2, *e;
   htsmsg_field_t *f, *f2;
@@ -889,14 +888,14 @@ epggrab_ota_load_one
 
   if (!(l = htsmsg_get_list(c, "modules"))) return;
   HTSMSG_FOREACH(f, l) {
-    if (!(e   = htsmsg_field_get_map(f))) continue;
-    if (!(id  = htsmsg_get_str(e, "id"))) continue;
-    if (!(mod = (epggrab_module_ota_t*)epggrab_module_find_by_id(id)))
+    if (!(e = htsmsg_field_get_map(f))) continue;
+    if (!(id = htsmsg_get_str(e, "id"))) continue;
+    if (!(mod = (epggrab_module_ota_t *)epggrab_module_find_by_id(id)))
       continue;
 
     map = tvh_calloc(1, sizeof(epggrab_ota_map_t));
     RB_INIT(&map->om_svcs);
-    map->om_module   = mod;
+    map->om_module = mod;
     if ((l2 = htsmsg_get_list(e, "services")) != NULL) {
       HTSMSG_FOREACH(f2, l2) {
         tvh_uuid_t u;
@@ -909,7 +908,7 @@ epggrab_ota_load_one
 }
 
 void
-epggrab_ota_init ( void )
+epggrab_ota_init(void)
 {
   htsmsg_t *c, *m;
   htsmsg_field_t *f;
@@ -918,8 +917,8 @@ epggrab_ota_init ( void )
 
   epggrab_conf.ota_initial = 1;
   epggrab_conf.ota_timeout = 600;
-  epggrab_conf.ota_cron    = tvh_strdup("# Default config (02:04 and 14:04 everyday)\n4 2 * * *\n4 14 * * *");
-  epggrab_ota_cron_multi   = cron_multi_set(epggrab_conf.ota_cron);
+  epggrab_conf.ota_cron = tvh_strdup("# Default config (02:04 and 14:04 everyday)\n4 2 * * *\n4 14 * * *");
+  epggrab_ota_cron_multi = cron_multi_set(epggrab_conf.ota_cron);
   epggrab_ota_pending_flag = 0;
 
   RB_INIT(&epggrab_ota_all);
@@ -931,7 +930,7 @@ epggrab_ota_init ( void )
   /* Add listener */
   static mpegts_listener_t ml = {
     .ml_mux_start = epggrab_mux_start,
-    .ml_mux_stop  = epggrab_mux_stop,
+    .ml_mux_stop = epggrab_mux_stop,
   };
   mpegts_add_listener(&ml);
 
@@ -946,7 +945,7 @@ epggrab_ota_init ( void )
   /* Load config */
   if ((c = hts_settings_load_r(1, "epggrab/otamux"))) {
     HTSMSG_FOREACH(f, c) {
-      if (!(m  = htsmsg_field_get_map(f))) continue;
+      if (!(m = htsmsg_field_get_map(f))) continue;
       epggrab_ota_load_one(htsmsg_field_name(f), m);
     }
     htsmsg_destroy(c);
@@ -954,19 +953,19 @@ epggrab_ota_init ( void )
 }
 
 void
-epggrab_ota_trigger ( int secs )
+epggrab_ota_trigger(int secs)
 {
   lock_assert(&global_lock);
 
   /* notify another system layers, that we will do EPG OTA */
-  secs = MINMAX(secs, 1, 7*24*3600);
+  secs = MINMAX(secs, 1, 7 * 24 * 3600);
   dbus_emit_signal_s64("/epggrab/ota", "next", time(NULL) + secs);
   epggrab_ota_pending_flag = 1;
   epggrab_ota_kick(secs);
 }
 
 void
-epggrab_ota_post ( void )
+epggrab_ota_post(void)
 {
   time_t t = (time_t)-1;
 
@@ -982,7 +981,7 @@ epggrab_ota_post ( void )
 }
 
 static void
-epggrab_ota_free ( epggrab_ota_head_t *head, epggrab_ota_mux_t *ota  )
+epggrab_ota_free(epggrab_ota_head_t *head, epggrab_ota_mux_t *ota)
 {
   epggrab_ota_map_t *map;
   epggrab_ota_svc_link_t *svcl;
@@ -1005,7 +1004,7 @@ epggrab_ota_free ( epggrab_ota_head_t *head, epggrab_ota_mux_t *ota  )
 }
 
 void
-epggrab_ota_shutdown ( void )
+epggrab_ota_shutdown(void)
 {
   epggrab_ota_mux_t *ota;
 
@@ -1027,7 +1026,7 @@ epggrab_ota_shutdown ( void )
  */
 
 void
-epggrab_ota_set_cron ( void )
+epggrab_ota_set_cron(void)
 {
   lock_assert(&global_lock);
 
@@ -1039,7 +1038,7 @@ epggrab_ota_set_cron ( void )
 }
 
 void
-epggrab_ota_set_genre_translation ( void )
+epggrab_ota_set_genre_translation(void)
 {
 
   tvhtrace(LS_EPGGRAB, "Processing genre code translations.");
@@ -1062,7 +1061,7 @@ epggrab_ota_set_genre_translation ( void )
 
   //Test to see if the translation table got space allocated, if not,
   //complain and then exit the function.
-  if (!epggrab_ota_genre_translation){
+  if (!epggrab_ota_genre_translation) {
     tvherror(LS_EPGGRAB, "Unable to allocate memory, genre translations disabled.");
     tvh_mutex_unlock(&epggrab_ota_mutex);
     return;
@@ -1070,17 +1069,16 @@ epggrab_ota_set_genre_translation ( void )
 
   //Reset the translation table to 1:1 here before proceeding.
   int i = 0;  //Bugfix, some platforms don't like the variable declaration within the FOR.
-  for(i = 0; i < 256; i++)
-  {
+  for (i = 0; i < 256; i++) {
     epggrab_ota_genre_translation[i] = i;
   }
 
-  int               tempPos = 0;
-  int               outPos = 0;
-  int               tempLen = 0;
-  char             *tempPair = NULL;
-  int               tempFrom = -1;
-  int               tempTo = -1;
+  int tempPos = 0;
+  int outPos = 0;
+  int tempLen = 0;
+  char *tempPair = NULL;
+  int tempFrom = -1;
+  int tempTo = -1;
   tempLen = strlen(epggrab_conf.ota_genre_translation);
 
   //Make sure that this is large enough to take the whole config string in one go
@@ -1088,15 +1086,12 @@ epggrab_ota_set_genre_translation ( void )
   tempPair = tvh_calloc(tempLen + 1, 1);
 
   //Read through the user input byte by byte and parse out the lines
-  for(tempPos = 0; tempPos < tempLen; tempPos++)
-  {
+  for (tempPos = 0; tempPos < tempLen; tempPos++) {
     //If the current character is not a new line or a comma.  (Comma is an undocumented courtesy!)
-    if(epggrab_conf.ota_genre_translation[tempPos] != 10 && epggrab_conf.ota_genre_translation[tempPos] != ',')
-    {
+    if (epggrab_conf.ota_genre_translation[tempPos] != 10 && epggrab_conf.ota_genre_translation[tempPos] != ',') {
       //Only allow numerals, '=' and '#' to pass through.
       //ASCII 0-9 = 48-57, '=' = 61 (in decimal)
-      if((epggrab_conf.ota_genre_translation[tempPos] >= 48 && epggrab_conf.ota_genre_translation[tempPos] <= 57) || epggrab_conf.ota_genre_translation[tempPos] == 61 || epggrab_conf.ota_genre_translation[tempPos] == '#')
-      {
+      if ((epggrab_conf.ota_genre_translation[tempPos] >= 48 && epggrab_conf.ota_genre_translation[tempPos] <= 57) || epggrab_conf.ota_genre_translation[tempPos] == 61 || epggrab_conf.ota_genre_translation[tempPos] == '#') {
         tempPair[outPos] = epggrab_conf.ota_genre_translation[tempPos];
         tempPair[outPos + 1] = 0;
         outPos++;
@@ -1104,22 +1099,17 @@ epggrab_ota_set_genre_translation ( void )
     }
 
     //If we have a new line or a comma or we are at the end of the config string
-    if(epggrab_conf.ota_genre_translation[tempPos] == 10 || epggrab_conf.ota_genre_translation[tempPos] == ',' || tempPos == (tempLen - 1))
-    {
+    if (epggrab_conf.ota_genre_translation[tempPos] == 10 || epggrab_conf.ota_genre_translation[tempPos] == ',' || tempPos == (tempLen - 1)) {
       //Only process non-null strings.
-      if(strlen(tempPair) != 0)
-      {
+      if (strlen(tempPair) != 0) {
         tempFrom = -1;
         tempTo = -1;
         sscanf(tempPair, "%d=%d", &tempFrom, &tempTo);
         //Test that the to/from values are sane before proceeding.
-        if(tempFrom > -1 && tempFrom < 256 && tempTo > -1 && tempTo < 256)
-        {
+        if (tempFrom > -1 && tempFrom < 256 && tempTo > -1 && tempTo < 256) {
           tvhtrace(LS_EPGGRAB, "Valid translation from '%d' (0x%02x) to '%d' (0x%02x).", tempFrom, tempFrom, tempTo, tempTo);
           epggrab_ota_genre_translation[tempFrom] = tempTo;
-        }
-        else
-        {
+        } else {
           tvhtrace(LS_EPGGRAB, "Ignoring '%s'.", tempPair);
         }
         outPos = 0;
@@ -1129,10 +1119,8 @@ epggrab_ota_set_genre_translation ( void )
   }
 
   int x = 0;
-  for(x = 0; x < 256; x++)
-  {
-    if(epggrab_ota_genre_translation[x] != x)
-    {
+  for (x = 0; x < 256; x++) {
+    if (epggrab_ota_genre_translation[x] != x) {
       tvhtrace(LS_EPGGRAB, "Genre '%d' (0x%02x) translates to genre '%d' (0x%02x).", x, x, epggrab_ota_genre_translation[x], epggrab_ota_genre_translation[x]);
     }
   }
@@ -1144,16 +1132,14 @@ epggrab_ota_set_genre_translation ( void )
 /* **************************************************************************
  * Get the time for the next scheduled ota grabber
  * *************************************************************************/
-time_t epggrab_get_next_ota(void)
+time_t
+epggrab_get_next_ota(void)
 {
   time_t ret_time = 0;
-  
-  if(!cron_multi_next(epggrab_ota_cron_multi, gclk(), &ret_time))
-  {
+
+  if (!cron_multi_next(epggrab_ota_cron_multi, gclk(), &ret_time)) {
     return ret_time;
-  }
-  else
-  {
+  } else {
     return 0;
   }
 }

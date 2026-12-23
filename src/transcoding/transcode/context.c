@@ -23,7 +23,7 @@
 #include <libavutil/opt.h>
 
 
-#define TVH_BUFFERSRC_FLAGS AV_BUFFERSRC_FLAG_PUSH | AV_BUFFERSRC_FLAG_KEEP_REF
+#define TVH_BUFFERSRC_FLAGS  AV_BUFFERSRC_FLAG_PUSH | AV_BUFFERSRC_FLAG_KEEP_REF
 #define TVH_BUFFERSINK_FLAGS AV_BUFFERSINK_FLAG_NO_REQUEST
 
 
@@ -117,34 +117,34 @@ _context_filters_apply_sink_options(TVHContext *self, va_list ap)
 
     while ((opt_name = va_arg(ap, const char *))) {
 #if LIBAVCODEC_VERSION_MAJOR > 59
-        opt_type = (av_opt_set_type) va_arg(ap, int);
+        opt_type = (av_opt_set_type)va_arg(ap, int);
         opt_size = va_arg(ap, int);
         if (opt_type == AV_OPT_SET_BIN) {
             opt_val = va_arg(ap, const uint8_t *);
-            ret = av_opt_set_bin(self->oavfltctx, opt_name, opt_val, opt_size, AV_OPT_SEARCH_CHILDREN);}
-        else {
+            ret = av_opt_set_bin(self->oavfltctx, opt_name, opt_val, opt_size, AV_OPT_SEARCH_CHILDREN);
+        } else {
             if (opt_type == AV_OPT_SET_STRING) {
                 opt_val_char = va_arg(ap, const char *);
-                ret = av_opt_set(self->oavfltctx, opt_name, opt_val_char, AV_OPT_SEARCH_CHILDREN);} 
-            else {
+                ret = av_opt_set(self->oavfltctx, opt_name, opt_val_char, AV_OPT_SEARCH_CHILDREN);
+            } else {
                 tvh_context_log(self, LOG_ERR, "filters: failed to set option: '%s' with error: 'AV_OPT_SET_UNKNOWN'", opt_name);
                 return ret;
             }
         }
         if (ret) {
             switch (ret) {
-                case AVERROR_OPTION_NOT_FOUND:
-                    str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR_OPTION_NOT_FOUND");
-                    break;
-                case AVERROR(EINVAL):
-                    str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR(EINVAL)");
-                    break;
-                case AVERROR(ENOMEM):
-                    str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR(ENOMEM)");
-                    break;
-                default:
-                    str_snprintf(err_desciption, sizeof(err_desciption), "UNKNOWN ERROR");
-                    break;
+            case AVERROR_OPTION_NOT_FOUND:
+                str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR_OPTION_NOT_FOUND");
+                break;
+            case AVERROR(EINVAL):
+                str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR(EINVAL)");
+                break;
+            case AVERROR(ENOMEM):
+                str_snprintf(err_desciption, sizeof(err_desciption), "AVERROR(ENOMEM)");
+                break;
+            default:
+                str_snprintf(err_desciption, sizeof(err_desciption), "UNKNOWN ERROR");
+                break;
             }
             tvh_context_log(self, LOG_ERR, "filters: failed to set option: '%s' with error: '%s'", opt_name, err_desciption);
         }
@@ -201,8 +201,7 @@ _context_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
             self->require_meta = self->helper->meta(self, avpkt, pkt);
             if (self->require_meta == 0)
                 self->require_meta = 1;
-        }
-        else if (self->oavctx->extradata_size) {
+        } else if (self->oavctx->extradata_size) {
             pkt->pkt_meta = pktbuf_alloc(self->oavctx->extradata,
                                          self->oavctx->extradata_size);
             self->require_meta = (pkt->pkt_meta) ? 1 : -1;
@@ -269,27 +268,27 @@ tvh_context_open(TVHContext *self, TVHOpenPhase phase)
     int ret = 0;
 
     switch (phase) {
-        case OPEN_DECODER:
-            avctx = self->iavctx;
-            if (!avctx->codec) {
-                tvh_context_log(self, LOG_ERR, "no decoder available");
-                return AVERROR(EINVAL);
-            }
-            helper = tvh_decoder_helper_find(avctx->codec);
-            break;
-        case OPEN_ENCODER:
-            avctx = self->oavctx;
-            if (!avctx->codec) {
-                tvh_context_log(self, LOG_ERR, "no encoder available");
-                return AVERROR(EINVAL);
-            }
-            helper = self->helper = tvh_encoder_helper_find(avctx->codec);
-            ret = tvh_codec_profile_open(self->profile, &opts);
-            break;
-        default:
-            tvh_context_log(self, LOG_ERR, "invalid open phase");
-            ret = AVERROR(EINVAL);
-            break;
+    case OPEN_DECODER:
+        avctx = self->iavctx;
+        if (!avctx->codec) {
+            tvh_context_log(self, LOG_ERR, "no decoder available");
+            return AVERROR(EINVAL);
+        }
+        helper = tvh_decoder_helper_find(avctx->codec);
+        break;
+    case OPEN_ENCODER:
+        avctx = self->oavctx;
+        if (!avctx->codec) {
+            tvh_context_log(self, LOG_ERR, "no encoder available");
+            return AVERROR(EINVAL);
+        }
+        helper = self->helper = tvh_encoder_helper_find(avctx->codec);
+        ret = tvh_codec_profile_open(self->profile, &opts);
+        break;
+    default:
+        tvh_context_log(self, LOG_ERR, "invalid open phase");
+        ret = AVERROR(EINVAL);
+        break;
     }
     if (!ret) {
         _context_print_opts(self, opts);
@@ -483,7 +482,9 @@ tvh_context_decode(TVHContext *self, AVPacket *avpkt)
         ret = tvh_context_decode_packet(self, avpkt);
     }
     return (ret == AVERROR(EAGAIN) || ret == AVERROR_INVALIDDATA ||
-            ret == AVERROR(EIO)    || ret == AVERROR(EINVAL) ) ? 0 : ret;
+            ret == AVERROR(EIO) || ret == AVERROR(EINVAL))
+               ? 0
+               : ret;
 }
 
 
@@ -544,7 +545,7 @@ tvh_context_open_filters(TVHContext *self,
 {
     static const AVClass logclass = {
         .class_name = "TVHGraph",
-        .version    = 1,
+        .version = 1,
     };
     struct {
         const AVClass *class;
@@ -616,15 +617,15 @@ tvh_context_open_filters(TVHContext *self,
     }
 
     // Endpoints for the filter graph.
-    iavfltio->name       = av_strdup("out");
+    iavfltio->name = av_strdup("out");
     iavfltio->filter_ctx = self->oavfltctx;
-    iavfltio->pad_idx    = 0;
-    iavfltio->next       = NULL;
+    iavfltio->pad_idx = 0;
+    iavfltio->next = NULL;
 
-    oavfltio->name       = av_strdup("in");
+    oavfltio->name = av_strdup("in");
     oavfltio->filter_ctx = self->iavfltctx;
-    oavfltio->pad_idx    = 0;
-    oavfltio->next       = NULL;
+    oavfltio->pad_idx = 0;
+    oavfltio->next = NULL;
 
     if (!iavfltio->name || !oavfltio->name) {
         ret = AVERROR(ENOMEM);
@@ -661,11 +662,11 @@ tvh_context_open_filters(TVHContext *self,
     if (ret >= 0 && tvhtrace_enabled()) {
         char *graph = avfilter_graph_dump(self->avfltgraph, NULL);
         char *str, *token, *saveptr = NULL;
-        for (str = graph; ; str = NULL) {
-          token = strtok_r(str, "\n", &saveptr);
-          if (token == NULL)
-            break;
-          tvh_context_log(self, LOG_TRACE, "filters dump: %s", token);
+        for (str = graph;; str = NULL) {
+            token = strtok_r(str, "\n", &saveptr);
+            if (token == NULL)
+                break;
+            tvh_context_log(self, LOG_TRACE, "filters dump: %s", token);
         }
         av_freep(&graph);
     }
@@ -703,12 +704,10 @@ tvh_context_handle(TVHContext *self, th_pkt_t *pkt)
         if (size >= TVH_INPUT_BUFFER_MAX_SIZE) {
             tvh_context_log(self, LOG_ERR, "packet payload too big");
             ret = AVERROR(EOVERFLOW);
-        }
-        else if (!(data = pktbuf_copy_data(pkt->pkt_payload))) {
+        } else if (!(data = pktbuf_copy_data(pkt->pkt_payload))) {
             tvh_context_log(self, LOG_ERR, "failed to copy packet payload");
             ret = AVERROR(ENOMEM);
-        }
-        else {
+        } else {
             memset(&avpkt, 0, sizeof(avpkt));
             avpkt.pts = AV_NOPTS_VALUE;
             avpkt.dts = AV_NOPTS_VALUE;
@@ -717,8 +716,7 @@ tvh_context_handle(TVHContext *self, th_pkt_t *pkt)
                 tvh_context_log(self, LOG_ERR,
                                 "failed to allocate AVPacket buffer");
                 av_freep(data);
-            }
-            else {
+            } else {
                 if (!self->input_gh && pkt->pkt_meta) {
                     pktbuf_ref_inc(pkt->pkt_meta);
                     self->input_gh = pkt->pkt_meta;

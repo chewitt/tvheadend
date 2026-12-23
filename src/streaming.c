@@ -122,7 +122,7 @@ void
 streaming_queue_init(streaming_queue_t *sq, int reject_filter, size_t maxsize)
 {
   static streaming_ops_t ops = {
-    .st_cb   = streaming_queue_deliver,
+    .st_cb = streaming_queue_deliver,
     .st_info = streaming_queue_info
   };
 
@@ -156,7 +156,7 @@ streaming_queue_clear(struct streaming_message_queue *q)
 {
   streaming_message_t *sm;
 
-  while((sm = TAILQ_FIRST(q)) != NULL) {
+  while ((sm = TAILQ_FIRST(q)) != NULL) {
     TAILQ_REMOVE(q, sm, sm_link);
     streaming_msg_free(sm);
   }
@@ -261,13 +261,13 @@ streaming_msg_clone(streaming_message_t *src)
 
   memoryinfo_alloc(&streaming_msg_memoryinfo, sizeof(*dst));
 
-  dst->sm_type      = src->sm_type;
+  dst->sm_type = src->sm_type;
 #if ENABLE_TIMESHIFT
-  dst->sm_time      = src->sm_time;
-  dst->sm_s         = src->sm_s;
+  dst->sm_time = src->sm_time;
+  dst->sm_s = src->sm_s;
 #endif
 
-  switch(src->sm_type) {
+  switch (src->sm_type) {
 
   case SMT_PACKET:
     pkt_ref_inc(src->sm_data);
@@ -331,12 +331,12 @@ streaming_start_unref(streaming_start_t *ss)
 {
   int i;
 
-  if((atomic_add(&ss->ss_refcount, -1)) != 1)
+  if ((atomic_add(&ss->ss_refcount, -1)) != 1)
     return;
 
   service_source_info_free(&ss->ss_si);
-  for(i = 0; i < ss->ss_num_components; i++)
-    if(ss->ss_components[i].ssc_gh)
+  for (i = 0; i < ss->ss_num_components; i++)
+    if (ss->ss_components[i].ssc_gh)
       pktbuf_ref_dec(ss->ss_components[i].ssc_gh);
   free(ss);
 }
@@ -350,14 +350,14 @@ streaming_msg_free(streaming_message_t *sm)
   if (!sm)
     return;
 
-  switch(sm->sm_type) {
+  switch (sm->sm_type) {
   case SMT_PACKET:
-    if(sm->sm_data)
+    if (sm->sm_data)
       pkt_ref_dec(sm->sm_data);
     break;
 
   case SMT_START:
-    if(sm->sm_data)
+    if (sm->sm_data)
       streaming_start_unref(sm->sm_data);
     break;
 
@@ -380,7 +380,7 @@ streaming_msg_free(streaming_message_t *sm)
     break;
 
   case SMT_MPEGTS:
-    if(sm->sm_data)
+    if (sm->sm_data)
       pktbuf_ref_dec(sm->sm_data);
     break;
 
@@ -446,7 +446,7 @@ streaming_code2txt(int code)
 {
   static __thread char ret[64];
 
-  switch(code) {
+  switch (code) {
   case SM_CODE_OK:
     return N_("OK");
   case SM_CODE_FORCE_OK:
@@ -527,16 +527,16 @@ streaming_start_copy(const streaming_start_t *src)
 {
   int i;
   size_t siz = sizeof(streaming_start_t) +
-    sizeof(streaming_start_component_t) * src->ss_num_components;
+               sizeof(streaming_start_component_t) * src->ss_num_components;
 
   streaming_start_t *dst = tvh_malloc(siz);
 
   memcpy(dst, src, siz);
   service_source_info_copy(&dst->ss_si, &src->ss_si);
 
-  for(i = 0; i < dst->ss_num_components; i++) {
+  for (i = 0; i < dst->ss_num_components; i++) {
     streaming_start_component_t *ssc = &dst->ss_components[i];
-    if(ssc->ssc_gh != NULL)
+    if (ssc->ssc_gh != NULL)
       pktbuf_ref_inc(ssc->ssc_gh);
   }
 
@@ -553,8 +553,8 @@ streaming_start_component_find_by_index(streaming_start_t *ss, int idx)
 {
   streaming_start_component_t *ssc;
   int i;
-  for(i = 0, ssc = ss->ss_components; i < ss->ss_num_components; i++, ssc++)
-    if(ssc->es_index == idx)
+  for (i = 0, ssc = ss->ss_components; i < ss->ss_num_components; i++, ssc++)
+    if (ssc->es_index == idx)
       return ssc;
   return NULL;
 }
@@ -613,11 +613,11 @@ const char *
 streaming_component_audio_type2desc(int audio_type)
 {
   /* From ISO 13818-1 - ISO 639 language descriptor */
-  switch(audio_type) {
-    case 0: return ""; /* "Undefined" in the standard, but used for normal audio */
-    case 1: return N_("Clean effects");
-    case 2: return N_("Hearing impaired");
-    case 3: return N_("Visually impaired commentary/audio description");
+  switch (audio_type) {
+  case 0: return ""; /* "Undefined" in the standard, but used for normal audio */
+  case 1: return N_("Clean effects");
+  case 2: return N_("Hearing impaired");
+  case 3: return N_("Visually impaired commentary/audio description");
   }
 
   return N_("Reserved");
@@ -632,7 +632,8 @@ static struct strtab signal_statetab[] = {
 };
 /* clang-format on */
 
-const char *signal2str(signal_state_t st)
+const char *
+signal2str(signal_state_t st)
 {
   const char *r = val2str(st, signal_statetab);
   if (!r) r = "UNKNOWN";
@@ -642,12 +643,14 @@ const char *signal2str(signal_state_t st)
 /*
  *
  */
-void streaming_init(void)
+void
+streaming_init(void)
 {
   memoryinfo_register(&streaming_msg_memoryinfo);
 }
 
-void streaming_done(void)
+void
+streaming_done(void)
 {
   tvh_mutex_lock(&global_lock);
   memoryinfo_unregister(&streaming_msg_memoryinfo);

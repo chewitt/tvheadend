@@ -46,43 +46,43 @@ typedef enum {
 /*
  * Property options
  */
-#define PO_NONE      (0<<0)
-#define PO_RDONLY    (1<<1)  // Property is read-only
-#define PO_NOSAVE    (1<<2)  // Property is transient (not saved)
-#define PO_WRONCE    (1<<3)  // Property is write-once (i.e. on creation)
-#define PO_ADVANCED  (1<<4)  // Property is advanced
-#define PO_EXPERT    (1<<5)  // Property is for experts
-#define PO_NOUI      (1<<6)  // Property should not be presented in the user interface
-#define PO_HIDDEN    (1<<7)  // Property column is hidden (by default)
-#define PO_PHIDDEN   (1<<8)  // Property is permanently hidden
-#define PO_USERAW    (1<<9)  // Only save the RAW (off) value if it exists
-#define PO_SORTKEY   (1<<10) // Sort using key (not display value)
-#define PO_PASSWORD  (1<<11) // String is a password
-#define PO_DURATION  (1<<12) // For PT_TIME - differentiate between duration and datetime
-#define PO_HEXA      (1<<13) // Hexadecimal value
-#define PO_DATE      (1<<14) // Show date only
-#define PO_LOCALE    (1<<15) // Call tvh_locale_lang on string
-#define PO_LORDER    (1<<16) // Manage order in lists
-#define PO_MULTILINE (1<<17) // Multiline string
-#define PO_PERSIST   (1<<18) // Persistent value (return back on save)
-#define PO_DOC       (1<<19) // Use doc callback instead description if exists
-#define PO_DOC_NLIST (1<<20) // Do not show list in doc
-#define PO_TRIM      (1<<21) // Trim whitespaces (left & right) on load
-#define PO_LISTONLY  (1<<22) // Only values from the enum list are valid (no free-text entry)
+#define PO_NONE      (0 << 0)
+#define PO_RDONLY    (1 << 1)  // Property is read-only
+#define PO_NOSAVE    (1 << 2)  // Property is transient (not saved)
+#define PO_WRONCE    (1 << 3)  // Property is write-once (i.e. on creation)
+#define PO_ADVANCED  (1 << 4)  // Property is advanced
+#define PO_EXPERT    (1 << 5)  // Property is for experts
+#define PO_NOUI      (1 << 6)  // Property should not be presented in the user interface
+#define PO_HIDDEN    (1 << 7)  // Property column is hidden (by default)
+#define PO_PHIDDEN   (1 << 8)  // Property is permanently hidden
+#define PO_USERAW    (1 << 9)  // Only save the RAW (off) value if it exists
+#define PO_SORTKEY   (1 << 10) // Sort using key (not display value)
+#define PO_PASSWORD  (1 << 11) // String is a password
+#define PO_DURATION  (1 << 12) // For PT_TIME - differentiate between duration and datetime
+#define PO_HEXA      (1 << 13) // Hexadecimal value
+#define PO_DATE      (1 << 14) // Show date only
+#define PO_LOCALE    (1 << 15) // Call tvh_locale_lang on string
+#define PO_LORDER    (1 << 16) // Manage order in lists
+#define PO_MULTILINE (1 << 17) // Multiline string
+#define PO_PERSIST   (1 << 18) // Persistent value (return back on save)
+#define PO_DOC       (1 << 19) // Use doc callback instead description if exists
+#define PO_DOC_NLIST (1 << 20) // Do not show list in doc
+#define PO_TRIM      (1 << 21) // Trim whitespaces (left & right) on load
+#define PO_LISTONLY  (1 << 22) // Only values from the enum list are valid (no free-text entry)
 
 /*
  * min/max/step helpers
  */
 #define INTEXTRA_RANGE(min, max, step) \
-  ((1<<31U)|(((step)&0x7fU)<<24)|(((max)&0xfffU)<<12)|((min)&0xfffU))
+  ((1 << 31U) | (((step) & 0x7fU) << 24) | (((max) & 0xfffU) << 12) | ((min) & 0xfffU))
 
-#define INTEXTRA_IS_RANGE(e) (((e) & (1<<31U)) != 0)
+#define INTEXTRA_IS_RANGE(e) (((e) & (1 << 31U)) != 0)
 #define INTEXTRA_IS_SPLIT(e) !INTEXTRA_IS_RANGE(e)
-#define INTEXTRA_GET_STEP(e) (((e)>>24)&0x7fU)
-#define INTEXTRA_GET_MAX(e)  ((e)&(1<<23)?-(0x800-(((e)>>12)&0x7ff)):(((e)>>12)&0x7ff))
-#define INTEXTRA_GET_MIN(e)  ((e)&(1<<11)?-(0x800-((e)&0x7ff)):((e)&0x7ff))
-#define INTEXTRA_GET_UMAX(e) (((e)>>12)&0xfff)
-#define INTEXTRA_GET_UMIN(e) ((e)&0xfff)
+#define INTEXTRA_GET_STEP(e) (((e) >> 24) & 0x7fU)
+#define INTEXTRA_GET_MAX(e)  ((e) & (1 << 23) ? -(0x800 - (((e) >> 12) & 0x7ff)) : (((e) >> 12) & 0x7ff))
+#define INTEXTRA_GET_MIN(e)  ((e) & (1 << 11) ? -(0x800 - ((e) & 0x7ff)) : ((e) & 0x7ff))
+#define INTEXTRA_GET_UMAX(e) (((e) >> 12) & 0xfff)
+#define INTEXTRA_GET_UMIN(e) ((e) & 0xfff)
 
 /*
  * Property definition
@@ -133,25 +133,23 @@ typedef struct property {
 } property_t;
 /* clang-format on */
 
-#define PROP_SBUF_LEN 4096
+#define PROP_SBUF_LEN        4096
 extern char prop_sbuf[PROP_SBUF_LEN];
 extern const char *prop_sbuf_ptr;
 extern const char *prop_ptr;
 
 const property_t *prop_find(const property_t *p, const char *name);
 
-int prop_write_values
-  (void *obj, const property_t *pl, htsmsg_t *m, int optmask, htsmsg_t *updated);
+int prop_write_values(void *obj, const property_t *pl, htsmsg_t *m, int optmask, htsmsg_t *updated);
 
-void prop_read_values
-  (void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
-   int optmask, const char *lang);
+void prop_read_values(void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
+                      int optmask, const char *lang);
 
-void prop_serialize
-  (void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
-   int optmask, const char *lang);
+void prop_serialize(void *obj, const property_t *pl, htsmsg_t *m, htsmsg_t *list,
+                    int optmask, const char *lang);
 
-static inline int64_t prop_intsplit_from_str(const char *s, int64_t intsplit)
+static inline int64_t
+prop_intsplit_from_str(const char *s, int64_t intsplit)
 {
   int64_t s64 = (int64_t)atol(s) * intsplit;
   if ((s = strchr(s, '.')) != NULL)
@@ -162,15 +160,17 @@ static inline int64_t prop_intsplit_from_str(const char *s, int64_t intsplit)
 char *
 prop_md_doc(const char **md, const char *lang);
 
-#define PROP_DOC(name) \
-extern const char *tvh_doc_##name##_property[]; \
-static char * \
-prop_doc_##name(const struct property *p, const char *lang) \
-{ return prop_md_doc(tvh_doc_##name##_property, lang); }
+#define PROP_DOC(name)                                          \
+  extern const char *tvh_doc_##name##_property[];               \
+  static char *                                                 \
+    prop_doc_##name(const struct property *p, const char *lang) \
+  {                                                             \
+    return prop_md_doc(tvh_doc_##name##_property, lang);        \
+  }
 
 
 /* helpers */
-htsmsg_t *proplib_kill_list ( void *o, const char *lang );
+htsmsg_t *proplib_kill_list(void *o, const char *lang);
 
 #endif /* __TVH_PROP_H__ */
 

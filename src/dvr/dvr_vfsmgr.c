@@ -25,8 +25,8 @@
 #include "notify.h"
 #include "tvhvfs.h"
 
-#define MIB(v)   ((int64_t)v*((int64_t)1024*1024))
-#define TOMIB(v) (v/((int64_t)1024*1024))
+#define MIB(v)   ((int64_t)v * ((int64_t)1024 * 1024))
+#define TOMIB(v) (v / ((int64_t)1024 * 1024))
 
 struct dvr_vfs_list dvrvfs_list;
 
@@ -208,25 +208,25 @@ dvr_disk_space_cleanup(dvr_config_t *cfg, int include_active)
   /* If calling this function too soon after the previous call, statvfs might be wrong/not updated yet */
   /* So return a "disk stats unreliable" status */
   if (dvr_disk_space_config_lastdelete + sec2mono(10) > mclk()) {
-    tvhtrace(LS_DVR,"disk space cleanup called <10s after last call - ignoring");
+    tvhtrace(LS_DVR, "disk space cleanup called <10s after last call - ignoring");
     return -2;
   }
 
-  availBytes    = diskdata.f_frsize * (int64_t)diskdata.f_bavail;
+  availBytes = diskdata.f_frsize * (int64_t)diskdata.f_bavail;
   requiredBytes = MIB(cfg->dvr_cleanup_threshold_free);
-  diskBytes     = diskdata.f_frsize * (int64_t)diskdata.f_blocks;
-  usedBytes     = dvfs->used_size;
-  maximalBytes  = MIB(cfg->dvr_cleanup_threshold_used);
-  configName    = cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile";
+  diskBytes = diskdata.f_frsize * (int64_t)diskdata.f_blocks;
+  usedBytes = dvfs->used_size;
+  maximalBytes = MIB(cfg->dvr_cleanup_threshold_used);
+  configName = cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile";
 
   if (diskBytes < requiredBytes) {
-    tvhwarn(LS_DVR,"disk space cleanup for config \"%s\", required free space \"%"PRId64" MiB\" is smaller than the total disk size!",
+    tvhwarn(LS_DVR, "disk space cleanup for config \"%s\", required free space \"%" PRId64 " MiB\" is smaller than the total disk size!",
             configName, TOMIB(requiredBytes));
     if (maximalBytes >= usedBytes)
       return -1;
   }
 
-  tvhtrace(LS_DVR, "disk space cleanup for config \"%s\", required/current free space \"%"PRId64"/%"PRId64" MiB\", required/current used space \"%"PRId64"/%"PRId64" MiB\"",
+  tvhtrace(LS_DVR, "disk space cleanup for config \"%s\", required/current free space \"%" PRId64 "/%" PRId64 " MiB\", required/current used space \"%" PRId64 "/%" PRId64 " MiB\"",
            configName, TOMIB(requiredBytes), TOMIB(availBytes), TOMIB(maximalBytes), TOMIB(usedBytes));
 
   while (availBytes < requiredBytes || ((maximalBytes < usedBytes) && cfg->dvr_cleanup_threshold_used)) {
@@ -268,7 +268,7 @@ dvr_disk_space_cleanup(dvr_config_t *cfg, int include_active)
       localtime_r(&stoptime, &tm);
       if (strftime(tbuf, sizeof(tbuf), "%F %T", &tm) <= 0)
         *tbuf = 0;
-      tvhinfo(LS_DVR,"Delete \"until space needed\" recording \"%s\" with stop time \"%s\" and file size \"%"PRId64" MB\"",
+      tvhinfo(LS_DVR, "Delete \"until space needed\" recording \"%s\" with stop time \"%s\" and file size \"%" PRId64 " MB\"",
               lang_str_get(oldest->de_title, NULL), tbuf, TOMIB(fileSize));
 
       dvr_disk_space_config_lastdelete = mclk();
@@ -294,7 +294,7 @@ dvr_disk_space_cleanup(dvr_config_t *cfg, int include_active)
   }
 
 finish:
-  tvhtrace(LS_DVR, "disk space cleanup for config \"%s\", cleared \"%"PRId64" MB\" of disk space, new free disk space \"%"PRId64" MiB\", new used disk space \"%"PRId64" MiB\"",
+  tvhtrace(LS_DVR, "disk space cleanup for config \"%s\", cleared \"%" PRId64 " MB\" of disk space, new free disk space \"%" PRId64 " MiB\", new used disk space \"%" PRId64 " MiB\"",
            configName, TOMIB(clearedBytes), TOMIB(availBytes), TOMIB(usedBytes));
 
   return clearedBytes;
@@ -348,11 +348,11 @@ dvr_disk_space_check()
           continue;
 
         if (availBytes < requiredBytes) {
-          tvhwarn(LS_DVR,"running out of free disk space for dvr config \"%s\", required free space \"%"PRId64" MiB\", current free space \"%"PRId64" MiB\"",
+          tvhwarn(LS_DVR, "running out of free disk space for dvr config \"%s\", required free space \"%" PRId64 " MiB\", current free space \"%" PRId64 " MiB\"",
                   cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile",
                   TOMIB(requiredBytes), TOMIB(availBytes));
         } else {
-          tvhwarn(LS_DVR,"running out of used disk space for dvr config \"%s\", required used space \"%"PRId64" MiB\", current used space \"%"PRId64" MiB\"",
+          tvhwarn(LS_DVR, "running out of used disk space for dvr config \"%s\", required used space \"%" PRId64 " MiB\", current used space \"%" PRId64 " MiB\"",
                   cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile",
                   TOMIB(maximalBytes), TOMIB(usedBytes));
         }
@@ -368,7 +368,7 @@ dvr_disk_space_check()
     } else {
 checking:
       tvhtrace(LS_DVR, "checking free and used disk space for config \"%s\" : OK",
-             cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile");
+               cfg != dvr_config_find_by_name(NULL) ? cfg->dvr_config_name : "Default profile");
     }
   }
 
@@ -463,11 +463,11 @@ dvr_vfs_rec_start_check(dvr_config_t *cfg)
   if (tvh_vfs_fsid_build(cfg->dvr_storage, &diskdata, &fsid))
     return 0;
 
-  availBytes    = diskdata.f_frsize * (int64_t)diskdata.f_bavail;
+  availBytes = diskdata.f_frsize * (int64_t)diskdata.f_bavail;
   requiredBytes = MIB(cfg->dvr_cleanup_threshold_free);
-  maximalBytes  = MIB(cfg->dvr_cleanup_threshold_used);
-  dvfs          = dvr_vfs_find(NULL, &fsid);
-  usedBytes     = dvfs->used_size;
+  maximalBytes = MIB(cfg->dvr_cleanup_threshold_used);
+  dvfs = dvr_vfs_find(NULL, &fsid);
+  usedBytes = dvfs->used_size;
 
   if (availBytes < requiredBytes || ((maximalBytes < usedBytes) && cfg->dvr_cleanup_threshold_used)) {
     /* Not enough space to start recording, check if cleanup helps */

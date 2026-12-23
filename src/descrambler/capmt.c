@@ -54,52 +54,52 @@ typedef struct dmx_filter {
   uint8_t mode[DMX_FILTER_SIZE];
 } dmx_filter_t;
 
-#define DVBAPI_PROTOCOL_VERSION     2
+#define DVBAPI_PROTOCOL_VERSION 2
 
-#define CA_SET_DESCR_      0x40106f86
-#define CA_SET_DESCR_X     0x866f1040
-#define CA_SET_DESCR_AES   0x40106f87
-#define CA_SET_DESCR_AES_X 0x876f1040
-#define CA_SET_DESCR_MODE  0x400c6f88
-#define CA_SET_PID_        0x40086f87
-#define CA_SET_PID_X       0x876f0840
-#define DMX_STOP           0x00006f2a
-#define DMX_STOP_X         0x2a6f0000
-#define DMX_SET_FILTER     0x403c6f2b
-#define DMX_SET_FILTER_X   0x2b6f3c40
-#define DVBAPI_FILTER_DATA 0xFFFF0000
-#define DVBAPI_CLIENT_INFO 0xFFFF0001
-#define DVBAPI_SERVER_INFO 0xFFFF0002
-#define DVBAPI_ECM_INFO    0xFFFF0003
+#define CA_SET_DESCR_           0x40106f86
+#define CA_SET_DESCR_X          0x866f1040
+#define CA_SET_DESCR_AES        0x40106f87
+#define CA_SET_DESCR_AES_X      0x876f1040
+#define CA_SET_DESCR_MODE       0x400c6f88
+#define CA_SET_PID_             0x40086f87
+#define CA_SET_PID_X            0x876f0840
+#define DMX_STOP                0x00006f2a
+#define DMX_STOP_X              0x2a6f0000
+#define DMX_SET_FILTER          0x403c6f2b
+#define DMX_SET_FILTER_X        0x2b6f3c40
+#define DVBAPI_FILTER_DATA      0xFFFF0000
+#define DVBAPI_CLIENT_INFO      0xFFFF0001
+#define DVBAPI_SERVER_INFO      0xFFFF0002
+#define DVBAPI_ECM_INFO         0xFFFF0003
 
-#define PID_UNUSED  (0xffff)
-#define PID_BLOCKED (0xfffe)
+#define PID_UNUSED              (0xffff)
+#define PID_BLOCKED             (0xfffe)
 
 // ca_pmt_list_management values:
-#define CAPMT_LIST_MORE    0x00    // append a 'MORE' CAPMT object the list and start receiving the next object
-#define CAPMT_LIST_FIRST   0x01    // clear the list when a 'FIRST' CAPMT object is received, and start receiving the next object
-#define CAPMT_LIST_LAST    0x02    // append a 'LAST' CAPMT object to the list and start working with the list
-#define CAPMT_LIST_ONLY    0x03    // clear the list when an 'ONLY' CAPMT object is received, and start working with the object
-#define CAPMT_LIST_ADD     0x04    // append an 'ADD' CAPMT object to the current list and start working with the updated list
-#define CAPMT_LIST_UPDATE  0x05    // replace an entry in the list with an 'UPDATE' CAPMT object, and start working with the updated list
+#define CAPMT_LIST_MORE         0x00    // append a 'MORE' CAPMT object the list and start receiving the next object
+#define CAPMT_LIST_FIRST        0x01    // clear the list when a 'FIRST' CAPMT object is received, and start receiving the next object
+#define CAPMT_LIST_LAST         0x02    // append a 'LAST' CAPMT object to the list and start working with the list
+#define CAPMT_LIST_ONLY         0x03    // clear the list when an 'ONLY' CAPMT object is received, and start working with the object
+#define CAPMT_LIST_ADD          0x04    // append an 'ADD' CAPMT object to the current list and start working with the updated list
+#define CAPMT_LIST_UPDATE       0x05    // replace an entry in the list with an 'UPDATE' CAPMT object, and start working with the updated list
 
 // ca_pmt_descriptor types
-#define CAPMT_DESC_ENIGMA  0x81
-#define CAPMT_DESC_DEMUX   0x82
-#define CAPMT_DESC_ADAPTER 0x83
-#define CAPMT_DESC_PID     0x84
+#define CAPMT_DESC_ENIGMA       0x81
+#define CAPMT_DESC_DEMUX        0x82
+#define CAPMT_DESC_ADAPTER      0x83
+#define CAPMT_DESC_PID          0x84
 
 // message type
-#define CAPMT_MSG_FAST     0x01
-#define CAPMT_MSG_CLEAR    0x02
-#define CAPMT_MSG_NODUP    0x04
-#define CAPMT_MSG_HELLO    0x08
+#define CAPMT_MSG_FAST          0x01
+#define CAPMT_MSG_CLEAR         0x02
+#define CAPMT_MSG_NODUP         0x04
+#define CAPMT_MSG_HELLO         0x08
 
 // cw modes
-#define CAPMT_CWMODE_AUTO	0
-#define CAPMT_CWMODE_OE22	1  // CA_SET_DESCR_MODE before CA_SET_DESCR
-#define CAPMT_CWMODE_OE22SW	2  // CA_SET_DESCR_MODE follows CA_SET_DESCR
-#define CAPMT_CWMODE_OE20	3  // DES signalled through PID index
+#define CAPMT_CWMODE_AUTO       0
+#define CAPMT_CWMODE_OE22       1  // CA_SET_DESCR_MODE before CA_SET_DESCR
+#define CAPMT_CWMODE_OE22SW     2  // CA_SET_DESCR_MODE follows CA_SET_DESCR
+#define CAPMT_CWMODE_OE20       3  // DES signalled through PID index
 
 // pmt modes
 #define CAPMT_PMTMODE_AUTO      0
@@ -107,19 +107,19 @@ typedef struct dmx_filter {
 #define CAPMT_PMTMODE_UNIVERSAL 2  // use fixed PC boxtype messages
 
 // limits
-#define MAX_CA       16
-#define MAX_INDEX    128
-#define MAX_FILTER   64
-#define MAX_SOCKETS  16   // max sockets (simultaneous channels) per demux
-#define MAX_PIDS     64   // max opened pids
-#define MAX_INFO_LEN 255
+#define MAX_CA                  16
+#define MAX_INDEX               128
+#define MAX_FILTER              64
+#define MAX_SOCKETS             16   // max sockets (simultaneous channels) per demux
+#define MAX_PIDS                64   // max opened pids
+#define MAX_INFO_LEN            255
 
 #if 0 // really old implementations
-#define CAPMT_OSCAM_SO_WRAPPER     0
-#define CAPMT_OSCAM_OLD            1
-#define CAPMT_OSCAM_MULTILIST      2
-#define CAPMT_OSCAM_TCP            3
-#define CAPMT_OSCAM_UNIX_SOCKET    4
+#define CAPMT_OSCAM_SO_WRAPPER  0
+#define CAPMT_OSCAM_OLD         1
+#define CAPMT_OSCAM_MULTILIST   2
+#define CAPMT_OSCAM_TCP         3
+#define CAPMT_OSCAM_UNIX_SOCKET 4
 #endif
 #define CAPMT_OSCAM_NET_PROTO      5
 #define CAPMT_OSCAM_UNIX_SOCKET_NP 6 /* NET_PROTO through socket */
@@ -138,7 +138,7 @@ LIST_HEAD(capmt_caid_ecm_list, capmt_caid_ecm);
  * ECM descriptor
  */
 typedef struct ca_info {
-  uint16_t pids[MAX_PIDS];	// elementary stream pids (was: sequence / service id number)
+  uint16_t pids[MAX_PIDS]; // elementary stream pids (was: sequence / service id number)
   enum {
     CA_ALGO_DVBCSA,
     CA_ALGO_DES,
@@ -186,7 +186,7 @@ typedef struct capmt_service {
 
   /* PIDs list */
   uint16_t ct_pids[MAX_PIDS];
-  uint8_t  ct_multipid;
+  uint8_t ct_multipid;
 
   /* Elementary stream types */
   uint8_t ct_types[MAX_PIDS];
@@ -230,20 +230,20 @@ typedef struct capmt_message {
  */
 struct capmt;
 typedef struct capmt_opaque {
-  struct capmt    *capmt;
-  uint16_t         adapter;
-  uint16_t         pid;
-  uint32_t         pid_refs;
-  int              ecm;
+  struct capmt *capmt;
+  uint16_t adapter;
+  uint16_t pid;
+  uint32_t pid_refs;
+  int ecm;
 } capmt_opaque_t;
 
 typedef struct capmt_adapter {
-  ca_info_t       ca_info[MAX_INDEX];
-  int             ca_number;
-  int             ca_sock;
+  ca_info_t ca_info[MAX_INDEX];
+  int ca_number;
+  int ca_sock;
   mpegts_input_t *ca_tuner;
-  capmt_opaque_t  ca_pids[MAX_PIDS];
-  sbuf_t          ca_rbuf;
+  capmt_opaque_t ca_pids[MAX_PIDS];
+  sbuf_t ca_rbuf;
 } capmt_adapter_t;
 
 /**
@@ -418,13 +418,13 @@ capmt_pid_add(capmt_t *capmt, int adapter, int pid, mpegts_service_t *s)
       o = t;
   }
   if (o) {
-    o->capmt    = capmt;
-    o->adapter  = adapter;
-    o->pid      = pid;
+    o->capmt = capmt;
+    o->adapter = adapter;
+    o->pid = pid;
     o->pid_refs = 1;
-    o->ecm      = ecm;
-    mmi         = ca->ca_tuner ? LIST_FIRST(&ca->ca_tuner->mi_mux_active) : NULL;
-    mux         = mmi ? mmi->mmi_mux : NULL;
+    o->ecm = ecm;
+    mmi = ca->ca_tuner ? LIST_FIRST(&ca->ca_tuner->mi_mux_active) : NULL;
+    mux = mmi ? mmi->mmi_mux : NULL;
     tvhtrace(LS_CAPMT, "%s: adding pid %d adapter %d, tuner %p, mmi %p, mux %p", capmt_name(capmt), pid, adapter, ca->ca_tuner, mmi, mux);
     if (mux) {
       tvh_mutex_unlock(&capmt->capmt_mutex);
@@ -569,7 +569,7 @@ capmt_connect(capmt_t *capmt, int i)
 
     fd = tvh_socket(AF_LOCAL, SOCK_STREAM, 0);
     if (fd < 0 ||
-        connect(fd, (const struct sockaddr*)&serv_addr_un,
+        connect(fd, (const struct sockaddr *)&serv_addr_un,
                 sizeof(serv_addr_un)) != 0) {
       if (tvheadend_is_running())
         tvherror(LS_CAPMT,
@@ -580,7 +580,6 @@ capmt_connect(capmt_t *capmt, int i)
         fd = -1;
       }
     }
-
   }
 
   if (fd >= 0) {
@@ -686,8 +685,7 @@ capmt_write_msg(capmt_t *capmt, int adapter, int sid, const uint8_t *buf, size_t
     if (capmt->capmt_sock[i] < 0) {
       fd = capmt_connect(capmt, i);
       caclient_set_status((caclient_t *)capmt,
-                          fd >= 0 ? CACLIENT_STATUS_CONNECTED :
-                                    CACLIENT_STATUS_READY);
+                          fd >= 0 ? CACLIENT_STATUS_CONNECTED : CACLIENT_STATUS_READY);
       if (fd >= 0)
         capmt_notify_server(capmt, NULL, 1);
     }
@@ -743,9 +741,8 @@ capmt_queue_fast(capmt_t *capmt, capmt_message_t *msg)
  *
  */
 static void
-capmt_queue_msg
-  (capmt_t *capmt, int adapter, int sid,
-   const uint8_t *buf, size_t len, int flags)
+capmt_queue_msg(capmt_t *capmt, int adapter, int sid,
+                const uint8_t *buf, size_t len, int flags)
 {
   capmt_message_t *msg, *msg2;
 
@@ -770,8 +767,8 @@ capmt_queue_msg
   sbuf_init_fixed(&msg->cm_sb, len);
   sbuf_append(&msg->cm_sb, buf, len);
   msg->cm_adapter = adapter;
-  msg->cm_sid     = sid;
-  msg->cm_flags   = flags;
+  msg->cm_sid = sid;
+  msg->cm_flags = flags;
   if (!(flags & CAPMT_MSG_FAST))
     TAILQ_INSERT_TAIL(&capmt->capmt_writeq, msg, cm_link);
   else if (flags & CAPMT_MSG_HELLO)
@@ -809,7 +806,7 @@ capmt_flush_queue(capmt_t *capmt, int del_only)
 /**
  *
  */
-static void 
+static void
 capmt_send_stop(capmt_service_t *t)
 {
   capmt_t *capmt = t->ct_capmt;
@@ -839,7 +836,7 @@ capmt_send_stop(capmt_service_t *t)
 #endif
 #ifdef CAPMT_OSCAM_SO_WRAPPER
   if (capmt->capmt_oscam == CAPMT_OSCAM_SO_WRAPPER) {  // standard old capmt mode
-     mpegts_service_t *s = (mpegts_service_t *)t->td_service;
+    mpegts_service_t *s = (mpegts_service_t *)t->td_service;
    /* buffer for capmt */
     int pos = 0;
     uint8_t buf[4094];
@@ -871,9 +868,9 @@ capmt_send_stop(capmt_service_t *t)
     buf[pos++] = 0; /* SI tag length */
 
     /* update total length */
-    buf[4]  = ((pos - 6) >> 8);
-    buf[5]  = ((pos - 6) & 0xFF);
-  
+    buf[4] = ((pos - 6) >> 8);
+    buf[5] = ((pos - 6) & 0xFF);
+
     capmt_queue_msg(capmt, t->ct_adapter, service_id16(s),
                     buf, pos, CAPMT_MSG_CLEAR);
   }
@@ -947,7 +944,7 @@ capmt_filter_flush_adapter(capmt_t *capmt, int adapter)
 /**
  * global_lock is held
  */
-static void 
+static void
 capmt_service_destroy(th_descrambler_t *td)
 {
   capmt_service_t *ct = (capmt_service_t *)td, *ct2;
@@ -968,7 +965,7 @@ capmt_service_destroy(th_descrambler_t *td)
   if (!oscam_new)
     capmt_send_stop(ct);
 
-  while (!LIST_EMPTY(&ct->ct_caid_ecm)) { 
+  while (!LIST_EMPTY(&ct->ct_caid_ecm)) {
     /* List Deletion. */
     cce = LIST_FIRST(&ct->ct_caid_ecm);
     LIST_REMOVE(cce, cce_link);
@@ -1014,7 +1011,7 @@ capmt_send_client_info(capmt_t *capmt)
   buf[6] = len;
 
   capmt_queue_msg(capmt, 0, 0, (uint8_t *)&buf, len + 7,
-                  CAPMT_MSG_FAST|CAPMT_MSG_NODUP|CAPMT_MSG_HELLO);
+                  CAPMT_MSG_FAST | CAPMT_MSG_NODUP | CAPMT_MSG_HELLO);
 }
 
 static void
@@ -1035,9 +1032,9 @@ capmt_filter_data(capmt_t *capmt, uint8_t adapter, uint8_t demux_index,
 static void
 capmt_set_filter(capmt_t *capmt, int adapter, sbuf_t *sb, int offset)
 {
-  uint8_t demux_index  = sbuf_peek_u8 (sb, offset + 0);
-  uint8_t filter_index = sbuf_peek_u8 (sb, offset + 1);
-  uint16_t pid         = sbuf_peek_u16(sb, offset + 2);
+  uint8_t demux_index = sbuf_peek_u8(sb, offset + 0);
+  uint8_t filter_index = sbuf_peek_u8(sb, offset + 1);
+  uint16_t pid = sbuf_peek_u16(sb, offset + 2);
   capmt_dmx_t *filter;
   capmt_filters_t *cf;
   capmt_service_t *ct;
@@ -1122,17 +1119,17 @@ end:
 static void
 capmt_stop_filter(capmt_t *capmt, int adapter, sbuf_t *sb, int offset)
 {
-  uint8_t demux_index  = sbuf_peek_u8   (sb, offset + 0);
-  uint8_t filter_index = sbuf_peek_u8   (sb, offset + 1);
+  uint8_t demux_index = sbuf_peek_u8(sb, offset + 0);
+  uint8_t filter_index = sbuf_peek_u8(sb, offset + 1);
   int16_t pid;
   uint32_t flags;
   capmt_dmx_t *filter;
   capmt_filters_t *cf;
 
   if (capmt_oscam_netproto(capmt))
-    pid          = sbuf_peek_s16  (sb, offset + 2);
+    pid = sbuf_peek_s16(sb, offset + 2);
   else
-    pid          = sbuf_peek_s16be(sb, offset + 2);
+    pid = sbuf_peek_s16be(sb, offset + 2);
 
   tvhtrace(LS_CAPMT, "%s: stopping filter: adapter=%d, demux=%d, filter=%d, pid=%d",
            capmt_name(capmt), adapter, demux_index, filter_index, pid);
@@ -1200,8 +1197,7 @@ capmt_abort(capmt_t *capmt, int keystate)
                "%s: Can not descramble service \"%s\", %s",
                capmt_name(capmt),
                t->s_dvb_svcname,
-               keystate == DS_FORBIDDEN ?
-                 "access denied" : "connection close");
+               keystate == DS_FORBIDDEN ? "access denied" : "connection close");
       descrambler_change_keystate((th_descrambler_t *)ct, keystate, 1);
     }
   }
@@ -1316,7 +1312,7 @@ capmt_process_notify(capmt_t *capmt, uint8_t adapter,
                      uint16_t sid, uint16_t caid, uint32_t provid,
                      const char *cardsystem, uint16_t pid, uint32_t ecmtime,
                      uint16_t hops, const char *reader, const char *from,
-                     const char *protocol )
+                     const char *protocol)
 {
   mpegts_service_t *t;
   capmt_service_t *ct;
@@ -1335,7 +1331,7 @@ capmt_process_notify(capmt_t *capmt, uint8_t adapter,
                        protocol);
   }
   tvh_mutex_unlock(&capmt->capmt_mutex);
-}                     
+}
 
 static int
 capmt_msg_size(capmt_t *capmt, sbuf_t *sb, int offset)
@@ -1384,15 +1380,14 @@ capmt_msg_size(capmt_t *capmt, sbuf_t *sb, int offset)
       return 0;
     int len = 4 + adapter_byte + 2 + 2 + 2 + 4 + 4;
     int i;
-    for (i=0; i<4; i++) {
+    for (i = 0; i < 4; i++) {
       if (len >= sb->sb_ptr)
         return 0;
       len += sbuf_peek_u8(sb, len) + 1;
     }
     len += 1;
     return len;
-  }
-  else {
+  } else {
     sb->sb_err = 0;
     return -1; /* fatal */
   }
@@ -1472,8 +1467,8 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
 {
   if (cmd == CA_SET_PID_) {
 
-    uint32_t pid   = sbuf_peek_u32(sb, offset + 0);
-    int32_t  index = sbuf_peek_s32(sb, offset + 4);
+    uint32_t pid = sbuf_peek_u32(sb, offset + 0);
+    int32_t index = sbuf_peek_s32(sb, offset + 4);
     int i, j;
     ca_info_t *cai;
 
@@ -1511,9 +1506,9 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
 
   } else if (cmd == CA_SET_DESCR_) {
 
-    int32_t index  = sbuf_peek_s32(sb, offset + 0);
+    int32_t index = sbuf_peek_s32(sb, offset + 0);
     int32_t parity = sbuf_peek_s32(sb, offset + 4);
-    uint8_t *cw    = sbuf_peek    (sb, offset + 8);
+    uint8_t *cw = sbuf_peek(sb, offset + 8);
 
     tvhdebug(LS_CAPMT, "%s: CA_SET_DESCR adapter %d par %d idx %d %02x%02x%02x%02x%02x%02x%02x%02x",
              capmt_name(capmt), adapter, parity, index,
@@ -1536,13 +1531,13 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
       capmt_send_key(capmt);
   } else if (cmd == CA_SET_DESCR_AES) {
 
-    int32_t index  = sbuf_peek_s32(sb, offset + 0);
+    int32_t index = sbuf_peek_s32(sb, offset + 0);
     int32_t parity = sbuf_peek_s32(sb, offset + 4);
-    uint8_t *cw    = sbuf_peek    (sb, offset + 8);
+    uint8_t *cw = sbuf_peek(sb, offset + 8);
     ca_info_t *cai;
 
     tvhdebug(LS_CAPMT, "%s: CA_SET_DESCR_AES adapter %d par %d idx %d "
-             "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x",
+                       "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x",
              capmt_name(capmt), adapter, parity, index,
              cw[0], cw[1], cw[2], cw[3], cw[4], cw[5], cw[6], cw[7],
              cw[8], cw[9], cw[10], cw[11], cw[12], cw[13], cw[14], cw[15]);
@@ -1560,8 +1555,8 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
 
   } else if (cmd == CA_SET_DESCR_MODE) {
 
-    int32_t index       = sbuf_peek_s32(sb, offset + 0);
-    int32_t algo        = sbuf_peek_s32(sb, offset + 4);
+    int32_t index = sbuf_peek_s32(sb, offset + 0);
+    int32_t algo = sbuf_peek_s32(sb, offset + 4);
     int32_t cipher_mode = sbuf_peek_s32(sb, offset + 8);
     ca_info_t *cai;
 
@@ -1591,7 +1586,7 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
 
     cai = &capmt->capmt_adapters[adapter].ca_info[index];
     if (algo != cai->algo || cai->cipher_mode != cipher_mode) {
-      cai->algo        = algo;
+      cai->algo = algo;
       cai->cipher_mode = cipher_mode;
     }
     if (capmt->capmt_cwmode == CAPMT_CWMODE_OE22SW)
@@ -1607,22 +1602,22 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
 
   } else if (cmd == DVBAPI_ECM_INFO) {
 
-    uint16_t sid     = sbuf_peek_u16(sb, offset + 0);
-    uint16_t caid    = sbuf_peek_u16(sb, offset + 2);
-    uint16_t pid     = sbuf_peek_u16(sb, offset + 4);
-    uint32_t provid  = sbuf_peek_u32(sb, offset + 6);
+    uint16_t sid = sbuf_peek_u16(sb, offset + 0);
+    uint16_t caid = sbuf_peek_u16(sb, offset + 2);
+    uint16_t pid = sbuf_peek_u16(sb, offset + 4);
+    uint32_t provid = sbuf_peek_u32(sb, offset + 6);
     uint32_t ecmtime = sbuf_peek_u32(sb, offset + 10);
-    int offset2      = offset + 14;
+    int offset2 = offset + 14;
     char *cardsystem = capmt_peek_str(sb, &offset2);
-    char *reader     = capmt_peek_str(sb, &offset2);
-    char *from       = capmt_peek_str(sb, &offset2);
-    char *protocol   = capmt_peek_str(sb, &offset2);
-    uint8_t hops     = sbuf_peek_u8(sb, offset2);
+    char *reader = capmt_peek_str(sb, &offset2);
+    char *from = capmt_peek_str(sb, &offset2);
+    char *protocol = capmt_peek_str(sb, &offset2);
+    uint8_t hops = sbuf_peek_u8(sb, offset2);
 
     capmt_process_notify(capmt, adapter, sid, caid, provid,
                          cardsystem, pid, ecmtime, hops, reader,
                          from, protocol);
-                         
+
     tvhdebug(LS_CAPMT, "%s: ECM_INFO: adapter=%d sid=%d caid=%04X(%s) pid=%04X provid=%06X ecmtime=%d hops=%d reader=%s from=%s protocol=%s",
              capmt_name(capmt), adapter, sid, caid, cardsystem, pid, provid, ecmtime, hops, reader, from, protocol);
 
@@ -1634,8 +1629,8 @@ capmt_analyze_cmd(capmt_t *capmt, uint32_t cmd, int adapter, sbuf_t *sb, int off
   } else if (cmd == DVBAPI_SERVER_INFO) {
 
     uint16_t protover = sbuf_peek_u16(sb, offset);
-    int offset2       = offset + 2;
-    char *info        = capmt_peek_str(sb, &offset2);
+    int offset2 = offset + 2;
+    char *info = capmt_peek_str(sb, &offset2);
 
     capmt->capmt_oscam_rev = capmt_oscam_revision(info);
     tvhinfo(LS_CAPMT, "%s: Connected to server '%s' (protocol version %d, revision %d)",
@@ -1676,7 +1671,7 @@ show_connection(capmt_t *capmt, const char *what)
 }
 
 #if CONFIG_LINUXDVB
-static void 
+static void
 handle_ca0(capmt_t *capmt)
 {
   int i, ret, recvsock, nfds, cmd_size;
@@ -1741,7 +1736,7 @@ handle_ca0(capmt_t *capmt)
         adapter->ca_sock = -1;
         continue;
       }
-      
+
       if (ret < 0)
         continue;
 
@@ -1766,7 +1761,6 @@ handle_ca0(capmt_t *capmt)
           break;
         }
       }
-
     }
   }
 
@@ -1813,12 +1807,12 @@ handle_single(capmt_t *capmt)
         capmt_flush_queue(capmt, 0);
         continue;
       }
-      
+
       tvhtrace(LS_CAPMT, "%s: thread received shutdown", capmt_name(capmt));
       atomic_set(&capmt->capmt_running, 0);
       continue;
     }
-    
+
     if (reconnect != capmt->capmt_sock_reconnect[0]) {
       buffer.sb_bswap = 0;
       sbuf_reset(&buffer, 1024);
@@ -1834,7 +1828,7 @@ handle_single(capmt_t *capmt)
       capmt_poll_rem(capmt, recvsock);
       break;
     }
-    
+
     if (ret < 0)
       continue;
 
@@ -1903,7 +1897,7 @@ handle_single(capmt_t *capmt)
 
 #if CONFIG_LINUXDVB
 #ifdef CAPMT_OSCAM_SO_WRAPPER
-static void 
+static void
 handle_ca0_wrapper(capmt_t *capmt)
 {
   uint8_t buffer[18];
@@ -1966,15 +1960,13 @@ capmt_create_udp_socket(capmt_t *capmt, int *socket, int port)
   struct sockaddr_in serv_addr;
   memset(&serv_addr, 0, sizeof(serv_addr));
   serv_addr.sin_addr.s_addr = inet_addr("127.0.0.1");
-  serv_addr.sin_port = htons( (unsigned short int)port);
+  serv_addr.sin_port = htons((unsigned short int)port);
   serv_addr.sin_family = AF_INET;
 
-  if (bind(*socket, (const struct sockaddr*)&serv_addr, sizeof(serv_addr)) != 0)
-  {
+  if (bind(*socket, (const struct sockaddr *)&serv_addr, sizeof(serv_addr)) != 0) {
     tvherror(LS_CAPMT, "%s: failed to bind to ca0 (port %d)", capmt_name(capmt), port);
     return 0;
-  }
-  else
+  } else
     return 1;
 }
 #endif
@@ -1983,7 +1975,7 @@ capmt_create_udp_socket(capmt_t *capmt, int *socket, int port)
  *
  */
 static void *
-capmt_thread(void *aux) 
+capmt_thread(void *aux)
 {
   capmt_t *capmt = aux;
   capmt_adapter_t *ca;
@@ -2022,10 +2014,10 @@ capmt_thread(void *aux)
       caclient_set_status((caclient_t *)capmt, CACLIENT_STATUS_NONE);
     else
       caclient_set_status((caclient_t *)capmt, CACLIENT_STATUS_READY);
-    
+
     tvh_mutex_lock(&capmt->capmt_mutex);
 
-    while(atomic_get(&capmt->capmt_running) && capmt->cac_enabled == 0)
+    while (atomic_get(&capmt->capmt_running) && capmt->cac_enabled == 0)
       tvh_cond_wait(&capmt->capmt_cond, &capmt->capmt_mutex);
 
     tvh_mutex_unlock(&capmt->capmt_mutex);
@@ -2058,7 +2050,7 @@ capmt_thread(void *aux)
           linuxdvb_adapter_t *la;
           idnode_set_t *is = idnode_find_all(&linuxdvb_adapter_class, NULL);
           for (i = 0; i < is->is_count; i++) {
-            la = (linuxdvb_adapter_t*)is->is_array[i];
+            la = (linuxdvb_adapter_t *)is->is_array[i];
             if (!la || !la->la_is_enabled(la)) continue;
             n = la->la_dvb_number;
             if (n < 0 || n >= MAX_CA) {
@@ -2078,13 +2070,13 @@ capmt_thread(void *aux)
           fatal = 1;
       }
 #else
-     if (capmt_oscam_network(capmt) ||
-         capmt_oscam_socket(capmt)) {
-       handle_single(capmt);
-     } else {
-       tvherror(LS_CAPMT, "%s: Only modes 3,4,5,6 are supported for non-linuxdvb devices", capmt_name(capmt));
-       fatal = 1;
-     }
+      if (capmt_oscam_network(capmt) ||
+          capmt_oscam_socket(capmt)) {
+        handle_single(capmt);
+      } else {
+        tvherror(LS_CAPMT, "%s: Only modes 3,4,5,6 are supported for non-linuxdvb devices", capmt_name(capmt));
+        fatal = 1;
+      }
 #endif
     }
 
@@ -2115,7 +2107,7 @@ capmt_thread(void *aux)
     }
 
     /* schedule reconnection */
-    if(subscriptions_active() && !fatal) {
+    if (subscriptions_active() && !fatal) {
       d = 3;
     } else {
       d = 60;
@@ -2195,7 +2187,7 @@ capmt_caid_add(capmt_service_t *ct, mpegts_service_t *t, int pid, caid_t *c)
   capmt_caid_ecm_t *cce;
 
   tvhdebug(LS_CAPMT,
-          "%s: New caid 0x%04X:0x%06X (pid 0x%04X) for service \"%s\"",
+           "%s: New caid 0x%04X:0x%06X (pid 0x%04X) for service \"%s\"",
            capmt_name(ct->ct_capmt), c->caid, c->providerid, pid, t->s_dvb_svcname);
 
   cce = tvh_calloc(1, sizeof(capmt_caid_ecm_t));
@@ -2216,14 +2208,14 @@ capmt_update_elementary_stream(capmt_service_t *ct, int *_i,
   switch (st->es_type) {
   case SCT_MPEG2VIDEO: type = 0x02; break;
   case SCT_MPEG2AUDIO: type = 0x04; break;
-  case SCT_AC3:        type = 0x81; break;
-  case SCT_EAC3:       type = 0x81; break;
-  case SCT_MP4A:       type = 0x0f; break;
-  case SCT_AAC:        type = 0x11; break;
-  case SCT_H264:       type = 0x1b; break;
-  case SCT_HEVC:       type = 0x24; break;
-  case SCT_DVBSUB:     type = 0x06; break;
-  case SCT_TELETEXT:   type = 0x06; break;
+  case SCT_AC3: type = 0x81; break;
+  case SCT_EAC3: type = 0x81; break;
+  case SCT_MP4A: type = 0x0f; break;
+  case SCT_AAC: type = 0x11; break;
+  case SCT_H264: type = 0x1b; break;
+  case SCT_HEVC: type = 0x24; break;
+  case SCT_DVBSUB: type = 0x06; break;
+  case SCT_TELETEXT: type = 0x06; break;
   default:
     if (SCT_ISVIDEO(st->es_type)) type = 0x02;
     else if (SCT_ISAUDIO(st->es_type)) type = 0x04;
@@ -2249,7 +2241,7 @@ capmt_caid_change(th_descrambler_t *td)
 {
   capmt_service_t *ct = (capmt_service_t *)td;
   capmt_t *capmt = ct->ct_capmt;
-  mpegts_service_t *t = (mpegts_service_t*)td->td_service;
+  mpegts_service_t *t = (mpegts_service_t *)td->td_service;
   elementary_stream_t *st;
   capmt_caid_ecm_t *cce, *cce_next;
   caid_t *c;
@@ -2447,13 +2439,13 @@ capmt_send_request(capmt_service_t *ct, int lm)
     buf[pos2++] = cce2->cce_ecmpid;
     if (cce2->cce_providerid) { // we need to add provider ID to the data
       if (cce2->cce_caid >> 8 == 0x01) {
-        buf[pos+1] = 17;
+        buf[pos + 1] = 17;
         buf[pos2++] = cce2->cce_providerid >> 8;
         buf[pos2++] = cce2->cce_providerid & 0xff;
         memset(buf + pos2, 0, 17 - 6);
         pos2 += 17 - 6;
       } else if (cce2->cce_caid >> 8 == 0x05) {
-        buf[pos+1] = 15;
+        buf[pos + 1] = 15;
         buf[pos2++] = 0x00;
         buf[pos2++] = 0x00;
         buf[pos2++] = 0x00;
@@ -2466,16 +2458,16 @@ capmt_send_request(capmt_service_t *ct, int lm)
         buf[pos2++] = cce2->cce_providerid >> 8;
         buf[pos2++] = cce2->cce_providerid & 0xff;
       } else if (cce2->cce_caid >> 8 == 0x18) {
-        buf[pos+1] = 7;
+        buf[pos + 1] = 7;
         buf[pos2++] = 0;
         buf[pos2++] = cce2->cce_providerid >> 8;
         buf[pos2++] = cce2->cce_providerid & 0xff;
       } else if (cce2->cce_caid >> 8 == 0x4a && cce2->cce_caid != 0x4ad2) {
-        buf[pos+1] = 5;
+        buf[pos + 1] = 5;
         buf[pos2++] = cce2->cce_providerid & 0xff;
       } else if (((cce2->cce_caid >> 8) == 0x4a) || (cce2->cce_caid == 0x2710)) {
         if (cce2->cce_caid == 0x4AE0 || cce2->cce_caid == 0x4AE1 || cce2->cce_caid == 0x2710) {
-          buf[pos+1] = 10;
+          buf[pos + 1] = 10;
           buf[pos2++] = cce2->cce_providerid & 0xff;
           buf[pos2++] = 0x00;
           buf[pos2++] = 0x00; /* CA data */
@@ -2483,7 +2475,7 @@ capmt_send_request(capmt_service_t *ct, int lm)
           buf[pos2++] = 0x00; /* CA data */
           buf[pos2++] = 0x00; /* CA data */
         } else {
-          buf[pos+1] = 5;
+          buf[pos + 1] = 5;
           buf[pos2++] = cce2->cce_providerid & 0xff;
         }
       } else {
@@ -2492,17 +2484,17 @@ capmt_send_request(capmt_service_t *ct, int lm)
     }
     pos = pos2;
     tvhdebug(LS_CAPMT, "%s: adding ECMPID=0x%X (%d), "
-             "CAID=0x%X (%d) PROVID=0x%X (%d), SID=%d, ADAPTER=%d",
-               capmt_name(capmt),
-               cce2->cce_ecmpid, cce2->cce_ecmpid,
-               cce2->cce_caid, cce2->cce_caid,
-               cce2->cce_providerid, cce2->cce_providerid,
-               sid, adapter_num);
+                       "CAID=0x%X (%d) PROVID=0x%X (%d), SID=%d, ADAPTER=%d",
+             capmt_name(capmt),
+             cce2->cce_ecmpid, cce2->cce_ecmpid,
+             cce2->cce_caid, cce2->cce_caid,
+             cce2->cce_providerid, cce2->cce_providerid,
+             sid, adapter_num);
   }
 
   /* update length of program info tags */
   buf[10] = ((pos - 12) & 0xF00) >> 8;
-  buf[11] =   pos - 12;
+  buf[11] = pos - 12;
 
   /* build elementary stream info */
   if (capmt_oscam_new(capmt)) {
@@ -2522,10 +2514,10 @@ capmt_send_request(capmt_service_t *ct, int lm)
   }
 
   /* update total length (except 4 byte header) */
-  buf[4]  = (pos - 6) >> 8;
-  buf[5]  =  pos - 6;
+  buf[4] = (pos - 6) >> 8;
+  buf[5] = pos - 6;
 
-  if(ct->td_keystate != DS_RESOLVED)
+  if (ct->td_keystate != DS_RESOLVED)
     tvhdebug(LS_CAPMT, "%s: Trying to obtain key for service \"%s\"",
              capmt_name(capmt), t->s_dvb_svcname);
 
@@ -2535,9 +2527,9 @@ capmt_send_request(capmt_service_t *ct, int lm)
 static void
 capmt_enumerate_services(capmt_t *capmt, int force)
 {
-  int lm = CAPMT_LIST_FIRST;	//list management
-  int all_srv_count = 0;	//all services
-  int res_srv_count = 0;	//services with resolved state
+  int lm = CAPMT_LIST_FIRST; //list management
+  int all_srv_count = 0; //all services
+  int res_srv_count = 0; //services with resolved state
   int i = 0;
   capmt_service_t *ct;
 
@@ -2583,12 +2575,12 @@ capmt_service_start(caclient_t *cac, service_t *s)
   capmt_t *capmt = (capmt_t *)cac;
   capmt_service_t *ct;
   th_descrambler_t *td;
-  mpegts_service_t *t = (mpegts_service_t*)s;
+  mpegts_service_t *t = (mpegts_service_t *)s;
   elementary_stream_t *st;
   int tuner = -1, i, change = 0;
   char buf[512];
   caid_t *c, sca;
-  
+
   lock_assert(&global_lock);
 
   /* Validate */
@@ -2599,7 +2591,7 @@ capmt_service_start(caclient_t *cac, service_t *s)
 #if ENABLE_LINUXDVB
   extern const idclass_t linuxdvb_frontend_class;
   linuxdvb_frontend_t *lfe;
-  lfe = (linuxdvb_frontend_t*)t->s_dvb_active_input;
+  lfe = (linuxdvb_frontend_t *)t->s_dvb_active_input;
   if (idnode_is_instance(&lfe->ti_id, &linuxdvb_frontend_class))
     tuner = lfe->lfe_adapter->la_dvb_number;
 #endif
@@ -2645,9 +2637,9 @@ capmt_service_start(caclient_t *cac, service_t *s)
   capmt->capmt_adapters[tuner].ca_tuner = t->s_dvb_active_input;
 
   /* create new capmt service */
-  ct              = tvh_calloc(1, sizeof(capmt_service_t));
-  ct->ct_capmt    = capmt;
-  ct->ct_adapter  = tuner;
+  ct = tvh_calloc(1, sizeof(capmt_service_t));
+  ct->ct_capmt = capmt;
+  ct->ct_adapter = tuner;
 
   i = 0;
   TAILQ_FOREACH(st, &t->s_components.set_filter, es_filter_link) {
@@ -2657,7 +2649,7 @@ capmt_service_start(caclient_t *cac, service_t *s)
         t->s_dvb_prefcapid != st->es_pid)
       continue;
     LIST_FOREACH(c, &st->es_caids, link) {
-      if(c == NULL || c->use == 0)
+      if (c == NULL || c->use == 0)
         continue;
       if (t->s_dvb_forcecaid && t->s_dvb_forcecaid != c->caid)
         continue;
@@ -2676,16 +2668,16 @@ capmt_service_start(caclient_t *cac, service_t *s)
   td = (th_descrambler_t *)ct;
   if (capmt_oscam_network(capmt)) {
     snprintf(buf, sizeof(buf), "capmt-%s-%i",
-                               capmt->capmt_sockfile,
-                               capmt->capmt_port);
+             capmt->capmt_sockfile,
+             capmt->capmt_port);
   } else {
     snprintf(buf, sizeof(buf), "capmt-%s", capmt->capmt_sockfile);
   }
-  td->td_nicename    = tvh_strdup(buf);
-  td->td_service     = s;
-  td->td_stop        = capmt_service_destroy;
+  td->td_nicename = tvh_strdup(buf);
+  td->td_service = s;
+  td->td_stop = capmt_service_destroy;
   td->td_caid_change = capmt_caid_change;
-  td->td_ecm_reset   = capmt_ecm_reset;
+  td->td_ecm_reset = capmt_ecm_reset;
 
   LIST_INSERT_HEAD(&t->s_descramblers, td, td_service_link);
   LIST_INSERT_HEAD(&capmt->capmt_services, ct, ct_link);
@@ -2698,7 +2690,7 @@ capmt_service_start(caclient_t *cac, service_t *s)
 
 fin:
   if (ct)
-    mtimer_arm_rel(&ct->ct_ok_timer, capmt_ok_timer_cb, ct, sec2mono(3)/2);
+    mtimer_arm_rel(&ct->ct_ok_timer, capmt_ok_timer_cb, ct, sec2mono(3) / 2);
   tvh_mutex_unlock(&t->s_stream_mutex);
   tvh_mutex_unlock(&capmt->capmt_mutex);
 
@@ -2796,34 +2788,33 @@ capmt_conf_changed(caclient_t *cac)
     pthread_join(tid, NULL);
     caclient_set_status(cac, CACLIENT_STATUS_NONE);
   }
-
 }
 
 static htsmsg_t *
-caclient_capmt_class_oscam_mode_list ( void *o, const char *lang )
+caclient_capmt_class_oscam_mode_list(void *o, const char *lang)
 {
   return strtab2htsmsg(caclient_capmt_oscam_mode_tab, 1, lang);
 }
 
 static htsmsg_t *
-caclient_capmt_class_cwmode_list ( void *o, const char *lang )
+caclient_capmt_class_cwmode_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Standard / auto"),		         CAPMT_CWMODE_AUTO },
-    { N_("Extended (OE 2.2)"),	                 CAPMT_CWMODE_OE22 },
+    { N_("Standard / auto"), CAPMT_CWMODE_AUTO },
+    { N_("Extended (OE 2.2)"), CAPMT_CWMODE_OE22 },
     { N_("Extended (OE 2.2), mode follows key"), CAPMT_CWMODE_OE22SW },
-    { N_("Extended DES (OE 2.0)"),	         CAPMT_CWMODE_OE20 },
+    { N_("Extended DES (OE 2.0)"), CAPMT_CWMODE_OE20 },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
 
 static htsmsg_t *
-caclient_capmt_class_pmtmode_list ( void *o, const char *lang )
+caclient_capmt_class_pmtmode_list(void *o, const char *lang)
 {
   static const struct strtab tab[] = {
-    { N_("Auto"),			         CAPMT_PMTMODE_AUTO },
-    { N_("Byte index tag order"),                CAPMT_PMTMODE_INDEX },
-    { N_("Universal tag order"),                 CAPMT_PMTMODE_UNIVERSAL },
+    { N_("Auto"), CAPMT_PMTMODE_AUTO },
+    { N_("Byte index tag order"), CAPMT_PMTMODE_INDEX },
+    { N_("Universal tag order"), CAPMT_PMTMODE_UNIVERSAL },
   };
   return strtab2htsmsg(tab, 1, lang);
 }
@@ -2892,7 +2883,8 @@ const idclass_t caclient_capmt_class =
 /*
  *
  */
-caclient_t *capmt_create(void)
+caclient_t *
+capmt_create(void)
 {
   capmt_t *capmt = tvh_calloc(1, sizeof(*capmt));
 
@@ -2903,8 +2895,8 @@ caclient_t *capmt_create(void)
   TAILQ_INIT(&capmt->capmt_writeq);
   tvh_pipe(O_NONBLOCK, &capmt->capmt_pipe);
 
-  capmt->cac_free         = capmt_free;
-  capmt->cac_start        = capmt_service_start;
+  capmt->cac_free = capmt_free;
+  capmt->cac_start = capmt_service_start;
   capmt->cac_conf_changed = capmt_conf_changed;
 
   return (caclient_t *)capmt;

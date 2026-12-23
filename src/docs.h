@@ -27,4 +27,3 @@ struct tvh_doc_page {
 extern const struct tvh_doc_page tvh_doc_markdown_pages[];
 
 #endif /* __TVH_DOCS_H__ */
-

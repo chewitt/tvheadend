@@ -37,9 +37,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define PRIV_FSAT (('F' << 24) | ('S' << 16) | ('A' << 8) | 'T')
+#define PRIV_FSAT          (('F' << 24) | ('S' << 16) | ('A' << 8) | 'T')
 
-#define DVB_FASTSCAN_MUXES (8192/UUID_HEX_SIZE)
+#define DVB_FASTSCAN_MUXES (8192 / UUID_HEX_SIZE)
 
 typedef struct dvb_freesat_svc {
   TAILQ_ENTRY(dvb_freesat_svc) link;
@@ -52,7 +52,7 @@ typedef struct dvb_freesat_svc {
 
 typedef struct dvb_freesat_region {
   LIST_ENTRY(dvb_freesat_region) link;
-  TAILQ_HEAD(,dvb_freesat_svc) services;
+  TAILQ_HEAD(, dvb_freesat_svc) services;
   uint16_t regionid;
   char name[52];
   bouquet_t *bouquet;
@@ -75,14 +75,14 @@ typedef struct dvb_bat_id {
   uint16_t nbid;
   char name[32];
   mpegts_mux_t *mm;
-  TAILQ_HEAD(,dvb_bat_svc)       services;
-  TAILQ_HEAD(,dvb_freesat_svc)   fservices;
-  LIST_HEAD(,dvb_freesat_region) fregions;
+  TAILQ_HEAD(, dvb_bat_svc) services;
+  TAILQ_HEAD(, dvb_freesat_svc) fservices;
+  LIST_HEAD(, dvb_freesat_region) fregions;
 } dvb_bat_id_t;
 
 typedef struct dvb_bat {
   int complete;
-  LIST_HEAD(,dvb_bat_id)          bats;
+  LIST_HEAD(, dvb_bat_id) bats;
 } dvb_bat_t;
 
 int dvb_bouquets_parse = 1;
@@ -157,9 +157,9 @@ dvb_priv_lookup(mpegts_table_t *mt, const uint8_t *lptr, int llen)
           break;
       }
     }
-  }}
-dvberr:
-  return priv;
+  }
+}
+dvberr : return priv;
 }
 
 static int
@@ -192,7 +192,7 @@ mpegts_mux_tsid_check(mpegts_mux_t *mm, mpegts_table_t *mt, uint16_t tsid)
 }
 
 static void
-dvb_bouquet_comment ( bouquet_t *bq, mpegts_mux_t *mm )
+dvb_bouquet_comment(bouquet_t *bq, mpegts_mux_t *mm)
 {
   if (bq->bq_comment && bq->bq_comment[0])
     return;
@@ -201,7 +201,7 @@ dvb_bouquet_comment ( bouquet_t *bq, mpegts_mux_t *mm )
 
 #if ENABLE_MPEGTS_DVB
 static mpegts_mux_t *
-dvb_fs_mux_find ( mpegts_mux_t *mm, uint16_t onid, uint16_t tsid )
+dvb_fs_mux_find(mpegts_mux_t *mm, uint16_t onid, uint16_t tsid)
 {
   mpegts_mux_t *mux;
   char *s;
@@ -221,7 +221,7 @@ dvb_fs_mux_find ( mpegts_mux_t *mm, uint16_t onid, uint16_t tsid )
 }
 
 static void
-dvb_fs_mux_add ( mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_mux_t *mux )
+dvb_fs_mux_add(mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_mux_t *mux)
 {
   const char *uuid;
   char ubuf[UUID_HEX_SIZE];
@@ -271,23 +271,22 @@ static const dvb_fe_code_rate_t fec_tab [16] = {
  * Satellite delivery descriptor
  */
 static mpegts_mux_t *
-dvb_desc_sat_del
-  (mpegts_table_t *mt, mpegts_mux_t *mm,
-   uint16_t onid, uint16_t tsid,
-   const uint8_t *ptr, int len, int force)
+dvb_desc_sat_del(mpegts_table_t *mt, mpegts_mux_t *mm,
+                 uint16_t onid, uint16_t tsid,
+                 const uint8_t *ptr, int len, int force)
 {
   int frequency, symrate, polarisation, orbitalpos;
   dvb_mux_conf_t dmc;
   char buf[128];
 
   /* Not enough data */
-  if(len < 11) return NULL;
+  if (len < 11) return NULL;
 
-  if(!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbs_class)) return NULL;
+  if (!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbs_class)) return NULL;
 
   /* Extract data */
   frequency = bcdtoint4(ptr);
-  symrate   = bcdtoint41(ptr + 7);
+  symrate = bcdtoint41(ptr + 7);
   if (!frequency) {
     tvhtrace(mt->mt_subsys, "%s: dvb-s frequency error", mt->mt_name);
     return NULL;
@@ -310,12 +309,12 @@ dvb_desc_sat_del
   dvb_mux_conf_init((mpegts_network_t *)mm->mm_network, &dmc,
                     (ptr[6] & 0x4) ? DVB_SYS_DVBS2 : DVB_SYS_DVBS);
 
-  dmc.dmc_fe_freq                = frequency * 10;
-  dmc.u.dmc_fe_qpsk.orbital_pos  = orbitalpos;
+  dmc.dmc_fe_freq = frequency * 10;
+  dmc.u.dmc_fe_qpsk.orbital_pos = orbitalpos;
   dmc.u.dmc_fe_qpsk.polarisation = polarisation;
 
-  dmc.u.dmc_fe_qpsk.symbol_rate  = symrate * 100;
-  dmc.u.dmc_fe_qpsk.fec_inner    = fec_tab[ptr[10] & 0x0f];
+  dmc.u.dmc_fe_qpsk.symbol_rate = symrate * 100;
+  dmc.u.dmc_fe_qpsk.fec_inner = fec_tab[ptr[10] & 0x0f];
 
   static int mtab[4] = {
     DVB_MOD_NONE, DVB_MOD_QPSK, DVB_MOD_PSK_8, DVB_MOD_QAM_16
@@ -331,7 +330,7 @@ dvb_desc_sat_del
     /* on 13.0E, there are (ptr[6] & 4) == 0 muxes with 8PSK and DVB-S2 */
     dmc.dmc_fe_delsys = DVB_SYS_DVBS2;
 #endif
-  dmc.dmc_fe_rolloff    = rtab[(ptr[6] >> 3) & 0x3];
+  dmc.dmc_fe_rolloff = rtab[(ptr[6] >> 3) & 0x3];
   if (dmc.dmc_fe_delsys == DVB_SYS_DVBS &&
       dmc.dmc_fe_rolloff != DVB_ROLLOFF_35) {
     tvhtrace(mt->mt_subsys, "%s: dvb-s rolloff error", mt->mt_name);
@@ -350,30 +349,29 @@ dvb_desc_sat_del
  * Cable delivery descriptor
  */
 static mpegts_mux_t *
-dvb_desc_cable_del
-  (mpegts_table_t *mt, mpegts_mux_t *mm,
-   uint16_t onid, uint16_t tsid,
-   const uint8_t *ptr, int len)
+dvb_desc_cable_del(mpegts_table_t *mt, mpegts_mux_t *mm,
+                   uint16_t onid, uint16_t tsid,
+                   const uint8_t *ptr, int len)
 {
   int frequency, symrate;
   dvb_mux_conf_t dmc;
   char buf[128];
 
-  static const dvb_fe_modulation_t qtab [16] = {
-    DVB_MOD_QAM_AUTO, DVB_MOD_QAM_16,   DVB_MOD_QAM_32,   DVB_MOD_QAM_64,
-    DVB_MOD_QAM_128,  DVB_MOD_QAM_256,  DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO,
+  static const dvb_fe_modulation_t qtab[16] = {
+    DVB_MOD_QAM_AUTO, DVB_MOD_QAM_16, DVB_MOD_QAM_32, DVB_MOD_QAM_64,
+    DVB_MOD_QAM_128, DVB_MOD_QAM_256, DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO,
     DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO,
     DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO, DVB_MOD_QAM_AUTO
   };
 
   /* Not enough data */
-  if(len < 11) return NULL;
+  if (len < 11) return NULL;
 
-  if(!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbc_class)) return NULL;
+  if (!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbc_class)) return NULL;
 
   /* Extract data */
-  frequency  = bcdtoint4(ptr);
-  symrate    = bcdtoint41(ptr + 7);
+  frequency = bcdtoint4(ptr);
+  symrate = bcdtoint41(ptr + 7);
   if (!frequency) {
     tvhtrace(mt->mt_subsys, "%s: dvb-c frequency error", mt->mt_name);
     return NULL;
@@ -386,9 +384,9 @@ dvb_desc_cable_del
   dvb_mux_conf_init((mpegts_network_t *)mm->mm_network, &dmc,
                     ((dvb_mux_t *)mm)->lm_tuning.dmc_fe_delsys);
 
-  dmc.dmc_fe_freq            = frequency * 100;
-  dmc.u.dmc_fe_qam.symbol_rate  = symrate * 100;
-  dmc.dmc_fe_modulation      = qtab[ptr[6] & 0x0f];
+  dmc.dmc_fe_freq = frequency * 100;
+  dmc.u.dmc_fe_qam.symbol_rate = symrate * 100;
+  dmc.dmc_fe_modulation = qtab[ptr[6] & 0x0f];
   dmc.u.dmc_fe_qam.fec_inner = fec_tab[ptr[10] & 0x07];
 
   /* Debug */
@@ -403,31 +401,30 @@ dvb_desc_cable_del
  * Terrestrial delivery descriptor
  */
 static mpegts_mux_t *
-dvb_desc_terr_del
-  (mpegts_table_t *mt, mpegts_mux_t *mm,
-   uint16_t onid, uint16_t tsid,
-   const uint8_t *ptr, int len)
+dvb_desc_terr_del(mpegts_table_t *mt, mpegts_mux_t *mm,
+                  uint16_t onid, uint16_t tsid,
+                  const uint8_t *ptr, int len)
 {
-  static const dvb_fe_bandwidth_t btab [8] = {
+  static const dvb_fe_bandwidth_t btab[8] = {
     DVB_BANDWIDTH_8_MHZ, DVB_BANDWIDTH_7_MHZ,
     DVB_BANDWIDTH_6_MHZ, DVB_BANDWIDTH_AUTO,
-    DVB_BANDWIDTH_AUTO,  DVB_BANDWIDTH_AUTO,
-    DVB_BANDWIDTH_AUTO,  DVB_BANDWIDTH_AUTO
+    DVB_BANDWIDTH_AUTO, DVB_BANDWIDTH_AUTO,
+    DVB_BANDWIDTH_AUTO, DVB_BANDWIDTH_AUTO
   };
-  static const dvb_fe_modulation_t ctab [4] = {
+  static const dvb_fe_modulation_t ctab[4] = {
     DVB_MOD_QPSK, DVB_MOD_QAM_16, DVB_MOD_QAM_64, DVB_MOD_QAM_AUTO
   };
-  static const dvb_fe_guard_interval_t gtab [4] = {
+  static const dvb_fe_guard_interval_t gtab[4] = {
     DVB_GUARD_INTERVAL_1_32, DVB_GUARD_INTERVAL_1_16,
-    DVB_GUARD_INTERVAL_1_8,  DVB_GUARD_INTERVAL_1_4
+    DVB_GUARD_INTERVAL_1_8, DVB_GUARD_INTERVAL_1_4
   };
-  static const dvb_fe_transmit_mode_t ttab [4] = {
+  static const dvb_fe_transmit_mode_t ttab[4] = {
     DVB_TRANSMISSION_MODE_2K,
     DVB_TRANSMISSION_MODE_8K,
     DVB_TRANSMISSION_MODE_4K,
     DVB_TRANSMISSION_MODE_AUTO
   };
-  static const dvb_fe_hierarchy_t htab [8] = {
+  static const dvb_fe_hierarchy_t htab[8] = {
     DVB_HIERARCHY_NONE, DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4,
     DVB_HIERARCHY_NONE, DVB_HIERARCHY_1, DVB_HIERARCHY_2, DVB_HIERARCHY_4
   };
@@ -439,10 +436,10 @@ dvb_desc_terr_del
   /* Not enough data */
   if (len < 11) return NULL;
 
-  if(!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbt_class)) return NULL;
+  if (!idnode_is_instance(&mm->mm_id, &dvb_mux_dvbt_class)) return NULL;
 
   /* Extract data */
-  frequency     = extract_4byte(ptr);
+  frequency = extract_4byte(ptr);
   if (frequency < 50000000 || frequency > 1000000000) {
     tvhtrace(mt->mt_subsys, "%s: dvb-t frequency error (%d)", mt->mt_name, frequency);
     return NULL;
@@ -450,20 +447,20 @@ dvb_desc_terr_del
 
   dvb_mux_conf_init((mpegts_network_t *)mm->mm_network, &dmc, DVB_SYS_DVBT);
 
-  dmc.dmc_fe_freq                         = frequency * 10;
-  dmc.u.dmc_fe_ofdm.bandwidth             = btab[(ptr[4] >> 5) & 0x7];
-  dmc.dmc_fe_modulation                   = ctab[(ptr[5] >> 6) & 0x3];
+  dmc.dmc_fe_freq = frequency * 10;
+  dmc.u.dmc_fe_ofdm.bandwidth = btab[(ptr[4] >> 5) & 0x7];
+  dmc.dmc_fe_modulation = ctab[(ptr[5] >> 6) & 0x3];
   dmc.u.dmc_fe_ofdm.hierarchy_information = htab[(ptr[5] >> 3) & 0x3];
-  dmc.u.dmc_fe_ofdm.code_rate_HP          = fec_tab[(ptr[5] + 1) & 0x7];
+  dmc.u.dmc_fe_ofdm.code_rate_HP = fec_tab[(ptr[5] + 1) & 0x7];
   if (dmc.u.dmc_fe_ofdm.hierarchy_information != DVB_HIERARCHY_NONE)
-    dmc.u.dmc_fe_ofdm.code_rate_LP        = fec_tab[((ptr[6] + 1) >> 5) & 0x7];
-  dmc.u.dmc_fe_ofdm.guard_interval        = gtab[(ptr[6] >> 3) & 0x3];
-  dmc.u.dmc_fe_ofdm.transmission_mode     = ttab[(ptr[6] >> 1) & 0x3];
+    dmc.u.dmc_fe_ofdm.code_rate_LP = fec_tab[((ptr[6] + 1) >> 5) & 0x7];
+  dmc.u.dmc_fe_ofdm.guard_interval = gtab[(ptr[6] >> 3) & 0x3];
+  dmc.u.dmc_fe_ofdm.transmission_mode = ttab[(ptr[6] >> 1) & 0x3];
 
   /* Debug */
   dvb_mux_conf_str(&dmc, buf, sizeof(buf));
   tvhdebug(mt->mt_subsys, "%s:    %s", mt->mt_name, buf);
-  
+
   /* Create */
   return mm->mm_network->mn_create_mux(mm->mm_network, mm, onid, tsid, &dmc, 0);
 }
@@ -472,8 +469,7 @@ dvb_desc_terr_del
  * Frequency list delivery descriptor
  */
 static void
-dvb_desc_freq_list
-  (mpegts_table_t *mt, mpegts_mux_t *mm, const uint8_t *ptr, int len)
+dvb_desc_freq_list(mpegts_table_t *mt, mpegts_mux_t *mm, const uint8_t *ptr, int len)
 {
   static const char *clat[4] = { "unknown", "sat", "cable", "terr" };
   int i, j, ctype;
@@ -503,14 +499,13 @@ dvb_desc_freq_list
     tvhtrace(mt->mt_subsys, "%s:      %s center freq %d: %u", mt->mt_name, clat[ctype], i, frequency);
   }
 }
- 
+
 #endif /* ENABLE_MPEGTS_DVB */
 
 static int
-dvb_desc_service
-  ( const uint8_t *ptr, int len, int *stype,
-    char *sprov, size_t sprov_len,
-    char *sname, size_t sname_len, const char *charset )
+dvb_desc_service(const uint8_t *ptr, int len, int *stype,
+                 char *sprov, size_t sprov_len,
+                 char *sname, size_t sname_len, const char *charset)
 {
   int r;
   size_t l;
@@ -527,7 +522,7 @@ dvb_desc_service
     return -1;
 
   /* Name */
-  if (dvb_get_string_with_len(sname, sname_len, ptr+r, len-r, charset, NULL) < 0)
+  if (dvb_get_string_with_len(sname, sname_len, ptr + r, len - r, charset, NULL) < 0)
     return -1;
 
   /* Cleanup name */
@@ -537,15 +532,15 @@ dvb_desc_service
   if (str != sname)
     memmove(sname, str, sname_len - (str - sname));
   l = strlen(str);
-  while (l > 1 && str[l-1] <= ' ')
+  while (l > 1 && str[l - 1] <= ' ')
     str[--l] = '\0';
 
   return 0;
 }
 
 static dvb_bat_svc_t *
-dvb_bat_find_service( dvb_bat_id_t *bi, mpegts_service_t *s,
-                      uint8_t lcn_dtag, uint32_t lcn )
+dvb_bat_find_service(dvb_bat_id_t *bi, mpegts_service_t *s,
+                     uint8_t lcn_dtag, uint32_t lcn)
 {
   dvb_bat_svc_t *bs;
 
@@ -567,17 +562,16 @@ dvb_bat_find_service( dvb_bat_id_t *bi, mpegts_service_t *s,
 }
 
 static int
-dvb_desc_service_list
-  ( mpegts_table_t *mt, const uint8_t *ptr, int len, mpegts_mux_t *mm,
-    dvb_bat_id_t *bi )
+dvb_desc_service_list(mpegts_table_t *mt, const uint8_t *ptr, int len, mpegts_mux_t *mm,
+                      dvb_bat_id_t *bi)
 {
   uint16_t stype, sid;
   mpegts_service_t *s;
   int i;
 
   for (i = 0; i < len; i += 3) {
-    sid   = extract_svcid(ptr + i);
-    stype = ptr[i+2];
+    sid = extract_svcid(ptr + i);
+    stype = ptr[i + 2];
     tvhdebug(mt->mt_subsys, "%s:    service %04X (%d) type %02X (%d)", mt->mt_name, sid, sid, stype, stype);
     if (mm) {
       int save = 0;
@@ -592,9 +586,8 @@ dvb_desc_service_list
 }
 
 static int
-dvb_desc_local_channel
-  ( mpegts_table_t *mt, mpegts_network_t *mn, const uint8_t *ptr, int len,
-    uint8_t dtag, mpegts_mux_t *mm, dvb_bat_id_t *bi, int prefer )
+dvb_desc_local_channel(mpegts_table_t *mt, mpegts_network_t *mn, const uint8_t *ptr, int len,
+                       uint8_t dtag, mpegts_mux_t *mm, dvb_bat_id_t *bi, int prefer)
 {
   int save = 0;
   uint16_t sid, lcn;
@@ -603,7 +596,7 @@ dvb_desc_local_channel
   if ((len % 4) != 0)
     return 0;
 
-  while(len >= 4) {
+  while (len >= 4) {
     sid = extract_svcid(ptr);
     lcn = extract_2byte(ptr + 2) & 0x3ff;
     tvhdebug(mt->mt_subsys, "%s:    sid %d lcn %d", mt->mt_name, sid, lcn);
@@ -614,12 +607,12 @@ dvb_desc_local_channel
           dvb_bat_find_service(bi, s, dtag, lcn);
         } else if ((!s->s_dvb_channel_dtag ||
                     s->s_dvb_channel_dtag == dtag || prefer) &&
-                    s->s_dvb_channel_num != lcn) {
+                   s->s_dvb_channel_num != lcn) {
           s->s_dvb_channel_dtag = dtag;
           s->s_dvb_channel_num = lcn;
           mpegts_network_bouquet_trigger(mn, 0);
           idnode_changed(&s->s_id);
-          service_refresh_channel((service_t*)s);
+          service_refresh_channel((service_t *)s);
         }
       }
     }
@@ -636,8 +629,7 @@ dvb_desc_local_channel
  */
 
 static void
-dvb_freesat_local_channels
-  ( dvb_bat_id_t *bi, mpegts_table_t *mt, const uint8_t *ptr, int len )
+dvb_freesat_local_channels(dvb_bat_id_t *bi, mpegts_table_t *mt, const uint8_t *ptr, int len)
 {
   uint16_t sid, lcn, regionid;
   uint16_t unk;
@@ -657,7 +649,7 @@ dvb_freesat_local_channels
       lcn = extract_2byte(ptr) & 0xfff;
       regionid = extract_2byte(ptr + 2);
       tvhtrace(mt->mt_subsys, "%s:        lcn %d region %d", mt->mt_name, lcn, regionid);
-      
+
       TAILQ_FOREACH(fs, &bi->fservices, link)
         if (fs->sid == sid && fs->regionid == regionid)
           break;
@@ -677,8 +669,7 @@ dvb_freesat_local_channels
 }
 
 static void
-dvb_freesat_regions
-  ( dvb_bat_id_t *bi, mpegts_table_t *mt, const uint8_t *ptr, int len )
+dvb_freesat_regions(dvb_bat_id_t *bi, mpegts_table_t *mt, const uint8_t *ptr, int len)
 {
   uint16_t id;
   char name[32];
@@ -712,8 +703,7 @@ dvb_freesat_regions
 }
 
 static int
-dvb_freesat_add_service
-  ( dvb_bat_id_t *bi, dvb_freesat_region_t *fr, mpegts_service_t *s, uint32_t lcn )
+dvb_freesat_add_service(dvb_bat_id_t *bi, dvb_freesat_region_t *fr, mpegts_service_t *s, uint32_t lcn)
 {
   char name[96], src[126];
   if (!fr->bouquet) {
@@ -731,8 +721,7 @@ dvb_freesat_add_service
 }
 
 static void
-dvb_freesat_completed
-  ( dvb_bat_t *b, dvb_bat_id_t *bi, mpegts_table_t *mt )
+dvb_freesat_completed(dvb_bat_t *b, dvb_bat_id_t *bi, mpegts_table_t *mt)
 {
   dvb_bat_svc_t *bs;
   dvb_freesat_svc_t *fs;
@@ -818,7 +807,6 @@ dvb_freesat_completed
 
   tvhtrace(mt->mt_subsys, "%s: completed %s [%04X] bouquets '%s' update finished",
            mt->mt_name, bi->freesat ? "freesat" : "bskyb", bi->nbid, bi->name);
-
 }
 
 /*
@@ -878,9 +866,8 @@ static struct strtab bskyb_regions[] = {
 /* clang-format on */
 
 static void
-dvb_bskyb_local_channels
-  ( dvb_bat_id_t *bi, mpegts_table_t *mt,
-    const uint8_t *ptr, int len, mpegts_mux_t *mm )
+dvb_bskyb_local_channels(dvb_bat_id_t *bi, mpegts_table_t *mt,
+                         const uint8_t *ptr, int len, mpegts_mux_t *mm)
 {
   uint16_t sid, lcn, regionid;
   uint16_t unk, stype;
@@ -957,7 +944,7 @@ dvb_bskyb_local_channels
         fr->regionid = regionid;
         /* Note: Poland provider on 13E uses also this bouquet format */
         if (bi->nbid < 0x1000 || bi->nbid > 0x1010 ||
-           (str = val2str(regionid, bskyb_regions)) == NULL) {
+            (str = val2str(regionid, bskyb_regions)) == NULL) {
           snprintf(buf, sizeof(buf), "Region %d", regionid);
           str = buf;
         }
@@ -975,33 +962,32 @@ dvb_bskyb_local_channels
  * PAT processing
  */
 int
-dvb_pat_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_pat_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver;
   uint16_t sid, pid, tsid;
   uint16_t nit_pid = 0;
-  mpegts_mux_t             *mm  = mt->mt_mux;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_mux_t *mm = mt->mt_mux;
+  mpegts_psi_table_state_t *st = NULL;
   mpegts_service_t *s;
 
   /* Begin */
   if (tableid != 0) return -1;
   tsid = extract_tsid(ptr);
-  r    = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
-                         tableid, tsid, 5, &st, &sect, &last, &ver,
-                         3600);
+  r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
+                      tableid, tsid, 5, &st, &sect, &last, &ver,
+                      3600);
   if (r != 1) return r;
 
   /* Multiplex */
   r = mpegts_mux_tsid_check(mm, mt, tsid);
   if (r < 0) return -1;
   if (r > 0) goto end;
-  
+
   /* Process each programme */
   ptr += 5;
   len -= 5;
-  while(len >= 4) {
+  while (len >= 4) {
     sid = extract_svcid(ptr);
     pid = extract_pid(ptr + 2);
 
@@ -1022,7 +1008,7 @@ dvb_pat_callback
                          MT_CRC | MT_QUICKREQ | MT_ONESHOT | MT_SCANSUBS,
                          pid, MPS_WEIGHT_PMT_SCAN);
         if (save)
-          service_request_save((service_t*)s);
+          service_request_save((service_t *)s);
       }
     }
 
@@ -1030,7 +1016,7 @@ dvb_pat_callback
     ptr += 4;
     len -= 4;
   }
-  
+
   /* Install NIT handler */
   if (nit_pid)
     mpegts_table_add(mm, DVB_NIT_BASE, DVB_NIT_MASK, dvb_nit_callback,
@@ -1046,9 +1032,9 @@ end:
  * CAT processing
  */
 void
-dvb_cat_decode( const uint8_t *data, int len,
-                void (*add_emm)(void *aux, uint16_t caid, uint32_t prov, uint16_t pid),
-                void *aux )
+dvb_cat_decode(const uint8_t *data, int len,
+               void (*add_emm)(void *aux, uint16_t caid, uint32_t prov, uint16_t pid),
+               void *aux)
 {
   uint8_t dtag, dlen, dlen2;
   uint16_t caid = 0, pid = 0;
@@ -1063,15 +1049,15 @@ dvb_cat_decode( const uint8_t *data, int len,
     len -= 2;
     if (dtag != DVB_DESC_CA || len < 4 || dlen < 4)
       goto next;
-    caid =  (data[0] << 8) | data[1];
-    pid  = ((data[2] << 8) | data[3]) & 0x1fff;
+    caid = (data[0] << 8) | data[1];
+    pid = ((data[2] << 8) | data[3]) & 0x1fff;
     if (pid > 0) {
       ctype = detect_card_type(caid);
       add_emm(aux, caid, 0, pid);
       if (ctype == CARD_SECA) {
         dlen2 = dlen - 5;
         data2 = data + 5;
-        len2  = len - 5;
+        len2 = len - 5;
         while (dlen2 >= 4 && len2 >= 4) {
           pid = ((data2[0] << 8) | data2[1]) & 0xfff;
           prov = (data2[2] << 8) | data2[3];
@@ -1084,7 +1070,7 @@ dvb_cat_decode( const uint8_t *data, int len,
     }
 next:
     data += dlen;
-    len  -= dlen;
+    len -= dlen;
   }
 }
 
@@ -1097,12 +1083,11 @@ dvb_cat_entry(void *_mt, uint16_t caid, uint32_t prov, uint16_t pid)
 }
 
 int
-dvb_cat_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_cat_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver;
-  mpegts_mux_t             *mm  = mt->mt_mux;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_mux_t *mm = mt->mt_mux;
+  mpegts_psi_table_state_t *st = NULL;
 
   /* Start */
   r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
@@ -1126,7 +1111,7 @@ dvb_cat_callback
  */
 
 static void
-dvb_bat_destroy_lists( mpegts_table_t *mt )
+dvb_bat_destroy_lists(mpegts_table_t *mt)
 {
   dvb_bat_t *b = mt->mt_bat;
   dvb_bat_id_t *bi;
@@ -1160,7 +1145,7 @@ dvb_bat_destroy_lists( mpegts_table_t *mt )
 }
 
 void
-dvb_bat_destroy( mpegts_table_t *mt )
+dvb_bat_destroy(mpegts_table_t *mt)
 {
   dvb_bat_destroy_lists(mt);
   free(mt->mt_bat);
@@ -1168,9 +1153,8 @@ dvb_bat_destroy( mpegts_table_t *mt )
 }
 
 static void
-dvb_bat_completed
-  ( dvb_bat_t *b, mpegts_table_t *mt, int tableid, int tsid, int nbid,
-    mpegts_mux_t *mux, bouquet_t *bq_alt )
+dvb_bat_completed(dvb_bat_t *b, mpegts_table_t *mt, int tableid, int tsid, int nbid,
+                  mpegts_mux_t *mux, bouquet_t *bq_alt)
 {
   dvb_bat_id_t *bi;
   dvb_bat_svc_t *bs;
@@ -1238,11 +1222,10 @@ complete:
 }
 
 static int
-dvb_nit_mux
-  (mpegts_table_t *mt, mpegts_mux_t *mux, mpegts_mux_t *mm,
-   uint16_t onid, uint16_t tsid,
-   const uint8_t *lptr, int llen, uint8_t tableid,
-   dvb_bat_id_t *bi, int discovery)
+dvb_nit_mux(mpegts_table_t *mt, mpegts_mux_t *mux, mpegts_mux_t *mm,
+            uint16_t onid, uint16_t tsid,
+            const uint8_t *lptr, int llen, uint8_t tableid,
+            dvb_bat_id_t *bi, int discovery)
 {
   uint32_t priv = 0;
   uint8_t dtag;
@@ -1286,7 +1269,7 @@ dvb_nit_mux
         if (mt->mt_mux_cb[i].tag == dtag)
           break;
         i++;
-        }
+      }
       if (mt->mt_mux_cb[i].cb) {
         if (mt->mt_mux_cb[i].cb(mt, mux, bi ? bi->nbid : 0, dtag, dptr, dlen))
           return -1;
@@ -1372,8 +1355,8 @@ dvb_nit_mux
       if (priv == 0 || priv == 0x362275)
       /* fall thru */
 lcn:
-      if (dvb_desc_local_channel(mt, mn, dptr, dlen, dtag, mux, bi, 0))
-        tvhtrace(mt->mt_subsys, "%s:    lcn %02X error", mt->mt_name, dtag);
+        if (dvb_desc_local_channel(mt, mn, dptr, dlen, dtag, mux, bi, 0))
+          tvhtrace(mt->mt_subsys, "%s:    lcn %02X error", mt->mt_name, dtag);
       break;
     case DVB_DESC_FREESAT_LCN:
 #if ENABLE_MPEGTS_DVB
@@ -1392,30 +1375,29 @@ lcn:
 #endif
       break;
     }
-  }}
+  }
+}
 
-  return lptr - lptr_orig;
+return lptr - lptr_orig;
 
-dvberr:
-  tvhtrace(mt->mt_subsys, "%s:  error", mt->mt_name);
-  return -1;
+dvberr : tvhtrace(mt->mt_subsys, "%s:  error", mt->mt_name);
+return -1;
 }
 
 int
-dvb_nit_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_nit_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int save = 0, retry = 0;
   int r, sect, last, ver;
   uint32_t priv = 0, priv2 = 0;
-  uint8_t  dtag;
+  uint8_t dtag;
   int llen, dlen;
   const uint8_t *lptr, *dptr;
   uint16_t nbid = 0, onid, tsid;
-  mpegts_mux_t     *mm = mt->mt_mux, *mux;
+  mpegts_mux_t *mm = mt->mt_mux, *mux;
   mpegts_network_t *mn = mm->mm_network;
   char name[256];
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_psi_table_state_t *st = NULL;
   const char *charset;
   bouquet_t *bq = NULL;
   dvb_bat_t *b = NULL;
@@ -1464,7 +1446,7 @@ dvb_nit_callback
       if (mn->mn_nid != nbid) {
         return dvb_table_end((mpegts_psi_table_t *)mt, st, sect);
       }
-  
+
     /* Only use "this" network */
     } else if (tableid != 0x40) {
       return dvb_table_end((mpegts_psi_table_t *)mt, st, sect);
@@ -1500,81 +1482,82 @@ dvb_nit_callback
   }
 
   /* Network Descriptors */
-  *name   = 0;
+  *name = 0;
   charset = dvb_charset_find(mn, NULL, NULL);
   DVB_DESC_FOREACH(mt, ptr, len, 5, lptr, llen, dtag, dlen, dptr) {
     tvhtrace(mt->mt_subsys, "%s:  dtag %02X dlen %d", mt->mt_name, dtag, dlen);
 
     switch (dtag) {
-      case DVB_DESC_BOUQUET_NAME:
-      case DVB_DESC_NETWORK_NAME:
-        if (dvb_get_string(name, sizeof(name), dptr, dlen, charset, NULL))
-          tvhtrace(mt->mt_subsys, "%s:    %s name error", mt->mt_name, dtag == DVB_DESC_BOUQUET_NAME ? "bouquet" : "network");
-        break;
-      case DVB_DESC_MULTI_NETWORK_NAME:
+    case DVB_DESC_BOUQUET_NAME:
+    case DVB_DESC_NETWORK_NAME:
+      if (dvb_get_string(name, sizeof(name), dptr, dlen, charset, NULL))
+        tvhtrace(mt->mt_subsys, "%s:    %s name error", mt->mt_name, dtag == DVB_DESC_BOUQUET_NAME ? "bouquet" : "network");
+      break;
+    case DVB_DESC_MULTI_NETWORK_NAME:
         // TODO: implement this?
-        break;
-      case DVB_DESC_PRIVATE_DATA:
-        if (dlen == 4) {
-          priv = extract_4byte(dptr);
-          tvhtrace(mt->mt_subsys, "%s:    private %08X", mt->mt_name, priv);
-        }
-        break;
+      break;
+    case DVB_DESC_PRIVATE_DATA:
+      if (dlen == 4) {
+        priv = extract_4byte(dptr);
+        tvhtrace(mt->mt_subsys, "%s:    private %08X", mt->mt_name, priv);
+      }
+      break;
     case DVB_DESC_FREESAT_REGIONS:
 #if ENABLE_MPEGTS_DVB
-        if (tableid == 0x4A && priv == PRIV_FSAT)
-          dvb_freesat_regions(bi, mt, dptr, dlen);
+      if (tableid == 0x4A && priv == PRIV_FSAT)
+        dvb_freesat_regions(bi, mt, dptr, dlen);
 #endif
-        break;
+      break;
     }
-  }}
+  }
+}
 
   /* Fastscan */
-  if (tableid == DVB_FASTSCAN_NIT_BASE) {
-    tvhdebug(mt->mt_subsys, "%s: fastscan %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
-    if (bq && bi) {
-      dvb_bouquet_comment(bq, mm);
-      bq->bq_fastscan_bi = bi;
-    }
-
-  /* BAT */
-  } else if (tableid == 0x4A) {
-    tvhdebug(mt->mt_subsys, "%s: bouquet %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
-    if (bi && *name)
-      strlcpy(bi->name, name, sizeof(bi->name));
-
-  /* NIT */
-  } else {
-    tvhdebug(mt->mt_subsys, "%s: network %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
-    save |= mpegts_network_set_network_name(mn, name);
-    if (save)
-      idnode_changed(&mn->mn_id);
-    if (mpegts_mux_set_network_name(mm, name))
-      idnode_changed(&mm->mm_id);
+if (tableid == DVB_FASTSCAN_NIT_BASE) {
+  tvhdebug(mt->mt_subsys, "%s: fastscan %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
+  if (bq && bi) {
+    dvb_bouquet_comment(bq, mm);
+    bq->bq_fastscan_bi = bi;
   }
 
+  /* BAT */
+} else if (tableid == 0x4A) {
+  tvhdebug(mt->mt_subsys, "%s: bouquet %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
+  if (bi && *name)
+    strlcpy(bi->name, name, sizeof(bi->name));
+
+  /* NIT */
+} else {
+  tvhdebug(mt->mt_subsys, "%s: network %04X (%d) [%s]", mt->mt_name, nbid, nbid, name);
+  save |= mpegts_network_set_network_name(mn, name);
+  if (save)
+    idnode_changed(&mn->mn_id);
+  if (mpegts_mux_set_network_name(mm, name))
+    idnode_changed(&mm->mm_id);
+}
+
   /* Transport length */
-  DVB_LOOP_FOREACH(mt, ptr, len, 0, lptr, llen, 6) {
-    tsid  = extract_tsid(lptr);
-    onid  = extract_onid(lptr + 2);
+DVB_LOOP_FOREACH(mt, ptr, len, 0, lptr, llen, 6) {
+  tsid = extract_tsid(lptr);
+  onid = extract_onid(lptr + 2);
 
 #if ENABLE_MPEGTS_DVB
     /* Create new muxes (auto-discovery) */
-    r = dvb_nit_mux(mt, NULL, mm, onid, tsid, lptr, llen, tableid, bi, 1);
-    if (r < 0)
-      return r;
+  r = dvb_nit_mux(mt, NULL, mm, onid, tsid, lptr, llen, tableid, bi, 1);
+  if (r < 0)
+    return r;
 #endif
 
     /* Find existing mux */
 #if ENABLE_MPEGTS_DVB
-    if (tableid == DVB_FASTSCAN_NIT_BASE) {
-      mux = dvb_fs_mux_find(mm, onid, tsid);
-      if (mux && (mm == mux || mpegts_mux_alive(mux))) {
-        r = dvb_nit_mux(mt, mux, mm, onid, tsid, lptr, llen, tableid, bi, 0);
-        if (r < 0)
-          return r;
-      }
-    } else
+  if (tableid == DVB_FASTSCAN_NIT_BASE) {
+    mux = dvb_fs_mux_find(mm, onid, tsid);
+    if (mux && (mm == mux || mpegts_mux_alive(mux))) {
+      r = dvb_nit_mux(mt, mux, mm, onid, tsid, lptr, llen, tableid, bi, 0);
+      if (r < 0)
+        return r;
+    }
+  } else
 #endif
     LIST_FOREACH(mux, &mn->mn_muxes, mm_network_link) {
       if (mux->mm_onid == onid && mux->mm_tsid == tsid &&
@@ -1589,39 +1572,37 @@ dvb_nit_callback
         retry = 1; /* keep rolling - perhaps SDT was not parsed yet */
     }
 
-    if ((tableid == 0x40 || (mn->mn_nid && mn->mn_nid == nbid)) && priv == 0) {
-      priv2 = dvb_priv_lookup(mt, lptr, llen);
-      if (priv2) {
-        tvhtrace(mt->mt_subsys, "%s: using private2 data 0x%08x", mt->mt_name, priv2);
-        priv = priv2;
-      }
+  if ((tableid == 0x40 || (mn->mn_nid && mn->mn_nid == nbid)) && priv == 0) {
+    priv2 = dvb_priv_lookup(mt, lptr, llen);
+    if (priv2) {
+      tvhtrace(mt->mt_subsys, "%s: using private2 data 0x%08x", mt->mt_name, priv2);
+      priv = priv2;
     }
-      
-    lptr += r;
-    llen -= r;
   }
 
+  lptr += r;
+  llen -= r;
+}
+
   /* End */
-  if (retry)
-    return 0;
+if (retry)
+  return 0;
 
-  if (tableid == 0x40 || (mn->mn_nid && mn->mn_nid == nbid))
-    eit_nit_callback(mt, nbid, name, priv);
+if (tableid == 0x40 || (mn->mn_nid && mn->mn_nid == nbid))
+  eit_nit_callback(mt, nbid, name, priv);
 
-  return dvb_table_end((mpegts_psi_table_t *)mt, st, sect);
+return dvb_table_end((mpegts_psi_table_t *)mt, st, sect);
 
-dvberr:
-  tvhtrace(mt->mt_subsys, "%s: error", mt->mt_name);
-  return -1;
+dvberr : tvhtrace(mt->mt_subsys, "%s: error", mt->mt_name);
+return -1;
 }
 
 /**
  * DVB SDT (Service Description Table)
  */
 static int
-dvb_sdt_mux
-  (mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_mux_t *mm_orig,
-   const uint8_t *ptr, int len, uint8_t tableid)
+dvb_sdt_mux(mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_mux_t *mm_orig,
+            const uint8_t *ptr, int len, uint8_t tableid)
 {
   uint32_t priv = 0;
   uint8_t dtag;
@@ -1632,14 +1613,14 @@ dvb_sdt_mux
   tvhdebug(mt->mt_subsys, "%s: mux %s", mt->mt_name, mm->mm_nicename);
 
   /* Service loop */
-  while(len >= 5) {
+  while (len >= 5) {
     mpegts_service_t *s;
     int master = 0, save = 0, save2 = 0;
-    uint16_t service_id                = extract_svcid(ptr);
-    int      free_ca_mode              = (ptr[3] >> 4) & 0x1;
-    int      stype = 0;
-    char     sprov[256], sname[256], sauth[256];
-    int      running_status            = (ptr[3] >> 5) & 0x7;
+    uint16_t service_id = extract_svcid(ptr);
+    int free_ca_mode = (ptr[3] >> 4) & 0x1;
+    int stype = 0;
+    char sprov[256], sname[256], sauth[256];
+    int running_status = (ptr[3] >> 5) & 0x7;
     const char *charset;
     *sprov = *sname = *sauth = 0;
     tvhdebug(mt->mt_subsys, "%s:  sid %04X (%d) running %d free_ca %d",
@@ -1647,127 +1628,127 @@ dvb_sdt_mux
 
     /* Initialise the loop */
     DVB_LOOP_INIT(mt, ptr, len, 3, lptr, llen);
-  
+
     /* Find service */
-    s       = mpegts_service_find(mm, service_id, 0, 1, &save);
+    s = mpegts_service_find(mm, service_id, 0, 1, &save);
     charset = dvb_charset_find(mn, mm, s);
 
     if (s)
       mpegts_service_autoenable(s, "SDT");
 
     /* Descriptor loop */
-    DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr) {
+    DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr)
+    {
       tvhtrace(mt->mt_subsys, "%s:    dtag %02X dlen %d", mt->mt_name, dtag, dlen);
       switch (dtag) {
-        case DVB_DESC_SERVICE:
-          if (dvb_desc_service(dptr, dlen, &stype, sprov,
-                                sizeof(sprov), sname, sizeof(sname), charset))
-            tvhtrace(mt->mt_subsys, "%s:      service name error", mt->mt_name);
-          break;
-        case DVB_DESC_DEF_AUTHORITY:
-          if (dvb_get_string(sauth, sizeof(sauth), dptr, dlen, charset, NULL))
-            tvhtrace(mt->mt_subsys, "%s:      auth error", mt->mt_name);
-          break;
-        case DVB_DESC_PRIVATE_DATA:
-          if (dlen == 4) {
-            priv = extract_4byte(dptr);
-            if (priv && mt->mt_priv == 0) mt->mt_priv = priv;
-            tvhtrace(mt->mt_subsys, "%s:  private %08X", mt->mt_name, priv);
-          }
-          break;
-        case DVB_DESC_BSKYB_NVOD:
-          if (priv == 2)
-            if (dvb_get_string(sname, sizeof(sname), dptr, dlen, charset, NULL))
-              tvhtrace(mt->mt_subsys, "%s:      bskyb nvod error", mt->mt_name);
-          break;
+      case DVB_DESC_SERVICE:
+        if (dvb_desc_service(dptr, dlen, &stype, sprov,
+                             sizeof(sprov), sname, sizeof(sname), charset))
+          tvhtrace(mt->mt_subsys, "%s:      service name error", mt->mt_name);
+        break;
+      case DVB_DESC_DEF_AUTHORITY:
+        if (dvb_get_string(sauth, sizeof(sauth), dptr, dlen, charset, NULL))
+          tvhtrace(mt->mt_subsys, "%s:      auth error", mt->mt_name);
+        break;
+      case DVB_DESC_PRIVATE_DATA:
+        if (dlen == 4) {
+          priv = extract_4byte(dptr);
+          if (priv && mt->mt_priv == 0) mt->mt_priv = priv;
+          tvhtrace(mt->mt_subsys, "%s:  private %08X", mt->mt_name, priv);
+        }
+        break;
+      case DVB_DESC_BSKYB_NVOD:
+        if (priv == 2)
+          if (dvb_get_string(sname, sizeof(sname), dptr, dlen, charset, NULL))
+            tvhtrace(mt->mt_subsys, "%s:      bskyb nvod error", mt->mt_name);
+        break;
       }
-    }}
-
-    tvhtrace(mt->mt_subsys, "%s:  type %02X (%d) name [%s] provider [%s] def_auth [%s]",
-             mt->mt_name, stype, stype, sname, sprov, sauth);
-    if (!s) continue;
-
-    /* Update service type */
-    if (stype && s->s_dvb_servicetype != stype) {
-      int r;
-      s->s_dvb_servicetype = stype;
-      save = 1;
-      tvhtrace(mt->mt_subsys, "%s:    type changed / old %02X (%i)",
-               mt->mt_name, s->s_dvb_servicetype, s->s_dvb_servicetype);
-
-      /* Set tvh service type */
-      if ((r = dvb_servicetype_lookup(stype)) != -1)
-        s->s_servicetype = r;
-    }
-    
-    /* Check if this is master 
-     * Some networks appear to provide diff service names on diff transponders
-     */
-    if (tableid == 0x42 || mm == mm_orig)
-      master = 1;
-    
-    /* Update CRID authority */
-    if (*sauth && strcmp(s->s_dvb_cridauth ?: "", sauth)) {
-      tvh_str_update(&s->s_dvb_cridauth, sauth);
-      save = 1;
-      tvhtrace(mt->mt_subsys, "%s:    cridauth changed", mt->mt_name);
-    }
-
-    /* Update name */
-    if (*sname && strcmp(s->s_dvb_svcname ?: "", sname)) {
-      if (!s->s_dvb_svcname || master) {
-        tvh_str_update(&s->s_dvb_svcname, sname);
-        save2 = 1;
-        tvhtrace(mt->mt_subsys, "%s:    name changed", mt->mt_name);
-      }
-    }
-    
-    /* Update provider */
-    if (*sprov && strcmp(s->s_dvb_provider ?: "", sprov)) {
-      if (!s->s_dvb_provider || master) {
-        tvh_str_update(&s->s_dvb_provider, sprov);
-        save2 = 1;
-        tvhtrace(mt->mt_subsys, "%s:    provider changed", mt->mt_name);
-      }
-    }
-
-    /* Update nice name */
-    if (save2) {
-      tvh_mutex_lock(&s->s_stream_mutex);
-      service_make_nicename((service_t*)s);
-      tvh_mutex_unlock(&s->s_stream_mutex);
-      tvhdebug(mt->mt_subsys, "%s:  nicename %s", mt->mt_name, s->s_nicename);
-      save = 1;
-    }
-
-    /* Save details */
-    if (save) {
-      idnode_changed(&s->s_id);
-      service_refresh_channel((service_t*)s);
     }
   }
 
-  return 0;
+  tvhtrace(mt->mt_subsys, "%s:  type %02X (%d) name [%s] provider [%s] def_auth [%s]",
+           mt->mt_name, stype, stype, sname, sprov, sauth);
+  if (!s) continue;
 
-dvberr:
-  tvhtrace(mt->mt_subsys, "%s: error", mt->mt_name);
-  return -1;
+    /* Update service type */
+  if (stype && s->s_dvb_servicetype != stype) {
+    int r;
+    s->s_dvb_servicetype = stype;
+    save = 1;
+    tvhtrace(mt->mt_subsys, "%s:    type changed / old %02X (%i)",
+             mt->mt_name, s->s_dvb_servicetype, s->s_dvb_servicetype);
+
+      /* Set tvh service type */
+    if ((r = dvb_servicetype_lookup(stype)) != -1)
+      s->s_servicetype = r;
+  }
+
+    /* Check if this is master 
+     * Some networks appear to provide diff service names on diff transponders
+     */
+  if (tableid == 0x42 || mm == mm_orig)
+    master = 1;
+
+    /* Update CRID authority */
+  if (*sauth && strcmp(s->s_dvb_cridauth ?: "", sauth)) {
+    tvh_str_update(&s->s_dvb_cridauth, sauth);
+    save = 1;
+    tvhtrace(mt->mt_subsys, "%s:    cridauth changed", mt->mt_name);
+  }
+
+    /* Update name */
+  if (*sname && strcmp(s->s_dvb_svcname ?: "", sname)) {
+    if (!s->s_dvb_svcname || master) {
+      tvh_str_update(&s->s_dvb_svcname, sname);
+      save2 = 1;
+      tvhtrace(mt->mt_subsys, "%s:    name changed", mt->mt_name);
+    }
+  }
+
+    /* Update provider */
+  if (*sprov && strcmp(s->s_dvb_provider ?: "", sprov)) {
+    if (!s->s_dvb_provider || master) {
+      tvh_str_update(&s->s_dvb_provider, sprov);
+      save2 = 1;
+      tvhtrace(mt->mt_subsys, "%s:    provider changed", mt->mt_name);
+    }
+  }
+
+    /* Update nice name */
+  if (save2) {
+    tvh_mutex_lock(&s->s_stream_mutex);
+    service_make_nicename((service_t *)s);
+    tvh_mutex_unlock(&s->s_stream_mutex);
+    tvhdebug(mt->mt_subsys, "%s:  nicename %s", mt->mt_name, s->s_nicename);
+    save = 1;
+  }
+
+    /* Save details */
+  if (save) {
+    idnode_changed(&s->s_id);
+    service_refresh_channel((service_t *)s);
+  }
+}
+
+return 0;
+
+dvberr : tvhtrace(mt->mt_subsys, "%s: error", mt->mt_name);
+return -1;
 }
 
 int
-dvb_sdt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_sdt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver, extraid;
   uint16_t onid, tsid;
-  mpegts_mux_t     *mm = mt->mt_mux, *mm_orig = mm;
+  mpegts_mux_t *mm = mt->mt_mux, *mm_orig = mm;
   mpegts_network_t *mn = mm->mm_network;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_psi_table_state_t *st = NULL;
 
   /* Begin */
   if (len < 8) return -1;
-  tsid    = extract_onid(ptr);
-  onid    = extract_tsid(ptr + 5);
+  tsid = extract_onid(ptr);
+  onid = extract_tsid(ptr + 5);
   extraid = ((int)onid) << 16 | tsid;
   if (tableid != 0x42 && tableid != 0x46) return -1;
   r = dvb_table_begin((mpegts_psi_table_t *)mt, ptr, len,
@@ -1814,8 +1795,7 @@ dvb_sdt_callback
  */
   /* Done */
 int
-atsc_vct_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+atsc_vct_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int i, j, r, sect, last, ver, extraid, save, dlen;
   int maj, min, count;
@@ -1823,10 +1803,10 @@ atsc_vct_callback
   uint16_t srcid;
   char chname[256];
   const char *x;
-  mpegts_mux_t     *mm = mt->mt_mux, *mm_orig = mm;
+  mpegts_mux_t *mm = mt->mt_mux, *mm_orig = mm;
   mpegts_network_t *mn = mm->mm_network;
   mpegts_service_t *s;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_psi_table_state_t *st = NULL;
   lang_str_t *ls;
 
   /* Validate */
@@ -1834,7 +1814,7 @@ atsc_vct_callback
 
   /* Extra ID */
   if (len < 2) return -1;
-  tsid    = extract_tsid(ptr);
+  tsid = extract_tsid(ptr);
   extraid = tsid;
 
   /* Begin */
@@ -1860,20 +1840,20 @@ atsc_vct_callback
   /* # channels */
   count = ptr[6];
   tvhdebug(mt->mt_subsys, "%s: channel count %d", mt->mt_name, count);
-  ptr  += 7;
-  len  -= 7;
+  ptr += 7;
+  len -= 7;
   for (i = 0; i < count && len >= 32; i++) {
     dlen = ((ptr[30] & 0x3) << 8) | ptr[31];
     if (dlen + 32 > len) return -1;
 
     /* Extract fields */
     atsc_utf16_to_utf8(ptr, 7, chname, sizeof(chname));
-    maj  = (ptr[14] & 0xF) << 6 | ptr[15] >> 2;
-    min  = (ptr[15] & 0x3) << 2 | ptr[16];
+    maj = (ptr[14] & 0xF) << 6 | ptr[15] >> 2;
+    min = (ptr[15] & 0x3) << 2 | ptr[16];
     tsid = extract_tsid(ptr + 22);
-    sid  = extract_svcid(ptr + 24);
+    sid = extract_svcid(ptr + 24);
     type = ptr[27] & 0x3f;
-    srcid  = (ptr[28]) << 8 | ptr[29];
+    srcid = (ptr[28]) << 8 | ptr[29];
     tvhdebug(mt->mt_subsys, "%s: tsid   %04X (%d)", mt->mt_name, tsid, tsid);
     tvhdebug(mt->mt_subsys, "%s: sid    %04X (%d)", mt->mt_name, sid, sid);
     tvhdebug(mt->mt_subsys, "%s: chname %s", mt->mt_name, chname);
@@ -1894,10 +1874,10 @@ atsc_vct_callback
         if (!(s = mpegts_service_find(mm, sid, 0, 1, &save)))
           continue;
 
-        for (j=0; j < dlen; ) {
+        for (j = 0; j < dlen;) {
           unsigned int len, tag;
-          tag = ptr[32+j];
-          len = ptr[33+j];
+          tag = ptr[32 + j];
+          len = ptr[33 + j];
           if (tag == ATSC_DESC_EXT_CHANNEL_NAME) {
             ls = atsc_get_string(ptr + 34 + j, len);
             if (ls) {
@@ -1934,7 +1914,7 @@ atsc_vct_callback
         /* Save */
         if (save)
           idnode_changed(&s->s_id);
-     }
+      }
 
     /* Move on */
 next:
@@ -1950,13 +1930,12 @@ end:
  * ATSC STT processing
  */
 int
-atsc_stt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+atsc_stt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver, extraid;
   uint32_t systemtime, gps_utc_offset;
   int is_dst;
-  mpegts_psi_table_state_t *st  = NULL;
+  mpegts_psi_table_state_t *st = NULL;
 
   /* Validate */
   if (tableid != DVB_ATSC_STT_BASE) return -1;
@@ -1985,17 +1964,15 @@ atsc_stt_callback
  * DVB BAT processing
  */
 int
-dvb_bat_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_bat_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   return dvb_nit_callback(mt, ptr, len, tableid);
 }
 
 #if ENABLE_MPEGTS_DVB
 static int
-dvb_fs_sdt_mux
-  ( mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_psi_table_state_t *st,
-    const uint8_t *ptr, int len, int discovery, dvb_bat_id_t *bi )
+dvb_fs_sdt_mux(mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_psi_table_state_t *st,
+               const uint8_t *ptr, int len, int discovery, dvb_bat_id_t *bi)
 {
   uint16_t onid, tsid, service_id;
   uint8_t dtag;
@@ -2024,109 +2001,112 @@ dvb_fs_sdt_mux
 
     if (discovery) {
       /* Descriptor loop */
-      DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr) {
+      DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr)
+      {
         switch (dtag) {
-          case DVB_DESC_SAT_DEL:
-            tvhtrace(mt->mt_subsys, "%s:    dtag %02X dlen %d (discovery) onid %04X (%d) tsid %04X (%d)",
-                     mt->mt_name, dtag, dlen, onid, onid, tsid, tsid);
-            mux = dvb_desc_sat_del(mt, mm, onid, tsid, dptr, dlen, 1);
-            if (mux) {
-              mpegts_mux_set_onid(mux, onid);
-              mpegts_mux_set_tsid(mux, tsid, 0);
-              dvb_fs_mux_add(mt, mm, mux);
-            }
-            break;
-        }
-      }}
-      continue;
-    }
-
-    tvhdebug(mt->mt_subsys, "%s:  service %04X (%d) onid %04X (%d) tsid %04X (%d)",
-             mt->mt_name, service_id, service_id, onid, onid, tsid, tsid);
-
-    /* Find existing mux */
-    mux = dvb_fs_mux_find(mm, onid, tsid);
-    if (mux == NULL) {
-      tvhtrace(mt->mt_subsys, "%s:    mux not found", mt->mt_name);
-      continue;
-    }
-    mn = mux->mm_network;
-
-    /* Find service */
-    s       = mpegts_service_find(mux, service_id, 0, 1, &save);
-    charset = dvb_charset_find(mn, mux, s);
-
-    /* Descriptor loop */
-    DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr) {
-      tvhtrace(mt->mt_subsys, "%s:    dtag %02X dlen %d", mt->mt_name, dtag, dlen);
-      switch (dtag) {
-        case DVB_DESC_SERVICE:
-          if (dvb_desc_service(dptr, dlen, &stype, sprov,
-                               sizeof(sprov), sname, sizeof(sname), charset))
-            tvhtrace(mt->mt_subsys, "%s:      service name error", mt->mt_name);
+        case DVB_DESC_SAT_DEL:
+          tvhtrace(mt->mt_subsys, "%s:    dtag %02X dlen %d (discovery) onid %04X (%d) tsid %04X (%d)",
+                   mt->mt_name, dtag, dlen, onid, onid, tsid, tsid);
+          mux = dvb_desc_sat_del(mt, mm, onid, tsid, dptr, dlen, 1);
+          if (mux) {
+            mpegts_mux_set_onid(mux, onid);
+            mpegts_mux_set_tsid(mux, tsid, 0);
+            dvb_fs_mux_add(mt, mm, mux);
+          }
           break;
-      }
-    }}
-
-    tvhtrace(mt->mt_subsys, "%s:    type %d name [%s] provider [%s]",
-             mt->mt_name, stype, sname, sprov);
-
-    if (bi)
-      dvb_bat_find_service(bi, s, 0, UINT_MAX);
-
-    /* Update service type */
-    if (stype && !s->s_dvb_servicetype) {
-      int r;
-      s->s_dvb_servicetype = stype;
-      save = 1;
-      tvhtrace(mt->mt_subsys, "%s:    type changed", mt->mt_name);
-
-      /* Set tvh service type */
-      if ((r = dvb_servicetype_lookup(stype)) != -1)
-        s->s_servicetype = r;
-    }
-
-    /* Update name */
-    if (*sname && strcmp(s->s_dvb_svcname ?: "", sname)) {
-      if (!s->s_dvb_svcname) {
-        tvh_str_update(&s->s_dvb_svcname, sname);
-        save = 1;
-        tvhtrace(mt->mt_subsys, "%s:    name changed", mt->mt_name);
+        }
       }
     }
-
-    /* Update provider */
-    if (*sprov && strcmp(s->s_dvb_provider ?: "", sprov)) {
-      if (!s->s_dvb_provider) {
-        tvh_str_update(&s->s_dvb_provider, sprov);
-        save = 1;
-        tvhtrace(mt->mt_subsys, "%s:    provider changed", mt->mt_name);
-      }
-    }
-
-    if (save) {
-      /* Update nice name */
-      tvh_mutex_lock(&s->s_stream_mutex);
-      service_make_nicename((service_t*)s);
-      tvh_mutex_unlock(&s->s_stream_mutex);
-      tvhdebug(mt->mt_subsys, "%s:  nicename %s", mt->mt_name, s->s_nicename);
-      /* Save changes */
-      idnode_changed(&s->s_id);
-      service_refresh_channel((service_t*)s);
-    }
-
-    if (!st->working) {
-      st->working = 1;
-      mt->mt_working++;
-      mt->mt_flags |= MT_FASTSWITCH;
-    }
+    continue;
   }
 
-  return 0;
+  tvhdebug(mt->mt_subsys, "%s:  service %04X (%d) onid %04X (%d) tsid %04X (%d)",
+           mt->mt_name, service_id, service_id, onid, onid, tsid, tsid);
 
-dvberr:
-  tvhtrace(mt->mt_subsys, "%s:  error", mt->mt_name);
-  return -1;
+    /* Find existing mux */
+  mux = dvb_fs_mux_find(mm, onid, tsid);
+  if (mux == NULL) {
+    tvhtrace(mt->mt_subsys, "%s:    mux not found", mt->mt_name);
+    continue;
+  }
+  mn = mux->mm_network;
+
+    /* Find service */
+  s = mpegts_service_find(mux, service_id, 0, 1, &save);
+  charset = dvb_charset_find(mn, mux, s);
+
+    /* Descriptor loop */
+  DVB_DESC_EACH(mt, lptr, llen, dtag, dlen, dptr)
+  {
+    tvhtrace(mt->mt_subsys, "%s:    dtag %02X dlen %d", mt->mt_name, dtag, dlen);
+    switch (dtag) {
+    case DVB_DESC_SERVICE:
+      if (dvb_desc_service(dptr, dlen, &stype, sprov,
+                           sizeof(sprov), sname, sizeof(sname), charset))
+        tvhtrace(mt->mt_subsys, "%s:      service name error", mt->mt_name);
+      break;
+    }
+  }
+}
+
+tvhtrace(mt->mt_subsys, "%s:    type %d name [%s] provider [%s]",
+         mt->mt_name, stype, sname, sprov);
+
+if (bi)
+  dvb_bat_find_service(bi, s, 0, UINT_MAX);
+
+    /* Update service type */
+if (stype && !s->s_dvb_servicetype) {
+  int r;
+  s->s_dvb_servicetype = stype;
+  save = 1;
+  tvhtrace(mt->mt_subsys, "%s:    type changed", mt->mt_name);
+
+      /* Set tvh service type */
+  if ((r = dvb_servicetype_lookup(stype)) != -1)
+    s->s_servicetype = r;
+}
+
+    /* Update name */
+if (*sname && strcmp(s->s_dvb_svcname ?: "", sname)) {
+  if (!s->s_dvb_svcname) {
+    tvh_str_update(&s->s_dvb_svcname, sname);
+    save = 1;
+    tvhtrace(mt->mt_subsys, "%s:    name changed", mt->mt_name);
+  }
+}
+
+    /* Update provider */
+if (*sprov && strcmp(s->s_dvb_provider ?: "", sprov)) {
+  if (!s->s_dvb_provider) {
+    tvh_str_update(&s->s_dvb_provider, sprov);
+    save = 1;
+    tvhtrace(mt->mt_subsys, "%s:    provider changed", mt->mt_name);
+  }
+}
+
+if (save) {
+      /* Update nice name */
+  tvh_mutex_lock(&s->s_stream_mutex);
+  service_make_nicename((service_t *)s);
+  tvh_mutex_unlock(&s->s_stream_mutex);
+  tvhdebug(mt->mt_subsys, "%s:  nicename %s", mt->mt_name, s->s_nicename);
+      /* Save changes */
+  idnode_changed(&s->s_id);
+  service_refresh_channel((service_t *)s);
+}
+
+if (!st->working) {
+  st->working = 1;
+  mt->mt_working++;
+  mt->mt_flags |= MT_FASTSWITCH;
+}
+}
+
+return 0;
+
+dvberr : tvhtrace(mt->mt_subsys, "%s:  error", mt->mt_name);
+return -1;
 }
 
 
@@ -2134,8 +2114,7 @@ dvberr:
  * DVB fastscan table processing
  */
 int
-dvb_fs_sdt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_fs_sdt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   int r, sect, last, ver;
   uint16_t nbid;
@@ -2183,7 +2162,8 @@ dvb_fs_sdt_callback
  * TDT parser, from ISO 13818-1 and ETSI EN 300 468
  */
 
-static void dvb_time_update(const uint8_t *ptr, const char *srcname)
+static void
+dvb_time_update(const uint8_t *ptr, const char *srcname)
 {
   static int64_t dvb_last_update = 0;
   time_t t;
@@ -2197,8 +2177,7 @@ static void dvb_time_update(const uint8_t *ptr, const char *srcname)
 }
 
 int
-dvb_tdt_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_tdt_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   if (len == 5) {
     dvb_time_update(ptr, "TDT");
@@ -2213,8 +2192,7 @@ dvb_tdt_callback
  * TOT parser, from ISO 13818-1 and ETSI EN 300 468
  */
 int
-dvb_tot_callback
-  (mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
+dvb_tot_callback(mpegts_table_t *mt, const uint8_t *ptr, int len, int tableid)
 {
   if (len >= 5) {
     dvb_time_update(ptr, "TOT");
@@ -2230,7 +2208,7 @@ dvb_tot_callback
  */
 
 static void
-psi_tables_default ( mpegts_mux_t *mm )
+psi_tables_default(mpegts_mux_t *mm)
 {
   mpegts_table_add(mm, DVB_PAT_BASE, DVB_PAT_MASK, dvb_pat_callback,
                    NULL, "pat", LS_TBL_BASE, MT_QUICKREQ | MT_CRC | MT_RECORD,
@@ -2242,7 +2220,7 @@ psi_tables_default ( mpegts_mux_t *mm )
 
 #if ENABLE_MPEGTS_DVB
 static void
-psi_tables_dvb_fastscan( void *aux, bouquet_t *bq, const char *name, int pid )
+psi_tables_dvb_fastscan(void *aux, bouquet_t *bq, const char *name, int pid)
 {
   tvhtrace(LS_FASTSCAN, "adding table %04X (%i) for '%s'", pid, pid, name);
   bq->bq_fastscan_nit = 1;
@@ -2257,7 +2235,7 @@ psi_tables_dvb_fastscan( void *aux, bouquet_t *bq, const char *name, int pid )
 #endif
 
 static void
-psi_tables_dvb ( mpegts_mux_t *mm )
+psi_tables_dvb(mpegts_mux_t *mm)
 {
   mpegts_table_add(mm, DVB_NIT_BASE, DVB_NIT_MASK, dvb_nit_callback,
                    NULL, "nit", LS_TBL_BASE, MT_QUICKREQ | MT_CRC | MT_RECORD,
@@ -2286,12 +2264,12 @@ psi_tables_dvb ( mpegts_mux_t *mm )
 }
 
 static void
-psi_tables_atsc_c ( mpegts_mux_t *mm )
+psi_tables_atsc_c(mpegts_mux_t *mm)
 {
   mpegts_table_add(mm, DVB_VCT_C_BASE, DVB_VCT_MASK, atsc_vct_callback,
                    NULL, "vct", LS_TBL_ATSC, MT_QUICKREQ | MT_CRC | MT_RECORD,
                    DVB_VCT_PID, MPS_WEIGHT_VCT);
-    mpegts_table_add(mm, DVB_VCT_T_BASE, DVB_VCT_MASK, atsc_vct_callback,
+  mpegts_table_add(mm, DVB_VCT_T_BASE, DVB_VCT_MASK, atsc_vct_callback,
                    NULL, "vct", LS_TBL_ATSC, MT_QUICKREQ | MT_CRC | MT_RECORD,
                    DVB_VCT_PID, MPS_WEIGHT_VCT);
   mpegts_table_add(mm, DVB_ATSC_STT_BASE, DVB_ATSC_STT_MASK, atsc_stt_callback,
@@ -2300,7 +2278,7 @@ psi_tables_atsc_c ( mpegts_mux_t *mm )
 }
 
 static void
-psi_tables_atsc_t ( mpegts_mux_t *mm )
+psi_tables_atsc_t(mpegts_mux_t *mm)
 {
   mpegts_table_add(mm, DVB_VCT_T_BASE, DVB_VCT_MASK, atsc_vct_callback,
                    NULL, "vct", LS_TBL_ATSC, MT_QUICKREQ | MT_CRC | MT_RECORD,
@@ -2311,8 +2289,8 @@ psi_tables_atsc_t ( mpegts_mux_t *mm )
 }
 
 void
-psi_tables_install ( mpegts_input_t *mi, mpegts_mux_t *mm,
-                     dvb_fe_delivery_system_t delsys)
+psi_tables_install(mpegts_input_t *mi, mpegts_mux_t *mm,
+                   dvb_fe_delivery_system_t delsys)
 {
   if (mi == NULL || mm == NULL)
     return;

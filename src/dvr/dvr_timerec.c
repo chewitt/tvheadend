@@ -82,7 +82,7 @@ dvr_timerec_title(dvr_timerec_entry_t *dte, struct tm *start)
 
   if (dte->dte_title == NULL)
     return _("Unknown");
-  len = strftime(prop_sbuf, PROP_SBUF_LEN-1, dte->dte_title, start);
+  len = strftime(prop_sbuf, PROP_SBUF_LEN - 1, dte->dte_title, start);
   prop_sbuf[len] = '\0';
   return prop_sbuf;
 }
@@ -100,33 +100,33 @@ dvr_timerec_check(dvr_timerec_entry_t *dte)
   char buf[200];
   htsmsg_t *conf;
 
-  if(dte->dte_enabled == 0 || dte->dte_weekdays == 0)
+  if (dte->dte_enabled == 0 || dte->dte_weekdays == 0)
     goto fail;
-  if(dte->dte_start < 0 || dte->dte_start >= 24*60 ||
-     dte->dte_stop < 0 || dte->dte_stop >= 24*60)
+  if (dte->dte_start < 0 || dte->dte_start >= 24 * 60 ||
+      dte->dte_stop < 0 || dte->dte_stop >= 24 * 60)
     goto fail;
-  if(dte->dte_channel == NULL)
+  if (dte->dte_channel == NULL)
     goto fail;
 
-  clk   = gclk();
+  clk = gclk();
   limit = clk - 600;
   start = dvr_timerec_timecorrection(clk, dte->dte_start, &tm_start);
-  stop  = dvr_timerec_timecorrection(clk, dte->dte_stop,  &tm_stop);
+  stop = dvr_timerec_timecorrection(clk, dte->dte_stop, &tm_stop);
   if (start < limit && stop < limit) {
     /* next day */
-    clk += 24*60*60;
+    clk += 24 * 60 * 60;
     start = dvr_timerec_timecorrection(clk, dte->dte_start, &tm_start);
-    stop  = dvr_timerec_timecorrection(clk, dte->dte_stop, &tm_stop);
+    stop = dvr_timerec_timecorrection(clk, dte->dte_stop, &tm_stop);
   }
   /* day boundary correction */
   while (start > stop) {
-    clk += 24*60*60;
+    clk += 24 * 60 * 60;
     stop = dvr_timerec_timecorrection(clk, dte->dte_stop, &tm_stop);
   }
 
-  if(dte->dte_weekdays != 0x7f) {
+  if (dte->dte_weekdays != 0x7f) {
     localtime_r(&start, &tm_start);
-    if(!((1 << ((tm_start.tm_wday ?: 7) - 1)) & dte->dte_weekdays))
+    if (!((1 << ((tm_start.tm_wday ?: 7) - 1)) & dte->dte_weekdays))
       goto fail;
   }
 
@@ -200,7 +200,7 @@ dvr_timerec_create(const char *uuid, htsmsg_t *conf)
   return dte;
 }
 
-dvr_timerec_entry_t*
+dvr_timerec_entry_t *
 dvr_timerec_create_htsp(htsmsg_t *conf)
 {
   dvr_timerec_entry_t *dte;
@@ -215,12 +215,12 @@ dvr_timerec_create_htsp(htsmsg_t *conf)
 }
 
 void
-dvr_timerec_update_htsp (dvr_timerec_entry_t *dte, htsmsg_t *conf)
+dvr_timerec_update_htsp(dvr_timerec_entry_t *dte, htsmsg_t *conf)
 {
   idnode_update(&dte->dte_id, conf);
   idnode_changed(&dte->dte_id);
   tvhinfo(LS_DVR, "timerec \"%s\" on \"%s\": Updated", dte->dte_title ? dte->dte_title : "",
-      (dte->dte_channel && dte->dte_channel->ch_name) ? dte->dte_channel->ch_name : "any channel");
+          (dte->dte_channel && dte->dte_channel->ch_name) ? dte->dte_channel->ch_name : "any channel");
 }
 
 /**
@@ -243,7 +243,7 @@ timerec_entry_destroy(dvr_timerec_entry_t *dte, int delconf)
   TAILQ_REMOVE(&timerec_entries, dte, dte_link);
   idnode_unlink(&dte->dte_id);
 
-  if(dte->dte_config != NULL)
+  if (dte->dte_config != NULL)
     LIST_REMOVE(dte, dte_config_link);
 
   free(dte->dte_name);
@@ -253,7 +253,7 @@ timerec_entry_destroy(dvr_timerec_entry_t *dte, int delconf)
   free(dte->dte_creator);
   free(dte->dte_comment);
 
-  if(dte->dte_channel != NULL)
+  if (dte->dte_channel != NULL)
     LIST_REMOVE(dte, dte_channel_link);
 
   free(dte);
@@ -294,7 +294,7 @@ dvr_timerec_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write
 {
   dvr_timerec_entry_t *dte = (dvr_timerec_entry_t *)self;
 
-  if (access_verify2(a, ACCESS_OR|ACCESS_ADMIN|ACCESS_RECORDER))
+  if (access_verify2(a, ACCESS_OR | ACCESS_ADMIN | ACCESS_RECORDER))
     return -1;
   if (!access_verify2(a, ACCESS_ADMIN))
     return 0;
@@ -304,8 +304,7 @@ dvr_timerec_entry_class_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write
 }
 
 static void
-dvr_timerec_entry_class_get_title
-  (idnode_t *self, const char *lang, char *dst, size_t dstsize)
+dvr_timerec_entry_class_get_title(idnode_t *self, const char *lang, char *dst, size_t dstsize)
 {
   dvr_timerec_entry_t *dte = (dvr_timerec_entry_t *)self;
   const char *s = "";
@@ -367,9 +366,9 @@ dvr_timerec_entry_class_time_set(void *o, const void *v, int *tm)
   const char *s = v;
   int t;
 
-  if(s == NULL || s[0] == '\0' || !isdigit(s[0]))
+  if (s == NULL || s[0] == '\0' || !isdigit(s[0]))
     t = -1;
-  else if(strchr(s, ':') != NULL)
+  else if (strchr(s, ':') != NULL)
     // formatted time string - convert
     t = (atoi(s) * 60) + atoi(s + 3);
   else {
@@ -433,7 +432,7 @@ dvr_timerec_entry_class_config_name_set(void *o, const void *v)
 {
   dvr_timerec_entry_t *dte = (dvr_timerec_entry_t *)o;
   dvr_config_t *cfg = v ? dvr_config_find_by_uuid(v) : NULL;
-  if (cfg == NULL) cfg = v ? dvr_config_find_by_name_default(v): NULL;
+  if (cfg == NULL) cfg = v ? dvr_config_find_by_name_default(v) : NULL;
   if (cfg == NULL && dte->dte_config) {
     dte->dte_config = NULL;
     LIST_REMOVE(dte, dte_config_link);
@@ -697,9 +696,9 @@ dvr_timerec_init(void)
 
   TAILQ_INIT(&timerec_entries);
   idclass_register(&dvr_timerec_entry_class);
-  if((l = hts_settings_load("dvr/timerec")) != NULL) {
+  if ((l = hts_settings_load("dvr/timerec")) != NULL) {
     HTSMSG_FOREACH(f, l) {
-      if((c = htsmsg_get_map_by_field(f)) == NULL)
+      if ((c = htsmsg_get_map_by_field(f)) == NULL)
         continue;
       (void)dvr_timerec_create(htsmsg_field_name(f), c);
     }
@@ -749,7 +748,7 @@ timerec_destroy_by_channel(channel_t *ch, int delconf)
 {
   dvr_timerec_entry_t *dte;
 
-  while((dte = LIST_FIRST(&ch->ch_timerecs)) != NULL)
+  while ((dte = LIST_FIRST(&ch->ch_timerecs)) != NULL)
     timerec_entry_destroy(dte, delconf);
 }
 
@@ -775,7 +774,7 @@ timerec_destroy_by_config(dvr_config_t *kcfg, int delconf)
   dvr_timerec_entry_t *dte;
   dvr_config_t *cfg = NULL;
 
-  while((dte = LIST_FIRST(&kcfg->dvr_timerec_entries)) != NULL) {
+  while ((dte = LIST_FIRST(&kcfg->dvr_timerec_entries)) != NULL) {
     LIST_REMOVE(dte, dte_config_link);
     if (cfg == NULL && delconf)
       cfg = dvr_config_find_by_name_default(NULL);
@@ -791,12 +790,12 @@ timerec_destroy_by_config(dvr_config_t *kcfg, int delconf)
  *
  */
 uint32_t
-dvr_timerec_get_retention_days( dvr_timerec_entry_t *dte )
+dvr_timerec_get_retention_days(dvr_timerec_entry_t *dte)
 {
   if (dte->dte_retention > 0) {
     if (dte->dte_retention > DVR_RET_REM_FOREVER)
       return DVR_RET_REM_FOREVER;
-      
+
     return dte->dte_retention;
   }
   return dvr_retention_cleanup(dte->dte_config->dvr_retention_days);
@@ -806,7 +805,7 @@ dvr_timerec_get_retention_days( dvr_timerec_entry_t *dte )
  *
  */
 uint32_t
-dvr_timerec_get_removal_days( dvr_timerec_entry_t *dte )
+dvr_timerec_get_removal_days(dvr_timerec_entry_t *dte)
 {
   if (dte->dte_removal > 0) {
     if (dte->dte_removal > DVR_RET_REM_FOREVER)

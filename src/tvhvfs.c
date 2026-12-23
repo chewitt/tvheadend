@@ -22,7 +22,8 @@
 #endif
 #include <sys/stat.h>
 
-int tvh_vfs_fsid_build(const char *path, struct statvfs *vfs, tvh_fsid_t *dst)
+int
+tvh_vfs_fsid_build(const char *path, struct statvfs *vfs, tvh_fsid_t *dst)
 {
   struct statvfs _vfs;
   struct stat st;

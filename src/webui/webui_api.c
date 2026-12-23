@@ -26,8 +26,7 @@
 #include "htsmsg_json.h"
 
 static int
-webui_api_handler
-  ( http_connection_t *hc, const char *remain, void *opaque )
+webui_api_handler(http_connection_t *hc, const char *remain, void *opaque)
 {
   int r;
   http_arg_t *ha;
@@ -42,13 +41,13 @@ webui_api_handler
     }
     htsmsg_add_str(args, ha->key, ha->val);
   }
-      
+
   /* Call */
   r = api_exec(hc->hc_access, remain, args, &resp);
 
 destroy_args:
   htsmsg_destroy(args);
-  
+
   /* Convert error */
   if (r) {
     if (r < 0) {
@@ -56,17 +55,17 @@ destroy_args:
       r = ENOSYS;
     }
     switch (r) {
-      case EPERM:
-      case EACCES:
-        r = http_noaccess_code(hc);
-        break;
-      case ENOENT:
-      case ENOSYS:
-        r = HTTP_STATUS_NOT_FOUND;
-        break;
-      default:
-        r = HTTP_STATUS_BAD_REQUEST;
-        break;
+    case EPERM:
+    case EACCES:
+      r = http_noaccess_code(hc);
+      break;
+    case ENOENT:
+    case ENOSYS:
+      r = HTTP_STATUS_NOT_FOUND;
+      break;
+    default:
+      r = HTTP_STATUS_BAD_REQUEST;
+      break;
     }
   }
 
@@ -78,12 +77,12 @@ destroy_args:
     http_output_content(hc, "application/json; charset=UTF-8");
     htsmsg_destroy(resp);
   }
-  
+
   return r;
 }
 
 void
-webui_api_init ( void )
+webui_api_init(void)
 {
   http_path_add("/api", NULL, webui_api_handler, ACCESS_WEB_INTERFACE);
 }

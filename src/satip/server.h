@@ -34,7 +34,7 @@
 #define MUXCNF_REJECT             2
 #define MUXCNF_REJECT_EXACT_MATCH 3
 
-#define RTSP_TCP_DATA 1000000
+#define RTSP_TCP_DATA             1000000
 
 struct satip_server_conf {
   idnode_t idnode;
@@ -117,14 +117,18 @@ void satip_server_done(void);
 
 #else
 
-static inline int satip_server_match_uuid(const char *uuid) { return 0; }
+static inline int
+satip_server_match_uuid(const char *uuid)
+{
+  return 0;
+}
 
-static inline void satip_server_config_changed(void) { };
+static inline void satip_server_config_changed(void) {};
 
-static inline void satip_server_boot(void) { };
-static inline void satip_server_init(const char *bindaddr, int rtsp_port) { };
-static inline void satip_server_register(void) { };
-static inline void satip_server_done(void) { };
+static inline void satip_server_boot(void) {};
+static inline void satip_server_init(const char *bindaddr, int rtsp_port) {};
+static inline void satip_server_register(void) {};
+static inline void satip_server_done(void) {};
 
 #endif
 

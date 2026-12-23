@@ -26,7 +26,7 @@
 #if ENABLE_TIMESHIFT
 
 void
-api_timeshift_init ( void )
+api_timeshift_init(void)
 {
   static api_hook_t ah[] = {
     { "timeshift/config/load", ACCESS_ADMIN, api_idnode_load_simple, &timeshift_conf },
@@ -40,7 +40,7 @@ api_timeshift_init ( void )
 #else
 
 void
-api_timeshift_init ( void )
+api_timeshift_init(void)
 {
 }
 

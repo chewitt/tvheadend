@@ -42,7 +42,7 @@ typedef struct cc_ecm_section {
     ES_IDLE
   } es_keystate;
 
-  int      es_section;
+  int es_section;
   uint8_t *es_data;
   uint32_t es_data_len;
 
@@ -52,10 +52,10 @@ typedef struct cc_ecm_section {
   uint32_t es_provid;
 
   uint32_t es_seq;
-  uint8_t  es_nok;
-  uint8_t  es_pending;
-  uint8_t  es_resolved;
-  int64_t  es_time;  // time request was sent
+  uint8_t es_nok;
+  uint8_t es_pending;
+  uint8_t es_resolved;
+  int64_t es_time;  // time request was sent
 
 } cc_ecm_section_t;
 
@@ -105,7 +105,7 @@ typedef struct cc_service {
 typedef struct cc_message {
   TAILQ_ENTRY(cc_message) cm_link;
   uint32_t cm_len;
-  uint8_t  cm_data[0];
+  uint8_t cm_data[0];
 } cc_message_t;
 
 /**
@@ -113,16 +113,16 @@ typedef struct cc_message {
  */
 typedef struct cc_card_data {
   LIST_ENTRY(cc_card_data) cs_card;
-  uint32_t      cs_id;
-  emm_reass_t   cs_ra;
-  void         *cs_client;
+  uint32_t cs_id;
+  emm_reass_t cs_ra;
+  void *cs_client;
   mpegts_mux_t *cs_mux;
-  uint8_t       cs_running;
+  uint8_t cs_running;
   union {
     struct {
-      uint32_t  cs_remote_id;
-      uint8_t   cs_hop;
-      uint8_t   cs_reshare;
+      uint32_t cs_remote_id;
+      uint8_t cs_hop;
+      uint8_t cs_reshare;
     } cccam;
   };
 } cc_card_data_t;
@@ -190,23 +190,23 @@ typedef struct cclient {
 /*
  *
  */
-static inline int cc_must_break(cclient_t *cc)
- { return !cc->cc_running || !cc->cac_enabled || cc->cc_reconfigure; }
+static inline int
+cc_must_break(cclient_t *cc)
+{
+  return !cc->cc_running || !cc->cac_enabled || cc->cc_reconfigure;
+}
 
 char *cc_get_card_name(cc_card_data_t *pcard, char *buf, size_t buflen);
-cc_card_data_t *cc_new_card
-  (cclient_t *cc, uint16_t caid, uint32_t cardid,
-   uint8_t *ua, int pcount, uint8_t **pid, uint8_t **psa, int add);
+cc_card_data_t *cc_new_card(cclient_t *cc, uint16_t caid, uint32_t cardid,
+                            uint8_t *ua, int pcount, uint8_t **pid, uint8_t **psa, int add);
 void cc_emm_set_allowed(cclient_t *cc, int emm_allowed);
 void cc_remove_card(cclient_t *cc, cc_card_data_t *pcard);
 void cc_remove_card_by_id(cclient_t *cc, uint32_t card_id);
 
-void cc_ecm_reply
-  (cc_service_t *ct, cc_ecm_section_t *es, int key_type,
-   uint8_t *key_even, uint8_t *key_odd, int seq);
+void cc_ecm_reply(cc_service_t *ct, cc_ecm_section_t *es, int key_type,
+                  uint8_t *key_even, uint8_t *key_odd, int seq);
 
-cc_ecm_section_t *cc_find_pending_section
-  (cclient_t *cc, uint32_t seq, cc_service_t **ct);
+cc_ecm_section_t *cc_find_pending_section(cclient_t *cc, uint32_t seq, cc_service_t **ct);
 
 void cc_write_message(cclient_t *cc, cc_message_t *msg, int enq);
 int cc_read(cclient_t *cc, void *buf, size_t len, int timeout);

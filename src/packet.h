@@ -39,9 +39,10 @@ typedef struct pktbuf {
 #define PKT_I_FRAME 1
 #define PKT_P_FRAME 2
 #define PKT_B_FRAME 3
-#define PKT_NTYPES  4 
+#define PKT_NTYPES  4
 
-static inline char pkt_frametype_to_char ( int frametype )
+static inline char
+pkt_frametype_to_char(int frametype)
 {
   if (frametype == PKT_I_FRAME) return 'I';
   if (frametype == PKT_P_FRAME) return 'P';
@@ -137,13 +138,12 @@ th_pkt_t *pkt_copy_nodata(th_pkt_t *pkt);
 
 th_pktref_t *pktref_create(th_pkt_t *pkt);
 
-void pkt_trace_
-  (const char *file, int line, int subsys, th_pkt_t *pkt,
-   const char *fmt, ...);
+void pkt_trace_(const char *file, int line, int subsys, th_pkt_t *pkt,
+                const char *fmt, ...);
 
-#define pkt_trace(subsys, pkt, fmt, ...) \
-  do { \
-    if (tvhtrace_enabled()) \
+#define pkt_trace(subsys, pkt, fmt, ...)                               \
+  do {                                                                 \
+    if (tvhtrace_enabled())                                            \
       pkt_trace_(__FILE__, __LINE__, subsys, pkt, fmt, ##__VA_ARGS__); \
   } while (0)
 
@@ -163,14 +163,23 @@ pktbuf_t *pktbuf_make(void *data, size_t size);
 
 pktbuf_t *pktbuf_append(pktbuf_t *pb, const void *data, size_t size);
 
-static inline size_t   pktbuf_len(pktbuf_t *pb) { return pb ? pb->pb_size : 0; }
-static inline uint8_t *pktbuf_ptr(pktbuf_t *pb) { return pb->pb_data; }
+static inline size_t
+pktbuf_len(pktbuf_t *pb)
+{
+  return pb ? pb->pb_size : 0;
+}
+static inline uint8_t *
+pktbuf_ptr(pktbuf_t *pb)
+{
+  return pb->pb_data;
+}
 
 /*
  *
  */
 
-static inline int64_t pts_diff(int64_t a, int64_t b)
+static inline int64_t
+pts_diff(int64_t a, int64_t b)
 {
   if (a == PTS_UNSET || b == PTS_UNSET)
     return PTS_UNSET;
@@ -184,7 +193,8 @@ static inline int64_t pts_diff(int64_t a, int64_t b)
     return PTS_UNSET;
 }
 
-static inline int pts_is_greater_or_equal(int64_t base, int64_t value)
+static inline int
+pts_is_greater_or_equal(int64_t base, int64_t value)
 {
   if (base == PTS_UNSET || value == PTS_UNSET)
     return -1;
