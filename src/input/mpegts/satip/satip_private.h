@@ -63,6 +63,7 @@ struct satip_device_info
   int srcs;
 };
 
+/* clang-format off */
 struct satip_device
 {
   tvh_hardware_t;
@@ -121,6 +122,7 @@ struct satip_tune_req {
   int                        sf_netgroup;
   int                        sf_netposhash;
 };
+/* clang-format on */
 
 struct satip_udppkt {
   TAILQ_ENTRY(satip_udppkt)  up_link;
@@ -129,6 +131,7 @@ struct satip_udppkt {
   uint16_t                   up_data_seq;
 };
 
+/* clang-format off */
 struct satip_frontend
 {
   mpegts_input_t;
@@ -220,6 +223,7 @@ struct satip_satconf
    */
   idnode_set_t              *sfc_networks;
 };
+/* clang-format on */
 
 /*
  * Classes

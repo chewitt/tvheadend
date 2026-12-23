@@ -123,6 +123,7 @@ mpegts_mux_sched_class_cron_set ( void *p, const void *v )
 CLASS_DOC(mpegts_mux_sched)
 PROP_DOC(cron)
 
+/* clang-format off */
 const idclass_t mpegts_mux_sched_class =
 {
   .ic_class      = "mpegts_mux_sched",
@@ -178,6 +179,7 @@ const idclass_t mpegts_mux_sched_class =
     },
   }
 };
+/* clang-format on */
 
 /******************************************************************************
  * Input

@@ -562,6 +562,7 @@ streaming_start_component_find_by_index(streaming_start_t *ss, int idx)
 /**
  *
  */
+/* clang-format off */
 static struct strtab streamtypetab[] = {
   { "NONE",       SCT_NONE },
   { "UNKNOWN",    SCT_UNKNOWN },
@@ -591,6 +592,7 @@ static struct strtab streamtypetab[] = {
   { "FLAC",       SCT_FLAC },
   { "AC-4",       SCT_AC4 },
 };
+/* clang-format on */
 
 /**
  *
@@ -621,12 +623,14 @@ streaming_component_audio_type2desc(int audio_type)
   return N_("Reserved");
 }
 
+/* clang-format off */
 static struct strtab signal_statetab[] = {
   { "GOOD",       SIGNAL_GOOD    },
   { "BAD",        SIGNAL_BAD     },
   { "FAINT",      SIGNAL_FAINT   },
   { "NONE",       SIGNAL_NONE    },
 };
+/* clang-format on */
 
 const char *signal2str(signal_state_t st)
 {

@@ -333,6 +333,7 @@ satip_satconf_class_changed ( idnode_t *in )
 
 CLASS_DOC(satip_satconf)
 
+/* clang-format off */
 const idclass_t satip_satconf_class =
 {
   .ic_class      = "satip_satconf",
@@ -425,6 +426,7 @@ const idclass_t satip_satconf_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Creation/Config

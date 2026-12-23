@@ -192,6 +192,7 @@ add_null(void *opaque, void *parent, const char *name)
 /**
  *
  */
+/* clang-format off */
 static const json_deserializer_t json_to_htsmsg = {
   .jd_create_map      = create_map,
   .jd_create_list     = create_list,
@@ -203,6 +204,7 @@ static const json_deserializer_t json_to_htsmsg = {
   .jd_add_bool        = add_bool,
   .jd_add_null        = add_null,
 };
+/* clang-format on */
 
 
 /**

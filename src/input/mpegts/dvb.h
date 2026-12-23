@@ -388,6 +388,7 @@ extern htsmsg_t *satellites;
 
 /* Delivery systems */
 
+/* clang-format off */
 typedef enum dvb_fe_delivery_system {
   DVB_SYS_NONE            =    0,
   DVB_SYS_DVBC_ANNEX_A    =  100,
@@ -412,6 +413,7 @@ typedef enum dvb_fe_delivery_system {
   DVB_SYS_ATSC_ALL        = 9998,
   DVB_SYS_UNKNOWN         = 9999
 } dvb_fe_delivery_system_t;
+/* clang-format on */
 
 /*
  *
@@ -441,6 +443,7 @@ typedef enum dvb_fe_spectral_inversion {
   DVB_INVERSION_ON,
 } dvb_fe_spectral_inversion_t;
 
+/* clang-format off */
 typedef enum dvb_fe_code_rate {
   DVB_FEC_NONE  =    0,
   DVB_FEC_AUTO,
@@ -512,6 +515,7 @@ typedef enum dvb_fe_modulation {
   DVB_MOD_APSK_128_L = 10128,
   DVB_MOD_APSK_256_L = 10256,
 } dvb_fe_modulation_t;
+/* clang-format on */
 
 typedef enum dvb_fe_transmit_mode {
   DVB_TRANSMISSION_MODE_NONE =      0,
@@ -537,6 +541,7 @@ typedef enum dvb_fe_bandwidth {
   DVB_BANDWIDTH_10_MHZ        = 10000,
 } dvb_fe_bandwidth_t;
 
+/* clang-format off */
 typedef enum dvb_fe_guard_interval {
   DVB_GUARD_INTERVAL_NONE =         0,
   DVB_GUARD_INTERVAL_AUTO,
@@ -551,6 +556,7 @@ typedef enum dvb_fe_guard_interval {
   DVB_GUARD_INTERVAL_PN595    = 90595,
   DVB_GUARD_INTERVAL_PN945    = 90945,
 } dvb_fe_guard_interval_t;
+/* clang-format on */
 
 typedef enum dvb_fe_hierarchy {
   DVB_HIERARCHY_NONE          =    0,
@@ -631,6 +637,7 @@ typedef struct dvb_cablecard_config {
   char     *name;
 } dvb_cablecard_config_t;
 
+/* clang-format off */
 typedef struct dvb_mux_conf
 {
   dvb_fe_type_t               dmc_fe_type;
@@ -656,6 +663,7 @@ typedef struct dvb_mux_conf
   LIST_ENTRY(dvb_mux_conf)    dmc_link;
   
 } dvb_mux_conf_t;
+/* clang-format on */
 
 /* conversion routines */
 const char *dvb_rolloff2str ( int rolloff );

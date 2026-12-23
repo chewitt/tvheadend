@@ -26,6 +26,7 @@
 
 #define MC_CAP_ANOTHER_SERVICE (1<<0)	/* I can stream another service (SID must match!) */
 
+/* clang-format off */
 typedef enum {
   MC_UNKNOWN     = 0,
   MC_MATROSKA    = 1,
@@ -44,6 +45,7 @@ typedef enum {
   MC_VORBIS      = 14,
   MC_AC4         = 15
 } muxer_container_type_t;
+/* clang-format on */
 
 typedef enum {
   MC_CACHE_UNKNOWN      = 0,
@@ -55,6 +57,7 @@ typedef enum {
 } muxer_cache_type_t;
 
 /* Muxer configuration used when creating a muxer. */
+/* clang-format off */
 typedef struct muxer_config {
   int                  m_type; /* MC_* */
   int                  m_cache;
@@ -99,6 +102,7 @@ typedef struct muxer_config {
     } audioes;
   } u;
 } muxer_config_t;
+/* clang-format on */
 
 typedef struct muxer_hints {
   char *mh_agent;
@@ -110,6 +114,7 @@ struct th_pkt;
 struct epg_broadcast;
 struct service;
 
+/* clang-format off */
 typedef struct muxer {
   int         (*m_open_stream)(struct muxer *, int fd);                 /* Open for socket streaming */
   int         (*m_open_file)  (struct muxer *, const char *filename);   /* Open for file storage */
@@ -135,6 +140,7 @@ typedef struct muxer {
   muxer_config_t         m_config;     /* general configuration */
   muxer_hints_t         *m_hints;      /* other hints */
 } muxer_t;
+/* clang-format on */
 
 
 /* type <==> string converters */

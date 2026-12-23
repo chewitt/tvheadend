@@ -612,6 +612,7 @@ linuxdvb_ca_class_state_get ( void *obj )
   return &s;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_ca_class =
 {
   .ic_class      = "linuxdvb_ca",
@@ -722,6 +723,7 @@ const idclass_t linuxdvb_ca_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  *

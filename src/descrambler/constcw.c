@@ -295,6 +295,7 @@ constcw_class_key_odd_get(void *o)
   return constcw_class_key_get(o, ccw->ccw_key_odd);
 }
 
+/* clang-format off */
 static property_group_t caclient_ic_groups[] = {
     {
       .name   = N_("Client"),
@@ -602,6 +603,7 @@ const idclass_t caclient_ccw_aes128_ecb_class =
     { }
   }
 };
+/* clang-format on */
 
 /*
  *

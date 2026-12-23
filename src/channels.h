@@ -39,6 +39,7 @@ extern int                      channels_count;
 /*
  * Channel definition
  */ 
+/* clang-format off */
 typedef struct channel
 {
   idnode_t ch_id;
@@ -87,6 +88,7 @@ typedef struct channel
   LIST_HEAD(, dvr_timerec_entry) ch_timerecs;
 
 } channel_t;
+/* clang-format on */
 
 
 /**

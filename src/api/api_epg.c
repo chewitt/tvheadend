@@ -323,6 +323,7 @@ api_epg_filter_add_num
     api_epg_filter_set_num(&eq->age, v1, v2, comp);
 }
 
+/* clang-format off */
 static struct strtab sortcmptab[] = {
   { "start",         ESK_START },
   { "stop",          ESK_STOP },
@@ -346,6 +347,7 @@ static struct strtab filtcmptab[] = {
   { "regex", EC_RE },
   { "range", EC_RG }
 };
+/* clang-format on */
 
 static int64_t
 api_epg_decode_channel_num ( const char *s )

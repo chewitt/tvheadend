@@ -25,6 +25,7 @@
  * Lookup tables
  * *************************************************************************/
 
+/* clang-format off */
 static const int dvb_servicetype_map[][2] = {
   { 0x01, ST_SDTV  }, /* SDTV (MPEG2) */
   { 0x02, ST_RADIO },
@@ -48,6 +49,7 @@ static const int dvb_servicetype_map[][2] = {
   { 0xA8, ST_SDTV  }, /* DN advanced SDTV */
   { 0xD3, ST_SDTV  }, /* SKY TV SDTV */
 };
+/* clang-format on */
 
 int
 dvb_servicetype_lookup ( int t )

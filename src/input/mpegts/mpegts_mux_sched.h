@@ -33,6 +33,7 @@ extern mpegts_mux_sched_list_t mpegts_mux_sched_all;
 
 extern const idclass_t mpegts_mux_sched_class;
 
+/* clang-format off */
 typedef struct mpegts_mux_sched
 {
   idnode_t mms_id;
@@ -66,6 +67,7 @@ typedef struct mpegts_mux_sched
   streaming_target_t    mms_input;    ///< Streaming input
 
 } mpegts_mux_sched_t;
+/* clang-format on */
 
 mpegts_mux_sched_t *mpegts_mux_sched_create ( const char *uuid, htsmsg_t *c );
 void mpegts_mux_sched_delete ( mpegts_mux_sched_t *mms, int delconf );

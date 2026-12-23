@@ -765,6 +765,7 @@ caclient_cwc_class_deskey_get(void *o)
   return &prop_sbuf_ptr;
 }
 
+/* clang-format off */
 const idclass_t caclient_cwc_class =
 {
   .ic_super      = &caclient_cc_class,
@@ -785,6 +786,7 @@ const idclass_t caclient_cwc_class =
     { }
   }
 };
+/* clang-format on */
 
 /*
  *

@@ -48,6 +48,7 @@
 #define HTTPCLIENT_TESTSUITE 1
 #endif
 
+/* clang-format off */
 struct http_client_ssl {
   int      connected;
   int      shutdown;
@@ -66,6 +67,7 @@ struct http_client_ssl {
   size_t   wbio_size;
   size_t   wbio_pos;
 };
+/* clang-format on */
 
 static int
 http_client_redirected ( http_client_t *hc );
@@ -120,6 +122,7 @@ http_client_busy( http_client_t *hc )
   return !!hc->hc_refcnt;
 }
 
+/* clang-format off */
 static struct strtab HTTP_statetab[] = {
   { "WAIT_REQUEST",  HTTP_CON_WAIT_REQUEST },
   { "READ_HEADER",   HTTP_CON_READ_HEADER },
@@ -132,6 +135,7 @@ static struct strtab HTTP_statetab[] = {
   { "IDLE",          HTTP_CON_IDLE },
   { "OK",            HTTP_CON_OK }
 };
+/* clang-format on */
 
 const char *
 http_client_con2str(http_state_t val)
@@ -1820,6 +1824,7 @@ http_client_testsuite_data_received( http_client_t *hc, void *data, size_t len )
   return 0;
 }
 
+/* clang-format off */
 static struct strtab ERRNO_tab[] = {
   { "EPERM",           EPERM },
   { "ENOENT",          ENOENT },
@@ -1961,6 +1966,7 @@ static struct strtab ERRNO_tab[] = {
 #endif
 #endif /* __linux__ */
 };
+/* clang-format on */
 
 void
 http_client_testsuite_run( void )

@@ -87,6 +87,7 @@ typedef enum {
 /*
  * Property definition
  */
+/* clang-format off */
 typedef struct property {
   const char *id;         ///< Property Key
   const char *name;       ///< Textual description
@@ -130,6 +131,7 @@ typedef struct property {
   void        (*notify)   (void *ptr, const char *lang);
 
 } property_t;
+/* clang-format on */
 
 #define PROP_SBUF_LEN 4096
 extern char prop_sbuf[PROP_SBUF_LEN];

@@ -179,6 +179,7 @@ extern const idclass_t access_entry_class;
 
 extern htsmsg_t *config_class_default_tab_list ( void *o, const char *lang );
 
+/* clang-format off */
 typedef struct access {
   char     *aa_username;
   char     *aa_representative;
@@ -205,6 +206,7 @@ typedef struct access {
   char     *aa_auth;
   uint32_t  aa_default_tab;
 } access_t;
+/* clang-format on */
 
 TAILQ_HEAD(access_ticket_queue, access_ticket);
 

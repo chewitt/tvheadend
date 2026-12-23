@@ -1,5 +1,6 @@
 #include "test.h"
 
+/* clang-format off */
 const idclass_t obj_a_class = {
   .ic_class      = "obj_a",
   .ic_caption    = N_("Object A"),
@@ -9,9 +10,11 @@ const idclass_t obj_a_class = {
     { PROPDEF1("str1",  "String 1",  PT_STR,  obj_a_t, a_str1)  },
   }
 };
+/* clang-format on */
 
 static void obj_b_save ( idnode_t *self );
 
+/* clang-format off */
 const idclass_t obj_b_class = {
   .ic_super      = &obj_a_class,
   .ic_class      = "obj_b",
@@ -23,6 +26,7 @@ const idclass_t obj_b_class = {
     { PROPDEF1("str2",  "String 2",  PT_STR,  obj_b_t, b_str2)  },
   }
 };
+/* clang-format on */
 
 static void
 obj_a_func1 ( void *self )

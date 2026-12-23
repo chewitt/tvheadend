@@ -353,6 +353,7 @@ PROP_DOC(cron)
 PROP_DOC(ota_genre_translation)
 PROP_DOC(eit_processing_default)
 
+/* clang-format off */
 const idclass_t epggrab_class = {
   .ic_snode      = &epggrab_conf.idnode,
   .ic_class      = "epggrab",
@@ -538,6 +539,7 @@ const idclass_t epggrab_class = {
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Get the time for the next scheduled internal grabber

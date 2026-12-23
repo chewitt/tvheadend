@@ -931,6 +931,7 @@ bouquet_class_lcn_offset_notify ( void *obj, const char *lang )
   bouquet_notify_channels((bouquet_t *)obj);
 }
 
+/* clang-format off */
 static idnode_slist_t bouquest_class_mapopt_slist[] = {
   {
     .id   = "mapnolcn",
@@ -969,6 +970,7 @@ static idnode_slist_t bouquest_class_mapopt_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 bouquet_class_mapopt_enum ( void *obj, const char *lang )
@@ -1019,6 +1021,7 @@ bouquet_class_mapopt_notify ( void *obj, const char *lang )
   bouquet_map_to_channels(bq);
 }
 
+/* clang-format off */
 static idnode_slist_t bouquest_class_chtag_slist[] = {
   {
     .id   = "bouquet_tag",
@@ -1042,6 +1045,7 @@ static idnode_slist_t bouquest_class_chtag_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 bouquet_class_chtag_enum ( void *obj, const char *lang )
@@ -1196,6 +1200,7 @@ CLASS_DOC(bouquet)
 PROP_DOC(bouquet_mapping_options)
 PROP_DOC(bouquet_tagging)
 
+/* clang-format off */
 const idclass_t bouquet_class = {
   .ic_class      = "bouquet",
   .ic_caption    = N_("Channels / EPG - Bouquets"),
@@ -1352,6 +1357,7 @@ const idclass_t bouquet_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

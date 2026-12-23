@@ -23,6 +23,7 @@
 #include "streaming.h"
 #include "memoryinfo.h"
 
+/* clang-format off */
 typedef struct timeshift_conf {
   idnode_t  idnode;
   int       enabled;
@@ -39,6 +40,7 @@ typedef struct timeshift_conf {
   int       ram_fit;
   int       teletext;
 } timeshift_conf_t;
+/* clang-format on */
 
 extern struct timeshift_conf timeshift_conf;
 extern const idclass_t timeshift_conf_class;

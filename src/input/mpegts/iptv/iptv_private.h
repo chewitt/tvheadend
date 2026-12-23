@@ -68,6 +68,7 @@ int  iptv_input_pause_check ( iptv_mux_t *im );
 void iptv_input_recv_flush ( iptv_mux_t *im );
 void iptv_input_pause_handler ( iptv_input_t *mi, iptv_mux_t *im, int pause );
 
+/* clang-format off */
 struct iptv_network
 {
   mpegts_network_t;
@@ -103,6 +104,7 @@ struct iptv_network
 
   void    *in_auto; /* private structure for auto-network */
 };
+/* clang-format on */
 
 iptv_network_t *iptv_network_create0 ( const char *uuid, htsmsg_t *conf, const idclass_t *idc );
 
@@ -131,6 +133,7 @@ typedef struct {
   uint32_t my_ssrc;
 } rtcp_t;
 
+/* clang-format off */
 struct iptv_mux
 {
   mpegts_mux_t;
@@ -199,6 +202,7 @@ struct iptv_mux
 
   rtcp_t               im_rtcp_info;
 };
+/* clang-format on */
 
 iptv_mux_t* iptv_mux_create0
   ( iptv_network_t *in, const char *uuid, htsmsg_t *conf );

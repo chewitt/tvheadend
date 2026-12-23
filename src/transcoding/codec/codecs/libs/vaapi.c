@@ -315,6 +315,7 @@ tvh_codec_profile_vaapi_open(tvh_codec_profile_vaapi_t *self,
 
 // NOTE:
 // the names below are used in codec.js (/src/webui/static/app/codec.js)
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vaapi_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_video_class,
@@ -520,6 +521,7 @@ static const codec_profile_class_t codec_profile_vaapi_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_vaapi_open,
 };
+/* clang-format on */
 
 
 /* h264_vaapi =============================================================== */
@@ -790,6 +792,7 @@ tvh_codec_profile_vaapi_h264_open(tvh_codec_profile_vaapi_t *self,
 
 // NOTE:
 // the names below are used in codec.js (/src/webui/static/app/codec.js)
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vaapi_h264_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_vaapi_class,
@@ -843,16 +846,19 @@ TVHVideoCodec tvh_codec_vaapi_h264 = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */
 
 
 /* hevc_vaapi =============================================================== */
 
+/* clang-format off */
 static const AVProfile vaapi_hevc_profiles[] = {
     { FF_AV_PROFILE_HEVC_MAIN,     "Main" },
     { FF_AV_PROFILE_HEVC_MAIN_10,  "Main 10" },
     { FF_AV_PROFILE_HEVC_REXT,     "Rext" },
     { FF_AV_PROFILE_UNKNOWN },
 };
+/* clang-format on */
 
 static int
 tvh_codec_profile_vaapi_hevc_open(tvh_codec_profile_vaapi_t *self,
@@ -1091,6 +1097,7 @@ tvh_codec_profile_vaapi_hevc_open(tvh_codec_profile_vaapi_t *self,
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vaapi_hevc_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_vaapi_class,
@@ -1156,6 +1163,7 @@ TVHVideoCodec tvh_codec_vaapi_hevc = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */
 
 
 /* vp8_vaapi =============================================================== */
@@ -1386,6 +1394,7 @@ tvh_codec_profile_vaapi_vp8_open(tvh_codec_profile_vaapi_t *self,
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vaapi_vp8_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_vaapi_class,
@@ -1463,6 +1472,7 @@ TVHVideoCodec tvh_codec_vaapi_vp8 = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */
 
 /* vp9_vaapi =============================================================== */
 
@@ -1702,6 +1712,7 @@ tvh_codec_profile_vaapi_vp9_open(tvh_codec_profile_vaapi_t *self,
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vaapi_vp9_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_vaapi_class,
@@ -1790,3 +1801,4 @@ TVHVideoCodec tvh_codec_vaapi_vp9 = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */

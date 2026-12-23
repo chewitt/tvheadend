@@ -53,6 +53,7 @@ static const idclass_t *esfilter_classes[ESF_CLASS_LAST+1] = {
  * Class types
  */
 
+/* clang-format off */
 static struct strtab esfilterclasstab[] = {
   { "NONE",       ESF_CLASS_NONE },
   { "VIDEO",      ESF_CLASS_VIDEO },
@@ -62,6 +63,7 @@ static struct strtab esfilterclasstab[] = {
   { "CA",         ESF_CLASS_CA },
   { "OTHER",      ESF_CLASS_OTHER },
 };
+/* clang-format on */
 
 const char *
 esfilter_class2txt(int cls)
@@ -81,6 +83,7 @@ esfilter_txt2class(const char *s)
  * Action types
  */
 
+/* clang-format off */
 static struct strtab esfilteractiontab[] = {
   { "NONE",       ESFA_NONE },
   { "USE",	  ESFA_USE },
@@ -89,6 +92,7 @@ static struct strtab esfilteractiontab[] = {
   { "EMPTY",	  ESFA_EMPTY },
   { "IGNORE",     ESFA_IGNORE }
 };
+/* clang-format on */
 
 const char *
 esfilter_action2txt(esfilter_action_t a)
@@ -589,6 +593,7 @@ esfilter_class_action_enum(void *o, const char *lang)
 CLASS_DOC(filters)
 PROP_DOC(action)
 
+/* clang-format off */
 const idclass_t esfilter_class = {
   .ic_class      = "esfilter",
   .ic_caption    = N_("Elementary stream filter"),
@@ -1197,6 +1202,7 @@ const idclass_t esfilter_class_other = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *  Initialize

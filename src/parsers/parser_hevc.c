@@ -65,6 +65,7 @@ typedef struct HVCCNALUnitArray {
     uint8_t  **nalUnit;
 } HVCCNALUnitArray;
 
+/* clang-format off */
 typedef struct HEVCDecoderConfigurationRecord {
     uint8_t  configurationVersion;
     uint8_t  general_profile_space;
@@ -86,6 +87,7 @@ typedef struct HEVCDecoderConfigurationRecord {
     uint8_t  numOfArrays;
     HVCCNALUnitArray *array;
 } HEVCDecoderConfigurationRecord;
+/* clang-format on */
 
 typedef struct HVCCProfileTierLevel {
     uint8_t  profile_space;
@@ -1249,6 +1251,7 @@ typedef struct hevc_private {
 
 } hevc_private_t;
 
+/* clang-format off */
 static const uint8_t vui_sar[][2] = {
   {  0,   1 },
   {  1,   1 },
@@ -1268,6 +1271,7 @@ static const uint8_t vui_sar[][2] = {
   {  3,   2 },
   {  2,   1 },
 };
+/* clang-format on */
 
 static uint_fast32_t ilog2(uint32_t v)
 {

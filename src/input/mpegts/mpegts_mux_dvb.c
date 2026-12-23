@@ -129,6 +129,7 @@ dvb_mux_class_delsys_set (void *o, const void *v)
   return 0;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_class =
 {
   .ic_super      = &mpegts_mux_class,
@@ -138,6 +139,7 @@ const idclass_t dvb_mux_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * DVB-T
@@ -201,6 +203,7 @@ dvb_mux_dvbt_class_frequency_set ( void *o, const void *v )
   return 0;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_dvbt_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -272,6 +275,7 @@ const idclass_t dvb_mux_dvbt_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * DVB-C
@@ -298,6 +302,7 @@ dvb_mux_dvbc_class_delsys_enum (void *o, const char *lang)
   return list;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_dvbc_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -353,6 +358,7 @@ const idclass_t dvb_mux_dvbc_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * DVB-S
@@ -455,6 +461,7 @@ dvb_mux_dvbs_class_orbital_set ( void *o, const void *s )
   return 0;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_dvbs_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -570,6 +577,7 @@ const idclass_t dvb_mux_dvbs_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * ATSC-T
@@ -590,6 +598,7 @@ dvb_mux_atsc_t_class_delsys_enum (void *o, const char *lang)
 dvb_mux_class_R(atsc_t, modulation, qam, qam,
                      DVB_MOD_QAM_AUTO, DVB_MOD_QAM_256, DVB_MOD_VSB_8);
 
+/* clang-format off */
 const idclass_t dvb_mux_atsc_t_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -615,6 +624,7 @@ const idclass_t dvb_mux_atsc_t_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * ATSC-C
@@ -631,6 +641,7 @@ dvb_mux_atsc_c_class_delsys_enum (void *o, const char *lang)
   return list;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_atsc_c_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -668,10 +679,12 @@ const idclass_t dvb_mux_atsc_c_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * CableCARD
  */
+/* clang-format off */
 const idclass_t dvb_mux_cablecard_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -704,6 +717,7 @@ const idclass_t dvb_mux_cablecard_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * ISDB-T
@@ -752,6 +766,7 @@ dvb_mux_class_X(isdb_t, isdbt, layers[2].fec, isdbt_fec_c, fec,
                      DVB_FEC_1_2, DVB_FEC_2_3, DVB_FEC_3_4, DVB_FEC_4_5,
                      DVB_FEC_5_6, DVB_FEC_8_9, DVB_FEC_9_10);
 
+/* clang-format off */
 const idclass_t dvb_mux_isdb_t_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -854,11 +869,13 @@ const idclass_t dvb_mux_isdb_t_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * ISDB-C
  */
 
+/* clang-format off */
 const idclass_t dvb_mux_isdb_c_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -914,6 +931,7 @@ const idclass_t dvb_mux_isdb_c_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * ISDB-S
@@ -930,6 +948,7 @@ dvb_mux_isdb_s_class_delsys_enum (void *o, const char *lang)
   return list;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_isdb_s_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -960,6 +979,7 @@ const idclass_t dvb_mux_isdb_s_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * DTMB, fixme: review actually used parameters!
@@ -1021,6 +1041,7 @@ dvb_mux_dtmb_class_frequency_set ( void *o, const void *v )
   return 0;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_dtmb_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -1092,6 +1113,7 @@ const idclass_t dvb_mux_dtmb_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * DAB
@@ -1108,6 +1130,7 @@ dvb_mux_dab_class_delsys_enum (void *o, const char *lang)
   return list;
 }
 
+/* clang-format off */
 const idclass_t dvb_mux_dab_class =
 {
   .ic_super      = &dvb_mux_class,
@@ -1129,6 +1152,7 @@ const idclass_t dvb_mux_dab_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods

@@ -245,6 +245,7 @@ satip_device_class_default_rolloff_list ( void *o, const char *lang )
 
 CLASS_DOC(satip_client)
 
+/* clang-format off */
 const idclass_t satip_device_class =
 {
   .ic_class      = "satip_client",
@@ -561,6 +562,7 @@ const idclass_t satip_device_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Create entry

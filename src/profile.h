@@ -72,6 +72,7 @@ typedef LIST_HEAD(, profile_build) profile_builders_queue;
 
 extern profile_builders_queue profile_builders;
 
+/* clang-format off */
 typedef struct profile_chain {
   LIST_ENTRY(profile_chain) prch_link;
   int                       prch_linked;
@@ -103,6 +104,7 @@ typedef struct profile_chain {
   int (*prch_can_share)(struct profile_chain *prch,
                         struct profile_chain *joiner);
 } profile_chain_t;
+/* clang-format on */
 
 typedef struct profile {
   idnode_t pro_id;
@@ -145,6 +147,7 @@ typedef struct profile_sharer_message {
   streaming_message_t *psm_sm;
 } profile_sharer_message_t;
 
+/* clang-format off */
 typedef struct profile_sharer {
   uint32_t                  prsh_do_queue: 1;
   uint32_t                  prsh_queue_run: 1;
@@ -161,6 +164,7 @@ typedef struct profile_sharer {
   struct streaming_target  *prsh_transcoder;
 #endif
 } profile_sharer_t;
+/* clang-format on */
 
 void profile_register(const idclass_t *clazz, profile_builder_t builder);
 

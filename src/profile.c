@@ -281,6 +281,7 @@ profile_class_svfilter_list ( void *o, const char *lang )
 
 CLASS_DOC(profile)
 
+/* clang-format off */
 const idclass_t profile_class =
 {
   .ic_class      = "profile",
@@ -454,6 +455,7 @@ const idclass_t profile_class =
     { }
   }
 };
+/* clang-format on */
 
 /*
  *
@@ -1112,6 +1114,7 @@ profile_chain_raw_open(profile_chain_t *prch, void *id, size_t qsize, int muxer)
  *
  */
 
+/* clang-format off */
 static const int prio2weight[] = {
   [PROFILE_SPRIO_DVR_IMPORTANT]   = 525,
   [PROFILE_SPRIO_DVR_HIGH]        = 425,
@@ -1125,6 +1128,7 @@ static const int prio2weight[] = {
   [PROFILE_SPRIO_UNIMPORTANT]     = 50,
   [PROFILE_SPRIO_NOTSET]          = 0
 };
+/* clang-format on */
 
 int profile_chain_weight(profile_chain_t *prch, int custom)
 {
@@ -1199,6 +1203,7 @@ profile_chain_close(profile_chain_t *prch)
 /*
  *  HTSP Profile Class
  */
+/* clang-format off */
 const idclass_t profile_htsp_class =
 {
   .ic_super      = &profile_class,
@@ -1209,6 +1214,7 @@ const idclass_t profile_htsp_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_htsp_work(profile_chain_t *prch,
@@ -1334,6 +1340,7 @@ profile_pass_rewrite_eit_set (void *in, const void *v)
   return profile_pass_int_set(in, v, &((profile_mpegts_t *)in)->pro_rewrite_eit);
 }
 
+/* clang-format off */
 const idclass_t profile_mpegts_pass_class =
 {
   .ic_super      = &profile_class,
@@ -1441,6 +1448,7 @@ const idclass_t profile_mpegts_pass_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_mpegts_pass_reopen(profile_chain_t *prch,
@@ -1580,6 +1588,7 @@ profile_spawn_rewrite_eit_set (void *in, const void *v)
 }
 
 
+/* clang-format off */
 const idclass_t profile_mpegts_spawn_class =
 {
   .ic_super      = &profile_class,
@@ -1731,6 +1740,7 @@ const idclass_t profile_mpegts_spawn_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_mpegts_spawn_reopen(profile_chain_t *prch,
@@ -1815,6 +1825,7 @@ typedef struct profile_matroska {
   int pro_dvbsub_reorder;
 } profile_matroska_t;
 
+/* clang-format off */
 const idclass_t profile_matroska_class =
 {
   .ic_super      = &profile_class,
@@ -1855,6 +1866,7 @@ const idclass_t profile_matroska_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_matroska_reopen(profile_chain_t *prch,
@@ -1934,6 +1946,7 @@ profile_class_mc_audio_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t profile_audio_class =
 {
   .ic_super      = &profile_class,
@@ -1961,6 +1974,7 @@ const idclass_t profile_audio_class =
     { }
   }
 };
+/* clang-format on */
 
 
 static int
@@ -2024,6 +2038,7 @@ typedef struct profile_libav_mpegts {
   profile_t;
 } profile_libav_mpegts_t;
 
+/* clang-format off */
 const idclass_t profile_libav_mpegts_class =
 {
   .ic_super      = &profile_class,
@@ -2033,6 +2048,7 @@ const idclass_t profile_libav_mpegts_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_libav_mpegts_reopen(profile_chain_t *prch,
@@ -2090,6 +2106,7 @@ typedef struct profile_libav_matroska {
   int pro_webm;
 } profile_libav_matroska_t;
 
+/* clang-format off */
 const idclass_t profile_libav_matroska_class =
 {
   .ic_super      = &profile_class,
@@ -2120,6 +2137,7 @@ const idclass_t profile_libav_matroska_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_libav_matroska_reopen(profile_chain_t *prch,
@@ -2180,12 +2198,14 @@ typedef struct profile_libav_mp4 {
   profile_t;
 } profile_libav_mp4_t;
 
+/* clang-format off */
 const idclass_t profile_libav_mp4_class =
 {
   .ic_super      = &profile_class,
   .ic_class      = "profile-libav-mp4",
   .ic_caption    = N_("MP4/av-lib"),
 };
+/* clang-format on */
 
 static int
 profile_libav_mp4_reopen(profile_chain_t *prch,
@@ -2395,6 +2415,7 @@ profile_class_src_codec_get(profile_transcode_t *pro,
   return htsmsg_csv_2_list(str, ',');
 }
 
+/* clang-format off */
 static const struct strtab_str profile_class_src_vcodec_tab[] = {
   { "MPEG2VIDEO",            "MPEG2VIDEO" },
   { "H264",                  "H264" },
@@ -2403,6 +2424,7 @@ static const struct strtab_str profile_class_src_vcodec_tab[] = {
   { "VP9",                   "VP9" },
   { "THEORA",                "THEORA" },
 };
+/* clang-format on */
 
 static int
 profile_class_src_vcodec_set ( void *obj, const void *p )
@@ -2430,6 +2452,7 @@ profile_class_pro_acodec_list(void *o, const char *lang)
   return profile_class_codec_profiles_list(AVMEDIA_TYPE_AUDIO, lang);
 }
 
+/* clang-format off */
 static const struct strtab_str profile_class_src_acodec_tab[] = {
   { "MPEG2AUDIO",            "MPEG2AUDIO" },
   { "AC3",                   "AC3" },
@@ -2440,6 +2463,7 @@ static const struct strtab_str profile_class_src_acodec_tab[] = {
   { "OPUS",                  "OPUS" },
   { "AC-4",                  "AC-4" },
 };
+/* clang-format on */
 
 static int
 profile_class_src_acodec_set ( void *obj, const void *p )
@@ -2492,6 +2516,7 @@ profile_class_src_scodec_list ( void *o, const char *lang )
   return strtab2htsmsg_str(profile_class_src_scodec_tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t profile_transcode_class =
 {
   .ic_super      = &profile_class,
@@ -2640,6 +2665,7 @@ const idclass_t profile_transcode_class =
     { }
   }
 };
+/* clang-format on */
 
 static int
 profile_transcode_can_share(profile_chain_t *prch,

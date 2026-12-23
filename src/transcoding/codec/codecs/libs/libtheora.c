@@ -37,6 +37,7 @@ tvh_codec_profile_libtheora_open(TVHCodecProfile *self, AVDictionary **opts)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libtheora_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_video_class,
@@ -69,6 +70,7 @@ static const codec_profile_class_t codec_profile_libtheora_class = {
     },
     .open = tvh_codec_profile_libtheora_open,
 };
+/* clang-format on */
 
 
 TVHVideoCodec tvh_codec_libtheora = {

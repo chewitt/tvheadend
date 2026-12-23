@@ -89,6 +89,7 @@ extern const idclass_t linuxdvb_diseqc_class;
 
 CLASS_DOC(linuxdvb_satconf)
 
+/* clang-format off */
 const idclass_t linuxdvb_rotor_class = {
   .ic_super       = &linuxdvb_diseqc_class,
   .ic_class       = "linuxdvb_rotor",
@@ -181,6 +182,7 @@ const idclass_t linuxdvb_rotor_usals_class =
     {}
   }
 };
+/* clang-format on */
 
 #endif /* ROTOR_TEST */
 

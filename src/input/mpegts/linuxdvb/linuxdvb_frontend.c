@@ -90,6 +90,7 @@ CLASS_DOC(linuxdvb_frontend_dvbs)
 CLASS_DOC(linuxdvb_frontend_dvbt) 
 CLASS_DOC(linuxdvb_frontend_dvbc)
 
+/* clang-format off */
 const idclass_t linuxdvb_frontend_class =
 {
   .ic_super      = &mpegts_input_class,
@@ -277,6 +278,7 @@ const idclass_t linuxdvb_frontend_dvbt_class =
     {}
   }
 };
+/* clang-format on */
 
 static idnode_set_t *
 linuxdvb_frontend_dvbs_class_get_childs ( idnode_t *self )
@@ -340,6 +342,7 @@ linuxdvb_frontend_dvbs_class_master_enum( void * self, const char *lang )
   return m;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_frontend_dvbs_class =
 {
   .ic_super      = &linuxdvb_frontend_class,
@@ -499,6 +502,7 @@ const idclass_t linuxdvb_frontend_dab_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods
@@ -1495,6 +1499,7 @@ tvh2linuxdvb ( const char *prefix, linuxdvb_tbl_t *tbl, int key, int defval )
 #define TRU(s, t, d) tvh2linuxdvb(TOSTR(s), t, dmc->u.dmc_fe_##s , d)
 
 #if DVB_API_VERSION >= 5
+/* clang-format off */
 static linuxdvb_tbl_t delsys_tbl[] = {
   { .t = DVB_SYS_DVBC_ANNEX_B,        .l = SYS_DVBC_ANNEX_B },
 #if DVB_VER_ATLEAST(5,6)
@@ -1529,6 +1534,7 @@ static linuxdvb_tbl_t delsys_tbl[] = {
 #endif
   { .t = TABLE_EOD }
 };
+/* clang-format on */
 int linuxdvb2tvh_delsys ( int delsys )
 {
   return linuxdvb2tvh("delsys", delsys_tbl, delsys, DVB_SYS_NONE);

@@ -130,6 +130,7 @@ epggrab_module_ota_scrapper_config_list ( void *o, const char *lang )
 CLASS_DOC(epggrabber_modules)
 PROP_DOC(epggrabber_priority)
 
+/* clang-format off */
 const idclass_t epggrab_mod_class = {
   .ic_class      = "epggrab_mod",
   .ic_caption    = N_("Channels / EPG - EPG Grabber Modules"),
@@ -338,6 +339,7 @@ const idclass_t epggrab_mod_ota_scraper_class = {
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Generic module routines

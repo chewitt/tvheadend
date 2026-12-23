@@ -64,6 +64,7 @@ tvh_codec_profile_libx26x_open(tvh_codec_profile_libx26x_t *self,
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libx26x_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_video_class,
@@ -107,6 +108,7 @@ static const codec_profile_class_t codec_profile_libx26x_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_libx26x_open,
 };
+/* clang-format on */
 
 
 static void
@@ -126,6 +128,7 @@ tvh_codec_profile_libx265_destroy(TVHCodecProfile *_self)
 
 #include <x264.h>
 
+/* clang-format off */
 static const AVProfile libx264_profiles[] = {
     { FF_AV_PROFILE_H264_BASELINE, "Baseline" },
     { FF_AV_PROFILE_H264_MAIN,     "Main" },
@@ -135,6 +138,7 @@ static const AVProfile libx264_profiles[] = {
     { FF_AV_PROFILE_H264_HIGH_444, "High 4:4:4" },
     { FF_AV_PROFILE_UNKNOWN },
 };
+/* clang-format on */
 
 
 static int
@@ -170,6 +174,7 @@ codec_profile_libx264_class_tune_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libx264_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_libx26x_class,
@@ -225,6 +230,7 @@ TVHVideoCodec tvh_codec_libx264 = {
     .profiles = libx264_profiles,
     .profile_destroy = tvh_codec_profile_libx265_destroy,
 };
+/* clang-format on */
 
 #endif
 
@@ -269,6 +275,7 @@ codec_profile_libx265_class_tune_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libx265_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_libx26x_class,
@@ -315,6 +322,7 @@ static const codec_profile_class_t codec_profile_libx265_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_libx265_open,
 };
+/* clang-format on */
 
 
 TVHVideoCodec tvh_codec_libx265 = {

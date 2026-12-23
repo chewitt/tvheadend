@@ -23,6 +23,7 @@
 tvh_input_list_t    tvh_inputs;
 tvh_hardware_list_t tvh_hardware;
 
+/* clang-format off */
 const idclass_t tvh_input_class =
 {
   .ic_class      = "tvh_input",
@@ -36,6 +37,7 @@ const idclass_t tvh_input_instance_class =
   .ic_caption    = N_("Input instance"),
   .ic_perm_def   = ACCESS_ADMIN
 };
+/* clang-format on */
 
 /*
  *

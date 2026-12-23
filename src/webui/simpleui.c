@@ -28,11 +28,13 @@
 #define ACCESS_SIMPLE \
 (ACCESS_WEB_INTERFACE | ACCESS_RECORDER)
 
+/* clang-format off */
 static struct strtab recstatustxt[] = {
   { "Recording scheduled", DVR_SCHEDULED  },
   { "Recording",           DVR_RECORDING, },
   { "Recording completed", DVR_COMPLETED, },
 };
+/* clang-format on */
 
 const char *days[7] = {
   "Sunday",

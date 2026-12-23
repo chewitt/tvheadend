@@ -88,6 +88,7 @@ struct linuxdvb_adapter
   int (*la_is_enabled) ( linuxdvb_adapter_t *la );
 };
 
+/* clang-format off */
 struct linuxdvb_frontend
 {
   mpegts_input_t;
@@ -157,8 +158,10 @@ struct linuxdvb_frontend
    */
   linuxdvb_satconf_t       *lfe_satconf;
 };
+/* clang-format on */
 
 #if ENABLE_LINUXDVB_CA
+/* clang-format off */
 struct linuxdvb_transport
 {
   LIST_ENTRY(linuxdvb_transport)  lcat_link;
@@ -229,8 +232,10 @@ struct linuxdvb_ca
   char                     *lca_pin_str;
   char                     *lca_pin_match_str;
 };
+/* clang-format on */
 #endif
 
+/* clang-format off */
 struct linuxdvb_satconf
 {
   idnode_t               ls_id;
@@ -285,10 +290,12 @@ struct linuxdvb_satconf
   int                    ls_last_orbital_pos;
   int                    ls_last_queued_pos;
 };
+/* clang-format on */
 
 /*
  * Elementary satconf entry
  */
+/* clang-format off */
 struct linuxdvb_satconf_ele
 {
   idnode_t               lse_id;
@@ -318,6 +325,7 @@ struct linuxdvb_satconf_ele
   linuxdvb_diseqc_t     *lse_rotor;
   linuxdvb_diseqc_t     *lse_en50494;
 };
+/* clang-format on */
 
 struct linuxdvb_diseqc
 {

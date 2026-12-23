@@ -37,6 +37,7 @@
 
 #define SCANFILE_LIMIT (64*1024*1024)
 
+/* clang-format off */
 static const char *scanfile_region_types[][2] = {
   { "dvb-s", "dvbs" },
   { "dvb-t", "dvbt" },
@@ -45,6 +46,7 @@ static const char *scanfile_region_types[][2] = {
   { "atsc-c", NULL  },
   { "isdb-t", NULL  }
 };
+/* clang-format on */
 
 #define REGIONS ARRAY_SIZE(scanfile_region_types)
 

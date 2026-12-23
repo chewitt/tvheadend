@@ -30,6 +30,7 @@
 
 #define HLS_SI_TBL_ANALYZE (4*188)
 
+/* clang-format off */
 typedef struct http_priv {
   iptv_input_t  *mi;
   iptv_mux_t    *im;
@@ -58,6 +59,7 @@ typedef struct http_priv {
     unsigned char iv[AES_BLOCK_SIZE];
   } hls_aes128;
 } http_priv_t;
+/* clang-format on */
 
 /***/
 

@@ -175,6 +175,7 @@ mpegts_network_class_notify_bouquet( void *in, const char *lang )
 CLASS_DOC(mpegts_network)
 PROP_DOC(network_discovery)
 
+/* clang-format off */
 const idclass_t mpegts_network_class =
 {
   .ic_class      = "mpegts_network",
@@ -369,6 +370,7 @@ const idclass_t mpegts_network_class =
     {}
   }
 };
+/* clang-format on */
 
 /* ****************************************************************************
  * Class methods

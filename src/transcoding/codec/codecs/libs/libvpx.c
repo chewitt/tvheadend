@@ -73,6 +73,7 @@ codec_profile_libvpx_class_tune_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libvpx_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_video_class,
@@ -152,10 +153,12 @@ static const codec_profile_class_t codec_profile_libvpx_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_libvpx_open,
 };
+/* clang-format on */
 
 
 /* libvpx_vp8 =============================================================== */
 
+/* clang-format off */
 TVHVideoCodec tvh_codec_libvpx_vp8 = {
     .name     = "libvpx",
     .size     = sizeof(tvh_codec_profile_libvpx_t),
@@ -163,6 +166,7 @@ TVHVideoCodec tvh_codec_libvpx_vp8 = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */
 
 
 /* libvpx_vp9 =============================================================== */

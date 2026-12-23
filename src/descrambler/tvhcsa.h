@@ -29,6 +29,7 @@ struct elementary_stream;
 #endif
 #include "tvhlog.h"
 
+/* clang-format off */
 typedef struct tvhcsa
 {
 
@@ -62,6 +63,7 @@ typedef struct tvhcsa
   tvhlog_limit_t tvhcsa_loglimit;
 
 } tvhcsa_t;
+/* clang-format on */
 
 #if ENABLE_TVHCSA
 

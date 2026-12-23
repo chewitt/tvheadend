@@ -943,6 +943,7 @@ PROP_DOC(dvrconfig_windows)
 PROP_DOC(dvrconfig_fanart)
 PROP_DOC(duplicate_handling)
 
+/* clang-format off */
 const idclass_t dvr_config_class = {
   .ic_class      = "dvrconfig",
   .ic_caption    = N_("DVR - Profiles"),
@@ -1591,6 +1592,7 @@ const idclass_t dvr_config_class = {
     {}
   },
 };
+/* clang-format on */
 
 /**
  *

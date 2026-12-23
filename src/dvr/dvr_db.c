@@ -65,6 +65,7 @@ static const void *dvr_entry_class_rating_icon_url_get(void *o);
  *
  */
 
+/* clang-format off */
 static struct strtab schedstatetab[] = {
   { "SCHEDULED",  DVR_SCHEDULED },
   { "RECORDING",  DVR_RECORDING },
@@ -72,6 +73,7 @@ static struct strtab schedstatetab[] = {
   { "NOSTATE",    DVR_NOSTATE   },
   { "MISSEDTM",   DVR_MISSED_TIME }
 };
+/* clang-format on */
 
 const char *
 dvr_entry_sched_state2str(dvr_entry_sched_state_t s)
@@ -79,6 +81,7 @@ dvr_entry_sched_state2str(dvr_entry_sched_state_t s)
   return val2str(s, schedstatetab) ?: "INVALID";
 }
 
+/* clang-format off */
 static struct strtab rsstatetab[] = {
   { "PENDING",    DVR_RS_PENDING },
   { "WAIT",       DVR_RS_WAIT_PROGRAM_START },
@@ -88,6 +91,7 @@ static struct strtab rsstatetab[] = {
   { "EPGWAIT",    DVR_RS_EPG_WAIT },
   { "FINISHED",   DVR_RS_FINISHED }
 };
+/* clang-format on */
 
 const char *
 dvr_entry_rs_state2str(dvr_rs_state_t s)
@@ -4566,6 +4570,7 @@ PROP_DOC(dvr_status)
 PROP_DOC(dvr_start_extra)
 PROP_DOC(dvr_stop_extra)
 
+/* clang-format off */
 const idclass_t dvr_entry_class = {
   .ic_class     = "dvrentry",
   .ic_caption   = N_("Digital Video Recorder"),
@@ -5229,6 +5234,7 @@ const idclass_t dvr_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

@@ -218,6 +218,7 @@ codec_profile_class_profile_list(void *obj, const char *lang)
 
 /* codec_profile_class */
 CLASS_DOC(codec_profile)
+/* clang-format off */
 const codec_profile_class_t codec_profile_class = {
     {
         .ic_class    = "codec_profile",
@@ -322,6 +323,7 @@ const codec_profile_class_t codec_profile_class = {
     .is_copy = tvh_codec_profile_base_is_copy,
     .open    = tvh_codec_profile_base_open,
 };
+/* clang-format on */
 
 
 /* exposed */

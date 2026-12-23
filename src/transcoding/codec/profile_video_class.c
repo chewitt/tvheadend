@@ -258,6 +258,7 @@ codec_profile_video_class_pix_fmt_list(void *obj, const char *lang)
 
 /* codec_profile_video_class */
 
+/* clang-format off */
 const codec_profile_class_t codec_profile_video_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_class,
@@ -377,3 +378,4 @@ const codec_profile_class_t codec_profile_video_class = {
     .is_copy     = (codec_profile_is_copy_meth)tvh_codec_profile_video_is_copy,
     .open        = (codec_profile_open_meth)tvh_codec_profile_video_open,
 };
+/* clang-format on */

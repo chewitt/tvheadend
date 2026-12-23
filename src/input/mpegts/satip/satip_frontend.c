@@ -238,6 +238,7 @@ satip_frontend_specinv_list ( void *o, const char *lang )
 
 CLASS_DOC(satip_frontend)
 
+/* clang-format off */
 const idclass_t satip_frontend_class =
 {
   .ic_super      = &mpegts_input_class,
@@ -349,6 +350,7 @@ const idclass_t satip_frontend_class =
     {}
   }
 };
+/* clang-format on */
 
 static htsmsg_t *
 satip_frontend_dvbt_delsys_list ( void *o, const char *lang )
@@ -361,6 +363,7 @@ satip_frontend_dvbt_delsys_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t satip_frontend_dvbt_class =
 {
   .ic_super      = &satip_frontend_class,
@@ -388,6 +391,7 @@ const idclass_t satip_frontend_dvbt_class =
     {}
   }
 };
+/* clang-format on */
 
 static idnode_set_t *
 satip_frontend_dvbs_class_get_childs ( idnode_t *self )
@@ -469,6 +473,7 @@ satip_frontend_dvbs_delsys_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t satip_frontend_dvbs_class =
 {
   .ic_super      = &satip_frontend_class,
@@ -554,6 +559,7 @@ const idclass_t satip_frontend_dvbs_slave_class =
     {}
   }
 };
+/* clang-format on */
 
 static htsmsg_t *
 satip_frontend_dvbc_delsys_list ( void *o, const char *lang )
@@ -566,6 +572,7 @@ satip_frontend_dvbc_delsys_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t satip_frontend_dvbc_class =
 {
   .ic_super      = &satip_frontend_class,
@@ -623,6 +630,7 @@ const idclass_t satip_frontend_isdb_t_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods

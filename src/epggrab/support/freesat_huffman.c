@@ -36,6 +36,7 @@ struct fsattab {
 #define STOP    '\0'
 #define ESCAPE  '\1'
 
+/* clang-format off */
 struct fsattab fsat_table_1[] = {
 		/*   51                             */
 		{ 0x00000000,  2,  84}, /*    0 'T' */
@@ -5748,6 +5749,7 @@ unsigned fsat_index_2[] = {
 		3158, /* 127 */
 		3160  /* 128 */
 };
+/* clang-format on */
 
 size_t freesat_huffman_decode
   (char *dst, size_t* dstlen, const uint8_t *src, size_t srclen)

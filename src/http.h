@@ -138,6 +138,7 @@ typedef enum http_wsop {
   HTTP_WSOP_PONG = 3
 } http_wsop_t;
 
+/* clang-format off */
 typedef struct http_connection {
   int hc_subsys;
   int hc_fd;
@@ -201,6 +202,7 @@ typedef struct http_connection {
   unsigned int hc_post_len;
 
 } http_connection_t;
+/* clang-format on */
 
 extern void *http_server;
 
@@ -354,6 +356,7 @@ typedef struct http_client_wcmd {
   size_t        wsize;
 } http_client_wcmd_t;
 
+/* clang-format off */
 struct http_client {
 
   TAILQ_ENTRY(http_client) hc_link;
@@ -455,6 +458,7 @@ struct http_client {
   int     (*hc_rtp_data_complete)(http_client_t *hc);
   void    (*hc_conn_closed)  (http_client_t *hc, int err);
 };
+/* clang-format on */
 
 void http_client_init ( void );
 void http_client_done ( void );

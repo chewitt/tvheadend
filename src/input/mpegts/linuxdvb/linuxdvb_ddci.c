@@ -59,6 +59,7 @@ typedef struct linuxdvb_ddci_send_packet
   uint8_t                                 lddci_send_pkt_data[0];
 } linuxdvb_ddci_send_packet_t;
 
+/* clang-format off */
 typedef struct linuxdvb_ddci_send_buffer
 {
   TAILQ_HEAD(,linuxdvb_ddci_send_packet)  lddci_send_buf_queue;
@@ -72,6 +73,7 @@ typedef struct linuxdvb_ddci_send_buffer
   int                                     lddci_send_buf_pkgCntWL;
   int                                     lddci_send_buf_pkgCntRL;
 } linuxdvb_ddci_send_buffer_t;
+/* clang-format on */
 
 typedef struct linuxdvb_ddci_wr_thread
 {
@@ -81,6 +83,7 @@ typedef struct linuxdvb_ddci_wr_thread
   mtimer_t                     lddci_send_buf_stat_tmo;
 } linuxdvb_ddci_wr_thread_t;
 
+/* clang-format off */
 typedef struct linuxdvb_ddci_rd_thread
 {
   linuxdvb_ddci_thread_t;    /* have to be at first */
@@ -112,6 +115,7 @@ struct linuxdvb_ddci
   mpegts_input_t             *lddci_mi;
   const uint8_t              *lddci_prev_tsb;
 };
+/* clang-format on */
 
 
 /* When a DD CI is disabled on the WEB UI, the global lock is held

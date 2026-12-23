@@ -217,6 +217,7 @@ mpegts_input_class_linked_enum( void * self, const char *lang )
 PROP_DOC(priority)
 PROP_DOC(streaming_priority)
 
+/* clang-format off */
 const idclass_t mpegts_input_class =
 {
   .ic_super      = &tvh_input_class,
@@ -359,6 +360,7 @@ const idclass_t mpegts_input_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods

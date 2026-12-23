@@ -36,6 +36,7 @@ const char *prop_ptr;
 /**
  *
  */
+/* clang-format off */
 static const struct strtab typetab[] = {
   { "bool",    PT_BOOL },
   { "int",     PT_INT },
@@ -50,6 +51,7 @@ static const struct strtab typetab[] = {
   { "langstr", PT_LANGSTR },
   { "perm",    PT_PERM },
 };
+/* clang-format on */
 
 
 const property_t *

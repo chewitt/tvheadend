@@ -117,6 +117,7 @@ iptv_input_class_get_title
 }
 
 extern const idclass_t mpegts_input_class;
+/* clang-format off */
 const idclass_t iptv_input_class = {
   .ic_super      = &mpegts_input_class,
   .ic_class      = "iptv_input",
@@ -126,6 +127,7 @@ const idclass_t iptv_input_class = {
     {}
   }
 };
+/* clang-format on */
 
 typedef struct {
   uint32_t active:1;
@@ -318,12 +320,14 @@ iptv_sub_weight(const char *id, const char *fmt, const void *aux, char *tmp, siz
   return tmp;
 }
 
+/* clang-format off */
 static htsstr_substitute_t iptv_input_subst[] = {
   { .id = "m",  .getval = iptv_sub_mux_name },
   { .id = "n",  .getval = iptv_sub_service_name },
   { .id = "w",  .getval = iptv_sub_weight },
   { .id = NULL, .getval = NULL }
 };
+/* clang-format on */
 
 static int
 iptv_input_start_mux ( mpegts_input_t *mi, mpegts_mux_instance_t *mmi, int weight )
@@ -802,6 +806,7 @@ PROP_DOC(priority)
 PROP_DOC(streaming_priority)
 
 extern const idclass_t mpegts_network_class;
+/* clang-format off */
 const idclass_t iptv_network_class = {
   .ic_super      = &mpegts_network_class,
   .ic_class      = "iptv_network",
@@ -916,6 +921,7 @@ const idclass_t iptv_network_class = {
     {}
   }
 };
+/* clang-format on */
 
 static int
 iptv_auto_network_class_url_set( void *in, const void *v )
@@ -941,6 +947,7 @@ iptv_auto_network_class_charset_list(void *o, const char *lang)
 
 PROP_DOC(ignore_path)
 
+/* clang-format off */
 const idclass_t iptv_auto_network_class = {
   .ic_super      = &iptv_network_class,
   .ic_class      = "iptv_auto_network",
@@ -1034,6 +1041,7 @@ const idclass_t iptv_auto_network_class = {
     {}
   }
 };
+/* clang-format on */
 
 static mpegts_mux_t *
 iptv_network_create_mux2

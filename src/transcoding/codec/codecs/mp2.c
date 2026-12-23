@@ -44,6 +44,7 @@ codec_profile_mp2_class_bit_rate_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_mp2_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -66,6 +67,7 @@ static const codec_profile_class_t codec_profile_mp2_class = {
     },
     .open = tvh_codec_profile_mp2_open,
 };
+/* clang-format on */
 
 
 TVHAudioCodec tvh_codec_mp2 = {

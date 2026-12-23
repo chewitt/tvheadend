@@ -534,6 +534,7 @@ tvh_video_context_close(TVHContext *self)
 }
 
 
+/* clang-format off */
 TVHContextType TVHVideoContext = {
     .media_type = AVMEDIA_TYPE_VIDEO,
     .open       = tvh_video_context_open,
@@ -542,3 +543,4 @@ TVHContextType TVHVideoContext = {
     .wrap       = tvh_video_context_wrap,
     .close      = tvh_video_context_close,
 };
+/* clang-format on */

@@ -50,6 +50,7 @@ typedef TAILQ_HEAD(timeshift_index_data_list,timeshift_index_data) timeshift_ind
 /**
  * Timeshift file
  */
+/* clang-format off */
 typedef struct timeshift_file
 {
   int                           wfd;      ///< Write descriptor
@@ -76,6 +77,7 @@ typedef struct timeshift_file
 
   tvh_mutex_t               ram_lock; ///< Mutex for the ram array access
 } timeshift_file_t;
+/* clang-format on */
 
 typedef TAILQ_HEAD(timeshift_file_list,timeshift_file) timeshift_file_list_t;
 
@@ -90,6 +92,7 @@ typedef struct timeshift_seek {
 /**
  *
  */
+/* clang-format off */
 typedef struct timeshift {
   // Note: input MUST BE FIRST in struct
   streaming_target_t          input;      ///< Input source
@@ -140,6 +143,7 @@ typedef struct timeshift {
   streaming_start_t          *smt_play;   ///< Stream info currently sent to the client
 
 } timeshift_t;
+/* clang-format on */
 
 /*
  *

@@ -1756,6 +1756,7 @@ page_size_get_ui_list ( void *p, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static idnode_slist_t access_entry_class_change_slist[] = {
   {
     .id   = "change_rights",
@@ -1824,6 +1825,7 @@ static idnode_slist_t access_entry_class_change_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 access_entry_class_change_enum ( void *obj, const char *lang )
@@ -1850,6 +1852,7 @@ access_entry_class_change_set ( void *obj, const void *p )
 }
 
 
+/* clang-format off */
 static idnode_slist_t access_entry_class_streaming_slist[] = {
   {
     .id   = "basic",
@@ -1868,6 +1871,7 @@ static idnode_slist_t access_entry_class_streaming_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 access_entry_class_streaming_enum ( void *obj, const char *lang )
@@ -1893,6 +1897,7 @@ access_entry_class_streaming_set ( void *obj, const void *p )
   return idnode_slist_set(obj, access_entry_class_streaming_slist, p);
 }
 
+/* clang-format off */
 static idnode_slist_t access_entry_class_dvr_slist[] = {
   {
     .id   = "basic",
@@ -1921,6 +1926,7 @@ static idnode_slist_t access_entry_class_dvr_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 access_entry_class_dvr_enum ( void *obj, const char *lang )
@@ -1956,6 +1962,7 @@ PROP_DOC(change_parameters)
 PROP_DOC(xmltv_output_format)
 PROP_DOC(htsp_output_format)
 
+/* clang-format off */
 const idclass_t access_entry_class = {
   .ic_class      = "access",
   .ic_caption    = N_("Users - Access Entries"),
@@ -2248,6 +2255,7 @@ const idclass_t access_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Password table
@@ -2468,6 +2476,7 @@ passwd_entry_class_auth_reset_set ( void *obj, idnode_slist_t *entry, int val )
   return 0;
 }
 
+/* clang-format off */
 static idnode_slist_t passwd_entry_class_auth_slist[] = {
   {
     .id   = "enable",
@@ -2483,6 +2492,7 @@ static idnode_slist_t passwd_entry_class_auth_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 passwd_entry_class_auth_enum ( void *obj, const char *lang )
@@ -2512,6 +2522,7 @@ CLASS_DOC(passwd)
 PROP_DOC(auth)
 PROP_DOC(authcode)
 
+/* clang-format off */
 const idclass_t passwd_entry_class = {
   .ic_class      = "passwd",
   .ic_caption    = N_("Users - Passwords"),
@@ -2594,6 +2605,7 @@ const idclass_t passwd_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  * IP block list
@@ -2689,6 +2701,7 @@ ipblock_entry_class_prefix_get(void *o)
 
 CLASS_DOC(ipblocking)
 
+/* clang-format off */
 const idclass_t ipblock_entry_class = {
   .ic_class      = "ipblocking",
   .ic_caption    = N_("Users - IP Blocking"),
@@ -2725,6 +2738,7 @@ const idclass_t ipblock_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

@@ -644,6 +644,7 @@ static htsmsg_t *satip_server_class_rtptcpsize_list ( void *o, const char *lang 
 CLASS_DOC(satip_server)
 PROP_DOC(satip_muxhandling)
 
+/* clang-format off */
 const idclass_t satip_server_class = {
   .ic_snode      = (idnode_t *)&satip_server_conf,
   .ic_class      = "satip_server",
@@ -977,6 +978,7 @@ const idclass_t satip_server_class = {
     {}
   },
 };
+/* clang-format on */
 
 /*
  *

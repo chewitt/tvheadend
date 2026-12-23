@@ -131,6 +131,7 @@ mpegts_service_class_load(struct idnode *self, htsmsg_t *c)
 CLASS_DOC(mpegts_service)
 PROP_DOC(eit_processing)
 
+/* clang-format off */
 const idclass_t mpegts_service_class =
 {
   .ic_super      = &service_class,
@@ -336,6 +337,7 @@ const idclass_t mpegts_service_class =
     {},
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods
@@ -1076,6 +1078,7 @@ mpegts_service_autoenable( mpegts_service_t *s, const char *where )
  * Raw MPEGTS Service
  */
 
+/* clang-format off */
 const idclass_t mpegts_service_raw_class =
 {
   .ic_super      = &service_raw_class,
@@ -1083,6 +1086,7 @@ const idclass_t mpegts_service_raw_class =
   .ic_caption    = N_("MPEG-TS raw service"),
   .ic_properties = NULL
 };
+/* clang-format on */
 
 static void
 mpegts_service_raw_setsourceinfo(service_t *t, source_info_t *si)

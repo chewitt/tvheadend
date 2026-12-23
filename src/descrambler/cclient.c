@@ -1347,6 +1347,7 @@ cc_conf_changed(caclient_t *cac)
 /**
  *
  */
+/* clang-format off */
 const idclass_t caclient_cc_class =
 {
   .ic_super      = &caclient_class,
@@ -1438,3 +1439,4 @@ const idclass_t caclient_cc_class =
     { }
   }
 };
+/* clang-format on */

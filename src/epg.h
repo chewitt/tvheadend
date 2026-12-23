@@ -178,6 +178,7 @@ typedef struct epg_object_ops {
 } epg_object_ops_t;
 
 /* Object */
+/* clang-format off */
 struct epg_object
 {
   RB_ENTRY(epg_object)    id_link;    ///< Global (ID) link
@@ -197,6 +198,7 @@ struct epg_object
 
   epg_object_ops_t       *ops;        ///< Operations on the object
 };
+/* clang-format on */
 
 /* Get an object by ID (special case usage) */
 epg_object_t *epg_object_find_by_id  ( uint32_t id, epg_object_type_t type );
@@ -268,6 +270,7 @@ epg_set_t *epg_set_broadcast_find_by_uri
  * ***********************************************************************/
 
 /* Object */
+/* clang-format off */
 struct epg_broadcast
 {
   epg_object_t;                                ///< Parent object
@@ -333,6 +336,7 @@ struct epg_broadcast
                                                ///< year since we only get year not month and day.
   char                       *xmltv_eid;       ///< XMLTV (or other) unique event identifier
 };
+/* clang-format on */
 
 /* Lookup */
 epg_broadcast_t *epg_broadcast_find_by_time
@@ -543,6 +547,7 @@ typedef struct epg_filter_num {
   epg_comp_t comp;
 } epg_filter_num_t;
 
+/* clang-format off */
 typedef struct epg_query {
   /* Configuration */
   char             *lang;
@@ -600,6 +605,7 @@ typedef struct epg_query {
   uint32_t          entries;
   uint32_t          allocated;
 } epg_query_t;
+/* clang-format on */
 
 epg_broadcast_t  **epg_query(epg_query_t *eq, access_t *perm);
 void epg_query_free(epg_query_t *eq);

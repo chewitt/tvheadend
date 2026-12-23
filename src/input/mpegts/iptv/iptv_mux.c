@@ -102,6 +102,7 @@ iptv_mux_libav_enum ( void *o, const char *lang )
 }
 #endif
 
+/* clang-format off */
 const idclass_t iptv_mux_class =
 {
   .ic_super      = &mpegts_mux_class,
@@ -305,6 +306,7 @@ const idclass_t iptv_mux_class =
     {}
   }
 };
+/* clang-format on */
 
 static htsmsg_t *
 iptv_mux_config_save ( mpegts_mux_t *mm, char *filename, size_t fsize )

@@ -23,6 +23,7 @@
 
 /* aac ====================================================================== */
 // see aacenc_profiles[] ffmpeg-7.0/libavcodec/aacenctab.h + AV_PROFILE_UNKNOWN
+/* clang-format off */
 static const AVProfile aac_profiles[] = {
     { FF_AV_PROFILE_AAC_MAIN,      "Main" },
     { FF_AV_PROFILE_AAC_LOW,       "LC" },
@@ -30,6 +31,7 @@ static const AVProfile aac_profiles[] = {
     { FF_AV_PROFILE_MPEG2_AAC_LOW, "MPEG2_LC" },
     { FF_AV_PROFILE_UNKNOWN },
 };
+/* clang-format on */
 
 #if LIBAVCODEC_VERSION_MAJOR > 59
 // see aac_normal_chan_layouts[7] in ffmpeg-7.0/libavcodec/aacenctab.h + NULL termination
@@ -91,6 +93,7 @@ codec_profile_aac_class_coder_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_aac_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -135,6 +138,7 @@ static const codec_profile_class_t codec_profile_aac_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_aac_open,
 };
+/* clang-format on */
 
 
 static void
@@ -146,6 +150,7 @@ tvh_codec_profile_aac_destroy(TVHCodecProfile *_self)
 }
 
 
+/* clang-format off */
 TVHAudioCodec tvh_codec_aac = {
     .name            = "aac",
     .size            = sizeof(tvh_codec_profile_aac_t),
@@ -155,3 +160,4 @@ TVHAudioCodec tvh_codec_aac = {
     .profile_destroy = tvh_codec_profile_aac_destroy,
     .channel_layouts = aac_channel_layouts,
 };
+/* clang-format on */

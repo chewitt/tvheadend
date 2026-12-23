@@ -39,6 +39,7 @@ struct tvhdhomerun_device_info
   char *uuid;
 };
 
+/* clang-format off */
 struct tvhdhomerun_device
 {
   tvh_hardware_t;
@@ -68,9 +69,11 @@ struct tvhdhomerun_device
   char                      *hd_override_type;
 
 };
+/* clang-format on */
 
 #define HDHOMERUN_MAX_PIDS 32
 
+/* clang-format off */
 struct tvhdhomerun_frontend
 {
   mpegts_input_t;
@@ -117,6 +120,7 @@ struct tvhdhomerun_frontend
   mpegts_mux_instance_t         *hf_mmi;
 
 };
+/* clang-format on */
 
 /*
  * Methods

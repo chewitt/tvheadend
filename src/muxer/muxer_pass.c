@@ -32,6 +32,7 @@
 
 #define PASS_PID_COUNT 8192
 
+/* clang-format off */
 typedef struct pass_muxer {
   muxer_t;
 
@@ -75,6 +76,7 @@ typedef struct pass_muxer {
   mpegts_psi_table_t pm_eit;
 
 } pass_muxer_t;
+/* clang-format on */
 
 
 static void

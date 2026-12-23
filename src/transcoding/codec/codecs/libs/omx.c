@@ -50,6 +50,7 @@ tvh_codec_profile_omx_open(tvh_codec_profile_omx_t *self, AVDictionary **opts)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_omx_class = {
     {
         .ic_super   = (idclass_t *)&codec_profile_video_class,
@@ -102,6 +103,7 @@ static const codec_profile_class_t codec_profile_omx_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_omx_open,
 };
+/* clang-format on */
 
 
 /* h264_omx ================================================================= */

@@ -66,6 +66,7 @@ typedef struct tvhlog_msg
   struct timeval           time;
 } tvhlog_msg_t;
 
+/* clang-format off */
 static const char *logtxtmeta[9][2] = {
   {"EMERGENCY", "\033[31m"},
   {"ALERT",     "\033[31m"},
@@ -186,12 +187,14 @@ tvhlog_subsys_t tvhlog_subsystems[] = {
   [LS_RATINGLABELS]  = { "ratinglabels",  N_("Rating Labels") },
 
 };
+/* clang-format on */
 
 /*
  * logging transcoding
  */
 #define SUB_SYSTEM_TRANSCODE_NAME_LENGHT_MAX 64
 // name (2nd parameter) has max 64 chars
+/* clang-format off */
 tvhlog_subsys_t tvhlog_transcode_subsystems[] = {
     [LST_NONE]          = { "",              N_("") },
     [LST_AUDIO]         = { "audio",         N_("Audio") },
@@ -213,6 +216,7 @@ tvhlog_subsys_t tvhlog_transcode_subsystems[] = {
     [LST_VAAPI]         = { "vaapi",         N_("VA-API") },
     [LST_VAINFO]        = { "vainfo",        N_("VAINFO") },
 };
+/* clang-format on */
 
 // delimiter ': ' has 2 chars
 #define SUB_SYSTEM_TRANSCODE_DELIMITER_LENGTH 2
@@ -823,6 +827,7 @@ idnode_t tvhlog_conf = {
 
 CLASS_DOC(debugging)
 
+/* clang-format off */
 const idclass_t tvhlog_conf_class = {
   .ic_snode      = &tvhlog_conf,
   .ic_class      = "tvhlog_conf",
@@ -925,3 +930,4 @@ const idclass_t tvhlog_conf_class = {
     {}
   }
 };
+/* clang-format on */

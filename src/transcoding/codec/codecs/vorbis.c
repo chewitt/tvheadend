@@ -45,6 +45,7 @@ static const uint64_t vorbis_channel_layouts[] = {
 #endif
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_vorbis_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -77,3 +78,4 @@ TVHAudioCodec tvh_codec_vorbis = {
     .profile_destroy = tvh_codec_profile_audio_destroy,
     .channel_layouts = vorbis_channel_layouts,
 };
+/* clang-format on */

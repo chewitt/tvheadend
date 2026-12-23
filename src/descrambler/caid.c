@@ -25,6 +25,7 @@ struct caid_tab {
   uint16_t mask;
 };
 
+/* clang-format off */
 static struct caid_tab caidnametab[] = {
   { "Seca",             0x0100, 0xff00 },
   { "CCETT",            0x0200, 0xff00 },
@@ -76,6 +77,7 @@ static struct caid_tab caidnametab[] = {
   { "Verimatrix",       0x5601, 0xffff },
   { "DRECrypt",         0x7be0, 0xfffe },
 };
+/* clang-format on */
 
 const char *
 caid2name(uint16_t caid)

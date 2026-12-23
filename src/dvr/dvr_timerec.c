@@ -519,6 +519,7 @@ dvr_timerec_entry_class_owner_opts(void *o, uint32_t opts)
 CLASS_DOC(dvrtimerec)
 PROP_DOC(dvr_timerec_title_format)
 
+/* clang-format off */
 const idclass_t dvr_timerec_entry_class = {
   .ic_class      = "dvrtimerec",
   .ic_caption    = N_("DVR - Time-based Recording (Timers)"),
@@ -683,6 +684,7 @@ const idclass_t dvr_timerec_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

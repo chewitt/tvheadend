@@ -34,6 +34,7 @@ typedef void (parse_callback_t)
   (parser_t *t, parser_es_t *st, const uint8_t *data, int len, int start);
 
 /* parser elementary stream */
+/* clang-format off */
 struct parser_es {
   elementary_stream_t;
   /* Parent */
@@ -70,6 +71,7 @@ struct parser_es {
   int64_t   es_last_pcr_dts;
   tvhlog_limit_t es_pcr_log;
 };
+/* clang-format on */
 
 /* parser internal structure */
 struct parser {

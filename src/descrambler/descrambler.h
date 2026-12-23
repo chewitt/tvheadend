@@ -85,6 +85,7 @@ typedef struct th_descrambler_key {
   tvhlog_limit_t key_loglimit;
 } th_descrambler_key_t;
 
+/* clang-format off */
 typedef struct th_descrambler_runtime {
   th_descrambler_t *dr_descrambler;
   struct service *dr_service;
@@ -113,6 +114,7 @@ typedef struct th_descrambler_runtime {
   uint32_t dr_initial_paritycheck;
   tvhlog_limit_t dr_loglimit_key;
 } th_descrambler_runtime_t;
+/* clang-format on */
 
 typedef void (*descrambler_section_callback_t)
   (void *opaque, int pid, const uint8_t *section, int section_len, int emm);

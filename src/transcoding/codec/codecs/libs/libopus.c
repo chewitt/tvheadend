@@ -69,6 +69,7 @@ codec_profile_libopus_class_application_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libopus_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -127,6 +128,7 @@ static const codec_profile_class_t codec_profile_libopus_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_libopus_open,
 };
+/* clang-format on */
 
 
 TVHAudioCodec tvh_codec_libopus = {

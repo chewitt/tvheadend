@@ -995,12 +995,14 @@ static void _epg_broadcast_updated ( void *eo )
   ebc->image_changes = 0;
 }
 
+/* clang-format off */
 static epg_object_ops_t _epg_broadcast_ops = {
   .getref  = _epg_object_getref,
   .putref  = _epg_object_putref,
   .destroy = _epg_broadcast_destroy,
   .update  = _epg_broadcast_updated,
 };
+/* clang-format on */
 
 static epg_broadcast_t **_epg_broadcast_skel ( void )
 {
@@ -2047,6 +2049,7 @@ epg_broadcast_t *epg_broadcast_deserialize
 // http://www.etsi.org/deliver/etsi_en/300400_300499/300468/01.11.01_60/en_300468v011101p.pdf
 
 #define C_ (const char *[])
+/* clang-format off */
 static const char **_epg_genre_names[16][16] = {
   { /* 00 */
     C_{ "", NULL  }
@@ -2232,6 +2235,7 @@ static const char **_epg_genre_names[16][16] = {
     C_{ N_("Leisure hobbies"), NULL },
   }
 };
+/* clang-format on */
 
 static const char *_genre_get_name(int a, int b, const char *lang)
 {

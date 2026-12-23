@@ -737,6 +737,7 @@ parse_aac(parser_t *t, parser_es_t *st, const uint8_t *data,
 /**
  * MPEG layer 1/2/3 parser
  */
+/* clang-format off */
 static const int mpa_br[2][3][16] = {
 {
   {0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448, 0},
@@ -749,6 +750,7 @@ static const int mpa_br[2][3][16] = {
   {0,  8, 16, 24,  32,  40,  48,  56,  64,  80,  96, 112, 128, 144, 160, 0},
 }
 };
+/* clang-format on */
 
 static const int mpa_sr[4]  = {44100, 48000, 32000, 0};
 static const int mpa_sri[4] = {4,     3,     5,     0};
@@ -863,6 +865,7 @@ static void parse_pes_mpa(parser_t *t, parser_es_t *st,
  */
 static const int ac3_freq_tab[4] = {48000, 44100, 32000, 0};
 
+/* clang-format off */
 static const uint16_t ac3_frame_size_tab[38][3] = {
     { 64,   69,   96   },
     { 64,   70,   96   },
@@ -903,6 +906,7 @@ static const uint16_t ac3_frame_size_tab[38][3] = {
     { 1280, 1393, 1920 },
     { 1280, 1394, 1920 },
 };
+/* clang-format on */
 
 /**
  * Inspect 6 bytes (E)AC3 header
@@ -1132,6 +1136,7 @@ parser_set_stream_vparam(parser_es_t *st, int width, int height,
 }
 
 
+/* clang-format off */
 static const uint8_t mpeg2_aspect[16][2]={
     {0,1},
     {1,1},
@@ -1150,6 +1155,7 @@ static const uint8_t mpeg2_aspect[16][2]={
     {0,1},
     {0,1},
 };
+/* clang-format on */
 
 
 /**

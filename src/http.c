@@ -38,6 +38,7 @@ static int http_server_running;
 static tvh_mutex_t http_paths_mutex = TVH_THREAD_MUTEX_INITIALIZER;
 static http_path_list_t http_paths;
 
+/* clang-format off */
 static struct strtab HTTP_cmdtab[] = {
   { "NONE",          HTTP_CMD_NONE },
   { "GET",           HTTP_CMD_GET },
@@ -59,6 +60,7 @@ static struct strtab HTTP_versiontab[] = {
   { "HTTP/1.1",        HTTP_VERSION_1_1 },
   { "RTSP/1.0",        RTSP_VERSION_1_0 },
 };
+/* clang-format on */
 
 /**
  *

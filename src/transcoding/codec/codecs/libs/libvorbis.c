@@ -73,6 +73,7 @@ tvh_codec_profile_libvorbis_open(TVHCodecProfile *self, AVDictionary **opts)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libvorbis_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -115,3 +116,4 @@ TVHAudioCodec tvh_codec_libvorbis = {
     .profile_init    = tvh_codec_profile_audio_init,
     .profile_destroy = tvh_codec_profile_audio_destroy,
 };
+/* clang-format on */

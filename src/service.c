@@ -156,6 +156,7 @@ service_type_auto_list ( void *o, const char *lang )
 
 PROP_DOC(servicechecking)
 
+/* clang-format off */
 const idclass_t service_class = {
   .ic_class      = "service",
   .ic_caption    = N_("Service"),
@@ -248,6 +249,7 @@ const idclass_t service_raw_class = {
   .ic_get_title  = service_class_get_title,
   .ic_properties = NULL
 };
+/* clang-format on */
 
 /**
  * Service lock must be held

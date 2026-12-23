@@ -152,6 +152,7 @@ struct mpegts_table_mux_cb
               const uint8_t dtag, const uint8_t *dptr, int dlen );
 };
 
+/* clang-format off */
 typedef struct mpegts_pid_sub
 {
   RB_ENTRY(mpegts_pid_sub) mps_link;
@@ -195,6 +196,7 @@ typedef struct mpegts_pid_sub
   int   mps_weight;
   void *mps_owner;
 } mpegts_pid_sub_t;
+/* clang-format on */
 
 typedef struct mpegts_pid
 {
@@ -316,6 +318,7 @@ struct mpegts_network_link
 };
 
 /* Network */
+/* clang-format off */
 struct mpegts_network
 {
   idnode_t                   mn_id;
@@ -382,6 +385,7 @@ struct mpegts_network
   int      mn_localtime;
   int      mn_satpos;
 };
+/* clang-format on */
 
 typedef enum mpegts_mux_scan_state
 {
@@ -427,6 +431,7 @@ enum mpegts_mux_ac3_flag
 };
 
 /* Multiplex */
+/* clang-format off */
 struct mpegts_mux
 {
   idnode_t mm_id;
@@ -541,6 +546,7 @@ struct mpegts_mux
   int      mm_eit_tsid_nocheck;
   uint16_t mm_sid_filter;
 };
+/* clang-format on */
 
 #define PREFCAPID_OFF      0
 #define PREFCAPID_ON       1
@@ -552,6 +558,7 @@ struct mpegts_mux
 #define SVC_PROCESS_SUBTITLE_PREPEND  3
 
 /* Service */
+/* clang-format off */
 struct mpegts_service
 {
   service_t; // Parent
@@ -638,6 +645,7 @@ struct mpegts_service
   mpegts_table_t *s_cat_mon; ///< Table entry for monitoring CAT
 
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Physical Network
@@ -674,6 +682,7 @@ enum mpegts_input_is_enabled {
 };
 
 /* Input source */
+/* clang-format off */
 struct mpegts_input
 {
   tvh_input_t;
@@ -770,6 +779,7 @@ struct mpegts_input
   void (*mi_empty_status)   (mpegts_input_t*, tvh_input_stream_t *);
   idnode_set_t *(*mi_network_list) (mpegts_input_t*);
 };
+/* clang-format on */
 
 /* ****************************************************************************
  * Lists

@@ -258,12 +258,14 @@ dvb_fs_mux_add ( mpegts_table_t *mt, mpegts_mux_t *mm, mpegts_mux_t *mux )
 /**
  * Tables for delivery descriptor parsing
  */
+/* clang-format off */
 static const dvb_fe_code_rate_t fec_tab [16] = {
   DVB_FEC_AUTO,   DVB_FEC_1_2,   DVB_FEC_2_3,   DVB_FEC_3_4,
   DVB_FEC_5_6,    DVB_FEC_7_8,   DVB_FEC_8_9,   DVB_FEC_3_5,
   DVB_FEC_4_5,    DVB_FEC_9_10,  DVB_FEC_NONE,  DVB_FEC_NONE,
   DVB_FEC_NONE,   DVB_FEC_NONE,  DVB_FEC_NONE,  DVB_FEC_NONE
 };
+/* clang-format on */
 
 /*
  * Satellite delivery descriptor
@@ -823,6 +825,7 @@ dvb_freesat_completed
  * UK BSkyB
  */
 
+/* clang-format off */
 static struct strtab bskyb_regions[] = {
   { "Atherstone",                  19 },
   { "Border England",              12 },
@@ -872,6 +875,7 @@ static struct strtab bskyb_regions[] = {
   { "West Dorset",                 67 },
   { "Westcountry",                  6 },
 };
+/* clang-format on */
 
 static void
 dvb_bskyb_local_channels

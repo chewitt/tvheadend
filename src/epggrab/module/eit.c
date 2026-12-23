@@ -111,6 +111,7 @@ static TAILQ_HEAD(, eit_private) eit_private_list;
  * Status handling
  * ***********************************************************************/
 
+/* clang-format off */
 typedef struct eit_event
 {
   char              uri[529];
@@ -143,6 +144,7 @@ typedef struct eit_event
   uint16_t          copyright_year;
 
 } eit_event_t;
+/* clang-format on */
 
 
 /*
@@ -1783,6 +1785,7 @@ epggrab_mod_eit_class_short_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static const idclass_t epggrab_mod_eit_class = {
   .ic_super      = &epggrab_mod_ota_scraper_class,
   .ic_class      = "epggrab_mod_eit",
@@ -1812,6 +1815,7 @@ static const idclass_t epggrab_mod_eit_class = {
     {}
   }
 };
+/* clang-format on */
 
 static eit_module_t *eit_module_ota_create
   ( const char *id, int subsys, const char *saveid,

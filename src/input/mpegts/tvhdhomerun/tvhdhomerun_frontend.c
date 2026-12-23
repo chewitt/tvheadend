@@ -643,6 +643,7 @@ tvhdhomerun_frontend_save ( tvhdhomerun_frontend_t *hfe, htsmsg_t *fe )
 }
 
 
+/* clang-format off */
 const idclass_t tvhdhomerun_frontend_class =
 {
   .ic_super      = &mpegts_input_class,
@@ -720,6 +721,7 @@ const idclass_t tvhdhomerun_frontend_isdbt_class =
     {}
   }
 };
+/* clang-format on */
 
 static mpegts_network_t *
 tvhdhomerun_frontend_wizard_network ( tvhdhomerun_frontend_t *hfe )

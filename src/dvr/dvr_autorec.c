@@ -1131,6 +1131,7 @@ PROP_DOC(autorec_directory)
   .list     = dvr_autorec_entry_category_list
 
 
+/* clang-format off */
 const idclass_t dvr_autorec_entry_class = {
   .ic_class      = "dvrautorec",
   .ic_caption    = N_("DVR - Auto-recording (Autorecs)"),
@@ -1495,6 +1496,7 @@ const idclass_t dvr_autorec_entry_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

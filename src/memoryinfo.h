@@ -25,6 +25,7 @@ struct memoryinfo;
 
 typedef void (*memoryinfo_cb_t)(struct memoryinfo *my);
 
+/* clang-format off */
 typedef struct memoryinfo {
   idnode_t               my_idnode;
   LIST_ENTRY(memoryinfo) my_link;
@@ -36,6 +37,7 @@ typedef struct memoryinfo {
   int64_t                my_count;
   int64_t                my_peak_count;
 } memoryinfo_t;
+/* clang-format on */
 
 LIST_HEAD(memoryinfo_list, memoryinfo);
 

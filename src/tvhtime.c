@@ -22,6 +22,7 @@
 #define NTPD_UNIT	2
 
 #if !ENABLE_ANDROID
+/* clang-format off */
 typedef struct
 {
   int    mode; /* 0 - if valid set
@@ -43,6 +44,7 @@ typedef struct
   int    valid;
   int    pad[10];
 } ntp_shm_t;
+/* clang-format on */
 
 static ntp_shm_t *
 ntp_shm_init ( void )

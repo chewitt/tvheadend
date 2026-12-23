@@ -110,6 +110,7 @@ extern const idclass_t linuxdvb_diseqc_class;
 
 CLASS_DOC(linuxdvb_satconf)
 
+/* clang-format off */
 const idclass_t linuxdvb_switch_class =
 {
   .ic_super       = &linuxdvb_diseqc_class,
@@ -164,6 +165,7 @@ const idclass_t linuxdvb_switch_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods

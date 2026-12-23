@@ -190,6 +190,7 @@ timeshift_conf_class_ram_size_set ( void *o, const void *v )
 
 CLASS_DOC(timeshift)
 
+/* clang-format off */
 const idclass_t timeshift_conf_class = {
   .ic_snode      = &timeshift_conf.idnode,
   .ic_class      = "timeshift",
@@ -314,6 +315,7 @@ const idclass_t timeshift_conf_class = {
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Process a packet

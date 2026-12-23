@@ -100,12 +100,14 @@ tvh_crc32(const uint8_t *data, size_t datalen, uint32_t crc)
 /**
  *
  */
+/* clang-format off */
 static const int sample_rates[16] = {
     96000, 88200, 64000, 48000,
     44100, 32000, 24000, 22050,
     16000, 12000, 11025,  8000,
      7350,     0,     0,     0
 };
+/* clang-format on */
 
 /**
  *
@@ -170,6 +172,7 @@ hexdump(const char *pfx, const uint8_t *data, int len)
 
 
 /* ---------------- private code */
+/* clang-format off */
 static const uint8_t map2[] =
 {
     0x3e, 0xff, 0xff, 0xff, 0x3f, 0x34, 0x35, 0x36,
@@ -183,6 +186,7 @@ static const uint8_t map2[] =
     0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x2b,
     0x2c, 0x2d, 0x2e, 0x2f, 0x30, 0x31, 0x32, 0x33
 };
+/* clang-format on */
 
 int 
 base64_decode(uint8_t *out, const char *in, int out_size)

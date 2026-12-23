@@ -260,6 +260,7 @@ caclient_class_status_get(void *o)
 
 CLASS_DOC(caclient)
 
+/* clang-format off */
 const idclass_t caclient_class =
 {
   .ic_class      = "caclient",
@@ -334,6 +335,7 @@ const idclass_t caclient_class =
     { }
   }
 };
+/* clang-format on */
 
 void
 caclient_start ( struct service *t )

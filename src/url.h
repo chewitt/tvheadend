@@ -24,6 +24,7 @@
 #include <string.h>
 
 /* URL structure */
+/* clang-format off */
 typedef struct url
 {
   char  *scheme;
@@ -36,6 +37,7 @@ typedef struct url
   char  *frag;
   char  *raw;
 } url_t;
+/* clang-format on */
 
 static inline void urlinit ( url_t *url ) { memset(url, 0, sizeof(*url)); }
 void urlreset ( url_t *url );

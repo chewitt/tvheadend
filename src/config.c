@@ -2270,6 +2270,7 @@ PROP_DOC(viewlevel_config)
 PROP_DOC(themes)
 PROP_DOC(page_size)
 
+/* clang-format off */
 const idclass_t config_class = {
   .ic_snode      = &config.idnode,
   .ic_class      = "config",
@@ -2950,6 +2951,7 @@ const idclass_t config_class = {
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Access routines

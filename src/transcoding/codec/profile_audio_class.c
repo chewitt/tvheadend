@@ -279,6 +279,7 @@ codec_profile_audio_class_channel_layout_list(void *obj, const char *lang)
 
 /* codec_profile_audio_class */
 
+/* clang-format off */
 const codec_profile_class_t codec_profile_audio_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_class,
@@ -366,3 +367,4 @@ const codec_profile_class_t codec_profile_audio_class = {
     .is_copy = (codec_profile_is_copy_meth)tvh_codec_profile_audio_is_copy,
     .open    = (codec_profile_open_meth)tvh_codec_profile_audio_open,
 };
+/* clang-format on */

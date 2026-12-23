@@ -249,6 +249,7 @@ typedef struct capmt_adapter {
 /**
  *
  */
+/* clang-format off */
 typedef struct capmt {
   caclient_t;
 
@@ -296,6 +297,7 @@ typedef struct capmt {
     uint8_t cw[16];
   } capmt_last_key;
 } capmt_t;
+/* clang-format on */
 
 static void capmt_enumerate_services(capmt_t *capmt, int force);
 static void capmt_notify_server(capmt_t *capmt, capmt_service_t *ct, int force);
@@ -2724,6 +2726,7 @@ capmt_free(caclient_t *cac)
 /**
  *
  */
+/* clang-format off */
 static const struct strtab caclient_capmt_oscam_mode_tab[] = {
 #ifdef CAPMT_OSCAM_NET_PROTO
   { N_("OSCam net protocol (rev >= 10389)"), CAPMT_OSCAM_NET_PROTO },
@@ -2747,6 +2750,7 @@ static const struct strtab caclient_capmt_oscam_mode_tab[] = {
   { N_("Wrapper (capmt_ca.so)"),             CAPMT_OSCAM_SO_WRAPPER },
 #endif
 };
+/* clang-format on */
 
 static void
 capmt_conf_changed(caclient_t *cac)
@@ -2826,6 +2830,7 @@ caclient_capmt_class_pmtmode_list ( void *o, const char *lang )
 
 CLASS_DOC(caclient)
 
+/* clang-format off */
 const idclass_t caclient_capmt_class =
 {
   .ic_super      = &caclient_class,
@@ -2882,6 +2887,7 @@ const idclass_t caclient_capmt_class =
     { }
   }
 };
+/* clang-format on */
 
 /*
  *

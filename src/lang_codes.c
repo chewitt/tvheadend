@@ -26,6 +26,7 @@
  * Code list
  * *************************************************************************/
 
+/* clang-format off */
 const lang_code_t lang_codes[] = {
   { "und", NULL, NULL , "Undetermined" },
   { "aar", "aa", NULL , "Afar" },
@@ -496,6 +497,7 @@ const lang_code_t lang_codes[] = {
   { "zza", NULL, NULL , "Zazaki" },
   { NULL, NULL, NULL, NULL }
 };
+/* clang-format on */
 
 lang_code_lookup_t* lang_codes_code2b = NULL;
 lang_code_lookup_t* lang_codes_code1 = NULL;

@@ -186,6 +186,7 @@ tvhdhomerun_device_class_get_ip_address ( void *obj )
   return &prop_sbuf_ptr;
 }
 
+/* clang-format off */
 const idclass_t tvhdhomerun_device_class =
 {
   .ic_class      = "tvhdhomerun_client",
@@ -250,6 +251,7 @@ const idclass_t tvhdhomerun_device_class =
     {}
   }
 };
+/* clang-format on */
 
 
 static void

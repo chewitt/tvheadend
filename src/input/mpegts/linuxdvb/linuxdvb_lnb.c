@@ -53,6 +53,7 @@ linuxdvb_lnb_class_get_title
 
 extern const idclass_t linuxdvb_diseqc_class;
 
+/* clang-format off */
 const idclass_t linuxdvb_lnb_class =
 {
   .ic_super       = &linuxdvb_diseqc_class,
@@ -84,6 +85,7 @@ const idclass_t linuxdvb_lnb_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Control functions
@@ -208,6 +210,7 @@ linuxdvb_lnb_bandstack_pol
  * Static list
  * *************************************************************************/
 
+/* clang-format off */
 linuxdvb_lnb_conf_t linuxdvb_lnb_all[] = {
   {
     { {
@@ -406,6 +409,7 @@ linuxdvb_lnb_conf_t linuxdvb_lnb_all[] = {
     .lnb_switch = 11800000,
   },
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Create / Config

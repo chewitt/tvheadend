@@ -39,6 +39,7 @@ static void mpegts_mux_do_stop ( mpegts_mux_t *mm, int delconf );
  * Mux instance (input linkage)
  * ***************************************************************************/
 
+/* clang-format off */
 const idclass_t mpegts_mux_instance_class =
 {
   .ic_super      = &tvh_input_instance_class,
@@ -46,6 +47,7 @@ const idclass_t mpegts_mux_instance_class =
   .ic_caption    = N_("MPEG-TS multiplex PHY"),
   .ic_perm_def   = ACCESS_ADMIN
 };
+/* clang-format on */
 
 void
 mpegts_mux_instance_delete
@@ -397,14 +399,17 @@ mpegts_mux_class_get_name ( void *ptr )
 }
 
 static struct strtab
+/* clang-format off */
 scan_state_tab[] = {
   { N_("IDLE"),        MM_SCAN_STATE_IDLE },
   { N_("PEND"),        MM_SCAN_STATE_PEND },
   { N_("IDLE PEND"),   MM_SCAN_STATE_IPEND },
   { N_("ACTIVE"),      MM_SCAN_STATE_ACTIVE },
 };
+/* clang-format on */
 
 static struct strtab
+/* clang-format off */
 scan_result_tab[] = {
  { N_("NONE"),         MM_SCAN_NONE },
  { N_("OK"),           MM_SCAN_OK   },
@@ -412,6 +417,7 @@ scan_result_tab[] = {
  { N_("OK (partial)"), MM_SCAN_PARTIAL },
  { N_("IGNORE"),       MM_SCAN_IGNORE },
 };
+/* clang-format on */
 
 int
 mpegts_mux_class_scan_state_set ( void *o, const void *p )
@@ -518,6 +524,7 @@ mpegts_mux_ac3_list ( void *o, const char *lang )
 
 CLASS_DOC(mpegts_mux)
 
+/* clang-format off */
 const idclass_t mpegts_mux_class =
 {
   .ic_class      = "mpegts_mux",
@@ -730,6 +737,7 @@ const idclass_t mpegts_mux_class =
     {}
   }
 };
+/* clang-format on */
 
 /* ****************************************************************************
  * Class methods

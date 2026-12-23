@@ -117,6 +117,7 @@ typedef struct service_lcn {
 /**
  *
  */
+/* clang-format off */
 typedef struct service {
   idnode_t s_id;
 
@@ -391,6 +392,7 @@ typedef struct service {
   htsmsg_t *s_hbbtv;
 
 } service_t;
+/* clang-format on */
 
 
 void service_init(void);

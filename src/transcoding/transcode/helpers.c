@@ -228,11 +228,13 @@ tvh_mpeg2video_meta(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
     return 1;
 }
 
+/* clang-format off */
 static TVHContextHelper TVHMPEG2VIDEOEncoder = {
     .type   = AVMEDIA_TYPE_VIDEO,
     .id     = AV_CODEC_ID_MPEG2VIDEO,
     .meta   = tvh_mpeg2video_meta,
 };
+/* clang-format on */
 
 
 /* H264 */

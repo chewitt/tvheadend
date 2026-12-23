@@ -190,6 +190,7 @@ codec_profile_nvenc_class_rc_list(void *obj, const char *lang)
     return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_nvenc_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_video_class,
@@ -278,11 +279,13 @@ static const codec_profile_class_t codec_profile_nvenc_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_nvenc_open,
 };
+/* clang-format on */
 
 
 /* h264_nvenc =============================================================== */
 
 
+/* clang-format off */
 static const AVProfile nvenc_h264_profiles[] = {
     { NV_ENC_H264_PROFILE_BASELINE,             "Baseline" },
     { NV_ENC_H264_PROFILE_MAIN,                 "Main" },
@@ -290,6 +293,7 @@ static const AVProfile nvenc_h264_profiles[] = {
     { NV_ENC_H264_PROFILE_HIGH_444P,            "High 444P" },
     { FF_AV_PROFILE_UNKNOWN },
 };
+/* clang-format on */
 
 static int
 tvh_codec_profile_nvenc_h264_open(tvh_codec_profile_nvenc_t *self,
@@ -376,6 +380,7 @@ codec_profile_nvenc_class_level_list_h264(void *obj, const char *lang)
     return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_nvenc_h264_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_nvenc_class,
@@ -406,6 +411,7 @@ TVHVideoCodec tvh_codec_nvenc_h264 = {
     .idclass  = &codec_profile_nvenc_h264_class,
     .profiles = nvenc_h264_profiles,
 };
+/* clang-format on */
 
 
 /* hevc_nvenc =============================================================== */
@@ -489,6 +495,7 @@ codec_profile_nvenc_class_level_list_hevc(void *obj, const char *lang)
     return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_nvenc_hevc_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_nvenc_class,
@@ -520,3 +527,4 @@ TVHVideoCodec tvh_codec_nvenc_hevc = {
     .profile_init = tvh_codec_profile_video_init,
     .profile_destroy = tvh_codec_profile_video_destroy,
 };
+/* clang-format on */

@@ -2,6 +2,7 @@
 #define _DVB_CHARSET_TABLES_H 1
 
 // Code tables for the variable part of the iso 8859 family (codes 0xa0 to 0xff)
+/* clang-format off */
 static uint16_t conv_8859_table[14][96] = {
   /* ISO-8859-1 */ {
     /* 0xA0 */ 0x00A0, 0x00A1, 0x00A2, 0x00A3, 0x00A4, 0x00A5, 0x00A6, 0x00A7,
@@ -199,8 +200,10 @@ static uint16_t conv_8859_table[14][96] = {
     /* 0xF8 */ 0x00F8, 0x00F9, 0x00FA, 0x00FB, 0x00FC, 0x00FD, 0x00FE, 0x00FF,
   }
 };
+/* clang-format on */
 
 // Code table for ISO6937 codes from 0xa0 to 0xbf and 0xd0 to 0xff
+/* clang-format off */
 static const uint16_t iso6937_single_byte[96] = {
   /* 0xA0 */ 0x00a0, 0x00a1, 0x00a2, 0x00a3, 0x0000, 0x00a5, 0x0000, 0x00a7,
   /* 0xA8 */ 0x00a4, 0x2018, 0x201c, 0x00ab, 0x2190, 0x2191, 0x2192, 0x2193,
@@ -215,6 +218,7 @@ static const uint16_t iso6937_single_byte[96] = {
   /* 0xF0 */ 0x0138, 0x00e6, 0x0111, 0x00f0, 0x0127, 0x0131, 0x0133, 0x0140,
   /* 0xF8 */ 0x0142, 0x00f8, 0x0153, 0x00df, 0x00fe, 0x0167, 0x014b, 0x00ad,
 };
+/* clang-format on */
 
 // Code table for ISO6937 two-byte sequences combining an accent byte.
 // in the range 0xc0 to 0xcf with a space character (0x20)
@@ -226,6 +230,7 @@ static const uint16_t iso6937_lone_accents[16] = {
 // Code tables for ISO6937 two-byte sequences combining an accent byte.
 // in the range 0xc1 to 0xcf with a letter in one of the ranges
 // 0x41 to 0x5a (A-Z) or 0x61 to 0x7a (a-z)
+/* clang-format off */
 static const uint16_t iso6937_multi_byte[16][52] = {
   /* 0xC0 */
   {
@@ -357,5 +362,6 @@ static const uint16_t iso6937_multi_byte[16][52] = {
     0x0148, 0x0000, 0x0000, 0x0000, 0x0159, 0x0161, 0x0165, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x017e
   }
 };
+/* clang-format on */
 
 #endif

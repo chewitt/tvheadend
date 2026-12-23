@@ -681,6 +681,7 @@ epggrab_channel_class_channels_rend ( void *obj, const char *lang )
   return idnode_list_get_csv1(&ec->channels, lang);
 }
 
+/* clang-format off */
 static idnode_slist_t epggrab_channel_class_update_slist[] = {
   {
     .id   = "update_icon",
@@ -699,6 +700,7 @@ static idnode_slist_t epggrab_channel_class_update_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 epggrab_channel_class_update_enum ( void *obj, const char *lang )
@@ -761,6 +763,7 @@ epggrab_channel_class_only_one_notify ( void *obj, const char *lang )
 
 CLASS_DOC(epggrabber_channel)
 
+/* clang-format off */
 const idclass_t epggrab_channel_class = {
   .ic_class      = "epggrab_channel",
   .ic_caption    = N_("Channels / EPG - EPG Grabber Channels"),
@@ -913,6 +916,7 @@ const idclass_t epggrab_channel_class = {
     {}
   }
 };
+/* clang-format on */
 
 /*
  *

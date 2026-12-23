@@ -67,6 +67,7 @@ typedef struct opentv_genre
 } opentv_genre_t;
 
 /* Provider configuration */
+/* clang-format off */
 typedef struct opentv_module_t
 {
   epggrab_module_ota_t  ;      ///< Base struct
@@ -90,6 +91,7 @@ typedef struct opentv_module_t
   eit_pattern_list_t    p_cleanup_title;
   opentv_status_t      *sta;
 } opentv_module_t;
+/* clang-format on */
 
 /*
  * Dictionary list
@@ -130,6 +132,7 @@ static opentv_genre_t *_opentv_genre_find ( const char *id )
  * ***********************************************************************/
 
 /* Internal event structure */
+/* clang-format off */
 typedef struct opentv_event
 { 
   uint16_t               eid;         ///< Events ID
@@ -142,6 +145,7 @@ typedef struct opentv_event
   uint16_t               serieslink;  ///< Series link ID
   int                    cid;         ///< Channel ID
 } opentv_event_t;
+/* clang-format on */
 
 /* Queued (unresolved) event entry */
 typedef struct opentv_entry {

@@ -1593,6 +1593,7 @@ xmltv_dn_chnum_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 static idnode_slist_t xmltv_image_types_slist[] = {
   {
     .id   = "poster",
@@ -1611,6 +1612,7 @@ static idnode_slist_t xmltv_image_types_slist[] = {
   },
   {}
 };
+/* clang-format on */
 
 static htsmsg_t *
 xmltv_image_types_list ( void *o, const char *lang )
@@ -1656,6 +1658,7 @@ xmltv_image_types_rend ( void *o, const char *lang )
   .group  = 1                             \
 }
 
+/* clang-format off */
 const idclass_t epggrab_mod_int_xmltv_class = {
   .ic_super      = &epggrab_mod_int_class,
   .ic_class      = "epggrab_mod_int_xmltv",
@@ -1860,6 +1863,7 @@ const idclass_t epggrab_mod_ext_xmltv_class = {
     {}
   }
 };
+/* clang-format on */
 
 static void _xmltv_load_grabbers ( void )
 {

@@ -23,6 +23,7 @@
 #include "idnode.h"
 #include "htsmsg.h"
 
+/* clang-format off */
 typedef struct ratinglabel {
   idnode_t rl_id;
   RB_ENTRY(ratinglabel) rl_link;
@@ -41,6 +42,7 @@ typedef struct ratinglabel {
   char         *rl_icon;            //The pretty picture
 
 } ratinglabel_t;
+/* clang-format on */
 /*
 *** EIT Documentation
 

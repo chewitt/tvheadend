@@ -137,6 +137,7 @@ linuxdvb_en50494_pin_list ( void *o, const char *lang )
 
 extern const idclass_t linuxdvb_diseqc_class;
 
+/* clang-format off */
 const idclass_t linuxdvb_en50494_class =
 {
   .ic_super       = &linuxdvb_diseqc_class,
@@ -252,6 +253,7 @@ const idclass_t linuxdvb_en50607_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Class methods

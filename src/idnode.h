@@ -64,6 +64,7 @@ typedef struct property_group
 #define CLASS_DOC(name) extern const char *tvh_doc_##name##_class[];
 
 typedef struct idclass idclass_t;
+/* clang-format off */
 struct idclass {
   const struct idclass   *ic_super;        ///< Parent class
   const char             *ic_class;        ///< Class name
@@ -88,6 +89,7 @@ struct idclass {
   void            (*ic_movedown)   (idnode_t *self);
   int             (*ic_perm)       (idnode_t *self, struct access *a, htsmsg_t *msg_to_write);
 };
+/* clang-format on */
 
 
 typedef RB_HEAD(, idnode) idnodes_rb_t;

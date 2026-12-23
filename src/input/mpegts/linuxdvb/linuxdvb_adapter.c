@@ -138,6 +138,7 @@ caok:
   return &active;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_adapter_class =
 {
   .ic_class      = "linuxdvb_adapter",
@@ -166,6 +167,7 @@ const idclass_t linuxdvb_adapter_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Check if enabled

@@ -395,6 +395,7 @@ tvh_audio_context_wrap(TVHContext *self, AVPacket *avpkt, th_pkt_t *pkt)
 }
 
 
+/* clang-format off */
 TVHContextType TVHAudioContext = {
     .media_type = AVMEDIA_TYPE_AUDIO,
     .open       = tvh_audio_context_open,
@@ -403,3 +404,4 @@ TVHContextType TVHAudioContext = {
     .ship       = tvh_audio_context_ship,
     .wrap       = tvh_audio_context_wrap,
 };
+/* clang-format on */

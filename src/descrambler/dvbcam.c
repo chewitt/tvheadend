@@ -45,6 +45,7 @@ typedef struct dvbcam_active_cam {
   int                   allocated_programs;
 } dvbcam_active_cam_t;
 
+/* clang-format off */
 typedef struct dvbcam_active_service {
   th_descrambler_t;
   TAILQ_ENTRY(dvbcam_active_service) global_link;
@@ -61,6 +62,7 @@ typedef struct dvbcam_active_service {
   linuxdvb_ddci_t      *lddci;
 #endif
 } dvbcam_active_service_t;
+/* clang-format on */
 
 typedef struct dvbcam {
   caclient_t;
@@ -838,6 +840,7 @@ caclient_dvbcam_class_caid_list_get( void *obj )
 /*
  *
  */
+/* clang-format off */
 const idclass_t caclient_dvbcam_class =
 {
   .ic_super      = &caclient_class,
@@ -894,6 +897,7 @@ const idclass_t caclient_dvbcam_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  *

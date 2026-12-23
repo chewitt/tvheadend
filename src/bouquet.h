@@ -24,6 +24,7 @@
 #include "service.h"
 #include "channels.h"
 
+/* clang-format off */
 typedef struct bouquet {
   idnode_t bq_id;
   RB_ENTRY(bouquet) bq_link;
@@ -68,6 +69,7 @@ typedef struct bouquet {
   void         *bq_download;
 
 } bouquet_t;
+/* clang-format on */
 
 typedef RB_HEAD(,bouquet) bouquet_tree_t;
 

@@ -64,6 +64,7 @@ codec_profile_libfdk_aac_class_signaling_list(void *obj, const char *lang)
 }
 
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_libfdk_aac_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -130,6 +131,7 @@ static const codec_profile_class_t codec_profile_libfdk_aac_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_libfdk_aac_open,
 };
+/* clang-format on */
 
 
 TVHAudioCodec tvh_codec_libfdk_aac = {

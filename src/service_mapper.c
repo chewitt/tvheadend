@@ -583,6 +583,7 @@ service_mapper_services_enum ( void *obj, const char *lang )
 
 CLASS_DOC(service_mapper)
 
+/* clang-format off */
 static const idclass_t service_mapper_conf_class = {
   .ic_snode      = &service_mapper_conf.idnode,
   .ic_class      = "service_mapper",
@@ -680,6 +681,7 @@ static const idclass_t service_mapper_conf_class = {
     {}
   }
 };
+/* clang-format on */
 
 /*
  *

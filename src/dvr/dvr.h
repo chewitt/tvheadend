@@ -163,6 +163,7 @@ typedef enum {
   DVR_RS_FINISHED
 } dvr_rs_state_t;
 
+/* clang-format off */
 typedef enum {
   DVR_RET_MIN_DISABLED  = 0, /* For dvr config minimal retention only */
   DVR_RET_REM_DVRCONFIG = 0,
@@ -183,6 +184,7 @@ typedef enum {
   DVR_REM_SPACE         = INT32_MAX-1, /* For removal only */
   DVR_RET_REM_FOREVER   = INT32_MAX
 } dvr_retention_removal_t;
+/* clang-format on */
 
 typedef struct dvr_entry {
 

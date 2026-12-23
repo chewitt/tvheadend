@@ -415,6 +415,7 @@ channel_write_perm(idnode_t *self, access_t *a, htsmsg_t *msg_to_write)
   return access_verify2(a, ACCESS_ADMIN);
 }
 
+/* clang-format off */
 const idclass_t channel_class = {
   .ic_class      = "channel",
   .ic_caption    = N_("Channels / EPG - Channels"),
@@ -607,6 +608,7 @@ const idclass_t channel_class = {
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Find
@@ -1770,6 +1772,7 @@ channel_tag_class_get_list(void *o, const char *lang)
 
 CLASS_DOC(channeltag)
 
+/* clang-format off */
 const idclass_t channel_tag_class = {
   .ic_class      = "channeltag",
   .ic_caption    = N_("Channels / EPG - Channel Tags"),
@@ -1859,6 +1862,7 @@ const idclass_t channel_tag_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

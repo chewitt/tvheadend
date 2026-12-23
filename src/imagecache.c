@@ -33,6 +33,7 @@
 /*
  * Image metadata
  */
+/* clang-format off */
 typedef struct imagecache_image
 {
   int         id;       ///< Internal ID
@@ -60,6 +61,7 @@ typedef struct imagecache_image
   RB_ENTRY(imagecache_image)    id_link;  ///< Index by ID
   RB_ENTRY(imagecache_image)    url_link; ///< Index by URL
 } imagecache_image_t;
+/* clang-format on */
 
 tvh_mutex_t imagecache_lock = TVH_THREAD_MUTEX_INITIALIZER;
 static int imagecache_id;
@@ -81,6 +83,7 @@ static inline time_t clkwrap(time_t clk)
 
 CLASS_DOC(imagecache)
 
+/* clang-format off */
 const idclass_t imagecache_class = {
   .ic_snode      = (idnode_t *)&imagecache_conf,
   .ic_class      = "imagecache",
@@ -148,6 +151,7 @@ const idclass_t imagecache_class = {
     {}
   }
 };
+/* clang-format on */
 
 static tvh_cond_t                     imagecache_cond;
 static TAILQ_HEAD(, imagecache_image) imagecache_queue;

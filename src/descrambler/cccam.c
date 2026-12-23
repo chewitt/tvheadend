@@ -994,6 +994,7 @@ caclient_cccam_class_cccam_version_list ( void *o, const char *lang )
   return strtab2htsmsg(tab, 1, lang);
 }
 
+/* clang-format off */
 const idclass_t caclient_cccam_class =
 {
   .ic_super      = &caclient_cc_class,
@@ -1043,6 +1044,7 @@ const idclass_t caclient_cccam_class =
     { }
   }
 };
+/* clang-format on */
 
 /*
  *

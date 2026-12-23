@@ -82,6 +82,7 @@ h264_nal_deescape(bitstream_t *bs, const uint8_t *data, int size)
  * Level to CPB size table
  */
 
+/* clang-format off */
 static const int h264_lev2cpbsize[][2] = {
   {10, 175},
   {11, 500},
@@ -100,6 +101,7 @@ static const int h264_lev2cpbsize[][2] = {
   {51, 240000},
   {-1, -1},
 };
+/* clang-format on */
 
 typedef struct h264_sps {
   uint8_t  valid: 1;
@@ -132,6 +134,7 @@ typedef struct h264_private {
 
 
 
+/* clang-format off */
 static const uint16_t h264_aspect[17][2] = {
  {0, 1},
  {1, 1},
@@ -151,6 +154,7 @@ static const uint16_t h264_aspect[17][2] = {
  {3, 2},
  {2, 1},
 };
+/* clang-format on */
 
 
 static int 

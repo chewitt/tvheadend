@@ -41,6 +41,7 @@ static void *dvr_thread(void *aux);
 static void dvr_thread_epilog(dvr_entry_t *de, const char *dvr_postproc);
 
 
+/* clang-format off */
 static const int prio2weight[6] = {
   [DVR_PRIO_IMPORTANT]   = 500,
   [DVR_PRIO_HIGH]        = 400,
@@ -49,6 +50,7 @@ static const int prio2weight[6] = {
   [DVR_PRIO_UNIMPORTANT] = 100,
   [DVR_PRIO_NOTSET]      = 300, /* DVR_PRIO_NORMAL */
 };
+/* clang-format on */
 
 /// Spawn a fetch of artwork for the entry.
 void
@@ -829,6 +831,7 @@ dvr_sub_comment(const char *id, const char *fmt, const void *aux, char *tmp, siz
   return dvr_do_prefix(id, fmt, ((dvr_entry_t *)aux)->de_comment, tmp, tmplen);
 }
 
+/* clang-format off */
 static htsstr_substitute_t dvr_subs_entry[] = {
   { .id = "?t",  .getval = dvr_sub_title },
   { .id = "? t", .getval = dvr_sub_title },
@@ -909,6 +912,7 @@ static htsstr_substitute_t dvr_subs_entry[] = {
   { .id = "3Q",  .getval = dvr_sub_scraper_friendly_without_genre_subdir_full },
   { .id = NULL,  .getval = NULL }
 };
+/* clang-format on */
 
 static const char *
 dvr_sub_strftime(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)
@@ -1010,6 +1014,7 @@ static htsstr_substitute_t dvr_subs_tally[] = {
   { .id = NULL, .getval = NULL }
 };
 
+/* clang-format off */
 static htsstr_substitute_t dvr_subs_postproc_entry[] = {
   { .id = "t",  .getval = dvr_sub_title },
   { .id = "s",  .getval = dvr_sub_subtitle_or_summary },
@@ -1032,6 +1037,7 @@ static htsstr_substitute_t dvr_subs_postproc_entry[] = {
   { .id = "A",  .getval = dvr_sub_episode_numeral },
   { .id = NULL, .getval = NULL }
 };
+/* clang-format on */
 
 static const char *
 dvr_sub_basename(const char *id, const char *fmt, const void *aux, char *tmp, size_t tmplen)

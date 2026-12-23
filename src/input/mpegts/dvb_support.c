@@ -555,6 +555,7 @@ atsc_get_string
  *
  */
 
+/* clang-format off */
 static struct strtab dvb_timezone_strtab[] = {
   { N_("UTC"),        0 },
   { N_("Local (server) time"), 1 },
@@ -596,6 +597,7 @@ static struct strtab dvb_timezone_strtab[] = {
   { N_("UTC+13"),     13*60 },
   { N_("UTC+14"),     14*60 }
 };
+/* clang-format on */
 
 htsmsg_t *
 dvb_timezone_enum ( void *p, const char *lang )
@@ -654,6 +656,7 @@ dvb_convert_date(const uint8_t *dvb_buf, int tmzone)
   return timegm(&dvb_time) - tmzone * 60;
 }
 
+/* clang-format off */
 static time_t _gps_leap_seconds[17] = {
 	362793600,
 	394329600,
@@ -673,6 +676,7 @@ static time_t _gps_leap_seconds[17] = {
 	1341100800,
 	1435708800,
 };
+/* clang-format on */
 
 time_t
 atsc_convert_gpstime(uint32_t gpstime)
@@ -758,6 +762,7 @@ int dvb_str2rolloff(const char *p)
   return dvb_verify(atoi(p) * 10, rolloff_table);
 }
 
+/* clang-format off */
 static const struct strtab delsystab[] = {
   { "NONE",         DVB_SYS_NONE },
   { "DVB-C",        DVB_SYS_DVBC_ANNEX_A },
@@ -798,6 +803,7 @@ static const struct strtab delsystab[] = {
   { "DSS",          DVB_SYS_DSS },
   { "TURBO",        DVB_SYS_TURBO }
 };
+/* clang-format on */
 dvb_str2val(delsys);
 
 int
@@ -898,6 +904,7 @@ int dvb_str2fec(const char *p)
   return dvb_verify(hi * 100 + lo, fec_table);
 }
 
+/* clang-format off */
 static const struct strtab qamtab[] = {
   { "NONE",      DVB_MOD_NONE },
   { "AUTO",      DVB_MOD_AUTO },
@@ -948,6 +955,7 @@ static const struct strtab qamtab[] = {
   { "APSK/32_L", DVB_MOD_APSK_32_L },
   { "APSK/64_L", DVB_MOD_APSK_64_L },
 };
+/* clang-format on */
 dvb_str2val(qam);
 
 const char *dvb_bw2str(int p)
@@ -986,14 +994,17 @@ int dvb_str2bw(const char *p)
   return dvb_verify(hi, bw_table);
 }
 
+/* clang-format off */
 static const struct strtab invertab[] = {
   { "NONE",  DVB_INVERSION_UNDEFINED },
   { "AUTO",  DVB_INVERSION_AUTO },
   { "ON",    DVB_INVERSION_ON },
   { "OFF",   DVB_INVERSION_OFF },
 };
+/* clang-format on */
 dvb_str2val(inver);
 
+/* clang-format off */
 static const struct strtab modetab[] = {
   { "NONE",  DVB_TRANSMISSION_MODE_NONE },
   { "AUTO",  DVB_TRANSMISSION_MODE_AUTO },
@@ -1006,8 +1017,10 @@ static const struct strtab modetab[] = {
   { "C1",    DVB_TRANSMISSION_MODE_C1 },
   { "C3780", DVB_TRANSMISSION_MODE_C3780 },
 };
+/* clang-format on */
 dvb_str2val(mode);
 
+/* clang-format off */
 static const struct strtab guardtab[] = {
   { "NONE",   DVB_GUARD_INTERVAL_NONE },
   { "AUTO",   DVB_GUARD_INTERVAL_AUTO },
@@ -1022,8 +1035,10 @@ static const struct strtab guardtab[] = {
   { "PN595",  DVB_GUARD_INTERVAL_PN595 },
   { "PN945",  DVB_GUARD_INTERVAL_PN945 },
 };
+/* clang-format on */
 dvb_str2val(guard);
 
+/* clang-format off */
 static const struct strtab hiertab[] = {
   { "NONE", DVB_HIERARCHY_NONE },
   { "AUTO", DVB_HIERARCHY_AUTO },
@@ -1031,6 +1046,7 @@ static const struct strtab hiertab[] = {
   { "2",    DVB_HIERARCHY_2 },
   { "4",    DVB_HIERARCHY_4 },
 };
+/* clang-format on */
 dvb_str2val(hier);
 
 static const struct strtab poltab[] = {
@@ -1042,6 +1058,7 @@ static const struct strtab poltab[] = {
 };
 dvb_str2val(pol);
 
+/* clang-format off */
 static const struct strtab typetab[] = {
   {"DVB-T",     DVB_TYPE_T},
   {"DVB-C",     DVB_TYPE_C},
@@ -1063,21 +1080,26 @@ static const struct strtab typetab[] = {
   {"ISDBC",     DVB_TYPE_ISDB_C},
   {"ISDBS",     DVB_TYPE_ISDB_S}
 };
+/* clang-format on */
 dvb_str2val(type);
 
+/* clang-format off */
 static const struct strtab pilottab[] = {
   {"NONE", DVB_PILOT_NONE},
   {"AUTO", DVB_PILOT_AUTO},
   {"ON",   DVB_PILOT_ON},
   {"OFF",  DVB_PILOT_OFF}
 };
+/* clang-format on */
 dvb_str2val(pilot);
 
+/* clang-format off */
 static const struct strtab plsmodetab[] = {
   {"ROOT", DVB_PLS_ROOT},
   {"GOLD", DVB_PLS_GOLD},
   {"COMBO", DVB_PLS_COMBO},
 };
+/* clang-format on */
 dvb_str2val(plsmode);
 #undef dvb_str2val
 

@@ -64,6 +64,7 @@ tvh_codec_profile_flac_open(tvh_codec_profile_flac_t *self, AVDictionary **opts)
     return 0;
 }
 
+/* clang-format off */
 static const codec_profile_class_t codec_profile_flac_class = {
     {
         .ic_super      = (idclass_t *)&codec_profile_audio_class,
@@ -86,6 +87,7 @@ static const codec_profile_class_t codec_profile_flac_class = {
     },
     .open = (codec_profile_open_meth)tvh_codec_profile_flac_open,
 };
+/* clang-format on */
 
 
 static int
@@ -98,6 +100,7 @@ tvh_codec_profile_flac_init(TVHCodecProfile *_self, htsmsg_t *conf)
 }
 
 
+/* clang-format off */
 TVHAudioCodec tvh_codec_flac = {
     .name            = "flac",
     .size            = sizeof(tvh_codec_profile_flac_t),
@@ -107,3 +110,4 @@ TVHAudioCodec tvh_codec_flac = {
     .profile_destroy = tvh_codec_profile_audio_destroy,
     .channel_layouts = flac_channel_layouts,
 };
+/* clang-format on */

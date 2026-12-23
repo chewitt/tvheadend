@@ -41,6 +41,7 @@
 /**
  * Mime type for containers containing only audio
  */
+/* clang-format off */
 static struct strtab container_audio_mime[] = {
   { "application/octet-stream", MC_UNKNOWN },
   { "audio/x-matroska",         MC_MATROSKA },
@@ -59,11 +60,13 @@ static struct strtab container_audio_mime[] = {
   { "application/octet-stream", MC_PASS },
   { "application/octet-stream", MC_RAW },
 };
+/* clang-format on */
 
 
 /**
  * Mime type for containers
  */
+/* clang-format off */
 static struct strtab container_video_mime[] = {
   { "application/octet-stream", MC_UNKNOWN },
   { "video/x-matroska",         MC_MATROSKA },
@@ -76,11 +79,13 @@ static struct strtab container_video_mime[] = {
   { "application/octet-stream", MC_PASS },
   { "application/octet-stream", MC_RAW },
 };
+/* clang-format on */
 
 
 /**
  * Name of the container
  */
+/* clang-format off */
 static struct strtab container_name[] = {
   { "unknown",    MC_UNKNOWN },
   { "matroska",   MC_MATROSKA },
@@ -99,11 +104,13 @@ static struct strtab container_name[] = {
   { "oga",        MC_VORBIS },
   { "ac4",        MC_AC4 },
 };
+/* clang-format on */
 
 
 /**
  * filename suffix of audio-only streams
  */
+/* clang-format off */
 static struct strtab container_audio_file_suffix[] = {
   { "bin",  MC_UNKNOWN },
   { "mka",  MC_MATROSKA },
@@ -122,11 +129,13 @@ static struct strtab container_audio_file_suffix[] = {
   { "oga",  MC_VORBIS },
   { "ac4",  MC_AC4 },
 };
+/* clang-format on */
 
 
 /**
  * filename suffix of video streams
  */
+/* clang-format off */
 static struct strtab container_video_file_suffix[] = {
   { "bin",  MC_UNKNOWN },
   { "mkv",  MC_MATROSKA },
@@ -139,6 +148,7 @@ static struct strtab container_video_file_suffix[] = {
   { "webm", MC_AVWEBM },
   { "mp4",  MC_AVMP4 },
 };
+/* clang-format on */
 
 
 /**
@@ -374,6 +384,7 @@ muxer_suffix(muxer_t *m,  const struct streaming_start *ss)
 /**
  * cache type conversions
  */
+/* clang-format off */
 static struct strtab cache_types[] = {
   { "Unknown",            MC_CACHE_UNKNOWN },
   { "System",             MC_CACHE_SYSTEM },
@@ -381,6 +392,7 @@ static struct strtab cache_types[] = {
   { "Sync",               MC_CACHE_SYNC },
   { "Sync + Do not keep", MC_CACHE_SYNCDONTKEEP }
 };
+/* clang-format on */
 
 const char*
 muxer_cache_type2txt(muxer_cache_type_t c)

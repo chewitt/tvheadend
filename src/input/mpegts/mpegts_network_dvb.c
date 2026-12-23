@@ -224,6 +224,7 @@ dvb_network_class_orbital_pos_list ( void *o, const char *lang )
 
 PROP_DOC(predefinedmuxlist)
 
+/* clang-format off */
 const idclass_t dvb_network_class =
 {
   .ic_super      = &mpegts_network_class,
@@ -484,6 +485,7 @@ const idclass_t dvb_network_dab_class =
     {}
   }
 };
+/* clang-format on */
 
 /* ****************************************************************************
  * Class methods

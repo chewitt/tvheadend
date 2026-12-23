@@ -243,6 +243,7 @@ linuxdvb_satconf_class_highvol_list ( void *o, const char *lang )
  
 CLASS_DOC(linuxdvb_satconf) /* Referenced by multiple classes. */
  
+/* clang-format off */
 const idclass_t linuxdvb_satconf_class =
 {
   .ic_class      = "linuxdvb_satconf",
@@ -328,10 +329,12 @@ const idclass_t linuxdvb_satconf_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Simple LNB only
  */
+/* clang-format off */
 const idclass_t linuxdvb_satconf_lnbonly_class =
 {
   .ic_super      = &linuxdvb_satconf_class,
@@ -354,10 +357,12 @@ const idclass_t linuxdvb_satconf_lnbonly_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * 2 port switch
  */
+/* clang-format off */
 const idclass_t linuxdvb_satconf_2port_class =
 {
   .ic_super      = &linuxdvb_satconf_class,
@@ -392,10 +397,12 @@ const idclass_t linuxdvb_satconf_2port_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * 4 port switch
  */
+/* clang-format off */
 const idclass_t linuxdvb_satconf_4port_class =
 {
   .ic_super      = &linuxdvb_satconf_class,
@@ -454,6 +461,7 @@ const idclass_t linuxdvb_satconf_4port_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Unicable (EN50494)
@@ -515,6 +523,7 @@ linuxdvb_satconf_class_en50494_freq_set
   return 1;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_satconf_en50494_class =
 {
   .ic_super      = &linuxdvb_satconf_class,
@@ -666,10 +675,12 @@ const idclass_t linuxdvb_satconf_en50607_class =
     {}
   }
 };
+/* clang-format on */
 
 /*
  * Advanced
  */
+/* clang-format off */
 const idclass_t linuxdvb_satconf_advanced_class =
 {
   .ic_super      = &linuxdvb_satconf_class,
@@ -778,6 +789,7 @@ const idclass_t linuxdvb_satconf_advanced_class =
     {}
   }
 };
+/* clang-format on */
 
 
 /* **************************************************************************
@@ -785,6 +797,7 @@ const idclass_t linuxdvb_satconf_advanced_class =
  * *************************************************************************/
 
 /* Types/classes */
+/* clang-format off */
 static struct linuxdvb_satconf_type linuxdvb_satconf_types[] = {
   {
     .type   = "simple",
@@ -829,6 +842,7 @@ static struct linuxdvb_satconf_type linuxdvb_satconf_types[] = {
     .enable = 0,
   },
 };
+/* clang-format on */
 
 /* Find type (with default) */
 static struct linuxdvb_satconf_type *
@@ -1526,6 +1540,7 @@ linuxdvb_satconf_ele_class_active_get ( void *obj )
   return &active;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_satconf_ele_class =
 {
   .ic_class      = "linuxdvb_satconf_ele",
@@ -1614,6 +1629,7 @@ const idclass_t linuxdvb_satconf_ele_class =
     {}
   }
 };
+/* clang-format on */
 
 /* **************************************************************************
  * Creation/Config
@@ -1726,6 +1742,7 @@ linuxdvb_diseqc_class_active_get ( void *obj )
   return &active;
 }
 
+/* clang-format off */
 const idclass_t linuxdvb_diseqc_class =
 {
   .ic_class       = "linuxdvb_diseqc",
@@ -1745,6 +1762,7 @@ const idclass_t linuxdvb_diseqc_class =
     {}
   }
 };
+/* clang-format on */
 
 linuxdvb_diseqc_t *
 linuxdvb_diseqc_create0

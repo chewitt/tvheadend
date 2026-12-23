@@ -79,6 +79,7 @@ TAILQ_HEAD(epggrab_channel_queue, epggrab_channel);
 /*
  * Grab channel
  */
+/* clang-format off */
 typedef struct epggrab_channel
 {
   idnode_t                  idnode;
@@ -106,6 +107,7 @@ typedef struct epggrab_channel
   int                       update_chnum;  ///< Update channel number
   int                       update_chname; ///< Update channel name
 } epggrab_channel_t;
+/* clang-format on */
 
 /*
  * Access functions
@@ -153,6 +155,7 @@ struct epggrab_queued_data
 /*
  * Grabber base class
  */
+/* clang-format off */
 struct epggrab_module
 {
   idnode_t                     idnode;
@@ -184,10 +187,12 @@ struct epggrab_module
   /* Process queued data */
   void      (*process_data)( void *m, void *data, uint32_t len );
 };
+/* clang-format on */
 
 /*
  * Internal grabber
  */
+/* clang-format off */
 struct epggrab_module_int
 {
   epggrab_module_t             ;          ///< Parent object
@@ -214,6 +219,7 @@ struct epggrab_module_int
   htsmsg_t* (*trans)  ( void *mod, char *data );
   int       (*parse)  ( void *mod, htsmsg_t *data, epggrab_stats_t *stat );
 };
+/* clang-format on */
 
 /*
  * External grabber
@@ -244,6 +250,7 @@ struct epggrab_ota_mux_eit_plist {
  * TODO: this could be embedded in the mux itself, but by using a soft-link
  *       and keeping it here I can somewhat isolate it from the mpegts code
  */
+/* clang-format off */
 struct epggrab_ota_mux
 {
   tvh_uuid_t                         om_mux_uuid;     ///< Soft-link to mux
@@ -272,6 +279,7 @@ struct epggrab_ota_mux
 
   LIST_HEAD(, epggrab_ota_mux_eit_plist) om_eit_plist;
 };
+/* clang-format on */
 
 /*
  * Link between ota_mux and ota_module
@@ -335,6 +343,7 @@ struct epggrab_module_ota_scraper
 #define EIT_PROCESSING_EITHER        4
 #define EIT_PROCESSING_ADAPTIVE      5
 
+/* clang-format off */
 typedef struct epggrab_conf {
   idnode_t              idnode;
   char                 *cron;
@@ -351,6 +360,7 @@ typedef struct epggrab_conf {
   uint32_t              eit_processing_default;
   uint32_t              int_initial;
 } epggrab_conf_t;
+/* clang-format on */
 
 /*
  *

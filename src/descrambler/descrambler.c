@@ -620,6 +620,7 @@ descrambler_multi_pid ( th_descrambler_t *td )
   return dr->dr_key_multipid;
 }
 
+/* clang-format off */
 static struct strtab keystatetab[] = {
   { "INIT",       DS_INIT },
   { "READY",      DS_READY },
@@ -628,6 +629,7 @@ static struct strtab keystatetab[] = {
   { "FATAL",      DS_FATAL },
   { "IDLE",       DS_IDLE },
 };
+/* clang-format on */
 
 const char *
 descrambler_keystate2str( th_descrambler_keystate_t keystate )
@@ -676,6 +678,7 @@ descrambler_change_keystate( th_descrambler_t *td, th_descrambler_keystate_t key
     tvh_mutex_unlock(&t->s_stream_mutex);
 }
 
+/* clang-format off */
 static struct strtab keytypetab[] = {
   { "NONE",       DESCRAMBLER_NONE },
   { "CSA",        DESCRAMBLER_CSA_CBC },
@@ -683,6 +686,7 @@ static struct strtab keytypetab[] = {
   { "AES EBC",    DESCRAMBLER_AES_ECB },
   { "AES128 EBC", DESCRAMBLER_AES128_ECB },
 };
+/* clang-format on */
 
 const char *
 descrambler_keytype2str( th_descrambler_keystate_t keytype )

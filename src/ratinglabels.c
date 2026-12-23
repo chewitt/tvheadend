@@ -618,6 +618,7 @@ ratinglabel_class_enabled_notify ( void *obj, const char *lang )
 
 CLASS_DOC(ratinglabel)
 
+/* clang-format off */
 const idclass_t ratinglabel_class = {
   .ic_class      = "ratinglabel",
   .ic_caption    = N_("EPG Parental Rating Labels"),
@@ -700,6 +701,7 @@ const idclass_t ratinglabel_class = {
     {}
   }
 };
+/* clang-format on */
 
 /**
  *

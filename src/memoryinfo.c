@@ -32,6 +32,7 @@ service_class_get_title
 
 CLASS_DOC(memoryinfo)
 
+/* clang-format off */
 const idclass_t memoryinfo_class = {
   .ic_class      = "memoryinfo",
   .ic_caption    = N_("Memory Information"),
@@ -83,3 +84,4 @@ const idclass_t memoryinfo_class = {
     {}
   }
 };
+/* clang-format on */
