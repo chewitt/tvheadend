@@ -1,0 +1,70 @@
+---
+# Requires clang-format 18
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Keep the line breaks chosen by the author
+ColumnLimit: 0
+BreakStringLiterals: false
+ReflowComments: false
+MaxEmptyLinesToKeep: 3
+KeepEmptyLinesAtTheStartOfBlocks: true
+
+IndentWidth: 2
+ContinuationIndentWidth: 2
+UseTab: Never
+IndentCaseLabels: false
+IndentGotoLabels: false
+
+BreakBeforeBraces: Linux
+AlwaysBreakAfterReturnType: AllDefinitions
+AllowShortBlocksOnASingleLine: Always
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: AllIfsAndElse
+AllowShortLoopsOnASingleLine: true
+
+AlignConsecutiveMacros: AcrossEmptyLinesAndComments
+AlignEscapedNewlines: Left
+AlignTrailingComments:
+  Kind: Leave
+
+BitFieldColonSpacing: None
+Cpp11BracedListStyle: false
+PointerAlignment: Right
+SpaceBeforeParens: ControlStatementsExceptForEachMacros
+
+# Reordering the includes breaks the build
+SortIncludes: Never
+
+ForEachMacros:
+  - CHANNEL_FOREACH
+  - DVB_DESC_FOREACH
+  - DVB_LOOP_FOREACH
+  - HTSMSG_FOREACH
+  - LIST_FOREACH
+  - PKTREF_FOREACH
+  - PROVIDERS_FOREACH
+  - RB_FOREACH
+  - RB_FOREACH_REVERSE
+  - SLIST_FOREACH
+  - TAILQ_FOREACH
+  - TAILQ_FOREACH_REVERSE
+  - TVH_HARDWARE_FOREACH
+  - TVH_INPUT_FOREACH
+  - UUID_SET_FOREACH
+TypenameMacros:
+  - LIST_ENTRY
+  - LIST_HEAD
+  - RB_ENTRY
+  - RB_HEAD
+  - SLIST_ENTRY
+  - SLIST_HEAD
+  - TAILQ_ENTRY
+  - TAILQ_HEAD
+---
+Language: JavaScript
+DisableFormat: true
+---
+Language: Json
+DisableFormat: true

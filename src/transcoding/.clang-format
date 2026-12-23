@@ -1,0 +1,4 @@
+---
+BasedOnStyle: InheritParentConfig
+IndentWidth: 4
+ContinuationIndentWidth: 4

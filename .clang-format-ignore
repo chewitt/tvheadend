@@ -1,0 +1,6 @@
+# Third-party code
+src/queue.h
+src/redblack.h
+
+# Classic web interface
+src/webui/extjs.c
